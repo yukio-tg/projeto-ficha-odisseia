@@ -1,7 +1,7 @@
 import { getNivel, getRadarAttrWrap } from '../core/radar-service.js';
 import { autoCalcEnabled, manualOverrides, isHydrating } from '../core/state.js';
 import { atualizarInertidao, calcStats } from '../core/calculation.js';
-import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem } from '../core/incrementos.js';
+import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo } from '../core/incrementos.js';
 let afterSkillsUpdate = null;
 
 const D20_TEXT = 'd20';
@@ -220,7 +220,7 @@ export function atualizarContadorProficiencia() {
     }
 }
 
-export function atualizarPericias(force = false) {
+export function atualizarPericias(force = false, { somenteTabela = false } = {}) {
     if (!autoCalcEnabled && !force) return;
 
     const radarDiv = document.getElementById('secao-radar');
@@ -247,7 +247,7 @@ export function atualizarPericias(force = false) {
 
     // Atualizar Defesa (Destreza + 10) — respeita override manual
     const defesaInput = document.querySelector('[data-field="defesa"]');
-    if (defesaInput && !manualOverrides.has('defesa') && !isHydrating()) {
+    if (!somenteTabela && defesaInput && !manualOverrides.has('defesa') && !isHydrating()) {
         const destrezaVal = (valoresAttr['DES'] || 0) + getBonusAtributo('DES');
         const protBonus = parseInt(defesaInput.dataset.protBonus, 10) || 0;
         defesaInput.value = incrementar('def', destrezaVal + 10 + protBonus);
@@ -325,7 +325,7 @@ export function atualizarPericias(force = false) {
 
     // Durante a hidratação os totais da tabela acompanham os atributos restaurados,
     // mas PV/defesa/inércia ficam como foram salvos.
-    if (isHydrating()) {
+    if (isHydrating() || somenteTabela) {
         atualizarContadorProficiencia();
         return;
     }
@@ -335,9 +335,22 @@ export function atualizarPericias(force = false) {
     if (afterSkillsUpdate) afterSkillsUpdate();
 }
 
-/** Grau do jogador mais o grau grátis do log, no máximo 5. */
-export function grauEfetivo(pericia) {
+function grauSemVinculo(pericia) {
     return Math.max(0, Math.min(5, (pericia.proficiencia || 0) + getGrauExtra(pericia.nome)));
+}
+
+/** Multi Alcance usa o maior grau já obtido nos dois tipos de ataque, sem cobrar pontos duas vezes. */
+export function grauEfetivo(pericia) {
+    const grau = grauSemVinculo(pericia);
+    if (pericia.nome !== 'Lutar' && pericia.nome !== 'Atirar') return grau;
+    if (!getEfeitoAtivo('vinculo-grau:Lutar-Atirar')) return grau;
+    const outra = periciasEstado.find(p => p.nome === (pericia.nome === 'Lutar' ? 'Atirar' : 'Lutar'));
+    return Math.max(grau, grauSemVinculo(outra));
+}
+
+export function getGrauPericia(nome) {
+    const pericia = periciasEstado.find(p => p.nome === nome);
+    return pericia ? grauEfetivo(pericia) : 0;
 }
 
 /** Marca ao lado do campo de bônus: o que vem do log, separado do que o jogador digitou. */
@@ -417,8 +430,4 @@ export function initSkills() {
     }
     // Atualiza uma vez na inicialização
     if (autoCalcEnabled) atualizarPericias();
-}
-export function getGrauPericia(nome) {
-    const pericia = periciasEstado.find(p => p.nome === nome);
-    return pericia ? grauEfetivo(pericia) : 0;
 }

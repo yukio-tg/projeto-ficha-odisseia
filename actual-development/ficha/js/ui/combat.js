@@ -792,13 +792,13 @@ export function criarCardAtaque(id, { open } = {}) {
             acertoInput.readOnly = false;
             acertoInput.classList.remove('combat-input--readonly');
             if (d20Prefix) d20Prefix.style.display = 'none';
-            return;
+        } else {
+            acertoInput.readOnly = true;
+            acertoInput.classList.add('combat-input--readonly');
+            if (d20Prefix) d20Prefix.style.display = '';
+            const total = getTotalPericia(periciaSelect.value, attrSelect.value || 'FOR');
+            acertoInput.value = total != null ? String(total) : '';
         }
-        acertoInput.readOnly = true;
-        acertoInput.classList.add('combat-input--readonly');
-        if (d20Prefix) d20Prefix.style.display = '';
-        const total = getTotalPericia(periciaSelect.value, attrSelect.value || 'FOR');
-        acertoInput.value = total != null ? String(total) : '';
         atualizarSummary();
     }
 
@@ -880,26 +880,12 @@ export function criarCardPorrada(id, opts = {}) {
             if (d20PrefixPorrada) d20PrefixPorrada.style.display = '';
         }
 
-        // Dano: 1d8 + melhor atributo (Porrada usa 1d8 como dado base de ataque desarmado)
+        // Dano base do ataque desarmado, antes dos bônus do log.
         if (danoInput) {
             danoInput.value = melhorVal > 0 ? `1d4+${melhorVal}` : '1d4';
         }
 
-        // Atualiza o summary
-        const summaryAcerto = card.querySelector('[data-summary="acerto"]');
-        const summaryDano = card.querySelector('[data-summary="dano"]');
-        const critSpan = card.querySelector('.combat-card__summary-crit');
-        if (summaryAcerto) {
-            const v = acertoInput?.value || '—';
-            if (v === '—') { summaryAcerto.textContent = '—'; }
-            else if (v === '0' || v === '+0') { summaryAcerto.textContent = 'd20'; }
-            else {
-                const sep = (v.startsWith('+') || v.startsWith('-')) ? '' : '+';
-                summaryAcerto.textContent = 'd20' + sep + v;
-            }
-        }
-        if (summaryDano) summaryDano.textContent = danoInput?.value || '—';
-        if (critSpan) critSpan.textContent = '20/×1.5';
+        card._atualizarSummary();
     };
 
     // Calcula imediatamente
@@ -1672,6 +1658,7 @@ export function setCombatState(data) {
                 // Restore the weapon→attack link so DOM-based guards can detect it
                 if (a.linkedItemId) card.dataset.linkedItemId = a.linkedItemId;
                 restoreFields(card, a.fields);
+                card._atualizarSummary();
                 c.appendChild(card);
             });
         }

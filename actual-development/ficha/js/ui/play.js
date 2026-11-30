@@ -72,8 +72,9 @@ function syncAttacks() {
         const id = card.dataset.ataqueId;
         if (!id) return;
         const nome = fieldValue(`ataque-nome-${id}`);
-        const acerto = fieldValue(`ataque-acerto-${id}`);
-        const dano = fieldValue(`ataque-dano-${id}`);
+        // O resumo de Combate já inclui os incrementos. Os campos guardam apenas a base.
+        const acerto = card.querySelector('[data-summary="acerto"]')?.textContent;
+        const dano = card.querySelector('[data-summary="dano"]')?.textContent;
         const tipo = fieldValue(`ataque-tipo-${id}`);
 
         const li = document.createElement('li');

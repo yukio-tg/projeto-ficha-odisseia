@@ -15,6 +15,8 @@ import {
     ehManual,
     normalizarLog,
     getIncrementos,
+    getEfeitoAtivo,
+    ehEfeitoEstrutural,
     setIncrementos,
     somarIncrementos,
     incrementar,
@@ -32,13 +34,13 @@ import {
 import { ehLinhaDePoder, PREFIXO_ORIGEM_PODER } from '../core/efeitos-passivos.js';
 import { getNivel, setRadarMaxPoints } from '../core/radar-service.js';
 import { herancaAttrBonusAplicado } from '../core/heranca-logic.js';
-import { calcStats, calcularVitais, atualizarDtSab } from '../core/calculation.js';
+import { calcStats, calcularVitais, atualizarDtSab, atualizarInertidao, sincronizarTamanhoPassivo } from '../core/calculation.js';
 import { reaplicarBonusProtecao, getBasesProtecaoLivro, storeBaseDeslocamento } from '../core/item-effects.js';
 import { CAMPOS_BESTA } from '../core/besta-regras.js';
 import { atualizarContadorProficiencia, atualizarPericias } from './skills.js';
 import { refreshAllBars } from './vitals.js';
 import { listarBestasIncrementos, atualizarIncrementosBesta } from './besta.js';
-import { atualizarAtaquesAuto } from './combat.js';
+import { atualizarAtaquesAuto, checkMorrendoCondition } from './combat.js';
 import { getRdPorTipo } from '../core/incrementos.js';
 
 // Campos da ficha que a fórmula de cada incremento escreve.
@@ -55,6 +57,7 @@ const ALVOS = {
     dt:   ['dt-sab'],
     attr: [],
     skill: [],
+    tamanho: ['inertidao-base'],
 };
 const VIA_CALCSTATS = new Set(['pv', 'pm', 'fe', 'pt', 'la', 'inv']);
 const VIA_PROTECAO = new Set(['def', 'desl', 'rd']);
@@ -132,6 +135,7 @@ function isMonstro() {
 }
 
 function alvosDoCampo(campo) {
+    if (campo === 'tamanho' && manualOverrides.has('inertidao-base')) return [];
     const alvos = [...(ALVOS[campo] || [])];
     // Monstro: PM = PV + metade do PM base, então o PV arrasta o PM.
     if (campo === 'pv' && isMonstro()) alvos.push(...ALVOS.pm);
@@ -154,7 +158,7 @@ export function sincronizarTetoAtributos() {
  * Aplica a fórmula só nos campos pedidos. Os outros campos ficam como estão.
  * O total recalculado deixa de ser override manual: a camada passa a valer.
  */
-export function recalcularCampos(camposPedidos) {
+export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
     if (isHydrating()) return;
     // Campos compostos viram os campos de base que eles movem.
     // Atributo mexe em PV, PM, FÉ, PT, LA, inventário e Defesa; todos os compostos mexem nas perícias.
@@ -168,33 +172,48 @@ export function recalcularCampos(camposPedidos) {
         if (prefixo === 'atributo') {
             campos.push('pv', 'pm', 'fe', 'pt', 'la', 'inv', 'def');
             pericias = true;
-        } else if (['pericia', 'pericias', 'grau', 'vantagem'].includes(prefixo)) {
+        } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau'].includes(prefixo)) {
             pericias = true;
+            if (c === 'grau:Magia' && getEfeitoAtivo('la-pericia:Magia')) campos.push('la');
+        } else if (prefixo === 'formula-pv') {
+            campos.push('pv');
+        } else if (prefixo === 'la-pericia') {
+            campos.push('la');
+        } else if (prefixo === 'tamanho') {
+            campos.push('tamanho');
         } else if (PREFIXOS_ATAQUE.includes(prefixo)) {
             ataques = true;
         } else if (prefixo === 'rd') {
             campos.push('rd');
         }
     });
-    recalcularCamposBase(campos);
-    if (pericias) atualizarPericias(true);
+    recalcularCamposBase(campos, restauracao);
+    if (pericias) atualizarPericias(true, { somenteTabela: restauracao });
     if (ataques || pericias) atualizarAtaquesAuto();
     atualizarSeloRd();
 }
 
-function recalcularCamposBase(campos) {
+function recalcularCamposBase(campos, restauracao) {
     if (isHydrating()) return;
-    const lista = Array.from(new Set(campos || [])).filter(campoValido);
+    const lista = Array.from(new Set(campos || [])).filter(c => c === 'tamanho' || campoValido(c));
     if (!lista.length) return;
 
     const alvos = new Set();
     lista.forEach(c => alvosDoCampo(c).forEach(f => alvos.add(f)));
     alvos.forEach(f => {
-        if (!f.endsWith('-atual')) manualOverrides.delete(f);
+        if (restauracao) {
+            if (f.endsWith('-atual') || manualOverrides.has(f)) alvos.delete(f);
+        } else if (!f.endsWith('-atual')) {
+            manualOverrides.delete(f);
+        }
     });
 
     beginScopedRecalc(alvos);
     try {
+        if (lista.includes('tamanho')) {
+            sincronizarTamanhoPassivo();
+            atualizarInertidao();
+        }
         if (lista.some(c => VIA_CALCSTATS.has(c))) calcStats();
         if (lista.some(c => VIA_PROTECAO.has(c))) reaplicarBonusProtecao();
         if (lista.includes('dt')) atualizarDtSab();
@@ -203,6 +222,7 @@ function recalcularCamposBase(campos) {
     }
     if (lista.includes('attr')) sincronizarTetoAtributos();
     if (lista.includes('skill')) atualizarContadorProficiencia();
+    if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkMorrendoCondition();
     refreshAllBars();
 }
 
@@ -257,9 +277,15 @@ function nomeDoAlvo(besta) {
 
 /** Depois de qualquer mudança no log: painel, resumo do seletor e autosave. */
 function concluirMudanca() {
-    renderizarPainel();
-    atualizarResumoSeletor();
+    document.dispatchEvent(new CustomEvent('incrementos:mudou'));
     avisarMudanca();
+}
+
+function excluirLinhas(log, deveExcluir) {
+    return log.flatMap(linha => {
+        if (!deveExcluir(linha)) return [linha];
+        return ehLinhaDePoder(linha) ? [{ ...linha, ativo: false, oculto: true }] : [];
+    });
 }
 
 // ── Ajuste manual ────────────────────────────────────────────────────────────
@@ -469,7 +495,7 @@ function criarPainel() {
         const log = logDoAlvo(besta);
         const linha = log.find(l => l.id === row.dataset.id);
         if (!linha) return;
-        gravarLog(besta, log.filter(l => l.id !== linha.id), [linha.campo]);
+        gravarLog(besta, excluirLinhas(log, l => l.id === linha.id), [linha.campo]);
         concluirMudanca();
     });
 
@@ -572,15 +598,19 @@ function criarLinha(l, besta, nomeBesta) {
         li.append(ativo, rotulo, texto, del);
         return li;
     }
-    li.append(ativo, rotulo, tipo, valor, del);
+    if (ehEfeitoEstrutural(l.campo)) {
+        li.append(ativo, rotulo, del);
+    } else {
+        li.append(ativo, rotulo, tipo, valor, del);
+    }
     return li;
 }
 
 export function renderizarPainel() {
     if (!_painel) return;
-    const linhas = getIncrementos().map(l => criarLinha(l, null, ''));
+    const linhas = getIncrementos().filter(l => !l.oculto).map(l => criarLinha(l, null, ''));
     listarBestasIncrementos().forEach(b => {
-        b.incrementos.forEach(l => linhas.push(criarLinha(l, b.id, b.nome)));
+        b.incrementos.filter(l => !l.oculto).forEach(l => linhas.push(criarLinha(l, b.id, b.nome)));
     });
     const list = _painel.querySelector('.incr-panel__list');
     list.replaceChildren(...linhas);
@@ -741,8 +771,8 @@ function removerDoCampoAberto() {
     if (!_aberto || somenteLeitura()) return;
     const { campo, besta } = _aberto;
     const log = logDoAlvo(besta);
-    const resto = log.filter(l => l.campo !== campo);
-    if (resto.length === log.length) return;
+    if (!log.some(l => l.campo === campo && !l.oculto)) return;
+    const resto = excluirLinhas(log, l => l.campo === campo);
     gravarLog(besta, resto, [campo]);
     concluirMudanca();
 }
@@ -833,6 +863,12 @@ export function initIncrementosUi() {
     aplicarRecolhido(painelRecolhido());
     ligarAncoras();
     ligarAjusteManual();
+    document.querySelector('[data-field="tamanho"]')?.addEventListener('change', (e) => {
+        const campo = e.currentTarget;
+        if (campo.dataset.tamanhoBase === undefined) return;
+        campo.dataset.tamanhoBase = campo.value;
+        sincronizarTamanhoPassivo();
+    });
     document.addEventListener('ficha:modo-sync', syncIncrementosUi);
     syncIncrementosUi();
 }
