@@ -418,3 +418,7 @@ export function initSkills() {
     // Atualiza uma vez na inicialização
     if (autoCalcEnabled) atualizarPericias();
 }
+export function getGrauPericia(nome) {
+    const pericia = periciasEstado.find(p => p.nome === nome);
+    return pericia ? grauEfetivo(pericia) : 0;
+}
