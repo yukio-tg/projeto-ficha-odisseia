@@ -18,6 +18,7 @@ import { getBestasState, setBestasState } from '../ui/besta.js';
 import { getRadarAttrWrap, adoptRadarInputs, setRadarMaxPoints, getNivel } from './radar-service.js';
 import { getIncrementos, setIncrementos, migrarIncrementosLegados, incrementar } from './incrementos.js';
 import { refreshAllBars } from '../ui/vitals.js';
+import { sincronizarTamanhoPassivo } from './calculation.js';
 import {
     manualOverrides,
     autoCalcEnabled,
@@ -48,7 +49,7 @@ function serializeFields() {
         if (el.type === 'checkbox') {
             fields[key] = el.checked;
         } else {
-            fields[key] = el.value;
+            fields[key] = key === 'tamanho' ? el.dataset.tamanhoBase ?? el.value : el.value;
         }
     });
     return fields;
@@ -61,6 +62,10 @@ function deserializeFields(fields) {
             if (el.type === 'checkbox') {
                 el.checked = !!val;
             } else {
+                if (key === 'tamanho' && el.dataset.tamanhoBase !== undefined) {
+                    delete el.dataset.tamanhoBase;
+                    el.removeAttribute('title');
+                }
                 el.value = val ?? '';
             }
         });
@@ -224,6 +229,7 @@ export function deserializeSheet(data) {
             data.manualOverrides.forEach(f => manualOverrides.add(f));
         }
         deserializeFields(fields);
+        sincronizarTamanhoPassivo();
         notarHerancaDinheiroRestaurada();
         deserializeRadar(data.radar);
         if (data.pericias) setSkillsState(data.pericias);

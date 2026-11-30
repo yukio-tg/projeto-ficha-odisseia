@@ -1,7 +1,8 @@
 import { getNivel, getAtributoTotal } from './radar-service.js';
-import { autoCalcEnabled, isHydrating, isExplicitRecalc, isModoRegras, podeSobrescrever } from './state.js';
+import { autoCalcEnabled, isHydrating, isExplicitRecalc, isScopedRecalc, isModoRegras, podeSobrescrever } from './state.js';
 import { refreshAllBars } from '../ui/vitals.js';
-import { incrementar } from './incrementos.js';
+import { getEfeitoAtivo, incrementar } from './incrementos.js';
+import { getGrauPericia } from '../ui/skills.js';
 
 export const INERTIDAO_TAMANHO = {
     'tam-minusculo': 0,
@@ -11,6 +12,20 @@ export const INERTIDAO_TAMANHO = {
     'tam-enorme': 13,
     'tam-colossal': 17
 };
+
+export function sincronizarTamanhoPassivo() {
+    const campo = document.querySelector('[data-field="tamanho"]');
+    if (!campo) return;
+    if (getEfeitoAtivo('tamanho:grande')) {
+        campo.dataset.tamanhoBase ??= campo.value;
+        campo.value = 'tam-grande';
+        campo.title = 'Grande por Fisiculturismo. Desative o efeito para voltar ao tamanho escolhido.';
+    } else if (campo.dataset.tamanhoBase !== undefined) {
+        campo.value = campo.dataset.tamanhoBase;
+        delete campo.dataset.tamanhoBase;
+        campo.removeAttribute('title');
+    }
+}
 
 function calculoPodeEscrever() {
     if (isHydrating()) return false;
@@ -93,8 +108,11 @@ function atualizarVital(prefix, maxVal, skipAtualUpdate = false) {
     if (!atualManual) {
         if (!skipAtualUpdate) {
             // Comportamento original: se estava cheio ou zerado, atualiza para o novo máximo
-            if (oldAtual === oldMax || (oldMax === 0 && oldAtual === 0)) {
+            if (oldAtual === oldMax) {
                 atualInput.value = effectiveMax;
+            } else if (isScopedRecalc() && oldMax > 0) {
+                // Preserva o dano inclusive abaixo de zero, para a troca ser reversível.
+                atualInput.value = effectiveMax - Math.max(0, oldMax - oldAtual);
             } else if (oldAtual > effectiveMax) {
                 atualInput.value = effectiveMax;
             }
@@ -187,7 +205,7 @@ export function calcularVitais() {
     if (!formulas) return null;
 
     const nivel = getNivel();
-    const con = getAtributoTotal('CON');
+    const con = getAtributoTotal(getEfeitoAtivo('formula-pv:SAB') ? 'SAB' : 'CON');
     const car = getAtributoTotal('CAR');
     const int = getAtributoTotal('INT');
     const sab = getAtributoTotal('SAB');
@@ -207,6 +225,8 @@ export function calcularVitais() {
     } else {
         base.la = Math.floor(formulas.la + nivel * (formulas.laPer || 0));
     }
+    const laSemRequintes = incrementar('la', base.la);
+    if (getEfeitoAtivo('la-pericia:Magia')) base.la += getGrauPericia('Magia');
     base.inv = invBaseDaClasse(classe, forca);
 
     // Incrementos do modo Livre: camada sobre a base do livro, campo a campo.
@@ -247,7 +267,7 @@ export function calcularVitais() {
         final.fe = 0;
     }
 
-    return { base, final, feAtivo, isMonstro };
+    return { base, final, feAtivo, isMonstro, laExtraArcanismo: Math.max(0, final.la - laSemRequintes) };
 }
 
 export function calcStats() {
@@ -302,17 +322,7 @@ export function calcStats() {
         laTotalInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    const laAtualInput = document.querySelector('[data-field="la-atual"]');
-    if (laAtualInput && podeSobrescrever('la-atual')) {
-        let oldAtual = parseInt(laAtualInput.value) || 0;
-        let novoAtual = oldAtual;
-        if (oldAtual > laMax) novoAtual = laMax;
-        if (novoAtual < 0) novoAtual = 0;
-        if (novoAtual !== oldAtual) {
-            laAtualInput.value = novoAtual;
-            laAtualInput.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-    }
+    // O LA já gasto pertence aos cartões de magia e continua visível quando passa do máximo.
 
     // Fé (se ativo)
     if (feAtivo) {

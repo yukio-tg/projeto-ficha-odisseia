@@ -210,7 +210,8 @@ function avaliarMagia(entrada, perfil) {
     }
 
     const la = Number(entrada.la) || 0;
-    if (la > (Number(perfil.laRestante) || 0)) return mudo('LA insuficiente');
+    const saldo = tradicao === 'feromancia' ? perfil.laRestanteFeromancia ?? perfil.laRestante : perfil.laRestante;
+    if (la > (Number(saldo) || 0)) return mudo('LA insuficiente');
     return livre();
 }
 

@@ -48,9 +48,16 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 //   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo ou `todas`
 //   nota:texto        só aviso, sem número
 // Só o valor fixo vale para a maioria; porcentagem é ignorada.
+const EFEITOS_ESTRUTURAIS = {
+    'tamanho:grande': { rotulo: 'Tamanho', nome: 'Tamanho Grande' },
+    'la-pericia:Magia': { rotulo: 'LA por Magia', nome: 'Limite Arcano pelo grau de Magia' },
+    'vinculo-grau:Lutar-Atirar': { rotulo: 'Lutar e Atirar', nome: 'Iguala os graus de Lutar e Atirar' },
+    'formula-pv:SAB': { rotulo: 'PV por SAB', nome: 'Usa SAB em vez de CON no cálculo de PV' },
+};
 const PREFIXOS_COMPOSTOS = [
     'atributo', 'pericia', 'pericias', 'grau',
     'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem', 'nota',
+    'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv',
 ];
 const PREFIXOS_DE_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
 
@@ -70,8 +77,10 @@ export function ehCampoComposto(campo) {
 
 export function campoValido(campo) {
     if (Object.prototype.hasOwnProperty.call(CAMPOS_INCREMENTO, campo)) return true;
+    if (ehEfeitoEstrutural(campo)) return true;
     const p = partesCampo(campo);
     if (!p) return false;
+    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv'].includes(p.prefixo)) return false;
     if (p.prefixo === 'atributo') return ATRIBUTOS.includes(p.arg);
     if (p.prefixo === 'pericias') return p.arg === 'todas' || ATRIBUTOS.includes(p.arg);
     if (PREFIXOS_DE_ATAQUE.includes(p.prefixo)) return CATEGORIAS_ATAQUE.includes(p.arg);
@@ -83,6 +92,7 @@ const NOME_CATEGORIA = { todos: 'todos os ataques', corpo: 'ataques corpo a corp
 /** Rótulo curto e nome longo de qualquer campo, para o painel. */
 export function rotuloCampo(campo) {
     if (CAMPOS_INCREMENTO[campo]) return CAMPOS_INCREMENTO[campo];
+    if (ehEfeitoEstrutural(campo)) return EFEITOS_ESTRUTURAIS[campo];
     const p = partesCampo(campo);
     if (!p) return { rotulo: String(campo), nome: '' };
     if (p.prefixo === 'atributo') return { rotulo: p.arg, nome: `Atributo ${p.arg}` };
@@ -109,7 +119,11 @@ export function chaveNome(nome) {
 
 /** Linha desligada pelo jogador no painel (`ativo: false`) não conta. */
 function conta(l) {
-    return l && l.ativo !== false;
+    return l && l.ativo !== false && !l.oculto;
+}
+
+export function ehEfeitoEstrutural(campo) {
+    return Object.prototype.hasOwnProperty.call(EFEITOS_ESTRUTURAIS, campo);
 }
 
 /** Soma só as linhas fixas de um campo composto. */
@@ -208,9 +222,15 @@ function normalizarLinha(linha) {
     const out = { id, campo, tipo, valor };
     if (linha.origem === ORIGEM_MANUAL) out.origem = ORIGEM_MANUAL;
     else if (typeof linha.origem === 'string' && linha.origem.startsWith('poder:')) out.origem = linha.origem;
-    const porNivel = Number(linha.porNivel);
-    if (Number.isFinite(porNivel) && porNivel !== 0 && out.origem?.startsWith('poder:')) out.porNivel = porNivel;
-    if (linha.ativo === false) out.ativo = false;
+    if (out.origem?.startsWith('poder:')) {
+        const porNivel = Number(linha.porNivel);
+        if (Number.isFinite(porNivel) && porNivel !== 0) {
+            out.porNivel = porNivel;
+            if (linha.valorEditado === true) out.valorEditado = true;
+        }
+        if (linha.oculto === true) out.oculto = true;
+    }
+    if (linha.ativo === false || out.oculto) out.ativo = false;
     if (typeof linha.texto === 'string' && linha.texto) out.texto = linha.texto.slice(0, 200);
     return out;
 }
@@ -317,7 +337,11 @@ export function aplicarEdicao(log, id, { tipo, valor, ativo } = {}) {
     if (idx < 0) return atual;
     const linha = { ...atual[idx] };
     if (tipo !== undefined) linha.tipo = tipo === TIPO_PCT ? TIPO_PCT : (tipo === TIPO_DADO ? TIPO_DADO : TIPO_FLAT);
-    if (valor !== undefined) linha.valor = Number(valor);
+    if (valor !== undefined) {
+        const proximoValor = Number(valor);
+        if (linha.porNivel && proximoValor !== linha.valor) linha.valorEditado = true;
+        linha.valor = proximoValor;
+    }
     if (ativo !== undefined) {
         if (ativo) delete linha.ativo; else linha.ativo = false;
     }
@@ -355,10 +379,12 @@ export function incrementar(campo, base) {
 
 export function getBonusAtributo(attr) { return bonusAtributoEm(_log, attr); }
 export function getBonusPericia(nome, attr) { return bonusPericiaEm(_log, nome, attr); }
+export function getBonusProdutoCaos() { return somaFlat(_log, 'pericia:Produto-Caos'); }
 export function getGrauExtra(nome) { return grauExtraEm(_log, nome); }
 export function getBonusAtaque(categoria) { return bonusAtaqueEm(_log, categoria); }
 export function getVantagem(nome, attr) { return vantagemEm(_log, nome, attr); }
 export function getRdPorTipo() { return rdPorTipoEm(_log); }
+export function getEfeitoAtivo(campo) { return _log.some(l => l.campo === campo && conta(l)); }
 
 /** Linhas de aviso (tipo nota) ativas, para mostrar onde couber. */
 export function getNotas() { return _log.filter(l => conta(l) && l.tipo === TIPO_NOTA); }
