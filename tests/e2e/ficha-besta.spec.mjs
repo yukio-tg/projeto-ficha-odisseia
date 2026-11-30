@@ -319,13 +319,13 @@ test('prints da aba Besta (1440 e 390, claro e escuro)', async ({ page }) => {
   await abrirFicha(page, 'Prints');
   await definir(page, 'classe-nome', 'Treinador');
   await irParaBesta(page);
-  // Print só da aba (a página rola por dentro; o print de página inteira sai com a vinheta fixa por cima).
+  // Print só da aba (a página rola por dentro.
   const foto = async (nome) => {
     await page.waitForTimeout(250);
     await page.locator('#tab-besta').screenshot({
       path: join(PRINTS, `${nome}.png`),
       // o topo e a barra do celular são fixos e cobririam partes da aba no print rolado
-      style: '.sheet-header, #mobile-tabs, .vinheta-livre, #global-effect-overlay, #dynamic-overlay { visibility: hidden !important; }',
+      style: '.sheet-header, #mobile-tabs, #global-effect-overlay, #dynamic-overlay { visibility: hidden !important; }',
     });
   };
 

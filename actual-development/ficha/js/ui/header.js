@@ -233,16 +233,6 @@ function lerLarguraSalva() {
     try { return localStorage.getItem(CHAVE_LARGURA) === 'total'; } catch { return false; }
 }
 
-// ── Vinheta do modo Livre ───────────────────────────────────────────────────
-function garantirVinheta() {
-    if (document.getElementById('vinheta-livre')) return;
-    const v = document.createElement('div');
-    v.id = 'vinheta-livre';
-    v.className = 'vinheta-livre';
-    v.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(v);
-}
-
 /** Atualiza o botão de modo, a trava dos derivados e os avisos de fórmula. Não recalcula. */
 export function syncModoUi() {
     const regras = isModoRegras();
@@ -300,7 +290,6 @@ export function initHeaderSync() {
     tituloInput?.addEventListener('input', updateHeader);
     updateHeader();
     aplicarLargura(lerLarguraSalva());
-    garantirVinheta();
     ligarMenu();
     ligarDicaEAviso();
     syncModoUi();

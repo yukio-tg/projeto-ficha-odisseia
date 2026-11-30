@@ -1,7 +1,7 @@
 /* grimorio.css — Grimório: painel lateral ACOPLADO em forma de pergaminho mágico.
    Não é modal: sem véu, sem foco preso. Em tela larga a ficha encolhe (body.grimorio-aberto);
    no celular vira gaveta inferior. Cores só das variáveis da ficha (--p*, --ink*, --gold*, --sheet-bg).
-   Camadas: vinheta do modo Livre 15, cabeçalho 18, painel 20, painel de cores 40. */
+   Camadas: cabeçalho 18, painel 20, painel de cores 40. */
 
 @font-face {
     font-family: 'KHScala';

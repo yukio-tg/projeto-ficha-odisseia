@@ -318,3 +318,39 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await expect(outra.locator('#ataques-container .combat-card--ataque').first().locator('.combat-card__body')).toBeHidden();
   });
 });
+
+test('restaura o efeito visual da condição ao reabrir a ficha', async ({ page }) => {
+  await abrirFichaNova(page, 'Condição persistente');
+  await irPara(page, 'combate');
+  await page.locator('#add-condicao-btn').click();
+  const condicao = page.getByLabel('Nome da condição', { exact: true });
+  await condicao.fill('Envenenado');
+
+  const efeito = page.locator('#global-effect-overlay');
+  const aviso = page.locator('#popup-condicao');
+  const toggle = page.getByRole('button', { name: 'Efeitos visuais de condição' });
+  await expect(efeito).toHaveCSS('backdrop-filter', /hue-rotate\(42deg\)/);
+  await expect(aviso).toContainText('Envenenado');
+  await salvar(page);
+
+  async function reabrirPeloPainel() {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Abrir' }).click();
+    await page.waitForURL(/\/ficha\?sheetId=/);
+    await expect(condicao).toHaveValue('Envenenado');
+    await irPara(page, 'combate');
+  }
+
+  await reabrirPeloPainel();
+  await expect(efeito).toHaveCSS('backdrop-filter', /hue-rotate\(42deg\)/);
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toContainText('Envenenado');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await salvar(page);
+
+  await reabrirPeloPainel();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(efeito).toHaveCSS('backdrop-filter', 'none');
+});

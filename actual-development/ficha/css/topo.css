@@ -1,11 +1,9 @@
-/* topo.css — cabeçalho agrupado, botão de modo, menu ⋯, vinheta do modo Livre,
+/* topo.css — cabeçalho agrupado, botão de modo, menu ⋯,
    dica/aviso dos campos calculados e tela cheia.
 
    Camadas (z-index):
-   - vinheta do modo Livre: 15 (fixa, pointer-events:none). Fica abaixo do Grimório
-     (20 ou mais) e abaixo de menus/popovers soltos no <body> (100+).
-   - .sheet-header: 18, para o menu ⋯ e o painel de cores ficarem ACIMA da vinheta
-     e abaixo do Grimório. A barra lateral (10) e o conteúdo da ficha ficam sob a vinheta. */
+   - .sheet-header: 18, para o menu ⋯ e o painel de cores ficarem acima do conteúdo
+     e abaixo do Grimório (20). A barra lateral (10) e o conteúdo da ficha ficam abaixo. */
 
 /* ── Nome e presença ─────────────────────────────────────────────────────── */
 .sheet-header {
@@ -128,24 +126,6 @@
 #autocalc-switch.mode-btn.is-livre:hover {
     color: #3a2606;
     background: linear-gradient(180deg, #fff 0%, #fff0c4 100%);
-}
-
-/* ── Vinheta clara do modo Livre ─────────────────────────────────────────── */
-.vinheta-livre {
-    --a: .34;
-    --s: 52%;
-    position: fixed;
-    inset: 0;
-    z-index: 15;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .55s ease;
-    background: radial-gradient(ellipse 75% 70% at 50% 50%,
-        rgba(255, 248, 230, 0) var(--s), rgba(255, 246, 222, var(--a)) 100%);
-}
-
-body.modo-livre .vinheta-livre {
-    opacity: 1;
 }
 
 /* ── Menu ⋯ ──────────────────────────────────────────────────────────────── */
@@ -304,7 +284,6 @@ body.largura-total .page {
 
 /* ── Movimento reduzido ──────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    .vinheta-livre,
     #autocalc-switch.mode-btn {
         transition: none;
     }
