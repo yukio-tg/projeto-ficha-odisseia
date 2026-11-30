@@ -1421,7 +1421,7 @@ function atualizarPopupCondicao() {
     popup.style.display = 'block';
     const cor = COR_PADRAO;
     popup.style.backgroundColor = cor + 'cc'; // adiciona transparência
-    popup.innerHTML = `<strong><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 12px;">earthquake</span> ${cond.nome}</strong><br><small>${cond.duracaoTexto}</small>`;
+    popup.innerHTML = `<strong><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 12px;">earthquake</span> ${escapeHtml(cond.nome)}</strong><br><small>${cond.duracaoTexto}</small>`;
 }
 
 // ============================================================
@@ -1661,10 +1661,6 @@ function restoreFields(card, fields) {
 
 export function setCombatState(data) {
     if (!data) return;
-    // Restaura toggle de efeitos visuais (padrão: ligado se não estiver no dado)
-    if (typeof data.conditionEffectsEnabled === 'boolean') {
-        setConditionEffectsEnabled(data.conditionEffectsEnabled);
-    }
     if (data.ataques) {
         const c = document.getElementById('ataques-container');
         if (c) {
@@ -1728,6 +1724,8 @@ export function setCombatState(data) {
             });
         }
     }
+    // O efeito depende dos cartões restaurados. Fichas antigas usam o padrão ligado.
+    setConditionEffectsEnabled(data.conditionEffectsEnabled !== false);
     atualizarAvisoReacoes();
     atualizarAtaquesAcerto(false);
 }
