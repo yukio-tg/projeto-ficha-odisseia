@@ -1,4 +1,4 @@
-// Topo da ficha: botão de modo, campos calculados, menu ⋯, tela cheia e vinheta.
+// Topo da ficha: botão de modo, campos calculados, menu ⋯ e tela cheia.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, novaPessoa } from './fixtures.mjs';
@@ -234,17 +234,19 @@ test('tela cheia respeita o espaço do Grimório (--grimorio-largura)', async ({
   expect(w).toBe(1040);
 });
 
-test('vinheta só aparece no modo Livre e nunca pega clique', async ({ page }) => {
+test('o modo Livre não desenha brilho nem véu sobre a tela', async ({ page }) => {
   await abrirFicha(page);
-  const v = page.locator('#vinheta-livre');
-  const opac = () => v.evaluate((el) => getComputedStyle(el).opacity);
-  expect(await opac()).toBe('0');
-  expect(await v.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
-  expect(Number(await v.evaluate((el) => getComputedStyle(el).zIndex))).toBeLessThan(20);
   await modo(page).click();
-  await expect.poll(opac).toBe('1');
-  await modo(page).click();
-  await expect.poll(opac).toBe('0');
+  await expect(modo(page)).toContainText('Livre');
+  await expect(page.locator('#vinheta-livre, .vinheta-livre')).toHaveCount(0);
+  // Nenhum elemento fixo cobre a tela inteira: o clique no centro da ficha chega ao conteúdo.
+  const cobre = await page.evaluate(() => [...document.body.querySelectorAll('*')].some((el) => {
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'fixed' || cs.pointerEvents !== 'none' || cs.display === 'none') return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= innerWidth - 2 && r.height >= innerHeight - 2 && el.id !== 'global-effect-overlay' && el.id !== 'dynamic-overlay';
+  }));
+  expect(cobre).toBe(false);
 });
 
 test('abas em 1440 e 1920 com tela cheia: nada estoura a janela', async ({ page }) => {
@@ -326,7 +328,7 @@ test('prints do topo (claro/escuro, 1440 e 390)', async ({ page }) => {
     await page.screenshot({ path: nome('aviso') });
     await page.getByRole('button', { name: 'Passar para Livre' }).click();
     await page.waitForTimeout(800);
-    await page.screenshot({ path: nome('livre-vinheta') });
+    await page.screenshot({ path: nome('livre') });
     await modo(page).click();
     await page.waitForTimeout(700);
   };
