@@ -645,6 +645,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const remoteTheme = extractSheetTheme(sheetDoc);
     if (remoteTheme) applyRemoteTheme(remoteTheme);
 
+    // Ficha recém-criada no dashboard (só nome e classe): calcula tudo na primeira abertura.
+    // O próximo save não leva `nova`, então isso acontece uma vez só.
+    if (sheetDoc.data?.nova) consumeSheetRestored();
     wireCalculations();
     updateAuthHeader(user);
 

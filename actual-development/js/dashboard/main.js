@@ -6,6 +6,7 @@ import { criarCarrossel } from './carrossel.js';
 import { molde, fundo, iniciarLivros, girarRoda } from './livros-3d.js';
 import { iniciarCapas2d } from './capas-2d.js';
 import { pedirTexto, confirmar, avisar } from '../popup.js';
+import { criarCriacao, MAX_NOME } from './criacao.js';
 
 /* global firebase */
 
@@ -114,7 +115,7 @@ const login = document.getElementById('auth-container');
 const raiz = document.getElementById('dashboard');
 fundo();
 
-let carrossel = null, livros = null, uidAtual = null;
+let carrossel = null, livros = null, uidAtual = null, criacao = null;
 const porId = new Map();
 
 const entrarNaFicha = (id, carga) => {
@@ -186,6 +187,7 @@ function mostrarDashboard(user) {
   if (!carrossel) {
     carrossel = criarCarrossel(raiz, { molde, aoAgir: agir, email: user.email, aoMudar: girarRoda });
     ligarMotor();
+    criacao = criarCriacao({ raiz, criar: salvarNovaFicha, pausar: (sim) => livros?.pausar?.(sim) });
   } else {
     raiz.querySelector('.dash-user-email').textContent = user.email || '';
   }
@@ -275,23 +277,25 @@ async function agir(act, id) {
   if (act === 'qualidade') { trocarQualidade(); return; }
   if (act === 'sair') { try { await auth.signOut(); } catch (e) { console.error(e); } return; }
   if (act === 'abrir3d' && !livros && id) { location.href = '/ficha?sheetId=' + encodeURIComponent(id); return; }
-  if (act === 'nova') return criarNovaFicha();
+  if (act === 'nova') return criacao.abrir();
   if (act === 'renomear' && r) return renomear(r);
   if (act === 'excluir' && r) return excluir(r);
   if (act === 'remover' && r) return remover(r);
 }
 
-async function criarNovaFicha() {
-  const nome = await pedirTexto({ titulo: 'Nova ficha', rotulo: 'Nome do personagem', placeholder: 'Ex.: Aldric Valmont', botaoOk: 'Criar' });
-  if (!nome) return;
+/** Grava a ficha nova (o nome vem da tela de criação) e põe o livro dela na frente. */
+async function salvarNovaFicha({ nome, classe }) {
   const user = auth.currentUser;
   if (!user) return;
+  const campos = { 'personagem-nome': nome.trim() };
+  if (classe) campos['classe-nome'] = classe;
   try {
     const ref = await db.collection('sheets').add({
       owner: user.uid,
       ownerEmail: user.email,
       name: nome.trim(),
-      data: { fields: { 'personagem-nome': nome.trim() } },
+      // nova: a ficha calcula PV, PM e o resto na primeira vez que abrir (ver ficha/js/main.js)
+      data: { fields: campos, nova: true },
       isPublic: false,
       publicPermission: 'read',
       sharedWith: [],
@@ -303,7 +307,7 @@ async function criarNovaFicha() {
 }
 
 async function renomear(r) {
-  const novo = await pedirTexto({ titulo: 'Renomear ficha', rotulo: 'Novo nome', valor: r.nome, botaoOk: 'Salvar' });
+  const novo = await pedirTexto({ titulo: 'Renomear ficha', rotulo: 'Novo nome', valor: r.nome, botaoOk: 'Salvar', maximo: MAX_NOME });
   if (!novo || novo === r.nome) return;
   try {
     await db.collection('sheets').doc(r.id).update({ name: novo.trim() });

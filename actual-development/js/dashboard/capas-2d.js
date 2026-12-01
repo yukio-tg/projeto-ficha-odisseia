@@ -73,6 +73,7 @@ export function iniciarCapas2d(raiz, { dados, aoEntrar }) {
 
   return {
     medir() {},
+    pausar() {},
     voltar,
     destruir() {
       geracao++; clearTimeout(timer); obs.disconnect(); desligarAbrir();

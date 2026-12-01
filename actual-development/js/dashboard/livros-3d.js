@@ -626,7 +626,9 @@ export function iniciarLivros(raiz, { dados, aoEntrar }) {
     ['--w', '--h', '--gap'].forEach((p) => raiz.style.removeProperty(p));
     raiz.querySelector('.dash-track').style.marginTop = '';
   }
-  return { medir, voltar, destruir };
+  /** Para de desenhar enquanto a tela está coberta (ex.: criar ficha). */
+  const pausar = (sim) => R.setAnimationLoop(sim ? null : quadro);
+  return { medir, voltar, destruir, pausar };
 }
 
 /* ── Partes comuns às duas qualidades ── */

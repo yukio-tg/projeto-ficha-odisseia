@@ -154,8 +154,9 @@ test('janela própria: renomear mostra o nome atual, Esc cancela e nada de caixa
   await page.keyboard.press('Escape');
   await expect(janela).toHaveCount(0);
   await expect(page.locator('.dash-slide.is-active .ficha-nome')).toHaveText('Original');
-  // nome vazio não passa
-  await page.getByRole('button', { name: 'Nova ficha' }).click();
+  // renomear com nome vazio não passa
+  await page.getByRole('button', { name: 'Renomear' }).click();
+  await janela.locator('input').fill('');
   await janela.locator('.pp-ok').click();
   await expect(janela.locator('.pp-erro')).not.toBeEmpty();
   await janela.locator('.pp-cancelar').click();
@@ -229,4 +230,75 @@ test('modo leve fica salvo na conta: outra aba acompanha e outro navegador já a
   await expect(outro.locator('.dash-slide.is-active .lv-capa2d-capa')).toBeVisible();
   await expect(outro.locator('canvas.lv-canvas')).toHaveCount(0);
   await ctx.close();
+});
+
+test('criar ficha: tela escura, a frase pede o nome, a voz responde e o livro aparece', async ({ page }) => {
+  await criarConta(page, novoEmail());
+  await page.getByRole('button', { name: 'Nova ficha' }).click();
+  const tela = page.locator('.cr');
+  await expect(tela).toHaveClass(/is-on/);
+  await expect(page.getByRole('button', { name: 'Voltar' })).toBeVisible();
+  // os botões do dashboard somem
+  await expect(page.locator('.dash-top')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.dash-nova-fixo')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.cr-titulo')).toHaveAttribute('aria-label', 'Nomeie nossa criação');
+  const campo = page.getByRole('textbox', { name: 'Nome do personagem' });
+  await expect(campo).toBeFocused({ timeout: 5000 });
+  // vazio não passa
+  await campo.press('Enter');
+  await expect(page.locator('.cr-form')).toHaveClass(/cr-treme/);
+  await campo.fill('Kris');
+  await campo.press('Enter');
+  await expect(page.locator('.cr-fala')).toHaveText('Kris...?', { timeout: 6000 });
+  await expect(page.locator('.cr-fala')).toHaveText('Sim, é um ótimo nome...', { timeout: 8000 });
+  // a próxima pergunta e os 8 cartões
+  await expect(page.locator('.cr-pergunta')).toHaveText('Escolha vosso modo de experiência', { timeout: 8000 });
+  await expect(page.locator('.cc')).toHaveCount(8);
+  for (const c of ['Certeiro', 'Coração', 'Terrível', 'Arcanista', 'Feromântico', 'Teurgista', 'Engenhoso', 'Treinador']) {
+    await expect(page.locator('.cc', { has: page.locator('.cc-nome', { hasText: c }) })).toHaveCount(1);
+  }
+  // cada cartão tem a parte do mundo e a de jogo
+  await expect(page.locator('.cc.is-ativo .cc-narrativa')).toContainText('posicionamento');
+  await expect(page.locator('.cc.is-ativo .cc-mecanica')).toContainText('longas distâncias');
+  // passa pelo carrossel e escolhe
+  await expect(page.getByRole('button', { name: 'Escolher Certeiro' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.cc.is-ativo .cc-nome')).toHaveText('Coração');
+  // clicar no cartão de lado também passa para ele
+  await page.locator('.cc[data-classe="terrivel"]').click({ position: { x: 30, y: 200 } });
+  await expect(page.locator('.cc.is-ativo .cc-nome')).toHaveText('Terrível');
+  await page.getByRole('button', { name: 'Arcanista', exact: true }).click();
+  await expect(page.locator('.cc.is-ativo .cc-nome')).toHaveText('Arcanista');
+  await page.getByRole('button', { name: 'Escolher Arcanista' }).click();
+  await expect(tela).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator('.dash-slide.is-active .ficha-nome')).toHaveText('Kris');
+  await expect(page.locator('.dash-top')).toHaveCSS('opacity', '1');
+  // a ficha nasce com a classe e já calculada
+  await page.getByRole('button', { name: 'Abrir' }).click();
+  await page.waitForURL(/\/ficha\?sheetId=/);
+  await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator('[data-field="classe-nome"]')).toHaveValue('Arcanista');
+  await expect.poll(async () => parseInt(await page.locator('[data-field="pv-total"]').inputValue(), 10) || 0).toBeGreaterThan(0);
+});
+
+test('criar ficha: o nome tem limite e a conta aparece', async ({ page }) => {
+  await criarConta(page, novoEmail());
+  await page.getByRole('button', { name: 'Nova ficha' }).click();
+  const campo = page.getByRole('textbox', { name: 'Nome do personagem' });
+  await expect(campo).toBeFocused({ timeout: 5000 });
+  await campo.pressSequentially('Um nome bem comprido demais para caber');
+  await expect(campo).toHaveValue('Um nome bem comprido dem');
+  await expect(page.locator('.cr-conta')).toHaveText('24/24');
+  await page.getByRole('button', { name: 'Voltar' }).click();
+});
+
+test('criar ficha: Voltar cancela sem criar nada', async ({ page }) => {
+  await criarConta(page, novoEmail());
+  await page.getByRole('button', { name: 'Nova ficha' }).click();
+  await expect(page.getByRole('textbox', { name: 'Nome do personagem' })).toBeFocused({ timeout: 5000 });
+  await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Nunca');
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page.locator('.cr')).toBeHidden({ timeout: 3000 });
+  await expect(page.locator('#lista-fichas')).toContainText('Nenhuma ficha encontrada');
+  await expect(page.locator('.dash-top')).toHaveCSS('opacity', '1');
 });

@@ -33,6 +33,8 @@ export function criarCarrossel(raiz, { molde, aoAgir, email, aoMudar }) {
   raiz.querySelector('.dash-user-email').textContent = email || '';
 
   const track = raiz.querySelector('.dash-track');
+  // Navegador sem overflow: clip: se o foco rolar a tela de lado, ela volta ao lugar.
+  raiz.addEventListener('scroll', () => { if (raiz.scrollLeft || raiz.scrollTop) { raiz.scrollLeft = 0; raiz.scrollTop = 0; } });
   const lista = raiz.querySelector('.dash-lista');
   const dots = raiz.querySelector('.dash-dots');
   let fichas = [];
@@ -117,7 +119,7 @@ export function criarCarrossel(raiz, { molde, aoAgir, email, aoMudar }) {
   raiz.querySelector('.dash-next').addEventListener('click', () => ir(i + 1));
   lista.querySelector('.dash-lista-toggle').addEventListener('click', () => lista.classList.toggle('is-aberta'));
   document.addEventListener('keydown', (e) => {
-    if (raiz.hidden || e.target.matches('input, textarea')) return;
+    if (raiz.hidden || raiz.classList.contains('criando') || e.target.matches('input, textarea')) return;
     if (e.key === 'ArrowLeft') ir(i - 1);
     if (e.key === 'ArrowRight') ir(i + 1);
     if (e.key === 'Home') ir(0);
@@ -135,7 +137,7 @@ export function criarCarrossel(raiz, { molde, aoAgir, email, aoMudar }) {
   // roda do mouse (e touchpad) em qualquer ponto da página passa o livro
   let travaRoda = false, acumulado = 0, zera = null;
   window.addEventListener('wheel', (e) => {
-    if (raiz.hidden || e.target.closest('.dash-lista ul')) return;
+    if (raiz.hidden || raiz.classList.contains('criando') || e.target.closest('.dash-lista ul')) return;
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     acumulado += d;
     clearTimeout(zera); zera = setTimeout(() => { acumulado = 0; }, 180);

@@ -6,7 +6,7 @@
 
 let aberto = null;
 
-function abrir({ titulo, texto, rotulo, valor, placeholder, botaoOk = 'Confirmar', botaoCancelar = 'Cancelar', perigo = false, comCampo = false, soOk = false }) {
+function abrir({ titulo, texto, rotulo, valor, placeholder, maximo = 120, botaoOk = 'Confirmar', botaoCancelar = 'Cancelar', perigo = false, comCampo = false, soOk = false }) {
   if (aberto) aberto.fechar(null);
   return new Promise((resolver) => {
     const antes = document.activeElement;
@@ -31,7 +31,8 @@ function abrir({ titulo, texto, rotulo, valor, placeholder, botaoOk = 'Confirmar
     $('.pp-campo').hidden = !comCampo;
     $('.pp-rotulo').textContent = rotulo || '';
     const campo = $('input');
-    campo.value = valor ?? '';
+    campo.maxLength = maximo;
+    campo.value = String(valor ?? '').slice(0, maximo);
     campo.placeholder = placeholder || '';
     if (rotulo) campo.setAttribute('aria-label', rotulo);
     $('.pp-ok').textContent = botaoOk;
