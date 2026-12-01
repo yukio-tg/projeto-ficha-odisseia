@@ -33,6 +33,7 @@ import { initThemePanel, applyRemoteTheme, setThemeSaveFn, setThemeUpdateFn } fr
 import { initEfeitosPassivosUi, isRestaurandoEfeitosPassivos } from './ui/efeitos-passivos-ui.js';
 import { initIncrementosUi, recalcularCampos, camposDoLog, sincronizarTetoAtributos } from './ui/incrementos-ui.js';
 import { initGrimorio } from './ui/grimorio-ui.js';
+import { marcarEtapa, falhaNaCarga } from './ui/carga.js';
 
 // ── Estado global ────────────────────────────────────────────────────────────
 let suppressSave = false;
@@ -512,6 +513,7 @@ function wireCalculations() {
             atualizarAvisoReacoes();
             checkMorrendoCondition();
         }
+        marcarEtapa('calculos'); // rodada final feita: a ficha pode aparecer
     }, 600);
 }
 
@@ -562,6 +564,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (params.get('mock') === '1') {
         await iniciarFichaMock();
+        marcarEtapa('dados');
+        marcarEtapa('calculos');
         return;
     }
 
@@ -629,10 +633,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(() => {
             document.dispatchEvent(new Event('ficha:loaded'));
             refreshAllBars();
+            marcarEtapa('dados');
         }, 60);
     } catch (e) {
         console.error('[Load] Erro ao deserializar:', e);
         showError('Erro ao carregar: ' + e.message);
+        falhaNaCarga('Erro ao carregar a ficha: ' + e.message);
     }
 
     // Aplica o tema salvo no Firestore (sobrepõe o cache local se houver)

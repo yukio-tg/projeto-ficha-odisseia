@@ -6,383 +6,55 @@
   <title>Dashboard — Odisseia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css">
-  <script type="module" src="js/theme-palette-boot.js"></script>
+  <script>
+    // Modo leve escolhido antes: liga já, para o fundo nem começar a animar.
+    try { if (localStorage.getItem('odisseia-qualidade') === 'baixa') document.documentElement.classList.add('qualidade-baixa'); } catch (e) { /* sem localStorage */ }
+  </script>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" id="page-favicon">
   <!-- Firebase SDKs (compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" id="page-favicon">
+  <!-- three.js r149 (MIT), cópia local: desenha os livros do dashboard -->
+  <script src="/js/vendor/three.min.js"></script>
+  <script type="module" src="/js/dashboard/main.js"></script>
 </head>
 <body>
-  <div class="sheet-wrapper">
-    <div class="sheet-header">
-      <h1>Odisseia</h1>
-      <p>Dashboard</p>
-    </div>
+  <!-- Login -->
+  <section class="login" id="auth-container" hidden>
+    <form class="login-cartao" id="login-form">
+      <h1 class="login-marca">Odisseia</h1>
+      <p class="login-sub">Fichas de personagem</p>
+      <div class="login-orn" aria-hidden="true"></div>
+      <fieldset class="login-campos">
+        <input type="email" id="email" placeholder="E‑mail" autocomplete="email" aria-label="E-mail">
+        <input type="password" id="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
+      </fieldset>
+      <fieldset class="login-botoes">
+        <button class="login-criar" type="button" id="btn-criar-conta">Criar conta</button>
+        <button class="login-entrar" type="submit">Entrar</button>
+      </fieldset>
+      <p class="login-erro" id="auth-error" role="alert"></p>
+    </form>
+  </section>
 
-    <!-- Ponte de navegação para a Wiki -->
-    <div class="wiki-nav-bridge-wrapper">
-      <a href="/wiki" class="wiki-nav-bridge">
-        <span class="wiki-nav-bridge-icon" style="--icon: url('/image/conceitos.svg')"></span>
-        <div class="wiki-nav-bridge-text">
-          <span class="wiki-nav-bridge-title">Enciclopédia Ascalon</span>
-          <span class="wiki-nav-bridge-sub">O Mundo de Odisseia</span>
-        </div>
-        <span class="wiki-nav-bridge-arrow">→</span>
-      </a>
-    </div>
+  <!-- Dashboard: o carrossel e os livros 3D são montados por js/dashboard/ -->
+  <div class="dash" id="dashboard" hidden></div>
 
-    <div class="tab-content active" id="tab-geral">
-      <div class="grid-2">
-        <div class="panel">
-          <h1>Fichas</h1>
-          <div id="dashboard">
-            <!-- Minhas fichas -->
-            <div id="lista-fichas" class="fichas-lista">Carregando fichas...</div>
-            <button class="important-button" onclick="criarNovaFicha()">Nova ficha</button>
-
-            <!-- Fichas compartilhadas comigo -->
-            <div id="fichas-compartilhadas-section" style="display:none; margin-top:18px;">
-              <h2 class="dashboard-section-title">Compartilhadas comigo</h2>
-              <div id="lista-fichas-compartilhadas" class="fichas-lista">Carregando...</div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="panel">
-            <div id="auth-container">
-              <h1>Login</h1>
-              <fieldset class="text">
-                <input class="important-input" type="email" id="email" placeholder="E‑mail">
-                <input class="important-input" type="password" id="password" placeholder="Senha">
-              </fieldset>
-              <fieldset class="button">
-                <button class="important-button" onclick="signUp()">Criar conta</button>
-                <button class="important-button" onclick="signIn()">Entrar</button>
-              </fieldset>
-              <p id="auth-error" style="color:red; margin: 10px;"></p>
-            </div>
-            <button class="important-button" onclick="signOut()">Sair</button>
-          </div>
-        </div>
-      </div>
+  <!-- Tela de carregamento ao abrir um livro (continua em ficha.html) -->
+  <div class="lv-carga" role="status" aria-live="polite">
+    <div class="lv-carga-miolo">
+      <div class="lv-selo"><svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="lvc" d="M 100 100 m -78 0 a 78 78 0 1 1 156 0 a 78 78 0 1 1 -156 0"/></defs>
+        <circle cx="100" cy="100" r="96" stroke-width="1.5"/><circle cx="100" cy="100" r="62" stroke-width="1" stroke-dasharray="2 6"/>
+        <text font-size="17"><textPath href="#lvc" textLength="490" lengthAdjust="spacing">KPMNAKPMNAKPMNAKPMNAKPMNA</textPath></text></svg>
+        <span class="ficha-icone"></span></div>
+      <h2 class="lv-carga-nome"></h2>
+      <p class="lv-carga-sub">Abrindo a ficha</p>
+      <div class="lv-progresso"><i></i></div>
+      <div class="lv-dica"></div>
     </div>
   </div>
-
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyD0GKHekJIBroBaQbbKIagcaZ52ljsgT6A",
-      authDomain: "fichas-odisseia.firebaseapp.com",
-      projectId: "fichas-odisseia",
-      storageBucket: "fichas-odisseia.firebasestorage.app",
-      messagingSenderId: "438632062292",
-      appId: "1:438632062292:web:68e9584cf8f5ffcf2e3cc1"
-    };
-    // Teste local: em localhost usa o emulador (projeto demo, sem tocar nos dados reais).
-    const USE_EMULATOR = ['localhost', '127.0.0.1'].includes(location.hostname);
-    firebase.initializeApp(USE_EMULATOR
-      ? { apiKey: 'demo-key', authDomain: 'demo-odisseia.firebaseapp.com', projectId: 'demo-odisseia', appId: 'demo-app' }
-      : firebaseConfig);
-    const db = firebase.firestore();
-    const auth = firebase.auth();
-    if (USE_EMULATOR) {
-      auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
-      db.useEmulator('127.0.0.1', 8080);
-    }
-
-    // ── Autenticação ──────────────────────────────────────────────────────────
-
-    async function ensureUserDoc(uid, email) {
-      try {
-        // Armazena o email normalizado para que a busca por email seja case-insensitive
-        await db.collection('users').doc(uid).set({ email: email.trim().toLowerCase() }, { merge: true });
-      } catch (e) { console.warn('[Auth] ensureUserDoc:', e); }
-    }
-
-    async function signUp() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      try {
-        const cred = await auth.createUserWithEmailAndPassword(email, password);
-        await ensureUserDoc(cred.user.uid, email);
-      } catch (e) { document.getElementById('auth-error').textContent = e.message; }
-    }
-
-    async function signIn() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      try {
-        const cred = await auth.signInWithEmailAndPassword(email, password);
-        await ensureUserDoc(cred.user.uid, email);
-      } catch (e) { document.getElementById('auth-error').textContent = e.message; }
-    }
-
-    async function signOut() {
-      try { await auth.signOut(); } catch (e) { console.error(e); }
-    }
-
-    let dashboardUid = null;
-
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        // Garante que o perfil existe (para logins já existentes antes desta versão)
-        await ensureUserDoc(user.uid, user.email);
-        document.getElementById('auth-container').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'block';
-        if (dashboardUid === user.uid) return;
-        dashboardUid = user.uid;
-        carregarDashboard(user.uid);
-      } else {
-        dashboardUid = null;
-        document.getElementById('auth-container').style.display = 'block';
-        document.getElementById('dashboard').style.display = 'none';
-        document.getElementById('fichas-compartilhadas-section').style.display = 'none';
-      }
-    });
-
-    // ── Ícones de classe ──────────────────────────────────────────────────────
-
-    const CLASS_SVG_SLUG = {
-      coracao: 'coracao', arcanista: 'arcanista', certeiro: 'certeiro',
-      terrivel: 'terrivel', feromantico: 'feromantico', teurgista: 'teurgista',
-      engenhoso: 'engenhoso', treinador: 'treinador',
-    };
-
-    /** Tom gold3 do grupo Detalhes. A fórmula vive em js/theme-palette.js. */
-    function computeGold3(metalicoId) {
-      const gold3 = window.OdisseiaTheme?.gold3;
-      if (gold3) return gold3(metalicoId);
-      return 'var(--gold3)';
-    }
-
-    /** Remove acentos e converte para minúsculas (slug). */
-    function slugClasse(str) {
-      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    }
-
-    /**
-     * Cria o elemento de ícone de classe colorido com CSS mask.
-     * @param {string} classeNome  - valor do campo classe-nome
-     * @param {string} metalicoId - id da cor de Detalhes da ficha
-     */
-    function criarIconeClasse(classeNome, metalicoId) {
-      const slug = slugClasse(classeNome);
-      const svgNome = CLASS_SVG_SLUG[slug];
-      if (!svgNome) return null;
-
-      const icon = document.createElement('span');
-      icon.className = 'ficha-classe-icon';
-      icon.title = classeNome || '';
-      icon.style.backgroundColor = computeGold3(metalicoId);
-      icon.style.setProperty('--icon', `url('/image/${svgNome}.svg')`);
-      return icon;
-    }
-
-    // ── Minhas fichas ─────────────────────────────────────────────────────────
-
-    async function carregarDashboard(uid) {
-      const lista = document.getElementById('lista-fichas');
-      lista.innerHTML = 'Carregando suas fichas...';
-      try {
-        const snapshot = await db.collection('sheets').where('owner', '==', uid).get();
-        if (snapshot.empty) {
-          lista.innerHTML = 'Nenhuma ficha encontrada.';
-        } else {
-          lista.innerHTML = '';
-          snapshot.forEach(doc => {
-            const dados = doc.data();
-            const sheetId = doc.id;
-            const div = document.createElement('div');
-            div.className = 'ficha-row';
-
-            const classeNome  = dados.data?.fields?.['classe-nome'] || '';
-            const metalicoId  = dados.theme?.metalico || 'amarelo-escuro';
-            const icone = criarIconeClasse(classeNome, metalicoId);
-
-            const nomeSpan = document.createElement('span');
-            nomeSpan.textContent = dados.name || 'Sem nome';
-            nomeSpan.className = 'ficha-nome';
-            nomeSpan.onclick = () => editarNomeFicha(sheetId, dados.name);
-
-            const botoesDiv = document.createElement('div');
-            botoesDiv.className = 'ficha-botoes';
-
-            const btnAbrir = document.createElement('button');
-            btnAbrir.textContent = 'Abrir';
-            btnAbrir.className = 'ficha-btn ficha-btn-abrir';
-            btnAbrir.onclick = () => abrirFicha(sheetId);
-
-            const btnExcluir = document.createElement('button');
-            btnExcluir.textContent = 'Excluir';
-            btnExcluir.className = 'ficha-btn ficha-btn-excluir';
-            btnExcluir.onclick = () => excluirFicha(sheetId, dados.name);
-
-            botoesDiv.appendChild(btnAbrir);
-            botoesDiv.appendChild(btnExcluir);
-            if (icone) div.appendChild(icone);
-            div.appendChild(nomeSpan);
-            div.appendChild(botoesDiv);
-            lista.appendChild(div);
-          });
-        }
-      } catch (e) {
-        lista.innerHTML = 'Erro ao carregar fichas.';
-        console.error(e);
-      }
-
-      // Carrega fichas compartilhadas em paralelo
-      carregarFichasCompartilhadas(uid);
-    }
-
-    // ── Fichas compartilhadas comigo ──────────────────────────────────────────
-
-    async function carregarFichasCompartilhadas(uid) {
-      const section = document.getElementById('fichas-compartilhadas-section');
-      const lista = document.getElementById('lista-fichas-compartilhadas');
-
-      try {
-        const userSnap = await db.collection('users').doc(uid).get();
-        if (!userSnap.exists) { section.style.display = 'none'; return; }
-
-        const sharedIds = (userSnap.data().sharedSheetIds || []);
-        if (sharedIds.length === 0) { section.style.display = 'none'; return; }
-
-        section.style.display = 'block';
-        lista.innerHTML = 'Carregando...';
-
-        // Busca todos os docs em paralelo
-        const snaps = await Promise.all(
-          sharedIds.map(id => db.collection('sheets').doc(id).get())
-        );
-
-        lista.innerHTML = '';
-        let found = false;
-
-        snaps.forEach(snap => {
-          if (!snap.exists) return; // ficha deletada
-          found = true;
-          const dados = snap.data();
-          const sheetId = snap.id;
-
-          // Resolve a permissão deste usuário nesta ficha
-          const entry = (dados.sharedWith || []).find(s => s.uid === uid);
-          const perm = entry
-            ? entry.permission
-            : (dados.isPublic ? (dados.publicPermission || 'read') : 'read');
-
-          const div = document.createElement('div');
-          div.className = 'ficha-row';
-
-          const classeNomeS  = dados.data?.fields?.['classe-nome'] || '';
-          const metalicoIdS  = dados.theme?.metalico || 'amarelo-escuro';
-          const iconeS = criarIconeClasse(classeNomeS, metalicoIdS);
-
-          const infoDiv = document.createElement('div');
-          infoDiv.className = 'ficha-info';
-
-          const nomeSpan = document.createElement('span');
-          nomeSpan.textContent = dados.name || 'Sem nome';
-          nomeSpan.className = 'ficha-nome ficha-nome-readonly';
-
-          const ownerSpan = document.createElement('span');
-          ownerSpan.textContent = '👤 ' + (dados.ownerEmail || dados.owner || '?');
-          ownerSpan.className = 'ficha-owner-label';
-
-          infoDiv.appendChild(nomeSpan);
-          infoDiv.appendChild(ownerSpan);
-
-          const botoesDiv = document.createElement('div');
-          botoesDiv.className = 'ficha-botoes';
-
-          const permBadge = document.createElement('span');
-          permBadge.textContent = perm === 'edit' ? '✏' : '👁';
-          permBadge.title = perm === 'edit' ? 'Permissão de edição' : 'Permissão de leitura';
-          permBadge.className = 'ficha-perm-badge';
-
-          const btnAbrir = document.createElement('button');
-          btnAbrir.textContent = 'Abrir';
-          btnAbrir.className = 'ficha-btn ficha-btn-abrir';
-          btnAbrir.onclick = () => abrirFicha(sheetId);
-
-          const btnRemover = document.createElement('button');
-          btnRemover.textContent = 'Remover';
-          btnRemover.title = 'Remover do meu dashboard';
-          btnRemover.className = 'ficha-btn ficha-btn-remover';
-          btnRemover.onclick = () => removerFichaCompartilhada(uid, sheetId);
-
-          botoesDiv.appendChild(permBadge);
-          botoesDiv.appendChild(btnAbrir);
-          botoesDiv.appendChild(btnRemover);
-
-          if (iconeS) div.appendChild(iconeS);
-          div.appendChild(infoDiv);
-          div.appendChild(botoesDiv);
-          lista.appendChild(div);
-        });
-
-        if (!found) {
-          lista.innerHTML = 'Nenhuma ficha compartilhada encontrada.';
-        }
-      } catch (e) {
-        lista.innerHTML = 'Erro ao carregar fichas compartilhadas.';
-        console.error(e);
-      }
-    }
-
-    async function removerFichaCompartilhada(uid, sheetId) {
-      if (!confirm('Remover esta ficha do seu dashboard?')) return;
-      try {
-        await db.collection('users').doc(uid).update({
-          sharedSheetIds: firebase.firestore.FieldValue.arrayRemove(sheetId)
-        });
-        carregarFichasCompartilhadas(uid);
-      } catch (e) { alert('Erro ao remover: ' + e.message); }
-    }
-
-    // ── CRUD de fichas ────────────────────────────────────────────────────────
-
-    async function criarNovaFicha() {
-      const nome = prompt('Nome do personagem:');
-      if (!nome) return;
-      const user = auth.currentUser;
-      if (!user) return;
-      try {
-        await db.collection('sheets').add({
-          owner: user.uid,
-          ownerEmail: user.email,
-          name: nome,
-          data: { fields: { 'personagem-nome': nome } },
-          isPublic: false,
-          publicPermission: 'read',
-          sharedWith: [],
-          sharedUids: [],
-          sharedUidsEdit: []
-        });
-        carregarDashboard(user.uid);
-      } catch (e) { alert('Erro ao criar ficha: ' + e.message); }
-    }
-
-    async function editarNomeFicha(sheetId, nomeAtual) {
-      const novoNome = prompt('Editar nome da ficha:', nomeAtual);
-      if (novoNome === null || novoNome.trim() === '') return;
-      try {
-        await db.collection('sheets').doc(sheetId).update({ name: novoNome.trim() });
-        carregarDashboard(auth.currentUser.uid);
-      } catch (e) { alert('Erro ao renomear: ' + e.message); }
-    }
-
-    async function excluirFicha(sheetId, nome) {
-      if (!confirm(`Excluir a ficha "${nome}"? Esta ação não pode ser desfeita.`)) return;
-      try {
-        await db.collection('sheets').doc(sheetId).delete();
-        carregarDashboard(auth.currentUser.uid);
-      } catch (e) { alert('Erro ao excluir: ' + e.message); }
-    }
-
-    function abrirFicha(id) {
-      window.location.href = '/ficha?sheetId=' + id;
-    }
-  </script>
 </body>
 </html>

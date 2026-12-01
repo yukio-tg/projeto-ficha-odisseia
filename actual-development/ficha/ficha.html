@@ -22,10 +22,71 @@
     <link rel="stylesheet" href="./css/style-main.css">
     <link rel="icon" type="image/x-icon" href="/favicon.ico" id="page-favicon">
     <style>
+        /* Tela de carregamento: cobre a ficha até todos os dados estarem na página (js/ui/carga.js).
+           Fica aqui, inline, para aparecer antes de qualquer CSS ou JS. Continua a do dashboard. */
+        @font-face { font-family: 'KHScala'; src: url('/ficha/fonts/KHScala.otf') format('opentype'); font-display: swap; }
+        #ficha-carga { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; transition: opacity .45s;
+            background: radial-gradient(ellipse at 50% 45%, var(--c-p, #efe2c0), var(--c-p2, #d9caa4) 80%); color: var(--c-tinta, #2a1808); font-family: 'Cinzel', Georgia, serif; }
+        #ficha-carga.is-saindo { opacity: 0; }
+        #ficha-carga .fc-miolo { text-align: center; padding: 20px; }
+        #ficha-carga .fc-selo { position: relative; width: 190px; height: 190px; margin: 0 auto 26px; }
+        #ficha-carga .fc-selo svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: fc-gira 9s linear infinite; }
+        #ficha-carga .fc-selo text { font-family: 'KHScala', serif; fill: var(--c-m, #8a5e10); }
+        #ficha-carga .fc-selo circle { fill: none; stroke: var(--c-m, #8a5e10); }
+        #ficha-carga .fc-icone { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); background-color: var(--c-m, #8a5e10);
+            -webkit-mask: var(--icon, url('/image/conceitos.svg')) center / contain no-repeat; mask: var(--icon, url('/image/conceitos.svg')) center / contain no-repeat; animation: fc-pulsa 1.6s ease-in-out infinite; }
+        @keyframes fc-gira { to { transform: rotate(360deg); } }
+        @keyframes fc-pulsa { 50% { transform: translate(-50%, -50%) scale(1.08); opacity: .8; } }
+        #ficha-carga h2 { font: 700 clamp(22px, 3.4vw, 34px)/1.2 'Cinzel Decorative', serif; color: var(--c-tinta, #2a1808); margin: 0; }
+        #ficha-carga p { margin: 8px 0 0; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--c-m, #8a5e10); }
+        #ficha-carga .fc-barra { width: min(320px, 70vw); height: 6px; margin: 22px auto 0; border-radius: 3px; background: rgba(0, 0, 0, .18); overflow: hidden; }
+        #ficha-carga .fc-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--c-m, #8a5e10), var(--c-tinta, #2a1808)); transition: width .3s; }
+        #ficha-carga .fc-dica { margin-top: 18px; min-height: 18px; font: italic 14px Georgia, serif; opacity: .75; }
+        #ficha-carga .fc-acoes { margin-top: 16px; display: flex; gap: 10px; justify-content: center; }
+        #ficha-carga .fc-acoes[hidden] { display: none; }
+        #ficha-carga .fc-acoes a, #ficha-carga .fc-acoes button { padding: 9px 16px; font: 700 12px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; border-radius: 3px; border: 0; cursor: pointer; text-decoration: none;
+            color: var(--c-p, #efe2c0); background: var(--c-tinta, #2a1808); }
+        html.ficha-carregando, html.ficha-carregando body { overflow: hidden; }
+        @media (prefers-reduced-motion: reduce) { #ficha-carga .fc-selo svg, #ficha-carga .fc-icone { animation: none; } }
+        html.qualidade-baixa #ficha-carga .fc-selo svg, html.qualidade-baixa #ficha-carga .fc-icone { animation: none; }
+        html.qualidade-baixa #ficha-carga { transition: none; }
     </style>
 </head>
 
 <body>
+    <div id="ficha-carga" role="status" aria-live="polite" aria-label="Carregando a ficha">
+        <div class="fc-miolo">
+            <div class="fc-selo"><svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="fcc" d="M 100 100 m -78 0 a 78 78 0 1 1 156 0 a 78 78 0 1 1 -156 0"/></defs>
+                <circle cx="100" cy="100" r="96" stroke-width="1.5"/><circle cx="100" cy="100" r="62" stroke-width="1" stroke-dasharray="2 6"/>
+                <text font-size="17"><textPath href="#fcc" textLength="490" lengthAdjust="spacing">KPMNAKPMNAKPMNAKPMNAKPMNA</textPath></text></svg>
+                <span class="fc-icone"></span></div>
+            <h2 class="fc-nome">Odisseia</h2>
+            <p class="fc-sub">Abrindo a ficha</p>
+            <div class="fc-barra"><i></i></div>
+            <div class="fc-dica">Desenrolando o pergaminho…</div>
+            <div class="fc-acoes" hidden><button type="button" class="fc-recarregar">Tentar de novo</button><a href="/index.html">Voltar ao dashboard</a></div>
+        </div>
+    </div>
+    <script>
+        // Mesmas cores e nome do livro aberto no dashboard (se veio de lá).
+        (function () {
+            document.documentElement.classList.add('ficha-carregando');
+            try { if (localStorage.getItem('odisseia-qualidade') === 'baixa') document.documentElement.classList.add('qualidade-baixa'); } catch (e) { /* sem localStorage */ }
+            var el = document.getElementById('ficha-carga'), c = null;
+            // <base href="/ficha/"> mudaria o alvo de "#fcc"; aponta para esta mesma página.
+            el.querySelector('textPath').setAttribute('href', location.href.split('#')[0] + '#fcc');
+            try { c = JSON.parse(sessionStorage.getItem('odisseia-carga') || 'null'); } catch (e) { c = null; }
+            var id = new URLSearchParams(location.search).get('sheetId');
+            if (c && c.id === id) {
+                if (c.cores) { el.style.setProperty('--c-p', c.cores.p); el.style.setProperty('--c-p2', c.cores.p2); el.style.setProperty('--c-m', c.cores.m); el.style.setProperty('--c-tinta', c.cores.tinta); }
+                if (c.icone) el.style.setProperty('--icon', "url('" + String(c.icone).replace(/['\\]/g, '') + "')");
+                el.querySelector('.fc-nome').textContent = c.nome || 'Odisseia';
+                if (c.sub) el.querySelector('.fc-sub').textContent = c.sub;
+                el.querySelector('.fc-barra i').style.width = (Number(c.progresso) || 0) + '%';
+            }
+        })();
+    </script>
     <div class="app">
         <aside class="sidebar">
             <div class="sidebar-logo">
