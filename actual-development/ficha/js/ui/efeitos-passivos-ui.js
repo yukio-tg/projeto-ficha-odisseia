@@ -2,12 +2,13 @@
 // Cartão entra, sai, muda de nome ou de escolha, ou a ficha carrega: o log é conferido contra os cartões.
 // A conferência é idempotente (ids fixos), então carregar uma ficha salva não soma em dobro.
 
-import { reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam } from '../core/efeitos-passivos.js';
+import { reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder } from '../core/efeitos-passivos.js';
 import { getIncrementos, setIncrementos } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
 import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
 import { atualizarAtaquesAuto } from './combat.js';
+import { atualizarTotalPt, nomeDoPoderNoCartao } from './powers.js';
 
 const ROTULO_ESCOLHA = {
     'atributo': 'Atributo',
@@ -19,14 +20,16 @@ const ROTULO_ESCOLHA = {
 function lerFontes() {
     const poderes = Array.from(document.querySelectorAll('.powers-container .card-power')).map(card => ({
         id: card.getAttribute('data-card-id'),
-        nome: card.querySelector('.power-name-input')?.value || '',
+        nome: nomeDoPoderNoCartao(card),
         escolha: card.dataset.escolha || '',
+        tipoFonte: 'poder',
     }));
     const onus = Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'))
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
         .map(card => ({
             id: `onus_${card.dataset.bonusId}`,
             nome: card.querySelector('.bonus-nome-input')?.value || '',
+            tipoFonte: 'onus',
         }));
     return [...poderes, ...onus, ...lerItensEquipados()];
 }
@@ -43,6 +46,7 @@ function lerItensEquipados() {
             id: `item_${c.dataset.cardId}`,
             nome: c.querySelector('.item-nome-input')?.value || '',
             escolha: c.dataset.escolha || '',
+            tipoFonte: 'item',
         }));
     const todosNomes = cartoes.map(c => c.querySelector('.item-nome-input')?.value || '');
     return itensQueContam(equipados, todosNomes);
@@ -60,7 +64,7 @@ function garantirControlesItens() {
             delete card.dataset.escolhaTipo;
             return;
         }
-        const tipo = escolhaDoPoder(nome);
+        const tipo = escolhaDoPoder(nome, 'item');
         if (atual && (card.dataset.escolhaTipo || '') === (tipo || '')) {
             const cb = atual.querySelector('.item-equipado');
             if (cb) cb.checked = card.dataset.equipado === '1';
@@ -79,6 +83,7 @@ function garantirControlesItens() {
         cb.type = 'checkbox';
         cb.className = 'item-equipado';
         cb.checked = card.dataset.equipado === '1';
+        cb.disabled = document.body.classList.contains('mode-readonly');
         cb.addEventListener('change', () => {
             if (cb.checked) card.dataset.equipado = '1'; else delete card.dataset.equipado;
             document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
@@ -91,6 +96,7 @@ function garantirControlesItens() {
             const sel = document.createElement('select');
             sel.className = 'item-escolha';
             sel.setAttribute('aria-label', 'Perícia que este item afeta');
+            sel.disabled = cb.disabled;
             const vazio = document.createElement('option');
             vazio.value = '';
             vazio.textContent = '— perícia —';
@@ -116,8 +122,8 @@ function garantirControlesItens() {
 /** Poder que pede escolha ganha um seletor no corpo do cartão; os outros perdem o seletor. */
 function garantirSeletores() {
     document.querySelectorAll('.powers-container .card-power').forEach(card => {
-        const nome = card.querySelector('.power-name-input')?.value || '';
-        const tipo = escolhaDoPoder(nome);
+        const nome = nomeDoPoderNoCartao(card);
+        const tipo = escolhaDoPoder(nome, 'poder');
         const atual = card.querySelector('.power-escolha');
         if (!tipo) {
             if (atual) atual.closest('.power-escolha-wrap')?.remove();
@@ -138,6 +144,7 @@ function garantirSeletores() {
         const sel = document.createElement('select');
         sel.className = 'power-escolha';
         sel.setAttribute('aria-label', `${ROTULO_ESCOLHA[tipo] || 'Escolha'} que este poder afeta`);
+        sel.disabled = document.body.classList.contains('mode-readonly');
         const vazio = document.createElement('option');
         vazio.value = '';
         vazio.textContent = '— escolha —';
@@ -151,7 +158,7 @@ function garantirSeletores() {
         sel.value = card.dataset.escolha || '';
         sel.addEventListener('change', () => {
             card.dataset.escolha = sel.value;
-            document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
+            atualizarTotalPt();
             sincronizarEfeitosPoderes();
         });
         wrap.append(texto, sel);
@@ -159,15 +166,45 @@ function garantirSeletores() {
     });
 }
 
-export function sincronizarEfeitosPoderes() {
-    garantirSeletores();
-    garantirControlesItens();
-    const { log, campos } = reconciliar(getIncrementos(), lerFontes(), getNivel());
-    if (!campos.length) return;
-    setIncrementos(log);
-    recalcularCampos(campos);
-    document.dispatchEvent(new CustomEvent('incrementos:mudou'));
-    document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
+let restaurandoEfeitos = false;
+
+export function isRestaurandoEfeitosPassivos() {
+    return restaurandoEfeitos;
+}
+
+function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] } = {}) {
+    if (isHydrating()) return;
+    restaurandoEfeitos = restauracao;
+    try {
+        garantirSeletores();
+        garantirControlesItens();
+        const atual = getIncrementos();
+        const idsAtuais = new Set(atual.map(linha => linha.id));
+        const restauradas = linhasDesfeitas.filter(linha => !idsAtuais.has(linha.id));
+        const { log, campos } = reconciliar([...restauradas, ...atual], lerFontes(), getNivel());
+        if (campos.length || restauradas.length) {
+            setIncrementos(log);
+        }
+        const alvos = [...campos, ...restauradas.map(linha => linha.campo)];
+        if (restauracao) {
+            // Saves antigos podem ter a linha certa e o total anterior à aplicação do efeito.
+            alvos.push(...log.filter(ehLinhaDePoder).map(linha => linha.campo));
+        }
+        if (alvos.length) {
+            recalcularCampos(alvos, { restauracao });
+            if (!restauracao && !document.body.classList.contains('mode-readonly')) document.dispatchEvent(new Event('ficha:changed'));
+        }
+        if (restauracao) {
+            atualizarTotalPt({ notificar: false, apenasDuplicatas: true });
+            atualizarAtaquesAuto();
+            atualizarSeloRd();
+        }
+        if (restauracao || campos.length || restauradas.length) {
+            document.dispatchEvent(new CustomEvent('incrementos:mudou'));
+        }
+    } finally {
+        restaurandoEfeitos = false;
+    }
 }
 
 export function initEfeitosPassivosUi() {
@@ -177,12 +214,23 @@ export function initEfeitosPassivosUi() {
 
     let agendado = false;
     let timerItem = null;
+    let timerRestauracao = null;
+    const agendarRestauracao = () => {
+        if (timerRestauracao !== null) return;
+        timerRestauracao = setTimeout(() => {
+            timerRestauracao = null;
+            if (isHydrating()) agendarRestauracao();
+            else sincronizarEfeitosPoderes({ restauracao: true });
+        }, 25);
+    };
     const agendar = () => {
+        if (isHydrating()) { agendarRestauracao(); return; }
         if (agendado) return;
         agendado = true;
         queueMicrotask(() => {
             agendado = false;
-            sincronizarEfeitosPoderes();
+            if (isHydrating()) agendarRestauracao();
+            else sincronizarEfeitosPoderes();
         });
     };
 
@@ -190,7 +238,10 @@ export function initEfeitosPassivosUi() {
     const itens = document.querySelector('.items-container');
     if (itens) new MutationObserver(agendar).observe(itens, { childList: true });
     poderes.addEventListener('change', (e) => {
-        if (e.target?.classList?.contains('power-name-input')) agendar();
+        if (e.target?.classList?.contains('power-name-input')) {
+            atualizarTotalPt();
+            agendar();
+        }
     });
     if (onus) {
         new MutationObserver(agendar).observe(onus, { childList: true });
@@ -205,11 +256,6 @@ export function initEfeitosPassivosUi() {
             timerItem = setTimeout(agendar, 400);
         }
     });
-    document.addEventListener('ficha:loaded', () => setTimeout(() => {
-        if (isHydrating()) return;
-        sincronizarEfeitosPoderes();
-        // Cartões e totais restaurados do salvamento ainda não leram o log.
-        atualizarAtaquesAuto();
-        atualizarSeloRd();
-    }, 100));
+    document.addEventListener('poderes:desfeito', e => sincronizarEfeitosPoderes({ linhasDesfeitas: e.detail }));
+    document.addEventListener('ficha:loaded', agendarRestauracao);
 }

@@ -13,7 +13,7 @@ import {
     MALS_MONSTRO,
 } from '../core/grimorio-acesso.js';
 import { getPoderesCatalogo, adicionarPoderCatalogo } from './powers.js';
-import { getMagiasCatalogo, adicionarMagiaCatalogo } from './magias.js';
+import { getMagiasCatalogo, adicionarMagiaCatalogo, saldoLimiteArcano } from './magias.js';
 import { getItensCatalogo, adicionarItemCatalogo } from './inventory.js';
 import { listarBestasConsulta, adicionarAspectoNaBesta } from './besta.js';
 import { ASPECTOS_BIO, ASPECTOS_TREINO } from '../config/aspectos-besta.js';
@@ -106,6 +106,7 @@ function perfilAtual() {
         if (chave in cotasUsadas) cotasUsadas[chave] += 1;
     });
     const selHierarquia = document.querySelector('[data-field="hierarquia"]');
+    const la = saldoLimiteArcano();
     const base = {
         nivel: getNivel(),
         classe: document.querySelector('[data-field="classe-nome"]')?.value?.trim() || '',
@@ -116,7 +117,8 @@ function perfilAtual() {
         hierarquia: selHierarquia?.value || 'pobre',
         hierarquiaNome: (selHierarquia?.selectedOptions?.[0]?.textContent || selHierarquia?.value || 'pobre').trim().toLowerCase(),
         ptRestante: num('[data-field="pt-total"]') - num('[data-field="pt-atual"]'),
-        laRestante: num('[data-field="la-total"]') - num('[data-field="la-atual"]'),
+        laRestante: la.geral,
+        laRestanteFeromancia: la.feromancia,
         pesoAtual: num('[data-field="inv-atual"]'),
         pesoLimite: num('[data-field="inv-total"]'),
         cotasUsadas,

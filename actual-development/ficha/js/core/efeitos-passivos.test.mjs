@@ -412,3 +412,74 @@ test('porcentagem e dado não contaminam a soma de campos de base', () => {
     assert.equal(incrementar('pv', 30), 35);
     reset();
 });
+
+test('passivas do catálogo incluem os efeitos fixos e a segunda parte de efeitos mistos', () => {
+    const casos = [
+        ['Passo Largo', { desl: 3 }],
+        ['Auto-arcano', { la: 5 }],
+        ['Bolso Mágico', { inv: 2 }],
+        ['Camuflagem Perfeita', { 'pericia:Quietude': 5 }],
+        ['Fisiculturismo', { 'pericias:CAR': 2, 'tamanho:grande': 1 }],
+        ['Potência Mágica', { dt: 2, 'pericia:Produto-Caos': 2 }],
+        ['Requintes do Treino', { 'la-pericia:Magia': 1 }],
+        ['Multi Alcance', { 'vinculo-grau:Lutar-Atirar': 1 }],
+        ['Vigor da Alma', { 'formula-pv:SAB': 1 }],
+    ];
+    for (const [nome, esperado] of casos) {
+        const linhas = normalizarLog(linhasDesejadas([{ id: 'card', nome, tipoFonte: 'poder' }]));
+        assert.deepEqual(Object.fromEntries(linhas.map(l => [l.campo, l.valor])), esperado, nome);
+    }
+});
+
+test('cada fonte só ativa efeitos da sua própria família', () => {
+    const cartoes = [
+        { id: 'p', nome: 'Mochilão', tipoFonte: 'poder' },
+        { id: 'o', nome: 'Mira Boa', tipoFonte: 'onus' },
+        { id: 'a', nome: 'Frágil', tipoFonte: 'poder' },
+        { id: 't', nome: 'Calejado', tipoFonte: 'item' },
+        { id: 'i', nome: 'Mochilão', tipoFonte: 'item' },
+        { id: 'g', nome: 'Mira Boa', tipoFonte: 'poder' },
+        { id: 'f', nome: 'Frágil', tipoFonte: 'onus' },
+    ];
+    assert.deepEqual(linhasDesejadas(cartoes).map(l => l.campo), ['inv', 'dano:distancia', 'nota:Frágil']);
+});
+
+test('Acrescento só conta uma vez por perícia, Treinamento é repetível e outros poderes são únicos', () => {
+    const p = (id, nome, escolha) => ({ id, nome, escolha, tipoFonte: 'poder' });
+    const linhas = linhasDesejadas([
+        p('a', 'Acrescento', 'Lutar'), p('b', 'Acrescento', 'Lutar'), p('c', 'Acrescento', 'Magia'),
+        p('d', 'Treinamento de Perícia', 'Lutar'), p('e', 'Treinamento de Perícia', 'Lutar'),
+        p('f', 'Atributo Extra', ''), p('g', 'Atributo Extra', 'FOR'), p('h', 'Atributo Extra', 'DES'),
+    ]);
+    assert.deepEqual(linhas.map(l => l.campo), ['pericia:Lutar', 'pericia:Magia', 'grau:Lutar', 'grau:Lutar', 'atributo:FOR']);
+});
+
+test('reordenar cartões duplicados preserva a linha já salva com o estado desligado', () => {
+    const a = cartao('a', 'Mira Boa');
+    const b = cartao('b', 'Mira Boa');
+    const [linha] = linhasDesejadas([b, a]);
+    const log = normalizarLog([{ ...linha, ativo: false }]);
+    assert.deepEqual(reconciliar(log, [a, b]), { log, campos: [] });
+});
+
+test('excluir visualmente uma linha automática persiste e desativa seu efeito', () => {
+    const a = cartao('a', 'Mira Boa');
+    const [linha] = linhasDesejadas([a]);
+    const log = normalizarLog([{ ...linha, oculto: true }]);
+    assert.equal(log[0].oculto, true);
+    assert.equal(log[0].ativo, false);
+    setIncrementos(reconciliar(log, [a]).log);
+    assert.equal(getBonusAtaque('distancia').dano, 0);
+    assert.equal(reconciliar(log, []).log.length, 0);
+    reset();
+});
+
+test('edição de bônus por nível sobrevive à reconciliação e ao round-trip do log', () => {
+    const a = cartao('a', 'Calejado');
+    const [linha] = linhasDesejadas([a], 1);
+    const editado = aplicarEdicao([linha], linha.id, { valor: 7 });
+    const log = normalizarLog(JSON.parse(JSON.stringify(editado)));
+    assert.equal(reconciliar(log, [a, cartao('b', 'Mira Boa')], 1).log[0].valor, 7);
+    assert.equal(reconciliar(log, [a], 4).log[0].valor, 7);
+    assert.equal(reconciliar([linha], [a], 4).log[0].valor, 8);
+});

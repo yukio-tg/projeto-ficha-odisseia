@@ -4,6 +4,8 @@
 import { normalizar, escapeHtml } from '../core/utils.js';
 import { createDataLoader } from '../core/data-loader.js';
 import { isHydrating } from '../core/state.js';
+import { getIncrementos } from '../core/incrementos.js';
+import { chaveRepeticaoPoder, linhasDesejadas, normalizarNomePoder } from '../core/efeitos-passivos.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 
@@ -47,19 +49,33 @@ let cardCounter = 0;
 
 // ---------- Funções auxiliares ----------
 
-export function atualizarTotalPt() {
+export function nomeDoPoderNoCartao(card) {
+    return card.dataset.nomeCatalogo || card.querySelector('.power-name-input')?.value || '';
+}
+
+export function atualizarTotalPt({ notificar = true, apenasDuplicatas = false } = {}) {
     if (isHydrating()) return;
     if (!ptAtualInput) return;
     let soma = 0;
-    document.querySelectorAll('.card-power .pt-cost-input').forEach(input => {
-        let valor = parseInt(input.value, 10);
-        if (isNaN(valor)) valor = 0;
-        soma += valor;
+    let temDuplicata = false;
+    const cobranca = new Map();
+    containerCards.querySelectorAll('.card-power').forEach(card => {
+        const custo = parseInt(card.querySelector('.pt-cost-input')?.value, 10) || 0;
+        const chave = chaveRepeticaoPoder(nomeDoPoderNoCartao(card), card.dataset.escolha);
+        if (chave) {
+            // Em fichas antigas, uma cópia gratuita (por exemplo, Herança) já concede o poder.
+            temDuplicata ||= cobranca.has(chave);
+            cobranca.set(chave, Math.min(cobranca.get(chave) ?? custo, custo));
+        } else {
+            soma += custo;
+        }
     });
+    if (apenasDuplicatas && !temDuplicata) return;
+    for (const custo of cobranca.values()) soma += custo;
     soma += parseInt(document.body.dataset.bestaPt || 0, 10);
     ptAtualInput.value = soma;
     // Força o calculation.js a verificar overflow
-    ptAtualInput.dispatchEvent(new Event('input', { bubbles: true }));
+    ptAtualInput.dispatchEvent(new Event('input', { bubbles: notificar }));
 }
 
 function indiceCor(cor) {
@@ -197,6 +213,7 @@ function criarCardPower(powerData, nomeForcado = '', corSobrescrita = null, idFi
     }
 
     card.dataset.cor = corInicial;
+    if (powerData?.nomeCatalogo) card.dataset.nomeCatalogo = powerData.nomeCatalogo;
     card.style.setProperty('--card-color', corCSSMap[corInicial] || corCSSMap["Vermelho"]);
 
     card.innerHTML = `
@@ -257,29 +274,28 @@ function criarCardPower(powerData, nomeForcado = '', corSobrescrita = null, idFi
     card.querySelector('.pt-cost-input').addEventListener('input', atualizarTotalPt);
 
     card.querySelector('.btn-remove-power').addEventListener('click', () => {
-        const snap = {
-            nome: card.querySelector('.power-name-input')?.value || '',
-            ptCost: parseInt(card.querySelector('.pt-cost-input')?.value, 10) || 0,
-            otherCosts: card.querySelector('.other-costs-input')?.value || '',
-            descricao: card.querySelector('.power-desc-textarea')?.value || '',
-            cor: card.dataset.cor || 'Vermelho',
-            collapsed: card.dataset.collapsed === 'true',
-            herancaPower: card.dataset.herancaPower === 'true',
-            escolha: card.dataset.escolha || '',
-        };
+        const estavaAberto = card.dataset.collapsed !== 'true';
+        const ids = new Set(linhasDesejadas([{
+            id: cardId, nome: nomeDoPoderNoCartao(card), escolha: card.dataset.escolha, tipoFonte: 'poder',
+        }]).map(linha => linha.id));
+        const linhas = getIncrementos().filter(linha => ids.has(linha.id));
         esquecerCartao('poder:' + cardId);
         card.remove();
         atualizarTotalPt();
         reordenarCards();
+        document.dispatchEvent(new Event('ficha:changed'));
         offerUndo('Poder removido', () => {
-            lembrarCartao('poder:' + cardId, !snap.collapsed);
-            const restored = criarCardPower(snap, '', snap.cor, cardId);
-            toggleCard(restored, snap.collapsed);
-            if (snap.herancaPower) _marcarComoPoderHeranca(restored);
-            if (snap.escolha) restored.dataset.escolha = snap.escolha;
-            containerCards.appendChild(restored);
+            if (Array.from(containerCards.children).some(outro => outro.dataset.cardId === cardId)) return;
+            lembrarCartao('poder:' + cardId, estavaAberto);
+            if (card.dataset.herancaPower === 'true') {
+                const adquirido = document.querySelector('[data-field="habilidadeAdquirida"]');
+                if (adquirido) adquirido.checked = true;
+            }
+            containerCards.appendChild(card);
             atualizarTotalPt();
             reordenarCards();
+            document.dispatchEvent(new CustomEvent('poderes:desfeito', { detail: linhas }));
+            document.dispatchEvent(new Event('ficha:changed'));
         });
     });
 
@@ -297,9 +313,38 @@ export function getPoderesCatalogo() {
     return poderesLoader.getData();
 }
 
+function atualizarStatusAdicao(mensagem = '') {
+    const busca = inputBusca?.closest('.container-big-infos');
+    if (!busca) return;
+    let status = busca.parentElement.querySelector('.power-add-status');
+    if (!status && mensagem) {
+        status = document.createElement('p');
+        status.className = 'power-add-status easy-disclaimer';
+        status.setAttribute('role', 'status');
+        busca.after(status);
+    }
+    if (status) {
+        status.textContent = mensagem;
+        status.hidden = !mensagem;
+    }
+}
+
+function localizarPoderCatalogo(nome) {
+    const chave = normalizarNomePoder(nome);
+    return getPoderesCatalogo().find(poder => normalizarNomePoder(poder.nome) === chave);
+}
+
 export function adicionarPoderCatalogo(powerData, cor) {
     if (!containerCards || !powerData) return null;
-    const card = criarCardPower(powerData, '', cor || powerData.cor || 'Vermelho');
+    const chave = chaveRepeticaoPoder(powerData.nome);
+    if (chave && Array.from(containerCards.querySelectorAll('.card-power'))
+        .some(card => chaveRepeticaoPoder(nomeDoPoderNoCartao(card)) === chave)) {
+        atualizarStatusAdicao(`${powerData.nome} já está na ficha.`);
+        return null;
+    }
+    atualizarStatusAdicao();
+    const nomeCatalogo = localizarPoderCatalogo(powerData.nome)?.nome;
+    const card = criarCardPower({ ...powerData, nomeCatalogo }, '', cor || powerData.cor || 'Vermelho');
     containerCards.appendChild(card);
     atualizarTotalPt();
     reordenarCards();
@@ -320,8 +365,7 @@ function adicionarPoderDoBusca() {
     } else {
         let poderEncontrado = null;
         if (!poderesLoader.hasError() && !poderesLoader.isLoading()) {
-            const nomeNorm = normalizar(nomeDigitado);
-            poderEncontrado = poderesLoader.getData().find(p => normalizar(p.nome) === nomeNorm);
+            poderEncontrado = localizarPoderCatalogo(nomeDigitado);
         }
         if (poderEncontrado) {
             const cor = currentSelectedColor || poderEncontrado.cor || 'Vermelho';
@@ -487,7 +531,10 @@ export async function initPowers() {
 
     setupColorDropdownEvents();
 
-    inputBusca.addEventListener('input', (e) => mostrarAutocomplete(e.target.value));
+    inputBusca.addEventListener('input', (e) => {
+        atualizarStatusAdicao();
+        mostrarAutocomplete(e.target.value);
+    });
     inputBusca.addEventListener('blur', () => setTimeout(fecharAutocomplete, 200));
     setupAutocompleteKeyboard();
 
@@ -523,6 +570,7 @@ export function getPowersState() {
         cor: card.dataset.cor || 'Vermelho',
         herancaPower: card.dataset.herancaPower === 'true',
         escolha: card.dataset.escolha || '',
+        ...(card.dataset.nomeCatalogo ? { nomeCatalogo: card.dataset.nomeCatalogo } : {}),
     }));
 }
 
@@ -532,7 +580,8 @@ export function setPowersState(data) {
     data.forEach(p => {
         const card = criarCardPower({
             nome: p.nome, ptCost: p.ptCost, otherCosts: p.otherCosts,
-            descricao: p.descricao, cor: p.cor
+            descricao: p.descricao, cor: p.cor,
+            nomeCatalogo: p.nomeCatalogo || localizarPoderCatalogo(p.nome)?.nome,
         }, '', p.cor, p.id || '', typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
         if (p.herancaPower) _marcarComoPoderHeranca(card);
         if (p.escolha) card.dataset.escolha = p.escolha;
@@ -564,8 +613,11 @@ export function removerPoderHeranca() {
 
 export function adicionarPoderHeranca(poderData) {
     if (!containerCards) return;
+    const atual = containerCards.querySelector('.card-power[data-heranca-power="true"]');
+    if (atual && normalizarNomePoder(nomeDoPoderNoCartao(atual)) === normalizarNomePoder(poderData.nome)) return;
     removerPoderHeranca();
-    const card = criarCardPower(poderData, '', poderData.cor || 'Verde');
+    const nomeCatalogo = localizarPoderCatalogo(poderData.nome)?.nome;
+    const card = criarCardPower({ ...poderData, nomeCatalogo }, '', poderData.cor || 'Verde');
     _marcarComoPoderHeranca(card);
     containerCards.appendChild(card);
     atualizarTotalPt();

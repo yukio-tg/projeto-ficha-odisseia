@@ -29,3 +29,10 @@ test('limitesDaHierarquia devolve uma cópia da tabela', () => {
     l[1] = 99;
     assert.equal(limitesDaHierarquia('trabalhador')[1], 2);
 });
+
+test('LA extra exclusivo de Arcanismo não aprova uma magia de Feromancia no Grimório', () => {
+    const perfil = { nivel: 1, laRestante: 6, laRestanteFeromancia: 5 };
+    const magia = { kind: 'magia', nome: 'Teste', grau: 1, la: 6 };
+    assert.equal(avaliar({ ...magia, tradicao: 'arcanismo' }, perfil).podeAdicionar, true);
+    assert.equal(avaliar({ ...magia, tradicao: 'feromancia' }, perfil).podeAdicionar, false);
+});

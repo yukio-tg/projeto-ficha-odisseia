@@ -30,9 +30,10 @@ import { serializeSheet, deserializeSheet } from './core/sheet-serializer.js';
 import { shouldApplyRemoteSnapshot, fingerprintSheet } from './core/save-guard.js';
 import { initSharePopup } from './ui/share.js';
 import { initThemePanel, applyRemoteTheme, setThemeSaveFn, setThemeUpdateFn } from './ui/theme.js';
-import { initEfeitosPassivosUi } from './ui/efeitos-passivos-ui.js';
+import { initEfeitosPassivosUi, isRestaurandoEfeitosPassivos } from './ui/efeitos-passivos-ui.js';
 import { initIncrementosUi, recalcularCampos, camposDoLog, sincronizarTetoAtributos } from './ui/incrementos-ui.js';
 import { initGrimorio } from './ui/grimorio-ui.js';
+import { marcarEtapa, falhaNaCarga } from './ui/carga.js';
 
 // ── Estado global ────────────────────────────────────────────────────────────
 let suppressSave = false;
@@ -162,7 +163,7 @@ function performSave() {
 }
 
 function triggerAutoSave() {
-    if (suppressSave || isHydrating() || !autoSaveEnabled) return;
+    if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos() || !autoSaveEnabled) return;
     _hasUnsavedChanges = true;
     showNonSaved();
     clearTimeout(saveTimer);
@@ -512,6 +513,7 @@ function wireCalculations() {
             atualizarAvisoReacoes();
             checkMorrendoCondition();
         }
+        marcarEtapa('calculos'); // rodada final feita: a ficha pode aparecer
     }, 600);
 }
 
@@ -562,6 +564,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (params.get('mock') === '1') {
         await iniciarFichaMock();
+        marcarEtapa('dados');
+        marcarEtapa('calculos');
         return;
     }
 
@@ -629,16 +633,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(() => {
             document.dispatchEvent(new Event('ficha:loaded'));
             refreshAllBars();
+            marcarEtapa('dados');
         }, 60);
     } catch (e) {
         console.error('[Load] Erro ao deserializar:', e);
         showError('Erro ao carregar: ' + e.message);
+        falhaNaCarga('Erro ao carregar a ficha: ' + e.message);
     }
 
     // Aplica o tema salvo no Firestore (sobrepõe o cache local se houver)
     const remoteTheme = extractSheetTheme(sheetDoc);
     if (remoteTheme) applyRemoteTheme(remoteTheme);
 
+    // Ficha recém-criada no dashboard (só nome e classe): calcula tudo na primeira abertura.
+    // O próximo save não leva `nova`, então isso acontece uma vez só.
+    if (sheetDoc.data?.nova) consumeSheetRestored();
     wireCalculations();
     updateAuthHeader(user);
 

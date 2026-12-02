@@ -8,6 +8,8 @@ import { setupCardMinimize, notifyFichaChanged } from '../core/dom-helpers.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { getFontes, addSpellToFonte, removeSpellFromFonte, validateSpellForFonte, setFonteDeusa, transferSpellBetweenFontes } from '../core/item-effects.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
+import { getBonusProdutoCaos, getEfeitoAtivo } from '../core/incrementos.js';
+import { calcularVitais } from '../core/calculation.js';
 
 // ========== Configuração ==========
 const magiasLoader = createDataLoader('/ficha/data/magias.json', 'Magias', 'magias', {
@@ -18,51 +20,57 @@ const magiasLoader = createDataLoader('/ficha/data/magias.json', 'Magias', 'magi
 let cardMagiaCounter = 0;
 
 // ========== Limite Arcano ==========
+function laGastoNaEscola(escola) {
+    const campos = document.querySelectorAll(`[data-magic-sheet="${escola}"] .magic-card .magic-la-input`);
+    return Array.from(campos).reduce((soma, campo) => soma + (parseInt(campo.value, 10) || 0), 0);
+}
+
 function atualizarLaAtual() {
     if (isHydrating()) return;
     const laAtualInput = document.querySelector('[data-field="la-atual"]');
     if (!laAtualInput) return;
 
-    let soma = 0;
-    // Soma apenas arcanismo e feromancia
-    ['arcanismo', 'feromancia'].forEach(tipo => {
-        const sheet = document.querySelector(`[data-magic-sheet="${tipo}"]`);
-        if (!sheet) return;
-        sheet.querySelectorAll('.magic-card').forEach(card => {
-            const laInput = card.querySelector('.magic-la-input');
-            if (laInput) {
-                const val = parseInt(laInput.value, 10);
-                if (!isNaN(val)) soma += val;
-            }
-        });
-    });
-
-    laAtualInput.value = soma;
+    laAtualInput.value = laGastoNaEscola('arcanismo') + laGastoNaEscola('feromancia');
     verificarLaOverflow();
 }
 
 function verificarLaOverflow() {
     const container = document.querySelector('#tab-magias .total-pt');
     if (!container) return;
-    const laAtualInput = document.querySelector('[data-field="la-atual"]');
-    const laTotalInput = document.querySelector('[data-field="la-total"]');
-    if (!laAtualInput || !laTotalInput) return;
-    const atual = parseInt(laAtualInput.value, 10) || 0;
-    const total = parseInt(laTotalInput.value, 10) || 0;
-
+    const { geral, feromancia } = saldoLimiteArcano();
     const aviso = container.querySelector('.la-excedido');
-    if (atual > total) {
+    if (geral < 0 || feromancia < 0) {
         container.classList.add('la-over-limit');
+        const mensagem = aviso || document.createElement('span');
         if (!aviso) {
-            const msg = document.createElement('span');
-            msg.className = 'la-excedido';
-            msg.textContent = 'limite excedido!';
-            container.appendChild(msg);
+            mensagem.className = 'la-excedido';
+            mensagem.setAttribute('role', 'status');
+            container.appendChild(mensagem);
         }
+        mensagem.textContent = feromancia < geral
+            ? 'O LA extra de Requintes do Treino é exclusivo de Arcanismo.'
+            : 'limite excedido!';
     } else {
         container.classList.remove('la-over-limit');
         if (aviso) aviso.remove();
     }
+}
+
+export function saldoLimiteArcano() {
+    const ler = campo => parseInt(document.querySelector(`[data-field="${campo}"]`)?.value, 10) || 0;
+    const total = ler('la-total');
+    const geral = total - ler('la-atual');
+    const extra = getEfeitoAtivo('la-pericia:Magia') ? calcularVitais()?.laExtraArcanismo || 0 : 0;
+    const feromancia = extra ? Math.min(geral, total - extra - laGastoNaEscola('feromancia')) : geral;
+    return { geral, feromancia };
+}
+
+function atualizarProdutoCaos() {
+    const texto = document.getElementById('magia-produto-caos');
+    if (!texto) return;
+    const bonus = getBonusProdutoCaos();
+    texto.hidden = bonus === 0;
+    texto.textContent = bonus === 0 ? '' : `Teste de Produto-Caos: ${bonus > 0 ? '+' : ''}${bonus}`;
 }
 
 function bindLaOverflowWatcher() {
@@ -950,6 +958,10 @@ export async function initMagias() {
 
     // LA overflow watcher
     bindLaOverflowWatcher();
+    document.addEventListener('incrementos:mudou', () => {
+        atualizarProdutoCaos();
+        verificarLaOverflow();
+    });
 
     // Autocomplete
     inputBusca.addEventListener('input', (e) => mostrarAutocompleteMagias(inputBusca, e.target.value));

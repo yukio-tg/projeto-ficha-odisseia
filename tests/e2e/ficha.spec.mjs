@@ -1,5 +1,5 @@
 import { test, expect, novaPessoa } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { criarConta, criarFicha, novoEmail, responderJanela } from './helpers.mjs';
 
 test('criar ficha: aparece na lista e continua depois de recarregar', async ({ page }) => {
   await criarConta(page, novoEmail());
@@ -12,12 +12,13 @@ test('renomear e excluir a ficha', async ({ page }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Antigo');
 
-  page.once('dialog', (d) => d.accept('Renomeada'));
-  await page.locator('.ficha-nome', { hasText: 'Antigo' }).click();
+  await page.getByRole('button', { name: 'Renomear' }).click();
+  await expect(page.getByRole('dialog').locator('input')).toHaveValue('Antigo');
+  await responderJanela(page, 'Renomeada');
   await expect(page.locator('.ficha-nome', { hasText: 'Renomeada' })).toBeVisible();
 
-  page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Excluir' }).click();
+  await responderJanela(page);
   await expect(page.locator('#lista-fichas')).toContainText('Nenhuma ficha encontrada');
 });
 

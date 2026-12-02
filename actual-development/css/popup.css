@@ -1,0 +1,29 @@
+/* popup.css — janelas próprias (js/popup.js): pergaminho com moldura, sobre um véu escuro. */
+.pp-fundo { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px;
+    background: rgba(10, 5, 2, .62); opacity: 0; transition: opacity .2s; }
+.pp-fundo.is-on { opacity: 1; }
+.pp-janela { position: relative; width: min(420px, 100%); padding: 26px 26px 20px; text-align: center; color: var(--ink1, #2a1e08); border-radius: 4px;
+    font-family: 'Cinzel', Georgia, serif;
+    background: radial-gradient(ellipse at 50% 30%, var(--p0, #f7ecd4), var(--p1, #eedcb2) 60%, var(--p2, #dcc890));
+    box-shadow: 0 24px 50px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(122, 92, 40, .55), inset 0 0 0 6px var(--p1, #eedcb2), inset 0 0 0 7px rgba(122, 92, 40, .4);
+    transform: translateY(10px) scale(.98); transition: transform .2s; }
+.pp-fundo.is-on .pp-janela { transform: none; }
+.pp-titulo { font: 700 22px/1.2 'Cinzel Decorative', serif; color: var(--ink0, #120d04); letter-spacing: .04em; }
+.pp-orn { margin: 12px auto 14px; width: 60%; height: 1px; background: linear-gradient(90deg, transparent, var(--ink3, #7a5c28), transparent); position: relative; }
+.pp-orn::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: var(--blood1, #8a1810); transform: translate(-50%, -50%) rotate(45deg); }
+.pp-texto { font: 15px/1.5 Georgia, serif; color: var(--ink2, #4a3410); margin-bottom: 6px; white-space: pre-line; }
+.pp-texto[hidden], .pp-campo[hidden], .pp-botoes [hidden] { display: none; }
+.pp-campo { display: block; text-align: left; }
+.pp-rotulo { display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink3, #7a5c28); }
+.pp-campo input { width: 100%; padding: 11px 14px; font: 400 16px Georgia, serif; color: var(--ink0, #120d04); background: rgba(255, 250, 235, .65);
+    border: 1px solid rgba(122, 92, 40, .55); border-radius: 3px; outline: none; }
+.pp-campo input:focus { border-color: var(--blood1, #8a1810); box-shadow: 0 0 0 3px rgba(138, 24, 16, .15); }
+.pp-erro { min-height: 18px; margin-top: 6px; font: italic 13px Georgia, serif; color: var(--blood1, #8a1810); }
+.pp-botoes { display: flex; gap: 10px; margin-top: 8px; }
+.pp-botoes button { flex: 1; padding: 11px 10px; font: 700 12.5px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; border-radius: 3px; cursor: pointer; }
+.pp-cancelar { color: var(--ink1, #2a1e08); background: transparent; border: 1px solid rgba(122, 92, 40, .7); }
+.pp-ok { color: var(--ink0, #120d04); border: 0; background: linear-gradient(180deg, var(--gold3, #f5d878), var(--gold1, #c4892a)); box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+.pp-ok--perigo { color: var(--p0, #f7ecd4); background: linear-gradient(180deg, #b52418, #6e120b); }
+.pp-botoes button:hover { filter: brightness(1.07); }
+.pp-botoes button:focus-visible { outline: 2px solid var(--blood1, #8a1810); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pp-fundo, .pp-janela { transition: none; } }

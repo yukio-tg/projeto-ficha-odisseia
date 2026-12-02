@@ -1,6 +1,6 @@
-// core/efeitos-passivos.js — Bônus fixos dos poderes, escritos no log de incrementos.
+// core/efeitos-passivos.js — Efeitos automáticos escritos no log de incrementos.
 // Dado puro, sem DOM. Cada poder vira linhas { campo, tipo, valor } com `origem: 'poder:<Nome>'`.
-// A fonte da lista é reference/glossario-passivas.md. Primeira fatia: PV, PM, PT e DEF fixos.
+// A fonte da lista é reference/glossario-passivas.md e o catálogo de poderes.
 
 import { campoValido, TIPO_FLAT } from './incrementos.js';
 
@@ -19,6 +19,9 @@ export const EFEITOS_PODERES = {
     'Auto-análise': [{ campo: 'pm', valor: 6 }],
     'Auto-didata': [{ campo: 'pt', valor: 5 }],
     'Auto-preservação': [{ campo: 'pv', valor: 10 }],
+    'Auto-arcano': [{ campo: 'la', valor: 5 }],
+    'Bolso Mágico': [{ campo: 'inv', valor: 2 }],
+    'Passo Largo': [{ campo: 'desl', valor: 3 }],
     'Patrulha': [{ campo: 'def', valor: 3 }],
     'Mana Sensível': [{ campo: 'def', valor: 2 }],
     // porNivel: o valor da linha é porNivel x nível da ficha, refeito a cada mudança de nível.
@@ -31,7 +34,10 @@ export const EFEITOS_PODERES = {
     'Provação da Deusa': [{ campo: 'pericias:todas', valor: -1 }, { campo: 'fe', tipo: 'pct', valor: 25 }],
     'Divino Inerente': [{ campo: 'fe', valor: 10 }, { campo: 'pv', valor: -10 }],
     'Ler Aura': [{ campo: 'pericias:CAR', valor: 2 }],
-    'Fisiculturismo': [{ campo: 'pericias:CAR', valor: 2 }],
+    'Camuflagem Perfeita': [{ campo: 'pericia:Quietude', valor: 5 }],
+    'Fisiculturismo': [{ campo: 'pericias:CAR', valor: 2 }, { campo: 'tamanho:grande', valor: 1 }],
+    'Multi Alcance': [{ campo: 'vinculo-grau:Lutar-Atirar', valor: 1 }],
+    'Vigor da Alma': [{ campo: 'formula-pv:SAB', valor: 1 }],
 
     // Ônus (cartões de Bônus/Ônus da aba Combate).
     'Macabro': [{ campo: 'pericias:CAR', valor: -5 }],
@@ -50,7 +56,8 @@ export const EFEITOS_PODERES = {
     // Defesa e magia.
     'Cuidado Onde Pisa!': [{ campo: 'rd:queda', valor: 2 }],
     'Casca Grossa': [{ campo: 'rd:mundano', valor: 2, aCada: 3 }],
-    'Potência Mágica': [{ campo: 'dt', valor: 2 }],
+    'Potência Mágica': [{ campo: 'dt', valor: 2 }, { campo: 'pericia:Produto-Caos', valor: 2 }],
+    'Requintes do Treino': [{ campo: 'la-pericia:Magia', valor: 1 }],
 
     // Só aviso: regras sem número que a ficha não calcula.
     'Conexão Premeditada': [{ campo: 'nota:Fé', tipo: 'nota', texto: 'Vantagem em todos os testes de Fé.' }],
@@ -79,6 +86,7 @@ export const EFEITOS_PODERES = {
 
 /** Nomes de item com efeito fixo. O cartão mostra o botão "Equipado" só para eles. */
 export const ITENS_COM_EFEITO = ['Mochilão', 'Calçado de Marcha', 'Escudo de Pulso', 'Utensílio', 'Vestimenta'];
+const ONUS_COM_EFEITO = ['Macabro', 'Malformado', 'Frágil', 'Impedido de Sentidos', 'Instável', 'Sem Membros'];
 export const LIMITE_EQUIPADO = { 'Vestimenta': 2 };
 const ESCUDOS_QUE_ANULAM_PULSO = ['Escudo Leve', 'Escudo Pesado'];
 
@@ -126,9 +134,10 @@ export function itensQueContam(equipados, todosNomes = []) {
 }
 
 /** Tipo de escolha que o poder pede, ou null. */
-export function escolhaDoPoder(nome) {
+export function escolhaDoPoder(nome, tipoFonte) {
     const achado = POR_NOME.get(normalizarNomePoder(nome));
-    return achado?.efeitos.find(e => e.escolha)?.escolha || null;
+    if (!achado || (tipoFonte && tipoFonte !== achado.fonte)) return null;
+    return achado.efeitos.find(e => e.escolha)?.escolha || null;
 }
 
 // Aspectos de Besta que mexem na vida da Besta (campo 'pm' do log da besta).
@@ -146,9 +155,18 @@ export function normalizarNomePoder(nome) {
         .trim();
 }
 
-const POR_NOME = new Map(
-    Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) => [normalizarNomePoder(nome), { nome, efeitos }])
-);
+const POR_NOME = new Map(Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) => {
+    const fonte = ITENS_COM_EFEITO.includes(nome) ? 'item' : ONUS_COM_EFEITO.includes(nome) ? 'onus' : 'poder';
+    return [normalizarNomePoder(nome), { nome, efeitos, fonte }];
+}));
+
+/** Chave que limita efeitos e custos duplicados de poderes do catálogo. */
+export function chaveRepeticaoPoder(nome, escolha) {
+    const chave = normalizarNomePoder(nome);
+    if (POR_NOME.get(chave)?.fonte !== 'poder' || chave === 'treinamento de pericia') return null;
+    if (chave === 'acrescento') return escolha ? `${chave}:${escolha}` : null;
+    return chave;
+}
 
 function nivelValido(nivel) {
     const n = parseInt(nivel, 10);
@@ -170,22 +188,21 @@ export function ehLinhaDePoder(linha) {
 
 /**
  * Linhas que os cartões de poder pedem agora.
- * Os poderes da tabela não são repetíveis: só o primeiro cartão de cada nome conta.
- * O id é fixo (cartão + poder + campo), então sincronizar duas vezes não soma em dobro.
+ * Prioriza a linha já salva quando cartões duplicados mudam de ordem na tela.
+ * Cada linha tem um ID estável derivado do cartão, nome canônico e campo.
  */
-export function linhasDesejadas(cartoes, nivel = 1) {
-    const vistos = new Set();
-    const out = [];
-    (cartoes || []).forEach(({ id, nome, escolha }) => {
+export function linhasDesejadas(cartoes, nivel = 1, logAnterior = []) {
+    const ordemAnterior = new Map(logAnterior.map((linha, i) => [linha?.id, i]));
+    const porGrupo = new Map();
+    (cartoes || []).forEach(({ id, nome, escolha, tipoFonte }) => {
         const achado = POR_NOME.get(normalizarNomePoder(nome));
-        if (!achado || !id) return;
+        if (!achado || !id || (tipoFonte && tipoFonte !== achado.fonte)) return;
         const chave = normalizarNomePoder(achado.nome);
-        const pedeEscolha = achado.efeitos.some(e => e.escolha);
-        // Poder com escolha pode ter vários cartões (cada um com sua escolha). Os outros contam uma vez.
-        if (!pedeEscolha) {
-            if (vistos.has(chave)) return;
-            vistos.add(chave);
-        }
+        const limite = achado.fonte === 'poder'
+            ? chaveRepeticaoPoder(chave, escolha)
+            : achado.efeitos.some(e => e.escolha) ? null : chave;
+        const grupo = limite ? `${achado.fonte}:${limite}` : `cartao:${id}:${chave}`;
+        const linhas = [];
         achado.efeitos.forEach(e => {
             let campo = e.campo;
             if (e.escolha) {
@@ -203,10 +220,14 @@ export function linhasDesejadas(cartoes, nivel = 1) {
             if (e.porNivel) linha.porNivel = e.porNivel;
             if (e.aCada) linha.porNivel = e.valor;
             if (e.texto) linha.texto = e.texto;
-            out.push(linha);
+            linhas.push(linha);
         });
+        if (!linhas.length) return;
+        const ordem = Math.min(...linhas.map(l => ordemAnterior.get(l.id) ?? Infinity));
+        const anterior = porGrupo.get(grupo);
+        if (!anterior || ordem < anterior.ordem) porGrupo.set(grupo, { linhas, ordem });
     });
-    return out;
+    return Array.from(porGrupo.values()).flatMap(({ linhas }) => linhas);
 }
 
 /**
@@ -246,7 +267,7 @@ export function linhasAspectosBesta(aspectos, nivelBesta = 1) {
  * - Linha pedida e ausente: entra.
  * - Linha de poder que ninguém pede mais: sai.
  * - Linha pedida e presente: fica (se o jogador editou o valor, a edição vale).
- *   Exceção: linha "por nível" é refeita a cada conferência, porque o nível muda.
+ *   Linhas por nível acompanham o nível até receberem uma edição manual.
  * - Linhas manuais e de outras origens não são tocadas.
  * Devolve { log, campos } com os campos que mudaram.
  */
@@ -262,7 +283,7 @@ export function reconciliarLinhas(log, desejadas) {
             campos.add(l.campo);
             return null;
         }
-        if (pedida.porNivel && (l.valor !== pedida.valor || l.origem !== pedida.origem || l.porNivel !== pedida.porNivel)) {
+        if (pedida.porNivel && !l.valorEditado && (l.valor !== pedida.valor || l.origem !== pedida.origem || l.porNivel !== pedida.porNivel)) {
             campos.add(l.campo);
             return { ...l, valor: pedida.valor, origem: pedida.origem, porNivel: pedida.porNivel };
         }
@@ -279,5 +300,5 @@ export function reconciliarLinhas(log, desejadas) {
 
 /** Atalho para a ficha: cartões de poder e nível da ficha. */
 export function reconciliar(log, cartoes, nivel = 1) {
-    return reconciliarLinhas(log, linhasDesejadas(cartoes, nivel));
+    return reconciliarLinhas(log, linhasDesejadas(cartoes, nivel, Array.isArray(log) ? log : []));
 }
