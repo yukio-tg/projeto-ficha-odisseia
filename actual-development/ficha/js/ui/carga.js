@@ -6,6 +6,7 @@
 //   4. o retrato (ou 6 s, se a imagem não responder);
 //   5. o fim da hidratação (restaurações agendadas, como a dos efeitos passivos).
 // Depois disso, dois quadros de pintura e a tela some.
+// Vindo do fim da criação (modo 'despertar', js/ui/despertar.js), a tela só some quando a última fala acaba no branco.
 
 import { isHydrating } from '../core/state.js';
 
@@ -38,14 +39,20 @@ const relogio = setInterval(() => {
     }
 }, 150);
 
+// a última fala da criação, se a ficha veio dela; o aviso de demora só conta depois que ela acaba
+const despertar = window.odisseiaDespertar;
+
 // Se demorar demais, a ficha continua escondida e a pessoa pode tentar de novo.
-const aviso = setTimeout(() => {
+let aviso = null;
+const armarAviso = () => { aviso = setTimeout(() => {
     if (liberada) return;
+    despertar?.parar(); // o branco da criação vira a tela normal, com a mensagem
     const dica = el()?.querySelector('.fc-dica');
     if (dica) dica.textContent = 'Está demorando mais que o normal…';
     const acoes = el()?.querySelector('.fc-acoes');
     if (acoes) acoes.hidden = false;
-}, 20000);
+}, 20000); };
+if (despertar) despertar.fim.then(() => { if (!liberada && !falhou) armarAviso(); }); else armarAviso();
 
 document.addEventListener('click', (e) => {
     if (e.target.closest('#ficha-carga .fc-recarregar')) location.reload();
@@ -75,6 +82,8 @@ async function talvezLiberar() {
     await quadro(); await quadro();
     clearTimeout(aviso);
     progresso(100);
+    el()?.setAttribute('data-pronta', ''); // tudo já está na página, só falta a tela sair
+    if (despertar) await despertar.fim; // a ficha já está pronta embaixo; espera o texto sumir no branco
     const tela = el();
     try { sessionStorage.removeItem('odisseia-carga'); } catch { /* ignora */ }
     document.documentElement.classList.remove('ficha-carregando');
@@ -82,7 +91,7 @@ async function talvezLiberar() {
     if (!tela) return;
     setTimeout(() => {
         tela.classList.add('is-saindo');
-        setTimeout(() => tela.remove(), 500);
+        setTimeout(() => tela.remove(), tela.classList.contains('fc-despertar') ? 1600 : 500);
     }, 150);
 }
 
@@ -100,6 +109,7 @@ export function falhaNaCarga(msg) {
     clearTimeout(aviso);
     const tela = el();
     if (!tela) return;
+    despertar?.parar();
     tela.querySelector('.fc-dica').textContent = msg || 'Não foi possível abrir a ficha.';
     tela.querySelector('.fc-acoes').hidden = false;
 }

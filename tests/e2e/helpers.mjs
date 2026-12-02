@@ -22,9 +22,12 @@ export async function criarFicha(page, nome) {
   await campo.press('Enter');
   // a classe fica para depois: as fichas dos testes começam sem classe, como antes
   await page.getByRole('button', { name: 'Decidir depois' }).click();
-  await page.locator('.ficha-nome', { hasText: nome }).waitFor();
-  await page.locator('.cr').waitFor({ state: 'hidden' });
+  // nível 1, o padrão; a ficha nova abre sozinha, e o teste volta ao dashboard
+  await page.getByRole('button', { name: 'Confirmar nível' }).click();
+  await page.waitForURL(/\/ficha\?sheetId=/);
   await page.emulateMedia({ reducedMotion: null });
+  await page.goto('/');
+  await page.locator('.ficha-nome', { hasText: nome }).waitFor();
 }
 
 /** Responde a janela própria do site (js/popup.js): escreve o texto, se houver campo, e confirma. */

@@ -21,9 +21,16 @@ test('dashboard: cada ficha vira um livro 3D, com lista e botão de nova ficha',
 test('abrir: o livro abre, aparece o carregamento e a ficha só surge já preenchida', async ({ page }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Pronta');
+  // A tela de carregamento do dashboard dura menos de 1 s antes de ir para a ficha:
+  // marca no próprio navegador se ela apareceu, para o teste não depender de pegar o instante.
+  await page.evaluate(() => {
+    const carga = document.querySelector('.lv-carga');
+    new MutationObserver(() => { if (carga.classList.contains('is-on')) sessionStorage.setItem('viu-carga', '1'); })
+      .observe(carga, { attributes: true, attributeFilter: ['class'] });
+  });
   await page.getByRole('button', { name: 'Abrir' }).click();
-  await expect(page.locator('.lv-carga.is-on')).toBeVisible({ timeout: 8000 });
   await page.waitForURL(/\/ficha\?sheetId=/);
+  expect(await page.evaluate(() => sessionStorage.getItem('viu-carga'))).toBe('1');
 
   // A tela de carregamento continua com o nome do livro.
   const carga = page.locator('#ficha-carga');
@@ -233,6 +240,7 @@ test('modo leve fica salvo na conta: outra aba acompanha e outro navegador já a
 });
 
 test('criar ficha: tela escura, a frase pede o nome, a voz responde e o livro aparece', async ({ page }) => {
+  test.setTimeout(150_000);
   await criarConta(page, novoEmail());
   await page.getByRole('button', { name: 'Nova ficha' }).click();
   const tela = page.locator('.cr');
@@ -270,14 +278,63 @@ test('criar ficha: tela escura, a frase pede o nome, a voz responde e o livro ap
   await page.getByRole('button', { name: 'Arcanista', exact: true }).click();
   await expect(page.locator('.cc.is-ativo .cc-nome')).toHaveText('Arcanista');
   await page.getByRole('button', { name: 'Escolher Arcanista' }).click();
-  await expect(tela).toBeHidden({ timeout: 10_000 });
-  await expect(page.locator('.dash-slide.is-active .ficha-nome')).toHaveText('Kris');
-  await expect(page.locator('.dash-top')).toHaveCSS('opacity', '1');
-  // a ficha nasce com a classe e já calculada
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
-  await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 20_000 });
+  // a voz comenta a classe e dá confiança
+  await expect(page.locator('.cr-fala')).toHaveText('Perfeito... um Arcanista...', { timeout: 8000 });
+  await expect(page.locator('.cr-fala')).toHaveText('A Mana obedece a quem a entende. Você será... brilhante.', { timeout: 10_000 });
+  // o nível: começa em 1, a roda do mouse muda, vai de 1 a 20 e o fundo cresce
+  await expect(page.locator('.nv-pergunta')).toHaveText('Agora, escolha seu nível.', { timeout: 10_000 });
+  const nivel = page.getByRole('spinbutton', { name: 'Nível' });
+  await expect(nivel).toHaveValue('1');
+  await expect(nivel).toBeFocused();
+  const sec = page.locator('.cr-nivel');
+  await expect(sec).not.toHaveClass(/nv-5/);
+  await page.mouse.move(720, 450);
+  for (let k = 0; k < 4; k++) { await page.mouse.wheel(0, -100); await page.waitForTimeout(60); }
+  await expect(nivel).toHaveValue('5');
+  await expect(sec).toHaveClass(/nv-5/);
+  // 3 a 7: o clima já começa (calor no pé da tela, grafismos, poeira de brasa)
+  await nivel.fill('3');
+  await expect(sec).toHaveClass(/nv-3/);
+  expect(Number(await sec.evaluate((el) => getComputedStyle(el).getPropertyValue('--brasa')))).toBeGreaterThan(0);
+  expect(Number(await sec.evaluate((el) => getComputedStyle(el).getPropertyValue('--grafos')))).toBeGreaterThan(0);
+  await nivel.fill('7');
+  expect(Number(await sec.evaluate((el) => getComputedStyle(el).getPropertyValue('--fogo')))).toBeGreaterThan(0);
+  // o campo de verdade é invisível: nada de número do sistema por cima do desenho
+  expect(await nivel.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+  await nivel.fill('12');
+  await expect(sec).toHaveClass(/nv-10/);
+  expect(Number(await sec.evaluate((el) => getComputedStyle(el).getPropertyValue('--fogo')))).toBeGreaterThan(0);
+  await nivel.press('ArrowUp'); await nivel.press('ArrowUp'); await nivel.press('ArrowUp');
+  await expect(nivel).toHaveValue('15');
+  await expect(sec).toHaveClass(/nv-15/);
+  await nivel.fill('99');
+  await expect(nivel).toHaveValue('20');
+  await expect(sec).toHaveClass(/nv-20/);
+  for (let k = 0; k < 3; k++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(60); }
+  await expect(nivel).toHaveValue('17');
+  // o mural: no 17, as frases dos níveis 1 a 17 estão escritas; as do 18 em diante, não
+  await expect(page.locator('.nv-frase.is-on[data-nivel="1"]').first()).toHaveText('Escolhe Classe');
+  await expect(page.locator('.nv-frase.is-on[data-nivel="2"]').first()).toHaveText('Escolhe Ramo');
+  await expect(page.locator('.nv-frase.is-on[data-nivel="17"]').first()).toBeAttached();
+  await expect(page.locator('.nv-frase.is-on[data-nivel="18"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Confirmar nível' }).click();
+  // tudo se acalma e, no escuro, a página já troca para a ficha nova: a voz fala por cima dela enquanto ela carrega
+  await page.waitForURL(/\/ficha\?sheetId=/, { timeout: 15_000 });
+  const carga = page.locator('#ficha-carga');
+  await expect(carga).toHaveClass(/fc-despertar/);
+  await expect(page.locator('.fd-fala')).toHaveText('Você montou algo incrível.', { timeout: 8000 });
+  await expect(page.locator('.fd-fala')).toHaveText('Kris, um Arcanista nível 17...', { timeout: 8000 });
+  // a ficha já está pronta embaixo enquanto a voz ainda fala
+  await expect(page.locator('#ficha-carga[data-pronta]')).toHaveCount(1, { timeout: 10_000 });
+  await expect(carga).not.toHaveClass(/fd-acordando/);
+  // o resto, de uma vez (movimento reduzido): ESTÁ NA HORA DE VOCÊ ACORDAR / KRIS, e o branco se desfaz na ficha
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.fd-b')).toHaveText('KRIS', { timeout: 10_000 });
+  await expect(page.locator('.fd-a')).toHaveText('ESTÁ NA HORA DE VOCÊ ACORDAR');
+  await expect(carga).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('input[data-field="personagem-nome"]')).toHaveValue('Kris');
   await expect(page.locator('[data-field="classe-nome"]')).toHaveValue('Arcanista');
+  await expect(page.locator('#secao-radar .level-input')).toHaveValue('17');
   await expect.poll(async () => parseInt(await page.locator('[data-field="pv-total"]').inputValue(), 10) || 0).toBeGreaterThan(0);
 });
 

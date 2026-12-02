@@ -49,6 +49,7 @@ function coresDoTema(theme) {
 
 /* ── Resumo de uma ficha para a capa ── */
 const CLASSES = ['coracao', 'arcanista', 'certeiro', 'terrivel', 'feromantico', 'teurgista', 'engenhoso', 'treinador'];
+const CLASSES_ICONE = Object.fromEntries(CLASSES.map((c) => [c, c]));
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const num = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const ATTRS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
@@ -284,26 +285,36 @@ async function agir(act, id) {
 }
 
 /** Grava a ficha nova (o nome vem da tela de criação) e põe o livro dela na frente. */
-async function salvarNovaFicha({ nome, classe }) {
+async function salvarNovaFicha({ nome, classe, nivel }) {
   const user = auth.currentUser;
   if (!user) return;
   const campos = { 'personagem-nome': nome.trim() };
   if (classe) campos['classe-nome'] = classe;
+  const radar = { level: String(Math.max(1, Math.min(20, Number(nivel) || 1))) };
   try {
     const ref = await db.collection('sheets').add({
       owner: user.uid,
       ownerEmail: user.email,
       name: nome.trim(),
       // nova: a ficha calcula PV, PM e o resto na primeira vez que abrir (ver ficha/js/main.js)
-      data: { fields: campos, nova: true },
+      data: { fields: campos, radar, nova: true },
       isPublic: false,
       publicPermission: 'read',
       sharedWith: [],
       sharedUids: [],
       sharedUidsEdit: [],
     });
-    await carregar(ref.id);
-  } catch (e) { avisar({ titulo: 'Não foi possível criar', texto: e.message }); }
+    // modo 'despertar': a ficha abre no escuro e toca o fim da criação por cima de si mesma enquanto carrega
+    // (ficha/js/ui/despertar.js); por isso leva a classe e o nível, para a última fala
+    const carga = { id: ref.id, nome: nome.trim(), sub: classe ? `${classe} · Nível ${radar.level}` : `Nível ${radar.level}`,
+      icone: `/image/${CLASSES_ICONE[semAcento(classe)] || 'conceitos'}.svg`, modo: 'despertar', classe: classe || '', nivel: radar.level,
+      cores: { p: '#000000', p2: '#000000', m: '#e8c26a', tinta: '#f4efe2' }, progresso: 10 };
+    // a criação chama isto quando a tela já está escura
+    return () => entrarNaFicha(ref.id, carga);
+  } catch (e) {
+    await avisar({ titulo: 'Não foi possível criar', texto: e.message });
+    return null;
+  }
 }
 
 async function renomear(r) {

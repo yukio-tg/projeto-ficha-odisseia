@@ -46,10 +46,35 @@
         #ficha-carga .fc-acoes[hidden] { display: none; }
         #ficha-carga .fc-acoes a, #ficha-carga .fc-acoes button { padding: 9px 16px; font: 700 12px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; border-radius: 3px; border: 0; cursor: pointer; text-decoration: none;
             color: var(--c-p, #efe2c0); background: var(--c-tinta, #2a1808); }
+        /* Vindo do fim da criação (js/ui/despertar.js): no lugar do selo, a última fala no escuro.
+           O escuro vira branco (--despertar) enquanto o texto, branco, cresce e treme até sumir nele;
+           a ficha carrega embaixo e, quando as duas coisas acabam, o branco se desfaz nela. */
+        @property --tremor { syntax: '<length>'; inherits: true; initial-value: 0px; }
+        #ficha-carga.fc-despertar { background: #000; transition: opacity 1.4s ease; }
+        #ficha-carga.fc-despertar .fc-miolo, #ficha-carga:not(.fc-despertar) .fd-luz, #ficha-carga:not(.fc-despertar) .fd-fala, #ficha-carga:not(.fc-despertar) .fd-fim { display: none; }
+        #ficha-carga .fd-luz { position: absolute; inset: 0; background: #fff; opacity: 0; }
+        #ficha-carga.fd-acordando .fd-luz { opacity: 1; transition: opacity var(--despertar, 10s) cubic-bezier(.55, 0, .85, .55); }
+        #ficha-carga .fd-fala { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); width: min(760px, 90vw); margin: 0 auto; text-align: center;
+            font: 400 clamp(16px, 4.4vw, 36px)/1.4 'Cinzel', serif; letter-spacing: .05em; text-transform: none; color: #f4efe2; text-shadow: 0 0 14px rgba(244, 239, 226, .25); opacity: 0; transition: opacity .4s ease; }
+        #ficha-carga .fd-fala.is-on { opacity: 1; }
+        #ficha-carga .fd-fim { position: absolute; inset: 0; margin: 0; letter-spacing: 0; display: grid; place-items: center; text-align: center; opacity: 0; }
+        #ficha-carga.fd-acordando .fd-fim { opacity: 1; --tremor: 7px; transition: --tremor var(--despertar, 10s) ease-in; animation: fd-treme .09s linear infinite; }
+        #ficha-carga .fd-cresce { max-width: 50vw; display: flex; flex-direction: column; align-items: center; gap: .5em; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, .55); }
+        #ficha-carga.fd-acordando .fd-cresce { transform: scale(1.75); transition: transform var(--despertar, 10s) cubic-bezier(.3, 0, .7, 1); }
+        #ficha-carga .fd-a { font: 600 clamp(13px, 2.4vw, 28px)/1.25 'Cinzel', serif; letter-spacing: .12em; }
+        /* o nome cabe na tela mesmo crescido: quanto mais letras, menor */
+        #ficha-carga .fd-b { font: 700 min(clamp(20px, 4.6vw, 52px), calc(56vw / var(--letras, 8)))/1.2 'Cinzel Decorative', 'Cinzel', serif; letter-spacing: .1em; white-space: nowrap; }
+        #ficha-carga .fd-a:empty, #ficha-carga .fd-b:empty { display: none; }
+        @keyframes fd-treme { 0% { transform: translate(0, 0); } 25% { transform: translate(var(--tremor), calc(var(--tremor) * -.5)); }
+            50% { transform: translate(calc(var(--tremor) * -.7), calc(var(--tremor) * .6)); } 75% { transform: translate(calc(var(--tremor) * .4), var(--tremor)); } 100% { transform: translate(0, 0); } }
+        @media (max-width: 520px) { #ficha-carga .fd-cresce { max-width: 66vw; } #ficha-carga.fd-acordando .fd-cresce { transform: scale(1.35); } }
+        @media (prefers-reduced-motion: reduce) { #ficha-carga.fd-acordando .fd-fim { animation: none; } #ficha-carga.fd-acordando .fd-cresce { transform: none; } }
+        html.qualidade-baixa #ficha-carga.fd-acordando .fd-fim { animation: none; }
         html.ficha-carregando, html.ficha-carregando body { overflow: hidden; }
         @media (prefers-reduced-motion: reduce) { #ficha-carga .fc-selo svg, #ficha-carga .fc-icone { animation: none; } }
         html.qualidade-baixa #ficha-carga .fc-selo svg, html.qualidade-baixa #ficha-carga .fc-icone { animation: none; }
         html.qualidade-baixa #ficha-carga { transition: none; }
+        html.qualidade-baixa #ficha-carga.fc-despertar { transition: opacity 1.4s ease; }
     </style>
 </head>
 
@@ -84,9 +109,12 @@
                 el.querySelector('.fc-nome').textContent = c.nome || 'Odisseia';
                 if (c.sub) el.querySelector('.fc-sub').textContent = c.sub;
                 el.querySelector('.fc-barra i').style.width = (Number(c.progresso) || 0) + '%';
+                // o fim da criação toca uma vez só: sair e voltar para a mesma ficha abre normal
+                if (c.modo === 'despertar') { el.classList.add('fc-despertar'); window.odisseiaCarga = c; try { sessionStorage.removeItem('odisseia-carga'); } catch (e) { /* ignora */ } }
             }
         })();
     </script>
+    <script src="./js/ui/despertar.js"></script>
     <div class="app">
         <aside class="sidebar">
             <div class="sidebar-logo">
