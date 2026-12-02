@@ -346,3 +346,34 @@ body.theme-dark-paper #tab-habilidades h1,
 body.theme-dark-paper #tab-inventario h1 {
     color: var(--ink1);
 }
+
+/* ── Fundos internos de inputs no escuro ─────────────────────────────
+   No claro, branco com 30–65% de opacidade fica bom. No escuro ele fica
+   forte demais; aqui o branco cai para 5–7% (14% no foco). */
+body.theme-dark-paper .cstat-type-input,
+body.theme-dark-paper .cstat-val-input,
+body.theme-dark-paper .desl-mode-label-input,
+body.theme-dark-paper .desl-mode-val,
+body.theme-dark-paper .combat-input,
+body.theme-dark-paper .combat-textarea,
+body.theme-dark-paper .pericia-mod-extra,
+body.theme-dark-paper .pericia-bonus,
+body.theme-dark-paper .besta-indiv-desc,
+body.theme-dark-paper .besta-indiv-val2 {
+    background: rgba(255, 255, 255, 0.06);
+}
+body.theme-dark-paper .cstat-type-input:focus,
+body.theme-dark-paper .cstat-val-input:focus,
+body.theme-dark-paper .desl-mode-label-input:focus,
+body.theme-dark-paper .desl-mode-val:focus,
+body.theme-dark-paper .combat-input:focus,
+body.theme-dark-paper .combat-textarea:focus,
+body.theme-dark-paper textarea[data-brecha-notes]:focus {
+    background: rgba(255, 255, 255, 0.14);
+}
+body.theme-dark-paper .pericia-desc-inner {
+    background: rgba(255, 255, 255, 0.05);
+}
+body.theme-dark-paper .besta-condicao-alert {
+    background: rgba(255, 243, 224, 0.08);
+}

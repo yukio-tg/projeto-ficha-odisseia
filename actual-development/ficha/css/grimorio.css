@@ -684,11 +684,13 @@ body.grimorio-aberto:not(.largura-total) {
     color: var(--ink3);
 }
 
+.grimorio__puxador { display: none; }
+
 /* ── Celular: gaveta inferior (~48vh); a ficha rola acima dela ───────────── */
 @media (max-width: 760px) {
     body.grimorio-aberto {
         --grimorio-largura: 0px;
-        --grimorio-altura: 48vh;
+        --grimorio-altura: var(--grimorio-altura-atual, 48vh);
         padding-bottom: var(--grimorio-altura);
         height: auto; /* o body deixa de ter altura fixa: o recuo vira área rolável abaixo da ficha */
     }
@@ -698,7 +700,8 @@ body.grimorio-aberto:not(.largura-total) {
         left: 0;
         right: 0;
         width: 100%;
-        height: 48vh;
+        height: var(--grimorio-altura-atual, 48vh);
+        transition: transform 0.35s ease, height 0.25s ease;
         clip-path: none;
         border-top: 1px solid var(--gold0);
         transform: translateY(105%);
@@ -709,7 +712,38 @@ body.grimorio-aberto:not(.largura-total) {
     }
 
     .grimorio__cab {
-        padding: 10px 48px 0;
+        padding: 2px 48px 0;
+        touch-action: none; /* o cabeçalho também puxa o painel */
+    }
+
+    /* Puxador: arrastar para cima aumenta o Grimório (até ~85%), para baixo volta ao padrão */
+    .grimorio__puxador {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        height: 26px;
+        cursor: grab;
+        touch-action: none;
+        position: relative;
+        z-index: 3;
+    }
+
+    .grimorio__puxador::before {
+        content: '';
+        width: 44px;
+        height: 5px;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--ink2) 55%, transparent);
+    }
+
+    .grimorio.is-arrastando {
+        transition: none;
+    }
+
+    body.grimorio-arrastando {
+        transition: none;
+        user-select: none;
     }
 
     .grimorio__sub {

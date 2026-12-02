@@ -168,6 +168,9 @@
     border-color: var(--blood1);
 }
 
+/* Botões − / + (só no celular) */
+.prof-step { display: none; }
+
 /* ── Proficiência pip selector ── */
 .prof-pips {
     display: flex;
@@ -474,6 +477,42 @@
     .prof-pips {
         gap: 0;
     }
+
+    /* Perícias no celular: − grau + no lugar das bolinhas */
+    #tab-pericias .prof-pip { display: none !important; }
+    #tab-pericias .prof-pips { gap: 6px; }
+    #tab-pericias .prof-step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1.5px solid var(--p3);
+        background: var(--p1);
+        color: var(--ink0);
+        font-family: 'Cinzel', serif;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+    }
+    #tab-pericias .prof-step:disabled { opacity: 0.35; cursor: default; }
+    #tab-pericias .prof-step:active:not(:disabled) { border-color: var(--gold1); }
+    #tab-pericias .prof-label {
+        min-width: 38px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--ink0);
+    }
+    /* Atrib. e Base somem (display:none) e as células visíveis passam a ocupar as 4 primeiras
+       <col> na ordem. Por isso as larguras abaixo seguem a posição, não o nome da coluna. */
+    #tab-pericias .stbl col:nth-child(1) { width: auto; }
+    #tab-pericias .stbl col:nth-child(2) { width: 136px; } /* proficiência */
+    #tab-pericias .stbl col:nth-child(3) { width: 52px; }  /* bônus */
+    #tab-pericias .stbl col:nth-child(4) { width: 44px; min-width: 0; }  /* total */
+    #tab-pericias .stbl col:nth-child(5),
+    #tab-pericias .stbl col:nth-child(6) { width: 0; }
 
     /* Alvo de 44px; o círculo visível continua em 16px. */
     .prof-pip,
