@@ -484,3 +484,35 @@ test('itens: mostra quantos iguais já estão na ficha (x1, x2...)', async ({ pa
   });
   await expect(linha().locator('.grimorio__qtd')).toHaveText(/x(5|6)/);
 });
+
+test('celular: arrastar o topo expande o Grimório até ~85% e volta ao padrão', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await abrirFicha(page, 'Arrasto');
+  await abrirGrimorio(page);
+  const alt = async () => Math.round((await painel(page).boundingBox()).height);
+  await expect.poll(alt).toBeGreaterThan(370);
+  expect(await alt()).toBeLessThan(400); // 48% de 800 = 384
+  const puxador = painel(page).locator('.grimorio__puxador');
+  const pb = await puxador.boundingBox();
+  const x = pb.x + pb.width / 2;
+  const y = pb.y + pb.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 150, { steps: 6 });
+  await page.mouse.move(x, y - 300, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(alt).toBeGreaterThan(670); // 85% de 800 = 680
+  expect(await alt()).toBeLessThanOrEqual(682);
+  // arrasta de volta para baixo
+  const pb2 = await puxador.boundingBox();
+  const y2 = pb2.y + pb2.height / 2;
+  await page.mouse.move(x, y2);
+  await page.mouse.down();
+  await page.mouse.move(x, y2 + 200, { steps: 6 });
+  await page.mouse.move(x, y2 + 400, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(alt).toBeLessThan(400);
+  // o botão ainda esconde por completo
+  await botao(page).click();
+  await expect(painel(page)).not.toHaveClass(/is-aberto/);
+});

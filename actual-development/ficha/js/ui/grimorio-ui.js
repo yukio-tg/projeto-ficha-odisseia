@@ -698,6 +698,72 @@ function abrir(aberto) {
     }
 }
 
+// ── Celular: arrastar o topo para aumentar/diminuir ──────────────────────────
+
+const ALTURA_MIN = 0.48; // padrão atual (48vh)
+const ALTURA_MAX = 0.85; // expandido (~85% da tela)
+
+function ehCelular() {
+    return window.matchMedia('(max-width: 760px)').matches;
+}
+
+function aplicarAltura(px) {
+    document.body.style.setProperty('--grimorio-altura-atual', `${Math.round(px)}px`);
+}
+
+function ativarArrastoDoTopo(painelEl, ...zonas) {
+    let inicioY = 0;
+    let inicioAlt = 0;
+    let altAtual = 0;
+    let arrastando = false;
+
+    const limites = () => ({
+        min: window.innerHeight * ALTURA_MIN,
+        max: window.innerHeight * ALTURA_MAX,
+    });
+
+    const mover = ev => {
+        if (!arrastando) return;
+        const { min, max } = limites();
+        altAtual = Math.min(max, Math.max(min, inicioAlt + (inicioY - ev.clientY)));
+        aplicarAltura(altAtual);
+    };
+
+    const soltar = () => {
+        if (!arrastando) return;
+        arrastando = false;
+        painelEl.classList.remove('is-arrastando');
+        document.body.classList.remove('grimorio-arrastando');
+        window.removeEventListener('pointermove', mover);
+        window.removeEventListener('pointerup', soltar);
+        window.removeEventListener('pointercancel', soltar);
+        // Encaixa no tamanho mais perto: padrão ou expandido.
+        const { min, max } = limites();
+        aplicarAltura(altAtual > (min + max) / 2 ? max : min);
+    };
+
+    zonas.forEach(zona => zona.addEventListener('pointerdown', ev => {
+        if (!ehCelular() || !aberta || ev.button > 0) return;
+        if (ev.target.closest('button, input, a')) return; // não rouba o toque do botão ×
+        arrastando = true;
+        inicioY = ev.clientY;
+        inicioAlt = painelEl.getBoundingClientRect().height;
+        altAtual = inicioAlt;
+        painelEl.classList.add('is-arrastando');
+        document.body.classList.add('grimorio-arrastando');
+        window.addEventListener('pointermove', mover);
+        window.addEventListener('pointerup', soltar);
+        window.addEventListener('pointercancel', soltar);
+    }));
+
+    // Girar o aparelho ou voltar ao desktop: volta ao padrão.
+    window.addEventListener('resize', () => {
+        if (!document.body.style.getPropertyValue('--grimorio-altura-atual')) return;
+        if (!ehCelular()) document.body.style.removeProperty('--grimorio-altura-atual');
+        else aplicarAltura(Math.min(Math.max(painelEl.getBoundingClientRect().height, limites().min), limites().max));
+    });
+}
+
 function trocarAba(id, focar) {
     aba = id;
     pendente = '';
@@ -736,6 +802,8 @@ function criarPainel() {
     escrituras(painel);
     criarRunas(painel);
 
+    const puxador = el('div', 'grimorio__puxador');
+    puxador.setAttribute('aria-hidden', 'true');
     const cab = el('header', 'grimorio__cab');
     cab.appendChild(el('h2', 'grimorio__titulo', 'Grimório'));
     contextoEl = el('p', 'grimorio__sub');
@@ -769,7 +837,8 @@ function criarPainel() {
     alvoEl.hidden = true;
     listaEl = el('div', 'grimorio__lista');
 
-    painel.append(cab, campo, abasEl, alvoEl, listaEl);
+    painel.append(puxador, cab, campo, abasEl, alvoEl, listaEl);
+    ativarArrastoDoTopo(painel, puxador, cab);
     // O que se digita aqui não é edição da ficha: não deve chegar ao salvamento.
     ['input', 'change'].forEach(tipo => painel.addEventListener(tipo, e => e.stopPropagation()));
     // Esc fecha só quando o foco está dentro do Grimório.

@@ -112,6 +112,32 @@ export function renderizarTabelaPericias() {
         const pipsDiv = document.createElement('div');
         pipsDiv.className = 'prof-pips';
 
+        const setGrau = (newVal) => {
+            pericia.proficiencia = Math.max(0, Math.min(5, newVal));
+            pipsDiv.querySelectorAll('.prof-pip').forEach(p => {
+                const pl = parseInt(p.dataset.level);
+                p.classList.toggle('active', pl > 0 && pl <= pericia.proficiencia);
+            });
+            labelSpan.textContent = pericia.proficiencia === 0 ? '—' : diceLabels[pericia.proficiencia];
+            menosBtn.disabled = pericia.proficiencia <= 0;
+            maisBtn.disabled = pericia.proficiencia >= 5;
+            atualizarPericias();
+        };
+
+        // Celular: botões − / + no lugar das bolinhas (CSS escolhe qual aparece)
+        const menosBtn = document.createElement('button');
+        menosBtn.type = 'button';
+        menosBtn.className = 'prof-step prof-step-menos';
+        menosBtn.textContent = '−';
+        menosBtn.setAttribute('aria-label', `Diminuir grau de ${pericia.nome}`);
+        menosBtn.addEventListener('click', () => setGrau(pericia.proficiencia - 1));
+        const maisBtn = document.createElement('button');
+        maisBtn.type = 'button';
+        maisBtn.className = 'prof-step prof-step-mais';
+        maisBtn.textContent = '+';
+        maisBtn.setAttribute('aria-label', `Aumentar grau de ${pericia.nome}`);
+        maisBtn.addEventListener('click', () => setGrau(pericia.proficiencia + 1));
+
         for (let lvl = 0; lvl <= 5; lvl++) {
             const pip = document.createElement('button');
             pip.type = 'button';
@@ -119,22 +145,17 @@ export function renderizarTabelaPericias() {
             pip.dataset.level = lvl;
             pip.title = lvl === 0 ? 'Sem proficiência' : `Grau ${lvl} — ${diceLabels[lvl]}`;
             if (lvl === 0) pip.style.display = 'none';
-            pip.addEventListener('click', () => {
-                const newVal = pericia.proficiencia === lvl ? 0 : lvl;
-                pericia.proficiencia = newVal;
-                pipsDiv.querySelectorAll('.prof-pip').forEach(p => {
-                    const pl = parseInt(p.dataset.level);
-                    p.classList.toggle('active', pl > 0 && pl <= pericia.proficiencia);
-                });
-                labelSpan.textContent = pericia.proficiencia === 0 ? '—' : diceLabels[pericia.proficiencia];
-                atualizarPericias();
-            });
+            pip.addEventListener('click', () => setGrau(pericia.proficiencia === lvl ? 0 : lvl));
             pipsDiv.appendChild(pip);
         }
         const labelSpan = document.createElement('span');
         labelSpan.className = 'prof-label';
         labelSpan.textContent = pericia.proficiencia === 0 ? '—' : diceLabels[pericia.proficiencia];
+        menosBtn.disabled = pericia.proficiencia <= 0;
+        maisBtn.disabled = pericia.proficiencia >= 5;
+        pipsDiv.appendChild(menosBtn);
         pipsDiv.appendChild(labelSpan);
+        pipsDiv.appendChild(maisBtn);
 
         profTd.appendChild(pipsDiv);
         tr.appendChild(profTd);
