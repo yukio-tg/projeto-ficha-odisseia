@@ -53,6 +53,15 @@ export function nomeDoPoderNoCartao(card) {
     return card.dataset.nomeCatalogo || card.querySelector('.power-name-input')?.value || '';
 }
 
+export function fonteDoPoderNoCartao(card) {
+    return {
+        id: card.dataset.cardId,
+        nome: nomeDoPoderNoCartao(card),
+        escolha: card.dataset.escolha || '',
+        tipoFonte: 'poder',
+    };
+}
+
 export function atualizarTotalPt({ notificar = true, apenasDuplicatas = false } = {}) {
     if (isHydrating()) return;
     if (!ptAtualInput) return;
@@ -229,6 +238,7 @@ function criarCardPower(powerData, nomeForcado = '', corSobrescrita = null, idFi
             </div>
             <button class="btn-remove-power" type="button" title="Remover poder"><span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">close</span></button>
         </div>
+        <span class="power-auto-badge" title="Aplica efeitos no Log de Incrementos" hidden>Automático</span>
         <div class="body-power">
             <textarea class="power-desc-textarea" data-field="${cardId}_desc" placeholder="Descrição do poder...">${escapeHtml(descricao)}</textarea>
         </div>
@@ -275,9 +285,7 @@ function criarCardPower(powerData, nomeForcado = '', corSobrescrita = null, idFi
 
     card.querySelector('.btn-remove-power').addEventListener('click', () => {
         const estavaAberto = card.dataset.collapsed !== 'true';
-        const ids = new Set(linhasDesejadas([{
-            id: cardId, nome: nomeDoPoderNoCartao(card), escolha: card.dataset.escolha, tipoFonte: 'poder',
-        }]).map(linha => linha.id));
+        const ids = new Set(linhasDesejadas([fonteDoPoderNoCartao(card)]).map(linha => linha.id));
         const linhas = getIncrementos().filter(linha => ids.has(linha.id));
         esquecerCartao('poder:' + cardId);
         card.remove();

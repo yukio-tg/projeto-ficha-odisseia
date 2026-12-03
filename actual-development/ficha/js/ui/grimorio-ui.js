@@ -2,8 +2,8 @@
 // A regra de quem aparece e de quem pode ser colocado fica em core/grimorio-acesso.js.
 
 import { normalizar } from '../core/utils.js';
+import { selecionarSugestoes } from '../core/grimorio-sugestoes.js';
 import { getNivel, getAtributoBase } from '../core/radar-service.js';
-import { getFontes } from '../core/item-effects.js';
 import {
     avaliar,
     contarGastos,
@@ -13,7 +13,7 @@ import {
     MALS_MONSTRO,
 } from '../core/grimorio-acesso.js';
 import { getPoderesCatalogo, adicionarPoderCatalogo } from './powers.js';
-import { getMagiasCatalogo, adicionarMagiaCatalogo, saldoLimiteArcano } from './magias.js';
+import { getMagiasCatalogo, adicionarMagiaCatalogo, saldoLimiteArcano, getFontesNoInventario } from './magias.js';
 import { getItensCatalogo, adicionarItemCatalogo } from './inventory.js';
 import { listarBestasConsulta, adicionarAspectoNaBesta } from './besta.js';
 import { ASPECTOS_BIO, ASPECTOS_TREINO } from '../config/aspectos-besta.js';
@@ -124,9 +124,7 @@ function perfilAtual() {
         cotasUsadas,
         nomes,
         nomesMagia: nomesDos('.magic-card .magic-nome', el => el.textContent),
-        fontes: getFontes().map(f => ({
-            deusa: f.deusa, grauMax: f.grauMax, laMax: f.laMax, usedLa: f.usedLa, raridade: f.raridade,
-        })),
+        fontes: getFontesNoInventario(),
         besta: bestas.find(b => b.id === bestaId) || null,
         bestas,
         malsLivres: MALS_MONSTRO.filter(m => !nomes.some(n => normalizar(n) === normalizar(`Mal: ${m.nome}`))).length,
@@ -203,7 +201,7 @@ function entradaMagia(m, perfil) {
         key: `magia:${normalizar(m.nome)}:${m.tipo}`,
         kind: 'magia',
         nome: m.nome,
-        custo: `${grau}° · LA ${la}`,
+        custo: `${grau}° · ${tradicao === 'teurgia' ? 'FÉ' : 'LA'} ${la}`,
         descricao: descricaoMagia(m),
         prereq: m.divindade ? `Divindade: ${m.divindade}` : '',
         secao: TRADICOES[tradicao] || 'Magia',
@@ -260,23 +258,6 @@ function catalogo(perfil) {
         ASPECTOS_TREINO.forEach(a => aspectos.push(entradaAspecto(a, 'treino', perfil)));
     }
     return { poderes, magias, itens, aspectos };
-}
-
-// Sugestões: o que combina com a ficha e cabe agora (mistura de tipos).
-function sugestoes(cat, perfil) {
-    const livres = lista => lista.filter(e => e.visivel && e.podeAdicionar);
-    const classe = normalizar(perfil.classe);
-    const tradicaoPreferida = { arcanista: 'arcanismo', feromantico: 'feromancia', teurgista: 'teurgia' }[classe];
-    const proprios = livres(cat.poderes).filter(e => ['classe', 'ramo'].includes(e.raw.origem));
-    const gerais = livres(cat.poderes).filter(e => e.raw.origem === 'geral');
-    const magias = livres(cat.magias).sort((a, b) => {
-        const pa = normalizar(a.raw.tipo) === tradicaoPreferida ? 0 : 1;
-        const pb = normalizar(b.raw.tipo) === tradicaoPreferida ? 0 : 1;
-        return pa - pb || a.ordem[1] - b.ordem[1] || a.ordem[2] - b.ordem[2];
-    });
-    const itens = livres(cat.itens).filter(e => e.ordem[0] <= 1).sort((a, b) => a.ordem[0] - b.ordem[0]);
-    const bio = livres(cat.aspectos).filter(e => e.grupo === 'bio' && /Ofensivo|Defensivo/.test(e.sub || ''));
-    return [...proprios.slice(0, 3), ...gerais.slice(0, 1), ...magias.slice(0, 2), ...itens.slice(0, 2), ...bio.slice(0, 2)];
 }
 
 // ── Pintura ───────────────────────────────────────────────────────────────────
@@ -409,9 +390,10 @@ function titulo(texto, runa) {
 }
 
 function pintarGrupos(entradas, comTipo, perfil, forcar) {
+    const sugestoesPadrao = comTipo && !forcar;
     const mapa = new Map();
     entradas.forEach(e => {
-        const nome = comTipo && aba === 'sugestoes' && !busca.trim() ? 'Combina com a sua ficha' : e.secao;
+        const nome = sugestoesPadrao ? 'Combina com a sua ficha' : e.secao;
         if (!mapa.has(nome)) mapa.set(nome, []);
         mapa.get(nome).push(e);
     });
@@ -419,7 +401,8 @@ function pintarGrupos(entradas, comTipo, perfil, forcar) {
     if (aba === 'poderes') nomes.sort((a, b) => ordemPoder(a, perfil).localeCompare(ordemPoder(b, perfil), 'pt'));
     else nomes.sort((a, b) => ORDEM_SECOES.indexOf(a) - ORDEM_SECOES.indexOf(b));
     nomes.forEach(nome => {
-        const itens = mapa.get(nome).sort(comparar);
+        const itens = mapa.get(nome);
+        if (!sugestoesPadrao) itens.sort(comparar);
         const sec = el('section', 'grimorio__secao');
         const bio = nome === 'Aspectos biológicos' && aba === 'besta';
         const total = bio && perfil.besta ? `${perfil.besta.bioUsado}/${perfil.besta.bioLim}` : String(itens.length);
@@ -435,7 +418,7 @@ function pintarGrupos(entradas, comTipo, perfil, forcar) {
                 sec.appendChild(caixa);
             });
         } else {
-            blocoDeLinhas(itens, `${aba}:${nome}`, sec, comTipo, LIMITE_GRUPO, forcar);
+            blocoDeLinhas(itens, `${aba}:${nome}`, sec, comTipo, LIMITE_GRUPO, forcar || sugestoesPadrao);
         }
         listaEl.appendChild(sec);
     });
@@ -512,7 +495,7 @@ function pintar() {
         base = comTipo ? todas : daAba(cat, perfil);
         base = base.filter(e => e.visivel && normalizar(e.nome).includes(q));
     } else if (comTipo) {
-        base = sugestoes(cat, perfil);
+        base = selecionarSugestoes(cat);
     } else {
         base = daAba(cat, perfil).filter(e => e.visivel);
     }
@@ -525,7 +508,7 @@ function pintar() {
 
     const livres = base.filter(e => !e.falta);
     const falta = base.filter(e => e.falta);
-    pintarGrupos(livres, comTipo || (q && aba === 'sugestoes'), perfil, !!q);
+    pintarGrupos(livres, comTipo, perfil, !!q);
     if (falta.length) pintarFalta(falta, comTipo, !!q);
     if (!base.length && !(aba === 'besta' && !perfil.bestas.length)) {
         listaEl.appendChild(el('p', 'grimorio__vazio', q
@@ -585,7 +568,7 @@ function colocar(e) {
         return;
     }
     if (e.kind === 'poder') adicionarPoderCatalogo(e.raw);
-    else if (e.kind === 'magia') adicionarMagiaCatalogo(e.raw);
+    else if (e.kind === 'magia') adicionarMagiaCatalogo(e.raw, { exigirFonteCompativel: true });
     else if (e.kind === 'item') adicionarItemCatalogo(e.raw);
     else if (e.kind === 'aspecto') {
         const id = bestaId || listarBestasConsulta()[0]?.id;
