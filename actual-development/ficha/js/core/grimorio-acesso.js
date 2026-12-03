@@ -201,12 +201,13 @@ function avaliarMagia(entrada, perfil) {
         return escondido();
     }
 
+    if (tradicao === 'teurgia' && !perfil.fontes?.length) return escondido();
+
     if (temNome(perfil, entrada.nome, perfil.nomesMagia)) return mudo('já na ficha');
 
     if (tradicao === 'teurgia') {
-        const motivo = motivoFonte(entrada, perfil);
-        if (motivo) return mudo(motivo);
-        return livre();
+        const motivos = perfil.fontes.map(fonte => motivoFonte(fonte, entrada));
+        return motivos.includes('') ? livre() : mudo(motivos.at(-1));
     }
 
     const la = Number(entrada.la) || 0;
@@ -215,29 +216,24 @@ function avaliarMagia(entrada, perfil) {
     return livre();
 }
 
-function motivoFonte(entrada, perfil) {
-    const fontes = perfil.fontes || [];
-    if (!fontes.length) return 'precisa de uma Fonte';
-    const la = Number(entrada.la) || 1;
-    const grau = entrada.grau === 'S' ? 'S' : parseInt(entrada.grau, 10) || 1;
-    let motivo = 'nenhuma Fonte comporta esta magia';
-    for (const fonte of fontes) {
-        if (!grausFromMax(fonte.grauMax).includes(grau)) {
-            motivo = `Esta Fonte (${fonte.raridade}) não suporta Grau ${grau}`;
-            continue;
-        }
-        if (entrada.divindade && fonte.deusa && !igual(fonte.deusa, entrada.divindade)) {
-            motivo = `Esta Fonte pertence a ${fonte.deusa}, não a ${entrada.divindade}`;
-            continue;
-        }
-        const restante = (Number(fonte.laMax) || 0) - (Number(fonte.usedLa) || 0);
-        if (la > restante) {
-            motivo = 'LA da Fonte esgotado';
-            continue;
-        }
-        return '';
+function motivoFonte(fonte, magia) {
+    const la = Number(magia.la) || 1;
+    const grau = String(magia.grau).toUpperCase() === 'S' ? 'S' : parseInt(magia.grau, 10) || 1;
+    if (!grausFromMax(fonte.grauMax).includes(grau)) {
+        return `Esta Fonte (${fonte.raridade}) não suporta Grau ${grau}`;
     }
-    return motivo;
+    if (magia.divindade && fonte.deusa && !igual(fonte.deusa, magia.divindade)) {
+        return `Esta Fonte pertence a ${fonte.deusa}, não a ${magia.divindade}`;
+    }
+    const restante = (Number(fonte.laMax) || 0) - (Number(fonte.usedLa) || 0);
+    return la > restante ? 'LA da Fonte esgotado' : '';
+}
+
+export function fontesCompativeis(fontes, magia) {
+    const compativeis = fontes.filter(fonte => !motivoFonte(fonte, magia));
+    if (!magia.divindade) return compativeis;
+    const vinculada = fonte => Number(igual(fonte.deusa, magia.divindade));
+    return compativeis.sort((a, b) => vinculada(b) - vinculada(a));
 }
 
 function avaliarItem(entrada, perfil) {
