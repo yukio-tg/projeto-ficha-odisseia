@@ -168,6 +168,77 @@ test('colocar poder, magia e item: aparece na ficha e a lista segue com a aba ab
   await expect(page.locator('.item-card')).toHaveCount(antes + 1);
 });
 
+test('Sugestões mostram os maiores custos e raridades disponíveis primeiro', async ({ page }) => {
+  await abrirFicha(page);
+  await campo(page, 'classe-nome', 'Arcanista');
+  await campo(page, 'hierarquia', 'trabalhador');
+  await nivel(page, 8);
+  await darRecursos(page);
+  await abrirGrimorio(page);
+
+  const lista = painel(page).locator('.grimorio__lista');
+  const porTipo = (tipo) => lista.locator('.grimorio__item').filter({
+    has: page.locator('.grimorio__tag', { hasText: tipo }),
+  });
+  const custos = async (linhas, formato) => (await linhas.locator('.grimorio__custo').allTextContents())
+    .map(texto => Number(texto.match(formato)?.[1] || 0));
+  const porMaiorCusto = (a, b) => b - a;
+
+  const poderes = await custos(porTipo(/^Poder$/), /^(\d+) PT/);
+  const magias = await custos(porTipo(/^Magia$/), /LA (\d+)/);
+  expect(poderes).toHaveLength(4);
+  expect(poderes).toEqual([...poderes].sort(porMaiorCusto));
+  expect(magias).toHaveLength(2);
+  expect(magias).toEqual([...magias].sort(porMaiorCusto));
+  await expect(porTipo(/^Item · /).locator('.grimorio__tag').first()).toHaveText('Item · Incomum');
+  await print(page, 'sugestoes-prioridade');
+});
+
+test('Teurgia requer Fonte no inventário e sugere primeiro a Fonte do alinhamento da magia', async ({ page }) => {
+  await abrirFicha(page);
+  await nivel(page, 6);
+  await darRecursos(page);
+  await campo(page, 'hierarquia', 'trabalhador');
+  await campo(page, 'alinhamento-nome', 'Agni');
+  await abrirGrimorio(page);
+
+  const lista = painel(page).locator('.grimorio__lista');
+  await aba(page, 'Magias').click();
+  const falta = lista.getByRole('button', { name: /Ver o que falta/ });
+  if (await falta.isVisible()) await falta.click();
+  await expect(lista.getByRole('heading', { name: /Teurgia/ })).toHaveCount(0);
+  const busca = painel(page).locator('#grimorio-busca');
+  await busca.fill('Chama-Viva');
+  await expect(lista.getByRole('button', { name: 'Chama-Viva', exact: true })).toHaveCount(0);
+  await busca.clear();
+
+  await aba(page, 'Itens').click();
+  await busca.fill('Fonte');
+  const adicionarFonte = lista.getByRole('button', { name: 'Colocar Fonte na ficha', exact: true });
+  await adicionarFonte.click();
+  await adicionarFonte.click();
+  await busca.clear();
+  await aba(page, 'Magias').click();
+  await expect(lista.getByRole('heading', { name: /Teurgia/ })).toBeVisible();
+
+  const colocarMagia = async (nome, opcao) => {
+    const prompt = page.waitForEvent('dialog').then(async dialog => {
+      const dados = { mensagem: dialog.message(), padrao: dialog.defaultValue() };
+      await dialog.accept(opcao ?? dados.padrao);
+      return dados;
+    });
+    await busca.fill(nome);
+    await lista.getByRole('button', { name: `Colocar ${nome} na ficha` }).click();
+    return prompt;
+  };
+  await colocarMagia('Chama-Viva', '2');
+  const prompt = await colocarMagia('Aspecto Flamejante');
+  expect(prompt.padrao).toBe('1');
+  expect(prompt.mensagem).toMatch(/^1\).* · Agni /m);
+  expect(prompt.mensagem).toMatch(/^2\)(?!.* · Agni )/m);
+  await expect(page.locator('.magic-card .magic-nome', { hasText: 'Aspecto Flamejante' })).toBeAttached();
+});
+
 test('itens: raridade, "Inv." sem kg, limites da hierarquia e itens bloqueados somem', async ({ page }) => {
   await abrirFicha(page);
   await darRecursos(page);
@@ -315,8 +386,8 @@ test('linhas e cabeçalhos sem fundo retangular; runas atrás do texto e sem tam
 });
 
 test('movimento reduzido: sem runas animadas', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirFicha(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirGrimorio(page);
   await expect(painel(page).locator('.grimorio__flutua').first()).toBeHidden();
 });

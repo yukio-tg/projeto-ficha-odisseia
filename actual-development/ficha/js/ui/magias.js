@@ -7,6 +7,7 @@ import { isHydrating } from '../core/state.js';
 import { setupCardMinimize, notifyFichaChanged } from '../core/dom-helpers.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { getFontes, addSpellToFonte, removeSpellFromFonte, validateSpellForFonte, setFonteDeusa, transferSpellBetweenFontes } from '../core/item-effects.js';
+import { fontesCompativeis } from '../core/grimorio-acesso.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
 import { getBonusProdutoCaos, getEfeitoAtivo } from '../core/incrementos.js';
 import { calcularVitais } from '../core/calculation.js';
@@ -783,18 +784,35 @@ function anexarFonteBadge(card, fonteId) {
 }
 
 // ========== Fonte Selection for Teurgia ==========
-function promptFonteSelection(spellGrau, spellFe, spellDeusa) {
-    const fontes = getFontes();
-    if (fontes.length === 0) {
+export function getFontesNoInventario() {
+    const ids = new Set();
+    for (const card of document.querySelectorAll('.item-card[data-card-id]')) {
+        if (card.querySelector('.item-categoria-select')?.value === 'fonte') ids.add(card.dataset.cardId);
+    }
+    return getFontes().filter(fonte => ids.has(fonte.id));
+}
+
+function promptFonteSelection(spellGrau, spellFe, spellDeusa, exigirFonteCompativel = false) {
+    const disponiveis = getFontesNoInventario();
+    if (disponiveis.length === 0) {
         alert('Nenhuma Fonte equipada no inventário!\nAdicione um item de categoria "Fonte" ao inventário antes de adicionar magias de Teurgia.');
         return null;
     }
 
-    // Build options text
+    const compativeis = fontesCompativeis(disponiveis, { grau: spellGrau, la: spellFe, divindade: spellDeusa });
+    if (exigirFonteCompativel && compativeis.length === 0) {
+        alert('Nenhuma Fonte comporta esta magia de Teurgia.');
+        return null;
+    }
+    const validadas = new Set(compativeis);
+    const fontes = exigirFonteCompativel
+        ? compativeis
+        : [...compativeis, ...disponiveis.filter(f => !validadas.has(f))];
+
     const options = fontes.map((f, i) => {
-        const validation = validateSpellForFonte(f.id, spellGrau, spellDeusa);
+        const validation = validadas.has(f) ? { valid: true } : validateSpellForFonte(f.id, spellGrau, spellDeusa);
         const capacidadeRestante = f.laMax - f.usedLa;
-        let status = `[${f.usedLa}/${f.laMax}]`;
+        const status = `[${f.usedLa}/${f.laMax}]`;
         let warn = '';
         if (!validation.valid) warn = ` ⚠ ${validation.reason}`;
         else if (validation.overCapacity) warn = ' ⚠ EXCEDIDA';
@@ -804,7 +822,7 @@ function promptFonteSelection(spellGrau, spellFe, spellDeusa) {
     }).join('\n');
 
     const choice = prompt(
-        `Selecione a Fonte para armazenar esta magia de Teurgia (FE: ${spellFe}, Grau: ${spellGrau}):\n\n${options}\n\nDigite o número da Fonte:`
+        `Selecione a Fonte para armazenar esta magia de Teurgia (FE: ${spellFe}, Grau: ${spellGrau}):\n\n${options}\n\nDigite o número da Fonte:`, compativeis.length ? '1' : ''
     );
 
     if (choice === null) return null;
@@ -815,10 +833,9 @@ function promptFonteSelection(spellGrau, spellFe, spellDeusa) {
     }
 
     const selected = fontes[idx];
-    const validation = validateSpellForFonte(selected.id, spellGrau, spellDeusa);
-    if (!validation.valid) {
-        const proceed = confirm(`${validation.reason}\n\nDeseja adicionar mesmo assim?`);
-        if (!proceed) return null;
+    if (!validadas.has(selected)) {
+        const validation = validateSpellForFonte(selected.id, spellGrau, spellDeusa);
+        if (!validation.valid && !confirm(`${validation.reason}\n\nDeseja adicionar mesmo assim?`)) return null;
     }
 
     return selected.id;
@@ -829,7 +846,7 @@ export function getMagiasCatalogo() {
     return magiasLoader.getData();
 }
 
-export function adicionarMagiaCatalogo(magiaBD) {
+export function adicionarMagiaCatalogo(magiaBD, { exigirFonteCompativel = false } = {}) {
     if (!magiaBD) return null;
     const magia = { ...magiaBD };
     const tipo = (magia.tipo || '').toLowerCase();
@@ -843,7 +860,7 @@ export function adicionarMagiaCatalogo(magiaBD) {
 
     if (tipo === 'teurgia') {
         const spellDeusa = magia.divindade || '';
-        const fonteId = promptFonteSelection(grau, magia.fe || magia.la || 1, spellDeusa);
+        const fonteId = promptFonteSelection(grau, magia.fe || magia.la || 1, spellDeusa, exigirFonteCompativel);
         if (fonteId === null) return null;
         magia._selectedFonteId = fonteId;
         if (spellDeusa) setFonteDeusa(fonteId, spellDeusa);

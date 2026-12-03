@@ -2,13 +2,15 @@
 // Cartão entra, sai, muda de nome ou de escolha, ou a ficha carrega: o log é conferido contra os cartões.
 // A conferência é idempotente (ids fixos), então carregar uma ficha salva não soma em dobro.
 
-import { reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder } from '../core/efeitos-passivos.js';
-import { getIncrementos, setIncrementos } from '../core/incrementos.js';
+import {
+    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas,
+} from '../core/efeitos-passivos.js';
+import { getIncrementos, setIncrementos, TIPO_NOTA } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
 import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
 import { atualizarAtaquesAuto } from './combat.js';
-import { atualizarTotalPt, nomeDoPoderNoCartao } from './powers.js';
+import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao } from './powers.js';
 
 const ROTULO_ESCOLHA = {
     'atributo': 'Atributo',
@@ -17,13 +19,24 @@ const ROTULO_ESCOLHA = {
     'pericia-social': 'Perícia',
 };
 
+function cartoesDePoder() {
+    return Array.from(document.querySelectorAll('.powers-container .card-power'));
+}
+
+function atualizarMarcacaoPoderes() {
+    const idsAtivos = new Set(getIncrementos()
+        .filter(linha => ehLinhaDePoder(linha) && linha.tipo !== TIPO_NOTA && linha.ativo !== false && !linha.oculto)
+        .map(linha => linha.id));
+
+    cartoesDePoder().forEach(card => {
+        const selo = card.querySelector('.power-auto-badge');
+        if (!selo) return;
+        selo.hidden = !linhasDesejadas([fonteDoPoderNoCartao(card)]).some(linha => idsAtivos.has(linha.id));
+    });
+}
+
 function lerFontes() {
-    const poderes = Array.from(document.querySelectorAll('.powers-container .card-power')).map(card => ({
-        id: card.getAttribute('data-card-id'),
-        nome: nomeDoPoderNoCartao(card),
-        escolha: card.dataset.escolha || '',
-        tipoFonte: 'poder',
-    }));
+    const poderes = cartoesDePoder().map(fonteDoPoderNoCartao);
     const onus = Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'))
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
         .map(card => ({
@@ -121,7 +134,7 @@ function garantirControlesItens() {
 
 /** Poder que pede escolha ganha um seletor no corpo do cartão; os outros perdem o seletor. */
 function garantirSeletores() {
-    document.querySelectorAll('.powers-container .card-power').forEach(card => {
+    cartoesDePoder().forEach(card => {
         const nome = nomeDoPoderNoCartao(card);
         const tipo = escolhaDoPoder(nome, 'poder');
         const atual = card.querySelector('.power-escolha');
@@ -201,6 +214,8 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
         }
         if (restauracao || campos.length || restauradas.length) {
             document.dispatchEvent(new CustomEvent('incrementos:mudou'));
+        } else {
+            atualizarMarcacaoPoderes();
         }
     } finally {
         restaurandoEfeitos = false;
@@ -258,4 +273,5 @@ export function initEfeitosPassivosUi() {
     });
     document.addEventListener('poderes:desfeito', e => sincronizarEfeitosPoderes({ linhasDesfeitas: e.detail }));
     document.addEventListener('ficha:loaded', agendarRestauracao);
+    document.addEventListener('incrementos:mudou', atualizarMarcacaoPoderes);
 }

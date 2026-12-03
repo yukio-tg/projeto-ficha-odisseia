@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reconciliar, reconciliarLinhas, linhasDesejadas, linhasAspectosBesta } from './efeitos-passivos.js';
+import { reconciliar, reconciliarLinhas, linhasDesejadas, linhasAspectosBesta, chaveRepeticaoPoder } from './efeitos-passivos.js';
 import {
     setIncrementos, getIncrementos, incrementar, registrarAjusteManual, normalizarLog,
 } from './incrementos.js';
@@ -352,16 +352,34 @@ test('Casca Grossa: RD mundano +2 a cada 3 níveis, desde o nível 1', () => {
     reset();
 });
 
-test('RD por tipo, DT e avisos entram sem conta própria', () => {
+test('RD por tipo, DT e aviso de ônus entram no Log', () => {
     reset();
     setIncrementos(reconciliar([], [
-        cartao('a', 'Cuidado Onde Pisa!'), cartao('b', 'Potência Mágica'), cartao('c', 'Conexão Premeditada'),
+        cartao('a', 'Cuidado Onde Pisa!'), cartao('b', 'Potência Mágica'),
+        { id: 'c', nome: 'Frágil', tipoFonte: 'onus' },
     ]).log);
     assert.equal(getRdPorTipo().queda, 2);
     assert.equal(incrementar('dt', 14), 16);
     assert.equal(getNotas().length, 1);
-    assert.match(getNotas()[0].texto, /Vantagem/);
+    assert.match(getNotas()[0].texto, /Morrendo/);
     reset();
+});
+
+test('poderes que apenas avisavam deixam o Log, inclusive em fichas antigas', () => {
+    const poderes = [
+        'Conexão Premeditada', 'Concessão por Mérito', 'Atrair Mana', 'Recuperação Acelerada',
+        'Recuperação Rápida', 'Lucro', 'Movimento Tático',
+    ];
+    const cartoes = poderes.map((nome, i) => ({ id: `p${i}`, nome, tipoFonte: 'poder', descricao: 'Descrição da ficha' }));
+    const notaAntiga = {
+        id: 'poder_p0_conexao-premeditada_nota:Fé',
+        origem: 'poder:Conexão Premeditada',
+        campo: 'nota:Fé', tipo: 'nota', valor: 1, texto: 'Vantagem em todos os testes de Fé.',
+    };
+    const manual = { id: 'm', origem: 'manual', campo: 'def', tipo: 'flat', valor: 2 };
+    assert.deepEqual(reconciliar([notaAntiga, manual], cartoes), { log: [manual], campos: ['nota:Fé'] });
+    assert.ok(cartoes.every(cartao => cartao.descricao === 'Descrição da ficha'));
+    assert.ok(poderes.every(nome => chaveRepeticaoPoder(nome)));
 });
 
 test('desligar uma linha tira o efeito, mas guarda a linha; a conferência não a recria', () => {

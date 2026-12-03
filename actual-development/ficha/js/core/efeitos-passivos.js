@@ -59,15 +59,6 @@ export const EFEITOS_PODERES = {
     'Potência Mágica': [{ campo: 'dt', valor: 2 }, { campo: 'pericia:Produto-Caos', valor: 2 }],
     'Requintes do Treino': [{ campo: 'la-pericia:Magia', valor: 1 }],
 
-    // Só aviso: regras sem número que a ficha não calcula.
-    'Conexão Premeditada': [{ campo: 'nota:Fé', tipo: 'nota', texto: 'Vantagem em todos os testes de Fé.' }],
-    'Concessão por Mérito': [{ campo: 'nota:Fé por cena', tipo: 'nota', texto: 'Recupera 1 de FÉ ao fim de cada cena.' }],
-    'Atrair Mana': [{ campo: 'nota:PM por cena', tipo: 'nota', texto: 'Recupera 2 PM ao fim de cada cena.' }],
-    'Recuperação Acelerada': [{ campo: 'nota:Descanso', tipo: 'nota', texto: 'No Descanso, recupera +10 PV e +10 PM.' }],
-    'Recuperação Rápida': [{ campo: 'nota:Descanso rápido', tipo: 'nota', texto: 'No Descanso, recupera +2d12 PV e PM.' }],
-    'Lucro': [{ campo: 'nota:Venda', tipo: 'nota', texto: 'Itens vendidos valem +25%.' }],
-    'Movimento Tático': [{ campo: 'nota:Terreno', tipo: 'nota', texto: 'Ignora terreno difícil; +5 para resistir a efeitos do chão.' }],
-
     // Com escolha: o jogador escolhe o alvo no cartão. Sem escolha, o poder não faz nada.
     // `escolha` diz de onde vêm as opções; `prefixo` diz que tipo de campo a linha escreve.
     'Atributo Extra': [{ escolha: 'atributo', prefixo: 'atributo', valor: 1 }],
@@ -160,10 +151,22 @@ const POR_NOME = new Map(Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) =
     return [normalizarNomePoder(nome), { nome, efeitos, fonte }];
 }));
 
+// Mesmo sem linhas no Log, estes poderes continuam limitados a uma aquisição.
+const PODERES_NAO_REPETIVEIS_SEM_EFEITO = new Set([
+    'Conexão Premeditada',
+    'Concessão por Mérito',
+    'Atrair Mana',
+    'Recuperação Acelerada',
+    'Recuperação Rápida',
+    'Lucro',
+    'Movimento Tático',
+].map(normalizarNomePoder));
+
 /** Chave que limita efeitos e custos duplicados de poderes do catálogo. */
 export function chaveRepeticaoPoder(nome, escolha) {
     const chave = normalizarNomePoder(nome);
-    if (POR_NOME.get(chave)?.fonte !== 'poder' || chave === 'treinamento de pericia') return null;
+    const poderLimitado = POR_NOME.get(chave)?.fonte === 'poder' || PODERES_NAO_REPETIVEIS_SEM_EFEITO.has(chave);
+    if (!poderLimitado || chave === 'treinamento de pericia') return null;
     if (chave === 'acrescento') return escolha ? `${chave}:${escolha}` : null;
     return chave;
 }

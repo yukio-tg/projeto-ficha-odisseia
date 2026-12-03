@@ -30,13 +30,20 @@ const nivel = (page, n) => page.locator('#secao-radar .level-input').evaluate((e
 const pv = async (page) => parseInt(await page.locator('input[data-field="pv-total"]').inputValue(), 10);
 const pm = async (page) => parseInt(await page.locator('input[data-field="mana-total"]').inputValue(), 10);
 
-async function adicionarPoder(page, nome) {
+const cartaoPoder = (page, nome) => page.locator('.powers-container .card-power', {
+  has: page.locator(`.power-name-input[value="${nome}"]`),
+});
+const linhasDoPoder = (page, nome) => page.locator('#incr-panel .incr-row', {
+  has: page.locator('.incr-row__tag').getByText(nome, { exact: true }),
+});
+
+async function adicionarPoder(page, nome, quantidade = 1) {
   await page.locator('.sidebar [data-tab="habilidades"]').click();
   await expect(page.locator('#tab-habilidades')).toBeVisible();
   const busca = page.locator('.power-searchbox input');
   await busca.fill(nome);
   await page.click('#btn-add-power');
-  await expect(page.locator(`.powers-container .power-name-input[value="${nome}"]`)).toHaveCount(1);
+  await expect(cartaoPoder(page, nome)).toHaveCount(quantidade);
 }
 
 test('poder fixo e poder por nível mexem em PV e PM, e saem ao remover', async ({ page }) => {
@@ -202,7 +209,7 @@ test('painel de incrementos: mostra as linhas do poder no modo Regras e o texto 
   await expect(painel).toBeHidden();
 });
 
-test('ataque, RD por tipo, DT, aviso e desligar linha no painel', async ({ page }) => {
+test('ataque, RD por tipo, DT e desligar linha no painel', async ({ page }) => {
   await abrirFicha(page, 'Passivas Ataque');
   await definir(page, 'classe-nome', 'Certeiro');
   await expect.poll(() => pv(page), { timeout: 10_000 }).toBeGreaterThan(0);
@@ -212,7 +219,7 @@ test('ataque, RD por tipo, DT, aviso e desligar linha no painel', async ({ page 
   // Um ataque à distância: perícia Atirar, dano 1d8+4.
   await irPara(page, 'combate');
   await page.click('#add-ataque-btn');
-  const ataque = page.locator('#ataques-container .combat-card--ataque').first();
+  const ataque = page.locator('#ataques-container .combat-card--ataque:not([data-is-porrada])');
   await ataque.locator('.combat-card__header').click();
   await ataque.locator('.ataque-pericia').selectOption('Atirar');
   await ataque.locator('.ataque-dano').evaluate((e) => {
@@ -229,22 +236,86 @@ test('ataque, RD por tipo, DT, aviso e desligar linha no painel', async ({ page 
   await irPara(page, 'combate');
   await expect(dano).toHaveText('1d8+6 +1d');
 
-  // RD por tipo, DT e aviso
+  // RD por tipo e DT.
   await adicionarPoder(page, 'Cuidado Onde Pisa!');
   await adicionarPoder(page, 'Potência Mágica');
   await adicionarPoder(page, 'Conexão Premeditada');
+  const conexao = cartaoPoder(page, 'Conexão Premeditada');
+  await expect(conexao.locator('.power-desc-textarea')).toHaveValue(/vantagem em todos os seus testes de fé/i);
+  await expect(conexao.locator('.power-auto-badge')).toBeHidden();
   await expect.poll(dt).toBe(dt0 + 2);
   await irPara(page, 'geral');
   await expect(page.locator('#rd-auto')).toContainText('queda +2');
 
-  // Painel: aviso aparece como texto; desligar Mira Boa tira só o +2
-  const painel = page.locator('#incr-panel');
-  await expect(painel.locator('.incr-row--nota')).toHaveCount(1);
-  await expect(painel.locator('.incr-row--nota .incr-row__texto')).toContainText('Vantagem em todos os testes de Fé');
-  const linhaMira = painel.locator('.incr-row', { has: page.locator('.incr-row__tag', { hasText: 'Mira Boa' }) });
+  await expect(linhasDoPoder(page, 'Conexão Premeditada')).toHaveCount(0);
+  const linhaMira = linhasDoPoder(page, 'Mira Boa');
   await linhaMira.locator('.incr-row__ativo').uncheck();
   await irPara(page, 'combate');
   await expect(dano).toHaveText('1d8+4 +1d');
   await linhaMira.locator('.incr-row__ativo').check();
   await expect(dano).toHaveText('1d8+6 +1d');
+});
+
+test('selo Automático acompanha a última linha ativa, desfazer e recarregar', async ({ page }) => {
+  await abrirFicha(page, 'Marcação de Poderes');
+  const nome = 'A Prática Supera a Teoria';
+  await adicionarPoder(page, nome);
+
+  const cartao = cartaoPoder(page, nome);
+  const selo = cartao.getByText('Automático', { exact: true });
+  const linhas = linhasDoPoder(page, nome);
+  await expect(linhas).toHaveCount(2);
+  await expect(selo).toBeVisible();
+  await cartao.locator('.btn-summarize').click();
+  await expect(selo).toBeVisible();
+
+  await linhas.first().locator('.incr-row__ativo').uncheck();
+  await expect(selo).toBeVisible();
+  await linhas.last().locator('.incr-row__ativo').uncheck();
+  await expect(selo).toBeHidden();
+  await linhas.first().locator('.incr-row__ativo').check();
+  await expect(selo).toBeVisible();
+
+  await cartao.locator('.btn-remove-power').click();
+  await expect(linhas).toHaveCount(0);
+  await page.locator('.card-undo-toast').getByRole('button', { name: 'Desfazer' }).click();
+  await expect(selo).toBeVisible();
+  await expect(linhas.last().locator('.incr-row__ativo')).not.toBeChecked();
+
+  await linhas.first().locator('.incr-row__del').click();
+  await expect(linhas).toHaveCount(1);
+  await expect(selo).toBeHidden();
+
+  await page.evaluate(() => document.getElementById('manual-save').click());
+  await expect(page.locator('#saved')).toBeVisible();
+  await page.reload();
+  await expect(cartao).toHaveCount(1);
+  await irPara(page, 'habilidades');
+  await expect(linhas).toHaveCount(1);
+  await expect(selo).toBeHidden();
+});
+
+test('selo Automático só aparece na cópia com uma linha ativa para sua escolha', async ({ page }) => {
+  await abrirFicha(page, 'Marcação por Escolha');
+  const nome = 'Acrescento';
+  await adicionarPoder(page, nome);
+  const cartoes = cartaoPoder(page, nome);
+  const primeiro = cartoes.first();
+  const selo = (cartao) => cartao.getByText('Automático', { exact: true });
+
+  await expect(selo(primeiro)).toBeHidden();
+  await primeiro.locator('.power-escolha').selectOption('Lutar');
+  await expect(selo(primeiro)).toBeVisible();
+
+  await adicionarPoder(page, nome, 2);
+  const segundo = cartoes.last();
+  await segundo.locator('.power-escolha').selectOption('Lutar');
+  await expect(linhasDoPoder(page, nome)).toHaveCount(1);
+  await expect(selo(primeiro)).toBeVisible();
+  await expect(selo(segundo)).toBeHidden();
+
+  await segundo.locator('.power-escolha').selectOption('Atirar');
+  await expect(linhasDoPoder(page, nome)).toHaveCount(2);
+  await expect(selo(primeiro)).toBeVisible();
+  await expect(selo(segundo)).toBeVisible();
 });
