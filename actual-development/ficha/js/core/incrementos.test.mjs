@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+    somarDadosNaExpressao,
     aplicarIncremento,
     somarIncrementos,
     valorComIncrementos,
@@ -323,4 +324,20 @@ test('besta: incrementos e ajuste manual no próprio log, Regras também aplica'
     assert.equal(derivadosBesta(b).defesa, 20);
     assert.equal(b.incrementos.length, 4);
     reset();
+});
+
+test('+1d de dano soma no dado base: 1d4 vira 2d4, não 1d4+1d', () => {
+    assert.equal(somarDadosNaExpressao('1d4', 1), '2d4');
+    assert.equal(somarDadosNaExpressao('1d8+4', 1), '2d8+4');
+    assert.equal(somarDadosNaExpressao('1d8+6', 2), '3d8+6');
+    assert.equal(somarDadosNaExpressao('d6', 1), '2d6');
+    assert.equal(somarDadosNaExpressao('2d6+1d4+3', 1), '3d6+1d4+3');
+    assert.equal(somarDadosNaExpressao('1d4', 0), '1d4');
+});
+
+test('+1d sem dado na expressão mantém o aviso em sufixo; dado negativo que zera também', () => {
+    assert.equal(somarDadosNaExpressao('5', 1), '5 +1d');
+    assert.equal(somarDadosNaExpressao('FOR+2', 1), 'FOR+2 +1d');
+    assert.equal(somarDadosNaExpressao('2d6', -1), '1d6');
+    assert.equal(somarDadosNaExpressao('1d6', -1), '1d6 -1d');
 });

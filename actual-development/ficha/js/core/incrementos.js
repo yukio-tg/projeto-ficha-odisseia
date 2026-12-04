@@ -144,6 +144,21 @@ function somaDados(log, campo) {
     return total;
 }
 
+/**
+ * Soma `dados` dados ao dado base do dano: "1d4" + 1 = "2d4"; "1d8+4" + 1 = "2d8+4".
+ * Vale o primeiro dado da expressão. Sem dado na expressão ("5", "FOR"), não há o que somar:
+ * devolve a expressão com o sufixo " +Nd". Dados negativos que zerariam o dado base seguem o mesmo caminho.
+ */
+export function somarDadosNaExpressao(expr, dados) {
+    if (!dados) return expr;
+    const sufixo = `${expr} ${dados > 0 ? '+' : '-'}${Math.abs(dados)}d`;
+    const m = /(\d*)d(\d+)/i.exec(expr);
+    if (!m) return sufixo;
+    const novo = (m[1] === '' ? 1 : parseInt(m[1], 10)) + dados;
+    if (novo < 1) return sufixo;
+    return expr.slice(0, m.index) + `${novo}d${m[2]}` + expr.slice(m.index + m[0].length);
+}
+
 /** Bônus de ataque de um cartão: soma `<tipo>:todos` com `<tipo>:<categoria>`. */
 export function bonusAtaqueEm(log, categoria) {
     const soma = (prefixo) => somaFlat(log, `${prefixo}:todos`) + (categoria !== 'todos' ? somaFlat(log, `${prefixo}:${categoria}`) : 0);

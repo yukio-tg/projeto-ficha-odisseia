@@ -148,9 +148,9 @@ test('trocar ataque de Atirar para Lutar remove Mira Boa e mantém o dado global
  await power(page,'Disparo Pesado');
  const attack=await openAttack(page,'Atirar');
  const damage=attack.locator('[data-summary="dano"]');
- await expect(damage).toHaveText('1d8+6 +1d');
+ await expect(damage).toHaveText('2d8+6');
  await attack.locator('.ataque-pericia').selectOption('Lutar');
- await expect(damage).toHaveText('1d8+4 +1d',{timeout:1600});
+ await expect(damage).toHaveText('2d8+4',{timeout:1600});
 });
 
 test('reordenar duplicata pela cor não muda a opção desligada do poder',async({page})=>{
@@ -365,8 +365,7 @@ test('vista de jogo no celular atualiza PV depois de adicionar poder',async({pag
  await page.locator('#mobile-tabs [data-tab="mesa"]').click();
  const vida=page.locator('#tab-mesa [data-mirror="pv-total"]');
  await expect(vida).toHaveText(String(base));
- await page.locator('#mobile-more-btn').click();
- await page.locator('#mobile-more-sheet [data-tab="habilidades"]').click();
+ await page.locator('#mobile-tabs [data-tab="habilidades"]').click();
  await page.locator('.power-searchbox input').fill('Auto-preservação');
  await page.locator('#btn-add-power').click();
  await expect(field(page,'pv-total')).toHaveValue(String(base+10));

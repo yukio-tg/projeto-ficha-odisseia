@@ -1,0 +1,204 @@
+/* Barra de atalhos do celular (ícone + nome) e o editor para escolher e ordenar os atalhos. */
+
+@media (max-width: 600px) {
+    #mobile-tabs li {
+        flex-direction: column;
+        gap: 1px;
+        padding: 5px 1px 4px;
+        min-height: 54px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    #mobile-tabs .mobile-tab-icone {
+        font-size: 22px;
+        line-height: 1;
+        font-variation-settings: 'FILL' 0, 'wght' 400;
+    }
+
+    #mobile-tabs li.active .mobile-tab-icone {
+        font-variation-settings: 'FILL' 1, 'wght' 500;
+    }
+
+    #mobile-tabs .mobile-tab-nome {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 10px;
+        line-height: 1.15;
+    }
+
+    .mobile-more-sheet button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .mobile-more-sheet .material-symbols-outlined {
+        font-size: 22px;
+        color: var(--gold1);
+    }
+
+    .mobile-more-sheet .mobile-more-editar {
+        min-height: 44px;
+        font-size: 12px;
+        color: var(--leath4);
+        border-top: 1px dashed color-mix(in srgb, var(--gold1) 40%, transparent);
+    }
+
+    .page-wrap {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* ── Editor ── */
+.barra-ed {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.barra-ed__fundo {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.barra-ed__painel {
+    position: relative;
+    width: min(100%, 520px);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(0deg, var(--leath1) 0%, var(--leath0) 100%);
+    border-top: 2px solid var(--gold1);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    color: var(--gold2);
+}
+
+.barra-ed__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.barra-ed__topo h2 {
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold3);
+}
+
+.barra-ed__dica {
+    margin: 6px 0 12px;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--leath4);
+}
+
+.barra-ed__titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 10px 0 6px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold1);
+}
+
+.barra-ed__contagem {
+    letter-spacing: 0.04em;
+    color: var(--leath4);
+}
+
+.barra-ed__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.barra-ed__linha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 2px 4px 2px 12px;
+    border: 1px solid color-mix(in srgb, var(--gold1) 35%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink0) 30%, transparent);
+}
+
+.barra-ed__linha .material-symbols-outlined {
+    font-size: 22px;
+    color: var(--gold1);
+}
+
+.barra-ed__nome {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--gold2);
+}
+
+.barra-ed__btn {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gold2);
+    cursor: pointer;
+}
+
+.barra-ed__btn:hover:not(:disabled) { background: color-mix(in srgb, var(--gold1) 18%, transparent); }
+.barra-ed__btn:disabled { opacity: 0.28; cursor: default; }
+.barra-ed__btn:focus-visible,
+.barra-ed__texto:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
+
+.barra-ed__rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.barra-ed__texto {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--gold1) 50%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gold2);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.barra-ed__texto--forte {
+    background: var(--gold1);
+    border-color: var(--gold1);
+    color: var(--leath0);
+    font-weight: 700;
+}

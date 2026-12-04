@@ -117,7 +117,7 @@ export function checkBestaTabVisibility() {
     const vinculo = (document.querySelector('[data-field="besta-nome"]')?.value  || '').trim().toLowerCase();
     const show    = classe === 'treinador' || (vinculo !== '' && vinculo !== 'nenhum');
 
-    document.querySelectorAll('#tabs li[data-tab="besta"], #mobile-more-sheet [data-tab="besta"]')
+    document.querySelectorAll('#tabs li[data-tab="besta"], #mobile-tabs [data-tab="besta"], #mobile-more-sheet [data-tab="besta"]')
         .forEach(li => { li.style.display = show ? '' : 'none'; });
 }
 
