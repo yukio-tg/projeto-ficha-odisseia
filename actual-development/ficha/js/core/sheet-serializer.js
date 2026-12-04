@@ -36,6 +36,7 @@ import {
 } from './state.js';
 import { syncModoUi } from '../ui/header.js';
 import { serializarCartoes, restaurarCartoes } from './card-state.js';
+import { getGeralLayoutState, setGeralLayoutState } from '../ui/geral-blocos.js';
 
 const ATTRS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 
@@ -183,6 +184,7 @@ export function serializeSheet() {
         sheetMode,
         incrementos: getIncrementos(),
         cartoesAbertos: serializarCartoes(),
+        layoutGeral: getGeralLayoutState(),
     };
     setStableSnapshot(clonePlain(snap));
     return snap;
@@ -212,6 +214,7 @@ export function deserializeSheet(data) {
 
         // Cartões abertos/fechados: restaura antes dos módulos de UI desenharem os cartões.
         restaurarCartoes(data.cartoesAbertos);
+        setGeralLayoutState(data.layoutGeral);
 
         // ── RESTAURA A FLAG DE BÔNUS ──────────────────────────────────────────────
         // Deve ocorrer ANTES de qualquer evento que dispare atualizarHeranca().

@@ -1,0 +1,151 @@
+/* Protótipo da nova ficha — usa a mesma paleta do site atual (css/palette.css). */
+* { box-sizing: border-box; }
+html { font-size: 20px; }
+body {
+  margin: 0; min-height: 100vh; color: var(--p1);
+  font-family: 'IM Fell English', Georgia, serif; line-height: 1.35;
+  background: #0b0604 center / cover fixed;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.material-symbols-outlined { font-size: 1.1em; vertical-align: -0.18em; user-select: none; }
+
+/* Fundos escolhíveis */
+body[data-fundo="couro"]  { --f1: #2c1808; --f2: #0b0604; background-image: radial-gradient(1200px 700px at 70% -10%, #35200d 0%, #0b0604 65%); }
+body[data-fundo="noite"]  { --f1: #14233a; --f2: #05080f; background-image: radial-gradient(1200px 700px at 70% -10%, #17283f 0%, #05080f 65%); }
+body[data-fundo="sangue"] { --f1: #3a0e0c; --f2: #0c0303; background-image: radial-gradient(1200px 700px at 70% -10%, #44110d 0%, #0c0303 65%); }
+body[data-fundo="pergaminho"] { --f1: #dcc890; --f2: #b79a58; color: var(--ink1); background-image: radial-gradient(1200px 700px at 70% -10%, #f2e2b8 0%, #cdb078 70%); }
+
+.app { display: flex; min-height: 100vh; }
+
+/* Barra lateral (igual à atual, só mais larga para fonte maior) */
+.sidebar { width: 190px; flex: none; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 16px 0;
+  background: linear-gradient(180deg, var(--leath1), var(--leath0)); border-right: 1px solid var(--leath3); box-shadow: inset -4px 0 12px rgba(0,0,0,.4); z-index: 10; }
+.sidebar::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold1), var(--gold2), var(--gold1), transparent); }
+.sidebar-logo { text-align: center; padding: 0 8px 18px; margin-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--leath4) 35%, transparent); color: var(--gold2); font-family: 'Cinzel Decorative', serif; position: relative; }
+.sidebar-logo .material-symbols-outlined { display: block; font-size: 38px; }
+.sidebar-logo b { letter-spacing: .15em; font-size: 15px; }
+.sidebar-logo::after { content: '✦'; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--gold1); background: var(--leath1); padding: 0 4px; }
+#abas { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+#abas button { text-align: left; padding: 11px 14px; background: none; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 3px;
+  font: 600 14px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--gold1) 62%, transparent); }
+#abas button:hover { color: var(--gold2); }
+#abas button.on { color: var(--gold3); border-color: var(--leath4); border-left-color: var(--gold2); background: linear-gradient(90deg, rgba(232,184,74,.16), transparent); }
+.sidebar-foot { margin-top: auto; text-align: center; color: var(--leath4); letter-spacing: .5em; font-size: 11px; }
+
+.conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Cabeçalho */
+.topo { display: flex; align-items: center; gap: 18px; padding: 14px 32px; flex-wrap: wrap;
+  background: linear-gradient(180deg, var(--leath2), var(--leath0)); border-bottom: 2px solid var(--gold1); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.brasao { width: 58px; height: 58px; padding: 8px; border-radius: 50%; border: 2px solid var(--gold2); background: radial-gradient(circle, var(--leath3), var(--leath0)); filter: drop-shadow(0 0 8px rgba(232,184,74,.35)); }
+.topo-nome h1 { margin: 0; font: 700 30px/1.1 'Cinzel Decorative', serif; letter-spacing: .04em; color: var(--p0); }
+.topo-nome span { font-style: italic; color: var(--gold1); letter-spacing: .1em; font-size: 17px; }
+.topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fundos { display: flex; gap: 6px; }
+.fundos button { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--leath4); padding: 0; }
+.fundos button[data-fundo="couro"] { background: #2c1808; } .fundos button[data-fundo="noite"] { background: #14233a; }
+.fundos button[data-fundo="sangue"] { background: #3a0e0c; } .fundos button[data-fundo="pergaminho"] { background: #dcc890; }
+body[data-fundo="couro"] .fundos [data-fundo="couro"], body[data-fundo="noite"] .fundos [data-fundo="noite"],
+body[data-fundo="sangue"] .fundos [data-fundo="sangue"], body[data-fundo="pergaminho"] .fundos [data-fundo="pergaminho"] { border-color: var(--gold3); box-shadow: 0 0 0 2px rgba(232,184,74,.3); }
+.btn-ghost { background: none; border: 1px solid var(--leath4); color: var(--gold2); padding: 7px 14px; border-radius: 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .1em; }
+.btn-ghost:hover { border-color: var(--gold2); }
+.pilula { padding: 7px 18px; border-radius: 99px; background: var(--p0); color: var(--ink1); font: 700 13px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+
+/* Quadro de cards */
+.quadro { flex: 1; padding: 26px 32px 120px; display: grid; gap: 24px; align-items: start; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+.col { display: flex; flex-direction: column; gap: 24px; min-height: 120px; min-width: 0; }
+.col.alvo { outline: 2px dashed color-mix(in srgb, var(--gold2) 50%, transparent); outline-offset: 8px; border-radius: 8px; }
+
+.card { position: relative; border: 1px solid color-mix(in srgb, var(--leath4) 70%, transparent); border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--leath2) 82%, transparent), color-mix(in srgb, var(--leath0) 94%, transparent));
+  box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(245,216,120,.12); transition: box-shadow .15s; }
+.card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, var(--cor, var(--gold1)), transparent); }
+.card-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
+.card-t { flex: 1; min-width: 0; font: 600 14px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold2); }
+.card-t small { display: block; margin-top: 1px; font: italic 15px 'IM Fell English', serif; letter-spacing: .04em; text-transform: none; color: color-mix(in srgb, var(--p1) 62%, transparent); }
+.grip, .fold { background: none; border: 0; padding: 2px; color: color-mix(in srgb, var(--gold1) 70%, transparent); line-height: 1; border-radius: 3px; }
+.grip { cursor: grab; touch-action: none; } .grip:hover, .fold:hover { color: var(--gold3); background: rgba(232,184,74,.12); }
+.fold .material-symbols-outlined { transition: transform .15s; } .card.fechado .fold .material-symbols-outlined { transform: rotate(-90deg); }
+.card-b { padding: 4px 18px 18px; } .card.fechado .card-b { display: none; }
+.card.arrastando { opacity: .25; } .ph { border: 2px dashed var(--gold2); border-radius: 6px; background: rgba(232,184,74,.07); }
+.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .94; box-shadow: 0 22px 50px rgba(0,0,0,.7); transform: rotate(1.2deg); }
+
+/* Conteúdo dos cards */
+.sub { font: 600 12px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--gold1) 85%, transparent); }
+.retrato { aspect-ratio: 4 / 5; border-radius: 4px; border: 1px solid var(--leath4); display: grid; place-items: center; text-align: center; padding: 20px;
+  background: radial-gradient(ellipse at 50% 35%, var(--leath3), var(--leath0) 75%); color: color-mix(in srgb, var(--gold1) 80%, transparent); }
+.retrato img { width: 90px; opacity: .55; filter: sepia(1) saturate(2.4); } .retrato p { margin: 8px 0 14px; letter-spacing: .2em; font: 600 12px 'Cinzel', serif; }
+.btn { background: none; border: 1px solid var(--gold1); color: var(--gold2); padding: 8px 16px; border-radius: 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; }
+.btn:hover { background: rgba(232,184,74,.14); }
+.nome { font: 700 36px/1.1 'Cinzel Decorative', serif; color: var(--p0); margin: 0; }
+.titulo { font-style: italic; color: var(--gold1); font-size: 22px; margin: 2px 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--leath4) 80%, transparent); border-radius: 4px; background: rgba(0,0,0,.28); }
+.chip b { display: block; font: 600 11px 'Cinzel', serif; letter-spacing: .18em; color: var(--gold1); } .chip span { font-size: 21px; color: var(--p0); }
+details.mais { margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--leath4) 50%, transparent); padding-top: 10px; }
+details.mais summary { cursor: pointer; font: 600 12px 'Cinzel', serif; letter-spacing: .18em; color: var(--gold1); list-style: none; }
+details.mais summary::before { content: '▸ '; } details.mais[open] summary::before { content: '▾ '; }
+details.mais dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 10px 0 0; } details.mais dt { color: color-mix(in srgb, var(--p1) 60%, transparent); } details.mais dd { margin: 0; color: var(--p0); }
+
+.barra { height: 54px; border-radius: 3px; border: 1px solid rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; font: 600 28px 'Cinzel', serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.barra.pv { background: linear-gradient(180deg, var(--blood2), var(--blood0)); } .barra.pm { background: linear-gradient(180deg, var(--mana2), var(--mana0)); }
+.barra i { opacity: .55; font-style: normal; margin: 0 12px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.num { text-align: center; padding: 10px 6px; border: 1px solid color-mix(in srgb, var(--leath4) 70%, transparent); border-radius: 4px; background: rgba(0,0,0,.25); }
+.num b { display: block; font: 600 11px 'Cinzel', serif; letter-spacing: .15em; color: var(--gold1); } .num span { font: 600 40px/1.15 'Cinzel', serif; color: var(--p0); } .num small { font-size: 18px; color: var(--gold1); }
+.radar { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+
+/* Perícias */
+.pontos { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.pontos span { font: 600 30px 'Cinzel', serif; color: var(--p0); } .pontos small { color: var(--gold1); font: 400 18px 'IM Fell English', serif; }
+.per { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--leath4) 35%, transparent); }
+.per:first-child { border-top: 0; } .per .n { flex: 1; font-size: 22px; color: var(--p0); }
+.pips { display: flex; gap: 4px; } .pips i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--leath4); } .pips i.on { background: var(--gold2); border-color: var(--gold2); box-shadow: 0 0 6px rgba(232,184,74,.5); }
+.rolar { min-width: 112px; text-align: right; padding: 3px 9px; background: rgba(0,0,0,.35); border: 1px solid color-mix(in srgb, var(--leath4) 80%, transparent); border-radius: 3px; color: var(--gold2); font: 600 14px 'Cinzel', serif; letter-spacing: .04em; }
+.rolar:hover { border-color: var(--gold2); background: rgba(232,184,74,.16); }
+.ate { font: 600 22px 'Cinzel', serif; }
+.pergaminho { display: none; position: absolute; z-index: 30; left: 6px; top: calc(100% - 2px); width: 310px; padding: 14px 18px; color: var(--ink1); font-size: 18px;
+  background: linear-gradient(180deg, var(--p0), var(--p1)); border: 1px solid var(--p4); border-radius: 3px; box-shadow: 0 16px 34px rgba(0,0,0,.65); }
+.pergaminho b { display: block; font: 700 13px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold0); margin-bottom: 4px; }
+.per:hover .pergaminho { display: block; }
+
+/* Combate */
+.acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.acao { text-align: center; padding: 12px 6px 10px; border: 1px solid color-mix(in srgb, var(--leath4) 70%, transparent); border-top: 3px solid var(--gold1); border-radius: 4px; background: rgba(0,0,0,.25); }
+.acao .pp { display: flex; gap: 8px; justify-content: center; min-height: 40px; align-items: center; }
+.pp button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold2); background: radial-gradient(circle at 35% 30%, var(--gold3), var(--gold1)); padding: 0; box-shadow: 0 0 10px rgba(232,184,74,.35); }
+.pp button.gasto { background: transparent; box-shadow: none; opacity: .5; }
+.acao b { display: block; margin-top: 6px; font: 600 11px 'Cinzel', serif; letter-spacing: .16em; color: var(--gold1); }
+.ataque { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; } .ataque .nm { flex: 1 1 100%; font: 700 26px 'Cinzel', serif; color: var(--p0); }
+.dado { flex: 1 1 120px; text-align: left; padding: 8px 14px; background: rgba(0,0,0,.35); border: 1px solid color-mix(in srgb, var(--leath4) 80%, transparent); border-radius: 4px; }
+button.dado:hover { border-color: var(--gold2); background: rgba(232,184,74,.14); }
+.dado b { display: block; font: 600 11px 'Cinzel', serif; letter-spacing: .16em; color: var(--gold1); } .dado span { font: 600 22px 'Cinzel', serif; color: var(--p0); }
+.reacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.reacao { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: rgba(0,0,0,.28); border: 1px solid color-mix(in srgb, var(--leath4) 60%, transparent); border-radius: 4px; }
+.reacao svg { width: 32px; height: 32px; flex: none; fill: none; stroke: var(--gold2); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.reacao b { font-size: 20px; font-weight: 400; color: var(--p0); display: block; line-height: 1.15; }
+.tag { display: inline-block; margin: 3px 4px 0 0; padding: 0 8px; border: 1px solid var(--gold1); border-radius: 3px; color: var(--gold2); font: 600 11px 'Cinzel', serif; letter-spacing: .08em; }
+.vazio { padding: 16px; text-align: center; border: 1px dashed color-mix(in srgb, var(--leath4) 70%, transparent); border-radius: 4px; color: color-mix(in srgb, var(--p1) 50%, transparent); font-style: italic; margin-bottom: 12px; }
+
+/* Habilidades */
+.poder-d { font-size: 20px; color: var(--p1); margin: 0; } .custo { color: var(--mana2); filter: brightness(1.9); font: 600 14px 'Cinzel', serif; }
+.ponto { width: 14px; height: 14px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 8px var(--cor); flex: none; }
+
+/* Dock de dados */
+.dock { position: fixed; left: 190px; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 12px 32px; background: linear-gradient(180deg, var(--leath1), var(--leath0)); border-top: 2px solid var(--gold1); z-index: 20; }
+.dock-t { font: 700 13px 'Cinzel', serif; letter-spacing: .24em; color: var(--gold2); }
+.hist { display: flex; gap: 22px; flex-wrap: wrap; font-size: 19px; color: var(--p1); } .hist em { opacity: .6; } .hist div:first-child b { color: var(--gold3); } .hist b { color: var(--gold1); font-weight: 600; }
+
+/* Pergaminho: texto escuro */
+body[data-fundo="pergaminho"] .card { background: linear-gradient(180deg, #f4e8c8, #e6d4a4); border-color: var(--p4); color: var(--ink1); box-shadow: 0 8px 22px rgba(60,35,10,.35); }
+body[data-fundo="pergaminho"] .card-t, body[data-fundo="pergaminho"] .sub { color: var(--gold0); }
+body[data-fundo="pergaminho"] .nome, body[data-fundo="pergaminho"] .per .n, body[data-fundo="pergaminho"] .ate, body[data-fundo="pergaminho"] .chip span, body[data-fundo="pergaminho"] .num span,
+body[data-fundo="pergaminho"] .poder-d, body[data-fundo="pergaminho"] .ataque .nm, body[data-fundo="pergaminho"] .dado span, body[data-fundo="pergaminho"] .reacao b, body[data-fundo="pergaminho"] .pontos span { color: var(--ink1); }
+body[data-fundo="pergaminho"] .chip, body[data-fundo="pergaminho"] .num, body[data-fundo="pergaminho"] .acao, body[data-fundo="pergaminho"] .dado, body[data-fundo="pergaminho"] .reacao { background: rgba(255,255,255,.35); border-color: var(--p4); }
+body[data-fundo="pergaminho"] .rolar { background: rgba(255,255,255,.4); color: var(--gold0); border-color: var(--p4); }
+body[data-fundo="pergaminho"] .card-t small, body[data-fundo="pergaminho"] details.mais dt { color: var(--ink3); } body[data-fundo="pergaminho"] details.mais dd { color: var(--ink1); }
+body[data-fundo="pergaminho"] .titulo, body[data-fundo="pergaminho"] .chip b, body[data-fundo="pergaminho"] .num b, body[data-fundo="pergaminho"] .acao b, body[data-fundo="pergaminho"] .dado b { color: var(--gold0); }
+
+/* Telas estreitas: as colunas se empilham */
+@media (max-width: 1250px) { .quadro { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .rolar { min-width: 0; } }
+@media (max-width: 860px) { .quadro { grid-template-columns: minmax(0, 1fr) !important; padding: 18px 16px 120px; } }
