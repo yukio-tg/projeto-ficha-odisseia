@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odisseia — Geral reformulada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,auto_fix_high,auto_stories,backpack,bolt,check,chevron_left,chevron_right,close,cloud_sync,download,drag_indicator,edit_note,expand_more,fullscreen,group_add,groups,home,lock,lock_open,menu_book,more_horiz,palette,person,pets,progress_activity,psychology,refresh,remove,restart_alt,save,subject,swords" rel="stylesheet">
+<link rel="stylesheet" href="../css/palette.css">
+<link rel="stylesheet" href="./estilo.css">
+</head>
+<body data-fundo="pergaminho" data-modo="regras">
+<div class="app">
+
+  <!-- ═══ Barra lateral ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar-logo" href="#" title="Voltar ao início">
+      <span class="material-symbols-outlined">home</span><b>Início</b>
+    </a>
+    <nav id="abas" aria-label="Abas da ficha"></nav>
+    <div class="sidebar-foot">
+      <a class="regras" href="https://docs.google.com/document/d/1wdy6T7tU72ndB3-lACYrQiwr6JziWEdkuA40eTVmm-w/edit?usp=sharing" target="_blank" rel="noopener noreferrer" title="Abrir o Livro de Regras">
+        <span class="material-symbols-outlined">subject</span><span class="rot">Regras</span>
+      </a>
+      <button id="recolher" class="recolher" title="Recolher a barra lateral" aria-label="Recolher a barra lateral"><span class="material-symbols-outlined">chevron_left</span></button>
+    </div>
+  </aside>
+
+  <div class="conteudo">
+
+    <!-- ═══ Cabeçalho ═══ -->
+    <header class="topo">
+      <div class="topo-id">
+        <div class="brasao"><img id="brasao" src="../image/terrivel.svg" alt=""></div>
+        <div class="topo-nome"><h1 id="t-nome">—</h1><span id="t-sub">—</span></div>
+      </div>
+
+      <div class="strip" id="strip" aria-label="Vitalidade">
+        <div class="sv sv-pv" title="Pontos de Vida"><i>♥</i><div class="sv-b"><u id="s-pv"></u></div><b id="s-pv-n">0/0</b></div>
+        <div class="sv sv-pm" title="Pontos de Mana"><i>✦</i><div class="sv-b"><u id="s-pm"></u></div><b id="s-pm-n">0/0</b></div>
+        <div class="sv sv-fe" title="Pontos de Fé"><i>✝</i><div class="sv-b"><u id="s-fe"></u></div><b id="s-fe-n">0/0</b></div>
+      </div>
+
+      <div class="topo-acoes">
+        <span class="conta" title="Você está vendo a sua própria ficha"><span class="material-symbols-outlined">person</span>Você</span>
+        <span class="salvo" id="salvo" role="status" aria-live="polite"><span class="material-symbols-outlined">check</span><em>Salvo</em></span>
+        <button class="ib" id="b-salvar" title="Salvar agora" aria-label="Salvar"><span class="material-symbols-outlined">save</span></button>
+        <button class="ib" id="b-grimorio" title="Assistente da ficha" aria-label="Assistente da ficha"><span class="material-symbols-outlined">menu_book</span></button>
+        <button class="ib" id="b-cores" title="Personalizar a ficha" aria-label="Personalizar" aria-haspopup="true" aria-expanded="false"><span class="material-symbols-outlined">palette</span></button>
+        <button class="modo" id="b-modo" aria-pressed="false" title="Modo Regras: valores calculados ficam travados"><span class="material-symbols-outlined">lock</span><span class="modo-t">Regras</span></button>
+        <button class="ib" id="b-mais" title="Mais opções" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false"><span class="material-symbols-outlined">more_horiz</span></button>
+      </div>
+
+      <!-- Painel de personalização -->
+      <div class="pop pop-cores" id="p-cores" hidden>
+        <div class="pop-t">Papel da ficha</div>
+        <div class="fundos" role="group" aria-label="Papel da ficha">
+          <button data-fundo="pergaminho"><i style="background:#f4e8c8"></i>Pergaminho</button>
+          <button data-fundo="claro"><i style="background:#fbf6e6"></i>Claro</button>
+          <button data-fundo="envelhecido"><i style="background:#e3cf9f"></i>Envelhecido</button>
+          <button data-fundo="rosado"><i style="background:#ecd4c3"></i>Rosado</button>
+        </div>
+        <div class="pop-n">As cores do tema continuam no painel atual de temas.</div>
+      </div>
+
+      <!-- Menu ⋯ -->
+      <div class="pop pop-mais" id="p-mais" role="menu" aria-label="Mais opções" hidden>
+        <button class="mi" role="menuitem" data-mi="x"><span class="material-symbols-outlined">group_add</span>Compartilhar</button>
+        <button class="mi" role="menuitem" data-mi="x"><span class="material-symbols-outlined">download</span>Exportar JSON</button>
+        <button class="mi" role="menuitem" data-mi="x"><span class="material-symbols-outlined">refresh</span>Recalcular</button>
+        <button class="mi" role="menuitem" id="m-auto" aria-pressed="true"><span class="material-symbols-outlined">cloud_sync</span><span id="m-auto-t">Auto-save: ligado</span></button>
+        <div class="mi-sep"></div>
+        <button class="mi" role="menuitem" id="m-cheia"><span class="material-symbols-outlined">fullscreen</span>Tela cheia</button>
+        <button class="mi" role="menuitem" id="m-reset"><span class="material-symbols-outlined">restart_alt</span>Layout padrão da aba</button>
+      </div>
+    </header>
+
+    <main id="quadro" class="quadro"></main>
+
+    <footer class="dock" aria-live="polite">
+      <span class="dock-t">Dados</span>
+      <div id="historico" class="hist"><em>Clique num atributo: a rolagem cai aqui automaticamente.</em></div>
+    </footer>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
