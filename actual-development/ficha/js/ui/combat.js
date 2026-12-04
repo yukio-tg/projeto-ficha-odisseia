@@ -1,6 +1,6 @@
 import { getRadarAttrWrap, getAtributoBase } from '../core/radar-service.js';
 import { periciasEstado, getTotalPericia, grauEfetivo } from './skills.js';
-import { getBonusAtaque } from '../core/incrementos.js';
+import { getBonusAtaque, somarDadosNaExpressao } from '../core/incrementos.js';
 import { CONDICOES_LISTA } from '../config/condicoes.js';
 import { EFEITOS_CONDICOES, combinarEfeitos } from '../config/efeitos-condicoes.js';
 import { uid, normalizar, escapeHtml } from '../core/utils.js';
@@ -738,7 +738,7 @@ export function criarCardAtaque(id, { open } = {}) {
         const auto = getBonusAtaque(categoriaAtaque(card));
         const acertoFinal = acerto === '—' ? acerto : somarNaExpressao(acerto, auto.acerto);
         let danoFinal = dano === '—' ? dano : somarNaExpressao(dano, auto.dano);
-        if (dano !== '—' && auto.dados) danoFinal += ` ${auto.dados > 0 ? '+' : '-'}${Math.abs(auto.dados)}d`;
+        if (dano !== '—' && auto.dados) danoFinal = somarDadosNaExpressao(danoFinal, auto.dados);
         const ameacaFinal = Math.max(1, (parseInt(ameaca, 10) || 20) - auto.margem);
         const multiFinal = (parseFloat(multi) || 1.5) + auto.multi;
 
