@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocos — teste de arraste com conteúdo</title>
+<link rel="stylesheet" href="blocos.css">
+</head>
+<body>
+<div class="topo">
+    <select id="tipo" aria-label="Tipo de bloco"></select>
+    <button id="add">+ Adicionar</button>
+    <button id="reset">Restaurar</button>
+    <output id="info"></output>
+</div>
+<main><div id="blocos"></div></main>
+<script type="module">
+import { iniciarBlocos } from './blocos.js';
+import { TIPOS } from './blocos-conteudos.js';
+
+const padrao = [
+    { id: 'b1', tipo: 'retrato', w: 3, h: null },
+    { id: 'b2', tipo: 'nome', w: 9, h: null },
+    { id: 'b3', tipo: 'detalhes', w: 9, h: null },
+    { id: 'b4', tipo: 'vitalidade', w: 6, h: null },
+    { id: 'b5', tipo: 'atributos', w: 6, h: null },
+    { id: 'b6', tipo: 'anotacoes', w: 12, h: null },
+];
+const sel = document.getElementById('tipo');
+sel.append(...Object.entries(TIPOS).map(([v, t]) => new Option(t.nome, v)));
+const info = document.getElementById('info');
+const mostrar = cols => { info.textContent = `${cols} colunas · ${innerWidth}px`; };
+const api = iniciarBlocos(document.getElementById('blocos'), { padrao, tipos: TIPOS, onChange: (_, cols) => mostrar(cols) });
+mostrar(api.estado().cols);
+document.getElementById('add').onclick = () => api.adicionar(sel.value);
+document.getElementById('reset').onclick = () => api.restaurar();
+window.blocos = api; // para inspecionar no console
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+:root {
+    --fundo: #f6f5f1;
+    --bloco: #fff;
+    --linha: #d8d4ca;
+    --tinta: #4a463d;
+    --suave: #9a9486;
+    --acento: #8a6a2f;
+    --gap: 12px;
+    --fila: 4px; /* linhas finas: a altura do bloco segue o conteúdo de 4 em 4px */
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--tinta);
+    font: 14px/1.4 system-ui, sans-serif;
+}
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--fundo);
+    border-bottom: 1px solid var(--linha);
+}
+.topo button {
+    font: inherit;
+    padding: 6px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+    background: var(--bloco);
+    color: inherit;
+    cursor: pointer;
+}
+.topo button:hover { border-color: var(--acento); }
+.topo output { margin-left: auto; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+main { padding: 16px; max-width: 1400px; margin: 0 auto; }
+
+/* ── a grade ── */
+#blocos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+    grid-auto-rows: var(--fila);
+    grid-auto-flow: row dense;
+    column-gap: var(--gap);
+    row-gap: 0; /* o espaço vertical vem da margem de baixo de cada bloco */
+    min-height: 60vh;
+    padding-bottom: 80px;
+}
+
+/* ── blocos ── */
+.bloco {
+    position: relative;
+    background: var(--bloco);
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    min-width: 0;
+    min-height: 0;
+    margin-bottom: var(--gap);
+    container-type: inline-size; /* o conteúdo se arruma pela largura do bloco */
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+.corpo { padding: 4px 14px 16px; }
+.alca {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 8px;
+    color: var(--suave);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    border-radius: 7px 7px 0 0;
+}
+.alca:hover, .alca:focus-visible { background: rgb(138 106 47 / 0.08); color: var(--acento); outline: none; }
+.alca:focus-visible { box-shadow: inset 0 0 0 2px var(--acento); }
+.pega { letter-spacing: -2px; font-weight: 700; }
+.nome { font-weight: 600; }
+.medida { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fechar {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 6px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.fechar:hover { background: rgb(0 0 0 / 0.06); }
+
+.redim {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background: linear-gradient(135deg, transparent 55%, var(--suave) 55% 62%, transparent 62% 72%, var(--suave) 72% 79%, transparent 79%);
+    opacity: 0.5;
+}
+.bloco:hover .redim, .bloco.redimensionando .redim { opacity: 1; }
+.bloco.redimensionando { border-color: var(--acento); }
+
+/* ── durante o arraste ── */
+.bloco.flutuando {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    box-shadow: 0 14px 30px rgb(40 30 10 / 0.22);
+    border-color: var(--acento);
+    transform: rotate(1deg);
+}
+/* só o contorno de onde o bloco vai cair, já com a largura que ele vai ter */
+.fantasma {
+    position: relative;
+    border: 2px dashed var(--acento);
+    border-radius: 8px;
+    margin-bottom: var(--gap);
+}
+.fantasma::after {
+    content: attr(data-rotulo);
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 12px;
+    color: var(--acento);
+    font-variant-numeric: tabular-nums;
+}
+.fantasma.nao-cabe { border-color: #b0574a; }
+.fantasma.nao-cabe::after { color: #b0574a; }
+
+/* auxílios: alvo que cede espaço, vizinho cujo fundo está alinhado, linha completa */
+.bloco.cedendo { border-style: dashed; border-color: var(--acento); }
+.bloco.ima { box-shadow: 0 2px 0 var(--acento); }
+.bloco.linha-cheia .medida::after { content: ' · linha cheia'; color: var(--acento); }
+
+/* toque: alças maiores */
+@media (pointer: coarse) {
+    .alca { height: 44px; }
+    .redim { width: 36px; height: 36px; }
+}
+/* ══ Conteúdos de exemplo ══════════════════════════════════════ */
+
+/* Retrato: proporção fixa; a largura vem do bloco, a altura vem da proporção */
+.retrato {
+    aspect-ratio: 3 / 4;
+    max-height: 520px;
+    margin: 0 auto;
+    border-radius: 6px;
+    background: linear-gradient(160deg, #e9e3d6, #cfc5b1);
+    display: grid;
+    place-items: center;
+    color: #8c8371;
+    font-size: 12px;
+}
+
+/* Nome e título: o nome em destaque */
+.cabecalho { display: grid; gap: 10px; }
+@container (min-width: 480px) { .cabecalho { grid-template-columns: 3fr 2fr; } }
+.campo-nome input { font-size: 22px; font-weight: 600; padding: 4px 8px; }
+
+/* Detalhes: 1 → 2 → 3 colunas de campos conforme a largura do BLOCO */
+.campos { display: grid; gap: 10px 14px; grid-template-columns: 1fr; }
+@container (min-width: 380px) { .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 640px) { .campos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.campo { display: grid; gap: 3px; min-width: 0; }
+.campo span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--suave); }
+.campo input, .notas {
+    font: inherit;
+    color: inherit;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--linha);
+    border-radius: 5px;
+    background: #fcfbf8;
+}
+.campo input:focus, .notas:focus { outline: 2px solid var(--acento); outline-offset: -1px; }
+
+/* Vitalidade: empilhada no estreito, lado a lado no largo */
+.vitais { display: grid; gap: 12px; }
+@container (min-width: 520px) { .vitais { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vital-topo { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.vital-topo span { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+.vital-topo b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.vital-topo small { font-size: 12px; color: var(--suave); font-weight: 400; }
+.barra { height: 8px; border-radius: 4px; background: #ece8df; overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: inherit; }
+.vida .barra i { background: #a8453a; }
+.mana .barra i { background: #3c6a9e; }
+.fe .barra i { background: #b8913a; }
+
+/* Radar: quadrado, cresce com o bloco até um teto (não vira um radar gigante) */
+.radar svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 1; overflow: visible; }
+.radar .anel { fill: none; stroke: #e3ddd0; }
+.radar .eixo { stroke: #e3ddd0; }
+.radar .valor { fill: rgb(138 106 47 / 0.25); stroke: var(--acento); stroke-width: 1.5; }
+.radar text { font-size: 9px; fill: var(--tinta); text-anchor: middle; dominant-baseline: middle; }
+.radar tspan { font-weight: 700; }
+
+/* Anotações: o textarea cresce com o texto, e o bloco cresce junto */
+.notas { resize: none; field-sizing: content; min-height: 3lh; display: block; }
+

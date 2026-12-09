@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odisseia — Protótipo da nova ficha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,home,chevron_right,drag_indicator,expand_more,palette,restart_alt,swords,lock_open,edit" rel="stylesheet">
+<link rel="stylesheet" href="../css/palette.css">
+<link rel="stylesheet" href="./estilo.css">
+</head>
+<body data-fundo="couro">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="material-symbols-outlined">home</span><b>Início</b></div>
+    <nav id="abas" aria-label="Abas da ficha"></nav>
+    <div class="sidebar-foot">✦ ✦ ✦</div>
+  </aside>
+  <div class="conteudo">
+    <header class="topo">
+      <img class="brasao" src="../image/terrivel.svg" alt="">
+      <div class="topo-nome"><h1>Dalius wa Zakari</h1><span>Rei de Solabranco</span></div>
+      <div class="topo-acoes">
+        <div class="fundos" role="group" aria-label="Fundo da ficha">
+          <button data-fundo="couro" title="Couro" aria-label="Fundo couro"></button>
+          <button data-fundo="noite" title="Noite" aria-label="Fundo noite"></button>
+          <button data-fundo="sangue" title="Sangue" aria-label="Fundo sangue"></button>
+          <button data-fundo="pergaminho" title="Pergaminho" aria-label="Fundo pergaminho"></button>
+        </div>
+        <button id="reset" class="btn-ghost" title="Voltar o layout desta aba ao padrão"><span class="material-symbols-outlined">restart_alt</span> Layout padrão</button>
+        <span class="pilula"><span class="material-symbols-outlined">lock_open</span> Livre</span>
+      </div>
+    </header>
+    <main id="quadro" class="quadro"></main>
+    <footer class="dock" aria-live="polite">
+      <span class="dock-t">Dados</span>
+      <div id="historico" class="hist"><em>Clique em qualquer rolagem da ficha: ela cai aqui automaticamente.</em></div>
+    </footer>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

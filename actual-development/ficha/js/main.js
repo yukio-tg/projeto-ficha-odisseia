@@ -4,6 +4,7 @@ import { initRadar, updateRadarTheme } from './core/radar-service.js';
 import { initAutocomplete } from './ui/autocomplete.js';
 import { initBars, refreshAllBars } from './ui/vitals.js';
 import { initPortrait, applyPortraitUrl } from './ui/portrait.js';
+import { initRetratoViewer } from './ui/retrato-viewer.js';
 import { initSkills, atualizarPericias, setAfterSkillsUpdate } from './ui/skills.js';
 import { initTabs } from './ui/tabs.js';
 import { initHeaderSync, refreshHeader, updateAuthHeader, updateOwnerHeader, syncModoUi } from './ui/header.js';
@@ -19,6 +20,8 @@ import { initItemEffects, reaplicarBonusProtecao } from './core/item-effects.js'
 import { initBesta } from './ui/besta.js';
 import { initAnotacoes } from './ui/anotacoes.js';
 import { initClassCrest, refreshCrest } from './ui/class-crest.js';
+import { initGeralBlocos } from './ui/geral-blocos.js';
+import { initSeletores } from './ui/seletor.js';
 import {
     initFirebase, waitForAuth, getSheetId,
     loadSheetDoc, saveSheetData, saveSheetDataOnly,
@@ -352,11 +355,14 @@ function renderPresenceIndicator(emails) {
 // ── Inicialização dos módulos ────────────────────────────────────────────────
 
 async function initAllModules() {
+    initGeralBlocos(); // antes do radar: ele desenha com a largura que o card terá
     initRadar('secao-radar');
     setThemeUpdateFn(updateRadarTheme); // radar redesenha ao mudar o tema
     initAutocomplete();
+    initSeletores();
     initBars();
     initPortrait();
+    initRetratoViewer();
     initSkills();
     setAfterSkillsUpdate(() => {
         atualizarAtaquesAcerto(true);
