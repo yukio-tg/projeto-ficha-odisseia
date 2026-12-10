@@ -20,6 +20,9 @@
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,apparel,arrow_back,arrow_drop_down,arrow_right,auto_awesome,auto_stories,backpack,block,bookmark,calculate,category_search,check,check_circle,chevron_right,close,cloud_alert,cloud_sync,content_copy,crown,delete,delete_forever,download,drag_indicator,earthquake,edit,edit_note,expand_less,expand_more,format_align_center,format_align_left,format_align_right,format_bold,format_clear,format_italic,format_list_bulleted,format_list_numbered,format_strikethrough,format_underlined,fullscreen,fullscreen_exit,group_add,groups,help,home,info,keyboard_arrow_down,link,lock,lock_open,logout,menu_book,more_horiz,palette,person,person_add,person_remove,pets,photo_library,progress_activity,redo,refresh,remove,restart_alt,save,search,shield,shopping_bag,star,stat_1,stat_minus_1,subject,swords,text_fields,title,trending_down,trending_up,tune,undo,visibility,warning"
         rel="stylesheet" />
     <link rel="stylesheet" href="./css/style-main.css">
+    <link rel="stylesheet" href="./css/geral-blocos.css">
+    <link rel="stylesheet" href="./css/fundos.css">
+    <link rel="stylesheet" href="./css/base-visual.css">
     <link rel="icon" type="image/x-icon" href="/favicon.ico" id="page-favicon">
     <style>
         /* Tela de carregamento: cobre a ficha até todos os dados estarem na página (js/ui/carga.js).
@@ -119,20 +122,19 @@
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <a href="/index.html">
-                    <span class="material-symbols-outlined sidebar-logo-rune"
-                        style="font-variation-settings: 'FILL' 1;">home</span>
+                    <span class="selo" aria-hidden="true"><span class="selo-logo"></span></span>
                     <span class="sidebar-logo-title">INÍCIO</span>
                 </a>
             </div>
             <ul class="tab-list" id="tabs">
-                <li class="active" data-tab="geral">Geral</li>
-                <li data-tab="pericias">Perícias</li>
-                <li data-tab="combate">Combate</li>
-                <li data-tab="habilidades">Habilidades</li>
-                <li data-tab="magias">Magias</li>
-                <li data-tab="inventario">Inventário</li>
-                <li data-tab="besta">Besta</li>
-                <li data-tab="anotacoes">Anotações</li>
+                <li class="active" data-tab="geral"><span class="aba-img" aria-hidden="true"></span><span>Geral</span></li>
+                <li data-tab="pericias"><span class="aba-img" aria-hidden="true"></span><span>Perícias</span></li>
+                <li data-tab="combate"><span class="material-symbols-outlined aba-ico" aria-hidden="true">swords</span><span>Combate</span></li>
+                <li data-tab="habilidades"><span class="aba-img" aria-hidden="true"></span><span>Habilidades</span></li>
+                <li data-tab="magias"><span class="aba-img" aria-hidden="true"></span><span>Magias</span></li>
+                <li data-tab="inventario"><span class="aba-img" aria-hidden="true"></span><span>Inventário</span></li>
+                <li data-tab="besta"><span class="aba-img" aria-hidden="true"></span><span>Besta</span></li>
+                <li data-tab="anotacoes"><span class="aba-img" aria-hidden="true"></span><span>Anotações</span></li>
             </ul>
             <div class="sidebar-bottom">
                 <a href="https://docs.google.com/document/d/1wdy6T7tU72ndB3-lACYrQiwr6JziWEdkuA40eTVmm-w/edit?usp=sharing"
@@ -226,20 +228,12 @@
                     <div id="share-btn-wrapper" role="none"><button id="share-btn" class="mi" type="button" role="menuitem"
                             title="Compartilhar ficha"><span class="material-symbols-outlined"
                                 aria-hidden="true">group_add</span><span class="mi-txt">Compartilhar</span></button></div>
-                    <div class="header-export" role="none"><button id="export-json-btn" class="mi" type="button" role="menuitem"
-                            title="Exportar JSON da ficha"><span class="material-symbols-outlined"
-                                aria-hidden="true">download</span><span class="mi-txt">Exportar JSON</span></button></div>
                     <div class="header-recalc" role="none"><button id="recalc-btn" class="mi" type="button" role="menuitem"
                             title="Recalcular derivados, perícias e incrementos"><span class="material-symbols-outlined"
                                 aria-hidden="true">refresh</span><span class="mi-txt">Recalcular</span></button></div>
                     <div class="header-autosave" role="none"><button id="autosave-switch" class="mi active" type="button" role="menuitem"
                             title="Auto-save ativado"><span class="material-symbols-outlined"
                                 aria-hidden="true">cloud_sync</span><span class="mi-txt">Auto-save: ligado</span></button></div>
-                    <div class="mi-sep" role="separator"></div>
-                    <div role="none"><button id="largura-btn" class="mi" type="button" role="menuitem"
-                            title="Liga ou desliga a largura total da ficha (só neste navegador)"><span
-                                class="material-symbols-outlined" aria-hidden="true">fullscreen</span><span
-                                class="mi-txt">Tela cheia</span></button></div>
                 </div>
                 <div id="theme-panel" class="theme-panel" hidden>
                     <div class="cp-view" id="cp-themes">
@@ -298,17 +292,40 @@
 
                 <!-- GERAL -->
                 <div class="page active" id="tab-geral">
+                    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+                        <symbol id="i-classe" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></symbol>
+                        <symbol id="i-ramo" viewBox="0 0 24 24"><path d="M12 21v-9M12 12c-3 0-5-2-5-5M12 12c3 0 5-2 5-6M7 7V4M17 6V3"/></symbol>
+                        <symbol id="i-individual" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .8-4.4 4.1 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.4l6-.8z"/></symbol>
+                        <symbol id="i-alinhamento" viewBox="0 0 24 24"><path d="M12 4v16M6 7h12M6 7l-3 6h6zM18 7l-3 6h6zM8 20h8"/></symbol>
+                        <symbol id="i-vinculo" viewBox="0 0 24 24"><path d="M10 14l4-4M8 11l-2 2a3 3 0 004 4l2-2M16 13l2-2a3 3 0 00-4-4l-2 2"/></symbol>
+                        <symbol id="i-tamanho" viewBox="0 0 24 24"><path d="M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2"/></symbol>
+                        <symbol id="i-inertidao" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+                        <symbol id="i-heranca" viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></symbol>
+                        <symbol id="i-fortuna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.2c.3-.9 1.3-1.4 2.5-1.4 1.5 0 2.5.7 2.5 1.7 0 2.2-5 1.4-5 3.7 0 1 1 1.7 2.5 1.7 1.2 0 2.2-.5 2.5-1.4"/></symbol>
+                        <symbol id="i-vida" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></symbol>
+                        <symbol id="i-mana" viewBox="0 0 24 24"><path d="M12 3l6 9-6 9-6-9z"/></symbol>
+                        <symbol id="i-fe" viewBox="0 0 24 24"><path d="M10 3h4v6h6v4h-6v8h-4v-8H4V9h6z"/></symbol>
+                        <symbol id="i-defesa" viewBox="0 0 24 24"><path d="M6 4h12v6c0 4-3 7-6 9-3-2-6-5-6-9z"/></symbol>
+                        <symbol id="i-rd" viewBox="0 0 24 24"><path d="M6 4h12v6c0 4-3 7-6 9-3-2-6-5-6-9zM12 4v16"/></symbol>
+                        <symbol id="i-desl" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6"/></symbol>
+                        <symbol id="i-monstro" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 1.5-1 2.5-2.5 2.5h-3C9 19.5 8 18.5 8 17z"/></symbol>
+                        <symbol id="i-retrato" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+                        <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+                        <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></symbol>
+                        <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></symbol>
+                        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+                        <symbol id="i-seta-esq" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
+                        <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></symbol>
+                        <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+                        <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+                    </svg>
 
                     <div class="play-jump-row">
                         <button type="button" class="play-open-editor" id="geral-open-mesa">Vista de jogo</button>
                     </div>
 
                     <!-- ══ IDENTIDADE ══ -->
-                    <div class="sh">Identidade</div>
-
-                    <div class="geral-top-grid">
-
-                        <!-- Portrait -->
+                    <section class="card-geral" data-card="retrato"><div class="card-corpo">
                         <div class="portrait-column">
                             <div class="info-img" id="retrato-area">
                                 <div class="portrait-corner portrait-corner-tl"></div>
@@ -328,10 +345,9 @@
                                         class="material-symbols-outlined">remove</span></button>
                             </div>
                         </div>
-
-                        <!-- Identity fields -->
+                        </div></section>
+                        <section class="card-geral" data-card="nome"><div class="card-corpo">
                         <div class="identity-column">
-                            <!-- Name + Title row -->
                             <div class="identity-name-block">
                                 <div class="identity-field-main">
                                     <label class="ifl">Nome do Personagem</label>
@@ -344,10 +360,10 @@
                                         placeholder="…">
                                 </div>
                             </div>
-
-                            <div class="identity-divider">✦</div>
-
-                            <!-- 2-col grid of fields -->
+                        </div>
+                        </div></section>
+                        <section class="card-geral" data-card="identidade"><div class="card-corpo">
+                        <div class="identity-column">
                             <div class="identity-fields-grid">
                                 <fieldset>
                                     <legend>Classe</legend>
@@ -387,8 +403,18 @@
                                         <input type="number" data-field="inertidao-base" value="8">
                                     </fieldset>
                                 </div>
+                                <fieldset class="monstro-fieldset" title="PM substitui PV, acumulando vida e mana.">
+                                    <legend>Monstro</legend>
+                                    <label class="monstro-check-label">
+                                        <input type="checkbox" data-field="monstro" id="monstro-check">
+                                        <span class="monstro-check-badge">Monstro?</span>
+                                    </label>
+                                </fieldset>
                             </div>
-
+                        </div>
+                        </div></section>
+                        <section class="card-geral" data-card="origem"><div class="card-corpo">
+                        <div class="identity-column origem-corpo">
                             <!-- Herança -->
                             <fieldset class="heranca-fieldset">
                                 <legend>Herança</legend>
@@ -437,15 +463,9 @@
                                     </div>
                                 </fieldset>
                             </div>
-
                         </div>
-                    </div>
-
-                    <!-- ══ VITALIDADE & ATRIBUTOS ══ -->
-                    <div class="sh" style="margin-top: 28px;">Vitalidade &amp; Atributos</div>
-
-                    <div class="vitals-attrs-grid">
-                        <!-- Vitals column -->
+                        </div></section>
+                        <section class="card-geral" data-card="vitais"><div class="card-corpo">
                         <div class="vitals-column">
                             <!-- HP bar -->
                             <div class="vital-card vital-card-hp">
@@ -549,8 +569,9 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- ══ DEFESA / RD / DESLOCAMENTO ══ -->
+                        </div>
+                        </div></section>
+                        <section class="card-geral" data-card="combate"><div class="card-corpo">
                             <div class="combat-stats-row">
 
                                 <!-- DEFESA -->
@@ -637,27 +658,14 @@
                                 </div>
                             </div>
 
-                            <!-- ══ MONSTRO ══ -->
-                            <div class="cstat-block cstat-monstro">
-                                <div class="cstat-accent"></div>
-                                <div class="cstat-label">É Monstro?</div>
-                                <div class="cstat-monstro-body">
-                                    <label class="monstro-check-label">
-                                        <input type="checkbox" data-field="monstro" id="monstro-check">
-                                        <span class="monstro-check-badge">Monstro?</span>
-                                    </label>
-                                    <span class="monstro-hint">PM substitui PV, acumulando vida e mana.</span>
-                                </div>
-                            </div>
-
-                        </div>
-
+                            </div></section>
+                        <section class="card-geral" data-card="atributos"><div class="card-corpo">
                         <!-- Radar -->
                         <div class="radar-column">
                             <div class="radar-column-title">Atributos</div>
                             <div id="secao-radar" style="width: 100%; max-width: 360px; margin: 0 auto;"></div>
                         </div>
-                    </div>
+                    </div></section>
 
                     <!-- Botão livro de regras (visível apenas no mobile) -->
                     <div class="mobile-rulebook-row">

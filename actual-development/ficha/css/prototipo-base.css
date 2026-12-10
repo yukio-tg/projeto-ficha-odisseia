@@ -1,0 +1,2 @@
+/* Ajustes só do protótipo da base da ficha (o resto está em base-visual.css). */
+.proto-vazio { display: grid; place-items: center; min-height: 40vh; text-align: center; opacity: .55; font-style: italic; }

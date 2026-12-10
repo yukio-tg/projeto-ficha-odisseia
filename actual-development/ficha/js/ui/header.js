@@ -4,7 +4,6 @@ import { atualizarAvisoFormulaHeranca } from '../core/heranca-logic.js';
 
 let _updateHeader = null;
 
-const CHAVE_LARGURA = 'odisseia-largura-v1';
 const DICA_CALCULADO = 'Calculado pelas regras. Passe para o modo Livre para editar.';
 const ATRASO_DICA_MS = 350;
 
@@ -192,9 +191,6 @@ function ligarMenu() {
     $('#recalc-btn')?.addEventListener('click', () => {
         document.dispatchEvent(new CustomEvent('ficha:recalcular'));
     });
-    $('#export-json-btn')?.addEventListener('click', () => {
-        document.dispatchEvent(new CustomEvent('ficha:export-json'));
-    });
 
     // O texto do Auto-save acompanha a classe que o main.js liga e desliga.
     const auto = $('#autosave-switch');
@@ -207,30 +203,6 @@ function ligarMenu() {
         new MutationObserver(atualizar).observe(auto, { attributes: true, attributeFilter: ['class'] });
         atualizar();
     }
-
-    $('#largura-btn')?.addEventListener('click', () => aplicarLargura(!larguraTotal(), true));
-}
-
-// ── Tela cheia (largura total), preferência só deste navegador ───────────────
-function larguraTotal() {
-    return document.body.classList.contains('largura-total');
-}
-
-function aplicarLargura(total, gravar = false) {
-    document.body.classList.toggle('largura-total', total);
-    if (gravar) {
-        try { localStorage.setItem(CHAVE_LARGURA, total ? 'total' : 'normal'); } catch { /* sem armazenamento: vale só nesta visita */ }
-    }
-    const btn = $('#largura-btn');
-    if (btn) {
-        $('.material-symbols-outlined', btn).textContent = total ? 'fullscreen_exit' : 'fullscreen';
-        $('.mi-txt', btn).textContent = total ? 'Largura normal' : 'Tela cheia';
-    }
-    window.dispatchEvent(new Event('resize'));
-}
-
-function lerLarguraSalva() {
-    try { return localStorage.getItem(CHAVE_LARGURA) === 'total'; } catch { return false; }
 }
 
 /** Atualiza o botão de modo, a trava dos derivados e os avisos de fórmula. Não recalcula. */
@@ -289,7 +261,6 @@ export function initHeaderSync() {
     nomeInput?.addEventListener('input', updateHeader);
     tituloInput?.addEventListener('input', updateHeader);
     updateHeader();
-    aplicarLargura(lerLarguraSalva());
     ligarMenu();
     ligarDicaEAviso();
     syncModoUi();

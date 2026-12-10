@@ -1,0 +1,126 @@
+/* Fundo decorativo atrás da ficha (js/ui/fundos.js). O desenho é máscara; a cor vem do tema. */
+html[data-fundo] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--gold2);
+    opacity: var(--fundo-int, 0.16);
+    -webkit-mask-image: var(--fundo-img);
+    mask-image: var(--fundo-img);
+    -webkit-mask-size: var(--fundo-tam);
+    mask-size: var(--fundo-tam);
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+}
+
+html[data-fundo="liso"] body::before { display: none; }
+
+/* Só o painel rola; a lista de temas deixa de ter barra própria. */
+.cp-grid { max-height: none; overflow: visible; }
+
+/* Abas do painel: Cores | Fundos (ficam fixas no topo ao rolar) */
+.cp-abas {
+    position: sticky;
+    top: -10px;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    margin: -10px -12px 10px;
+    padding: 10px 12px 0;
+    background: var(--leath1);
+    border-bottom: 1px solid color-mix(in srgb, var(--gold1) 30%, transparent);
+}
+
+.cp-abas button {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 4px 10px 6px;
+    color: var(--gold1);
+    font: 600 9px 'Cinzel', serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.cp-abas button:hover { opacity: 1; color: var(--gold3); }
+.cp-abas button.active { opacity: 1; color: var(--gold2); border-bottom-color: var(--gold2); }
+
+/* Cartões de fundo */
+.fundo-thumb {
+    position: relative;
+    display: block;
+    height: 36px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--leath0);
+    border: 1px solid rgba(0, 0, 0, 0.5);
+}
+
+.fundo-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold2);
+    opacity: 0.7;
+    -webkit-mask-image: var(--img);
+    mask-image: var(--img);
+    -webkit-mask-size: var(--tam);
+    mask-size: var(--tam);
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.fundo-thumb--liso::after { display: none; }
+
+.fundo-int {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font: 600 8.5px 'Cinzel', serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold1);
+}
+
+.fundo-int input { flex: 1; accent-color: var(--gold2); }
+.fundo-int input:disabled { opacity: 0.35; }
+.fundo-int output { min-width: 3ch; text-align: right; letter-spacing: 0.05em; }
+
+/* Barra de rolagem do painel (o navegador desenharia a dele) */
+.theme-panel, .cp-grid { scrollbar-width: auto; scrollbar-color: auto; }
+
+.theme-panel::-webkit-scrollbar,
+.cp-grid::-webkit-scrollbar { width: 10px; }
+
+.theme-panel::-webkit-scrollbar-track,
+.cp-grid::-webkit-scrollbar-track {
+    margin: 4px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid color-mix(in srgb, var(--gold1) 25%, transparent);
+    border-radius: 6px;
+}
+
+.theme-panel::-webkit-scrollbar-thumb,
+.cp-grid::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, var(--gold1), var(--gold0));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
+}
+
+.theme-panel::-webkit-scrollbar-thumb:hover,
+.cp-grid::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, var(--gold2), var(--gold1)); background-clip: padding-box; }
+
+.theme-panel::-webkit-scrollbar-corner { background: transparent; }
+
+@supports not selector(::-webkit-scrollbar) {
+    .theme-panel, .cp-grid { scrollbar-width: thin; scrollbar-color: var(--gold1) rgba(0, 0, 0, 0.3); }
+}

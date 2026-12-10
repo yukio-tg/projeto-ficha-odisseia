@@ -1,0 +1,958 @@
+/* ══════════════════════════════════════════════════════════════
+   Aba Geral: 6 cards com posição e tamanho próprios (grade de 12
+   colunas, linhas de 8px), ícones SVG e seletor de classe/ramo/herança.
+   Escopado em #tab-geral ou em classes novas: não altera as regras das
+   outras abas. As medidas (linha 8px, coluna-gap 10px, folga 8px) precisam
+   bater com js/ui/geral-blocos.js.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Grade ───────────────────────────────────────────────────── */
+/* Candidata B (mosaico): módulos de 32px */
+#tab-geral[data-blocos='modulos'].active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 32px;
+    column-gap: 10px;
+    row-gap: 0;
+    align-items: stretch;
+}
+
+/* Candidata B: a linha 1 é a barra de controles */
+#tab-geral[data-blocos='modulos'] > .geral-layout-barra {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+/* Durante o arraste a grade de módulos aparece */
+#tab-geral[data-blocos='modulos'].mostrar-guias {
+    background-origin: content-box;
+    background-clip: border-box;
+    background-image:
+        repeating-linear-gradient(to right, rgba(196, 137, 42, 0.13) 0 calc((100% - 110px) / 12), transparent calc((100% - 110px) / 12) calc((100% - 110px) / 12 + 10px)),
+        repeating-linear-gradient(to bottom, transparent 0 31px, rgba(196, 137, 42, 0.22) 31px 32px);
+}
+
+#tab-geral > .geral-layout-barra {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+#tab-geral[data-blocos='modulos'] > .geral-layout-barra {
+    margin-bottom: 0;
+}
+
+.geral-layout-restaurar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    background: none;
+    border: 1px solid var(--p2);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.geral-layout-restaurar:hover,
+.geral-layout-restaurar:focus-visible {
+    color: var(--gold1);
+    border-color: var(--gold1);
+    outline: none;
+}
+
+#tab-geral > .mobile-rulebook-row {
+    grid-column: 1 / -1;
+}
+
+/* ── Card: alça à esquerda + corpo ───────────────────────────── */
+#tab-geral .card-geral {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    padding-bottom: 8px; /* candidata B: a folga entre cards faz parte da altura do card */
+    container-type: inline-size;
+    container-name: card;
+}
+
+#tab-geral .card-corpo {
+    grid-column: 2;
+    align-self: start; /* altura = conteúdo; é o que o ResizeObserver mede */
+    min-width: 0;
+}
+
+.card-alca {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    width: 16px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink3);
+    background: none;
+    border: none;
+    border-radius: 3px;
+    opacity: 0.5;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+
+.card-alca .sv-ico {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.card-geral:hover > .card-alca,
+.card-alca:hover,
+.card-alca:focus-visible {
+    opacity: 1;
+    color: var(--gold1);
+    background: rgba(196, 137, 42, 0.12);
+    outline: none;
+}
+
+#tab-geral .card-geral.arrastando {
+    z-index: 50;
+    opacity: 0.92;
+    filter: drop-shadow(0 8px 14px rgba(26, 13, 2, 0.35));
+}
+
+.card-alca:active,
+.card-geral.arrastando > .card-alca {
+    cursor: grabbing;
+}
+
+.card-fantasma {
+    z-index: 5;
+    pointer-events: none;
+    border: 2px dashed var(--gold1);
+    border-radius: 6px;
+    background: rgba(196, 137, 42, 0.12);
+}
+
+/* Bordas que redimensionam: faixa invisível, linha dourada ao passar o mouse */
+.card-borda {
+    position: absolute;
+    z-index: 10;
+    touch-action: none;
+}
+
+.card-borda::after {
+    content: '';
+    position: absolute;
+    background: var(--gold1);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.card-borda:hover::after,
+.card-borda.ativa::after {
+    opacity: 0.85;
+}
+
+.card-borda-d {
+    top: 0;
+    right: -6px;
+    bottom: 8px;
+    width: 12px;
+    cursor: ew-resize;
+}
+
+.card-borda-d::after {
+    top: 6px;
+    bottom: 6px;
+    left: 5px;
+    width: 2px;
+    border-radius: 1px;
+}
+
+.card-borda-b {
+    left: 16px;
+    right: 0;
+    bottom: 2px;
+    height: 12px;
+    cursor: ns-resize;
+}
+
+.card-borda-b::after {
+    left: 6px;
+    right: 6px;
+    top: 5px;
+    height: 2px;
+    border-radius: 1px;
+}
+
+.card-borda-c {
+    right: -6px;
+    bottom: 2px;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+}
+
+.card-borda-c::after {
+    right: 6px;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* ── Retrato: o card inteiro é a moldura ─────────────────────── */
+#tab-geral [data-card="retrato"] .card-corpo {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+
+#tab-geral .portrait-column {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#tab-geral .info-img {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    border-radius: var(--retrato-raio, 4px);
+}
+
+#tab-geral .portrait-column.moldura-redonda .portrait-corner {
+    display: none;
+}
+
+#tab-geral .info-img #retrato-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    transform: translate(var(--retrato-x, 0%), var(--retrato-y, 0%)) scale(var(--retrato-z, 1));
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* ── Reflow interno: o conteúdo decide quantas colunas cabem ──── */
+#tab-geral .identity-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 4px 8px;
+}
+
+#tab-geral .identity-tamanho-row {
+    display: contents; /* tamanho e inertidão viram células da mesma grade */
+}
+
+#tab-geral .monstro-fieldset {
+    display: flex;
+    align-items: center;
+}
+
+#tab-geral .identity-name-block {
+    gap: 2px;
+}
+
+#tab-geral fieldset {
+    padding: 1px 8px 4px;
+}
+
+#tab-geral .vitals-column {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    align-items: start;
+}
+
+#tab-geral .combat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    align-items: start;
+}
+
+#tab-geral .origem-corpo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 8px;
+    align-items: start;
+}
+
+#tab-geral .radar-column {
+    width: 100%;
+}
+
+@container card (max-width: 320px) {
+    #tab-geral .ifinput-name {
+        font-size: 16px !important;
+    }
+}
+
+/* ══ Candidata A (faixas): faixas > colunas > cards ═══════════ */
+#tab-geral[data-blocos='faixas'] .gb-faixas {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#tab-geral .gb-faixa {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+}
+
+#tab-geral .gb-coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* O último card de cada coluna absorve a sobra de altura (o retrato acompanha a coluna ao lado) */
+#tab-geral .gb-coluna > .card-geral {
+    flex: 0 0 auto;
+    padding-bottom: 0;
+}
+
+#tab-geral .gb-coluna > .card-geral:last-child {
+    flex: 1 1 auto;
+}
+
+#tab-geral[data-blocos='faixas'] .card-borda-d,
+#tab-geral[data-blocos='faixas'] .card-borda-c {
+    display: none; /* largura = divisores entre colunas; altura = borda inferior */
+}
+
+#tab-geral[data-blocos='faixas'] .card-borda-b {
+    bottom: -4px;
+}
+
+/* Dicas permanentes de que o card estica: alça curta embaixo (A) e bolinha no canto (B) */
+#tab-geral[data-blocos='faixas'] .card-borda-b::after {
+    left: calc(50% - 24px);
+    right: auto;
+    width: 48px;
+    opacity: 0.3;
+}
+
+#tab-geral[data-blocos='modulos'] .card-borda-c::after {
+    opacity: 0.35;
+}
+
+#tab-geral .card-borda:hover::after,
+#tab-geral .card-borda.ativa::after {
+    opacity: 0.9;
+}
+
+.gb-divisor {
+    flex: 0 0 12px;
+    position: relative;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.gb-divisor::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 5px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--gold1);
+    opacity: 0.18;
+    transition: opacity 0.15s;
+}
+
+.gb-divisor:hover::after,
+.gb-divisor.ativo::after {
+    opacity: 0.9;
+}
+
+/* Durante o arraste a estrutura aparece: o jogador vê faixas e colunas */
+.gb-faixas.mostrar-zonas .gb-faixa {
+    outline: 1px dashed rgba(196, 137, 42, 0.5);
+    outline-offset: 6px;
+}
+
+.gb-faixas.mostrar-zonas .gb-coluna {
+    background: rgba(196, 137, 42, 0.06);
+    border-radius: 4px;
+}
+
+.gb-indicador {
+    position: absolute;
+    z-index: 60;
+    pointer-events: none;
+    background: var(--gold1);
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px rgba(196, 137, 42, 0.3);
+}
+
+.gb-indicador::after {
+    content: attr(data-rotulo);
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translate(-50%, 6px);
+    padding: 2px 8px;
+    white-space: nowrap;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #f4ead2;
+    background: var(--ink0);
+    border-radius: 3px;
+}
+
+.gb-indicador.invalido {
+    background: #a33;
+    box-shadow: 0 0 0 2px rgba(170, 51, 51, 0.3);
+}
+
+.card-fantasma.invalido {
+    border-color: #a33;
+    background: rgba(170, 51, 51, 0.12);
+}
+
+/* ── Retrato em tela cheia (fora de #tab-geral: vive no body) ──── */
+.retrato-visualizador {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    background: rgba(18, 13, 4, 0.97);
+    color: #f4ead2;
+}
+
+.retrato-visualizador .rv-palco {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.retrato-visualizador [hidden] {
+    display: none !important;
+}
+
+.retrato-visualizador .rv-quadro {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+}
+
+.retrato-visualizador .rv-img {
+    display: block;
+    height: calc(100vh - 150px);
+    width: auto;
+    max-width: 92vw;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.retrato-visualizador.editando .rv-quadro {
+    border: 2px solid var(--gold1);
+    cursor: grab;
+    touch-action: none;
+    background: #000;
+}
+
+.retrato-visualizador.editando .rv-img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    transform-origin: center center;
+    pointer-events: none;
+}
+
+.retrato-visualizador .rv-barra,
+.retrato-visualizador .rv-acoes {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.retrato-visualizador .rv-edicao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.retrato-visualizador .rv-campo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.retrato-visualizador .rv-campo output {
+    min-width: 3.4em;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold1);
+}
+
+.retrato-visualizador input[type='range'] {
+    width: min(220px, 40vw);
+    accent-color: var(--gold1);
+}
+
+.retrato-visualizador .rv-btn {
+    padding: 8px 18px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #f4ead2;
+    background: none;
+    border: 1px solid var(--gold1);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.retrato-visualizador .rv-btn:hover,
+.retrato-visualizador .rv-btn:focus-visible {
+    background: rgba(196, 137, 42, 0.25);
+    outline: none;
+}
+
+.retrato-visualizador .rv-concluir {
+    background: var(--gold1);
+    color: var(--ink0);
+}
+
+/* ── Rodapé de ícones, seletor e responsividade ──────────────── */
+/* ── Ícones SVG ──────────────────────────────────────────────── */
+.sv-ico {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    vertical-align: -0.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#tab-geral legend .sv-ico {
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+}
+
+#tab-geral .vital-card-icon .sv-ico,
+#tab-geral .cstat-label .sv-ico {
+    width: 13px;
+    height: 13px;
+    margin-right: 4px;
+}
+
+#tab-geral .portrait-placeholder-icon .sv-ico {
+    width: 36px;
+    height: 36px;
+}
+
+/* ── Campo com seletor (classe, ramo, herança) ───────────────── */
+.campo-com-seletor {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+}
+
+.campo-com-seletor > input {
+    padding-right: 26px;
+}
+
+.seletor-gatilho {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--ink3);
+    cursor: pointer;
+}
+
+.seletor-gatilho:hover,
+.seletor-gatilho:focus-visible {
+    color: var(--gold1);
+    outline: none;
+}
+
+.seletor-gatilho .sv-ico {
+    width: 14px;
+    height: 14px;
+}
+
+/* ── Seletor de classe / ramo / herança ──────────────────────── */
+.seletor-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(20, 12, 4, 0.55);
+}
+
+.seletor-painel {
+    width: min(560px, 100%);
+    max-height: min(80vh, 640px);
+    display: flex;
+    flex-direction: column;
+    background: #f4ead2;
+    border: 1px solid var(--gold1);
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.seletor-cab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--p2);
+    color: var(--gold1);
+    background: rgba(220, 200, 144, 0.25);
+}
+
+.seletor-titulo {
+    flex: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink0);
+}
+
+.seletor-cab button,
+.seletor-rodape button {
+    background: none;
+    border: 1px solid var(--p2);
+    border-radius: 3px;
+    padding: 4px 8px;
+    color: var(--ink2);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.seletor-cab button {
+    padding: 2px 4px;
+    border: none;
+}
+
+.seletor-busca-wrap {
+    padding: 10px 12px 6px;
+}
+
+.seletor-busca {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--p2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.35);
+    font-size: 16px;
+    color: var(--ink0);
+}
+
+.seletor-busca:focus {
+    outline: none;
+    border-color: var(--gold1);
+}
+
+.seletor-corpo {
+    overflow-y: auto;
+    padding: 6px 12px 10px;
+    display: grid;
+    gap: 10px;
+}
+
+.seletor-grupo-rotulo {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 4px;
+}
+
+.seletor-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+}
+
+.seletor-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    text-align: left;
+    border: 1px solid var(--p2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    color: var(--ink0);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.seletor-item:hover,
+.seletor-item:focus-visible,
+.seletor-item.ativo {
+    border-color: var(--gold1);
+    background: rgba(255, 245, 225, 0.6);
+    outline: none;
+}
+
+.seletor-item img {
+    width: 26px;
+    height: 26px;
+    flex: none;
+}
+
+.seletor-item small {
+    display: block;
+    font-size: 11px;
+    color: var(--ink3);
+    font-family: 'Jost', sans-serif;
+}
+
+.seletor-novo {
+    border-style: dashed;
+    color: var(--gold1);
+}
+
+.seletor-vazio {
+    font-style: italic;
+    color: var(--ink3);
+    font-size: 13px;
+}
+
+.seletor-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--p2);
+}
+
+.seletor-dica {
+    font-size: 11px;
+    color: var(--ink3);
+}
+
+/* ══ Motor fluxo (padrão): grade de colunas, altura = conteúdo ═══════════
+   Linhas de 4px: cada card ocupa as linhas que o conteúdo pede (o JS mede).
+   O espaço vertical entre cards é a margem de baixo (row-gap 0).
+   Medidas lidas pelo JS em js/ui/geral-blocos-fluxo.js (grid-auto-rows, column-gap).
+   O gap (12px) precisa ser múltiplo da linha (4px), senão os fundos alinhados erram por 2px. */
+#tab-geral .gb-fluxo {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--gb-cols, 12), minmax(0, 1fr));
+    grid-auto-rows: 4px;
+    grid-auto-flow: row dense;
+    column-gap: 12px;
+    row-gap: 0;
+}
+
+#tab-geral .gb-fluxo > .card-geral {
+    padding-bottom: 0;
+    margin-bottom: 12px;
+}
+
+/* o card arrastado flutua sobre a grade; o contorno guarda o lugar */
+#tab-geral .gb-fluxo > .card-geral.flutuando {
+    position: absolute;
+    z-index: 60;
+    margin: 0;
+    pointer-events: none;
+}
+
+#tab-geral .gb-fluxo > .card-fantasma {
+    position: relative;
+    z-index: auto;
+    margin-bottom: 12px;
+    background: none;
+}
+
+#tab-geral .gb-fluxo > .card-fantasma::after,
+#tab-geral .gb-fluxo > .card-geral.redimensionando::after {
+    position: absolute;
+    right: 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--gold1);
+    pointer-events: none;
+}
+
+#tab-geral .gb-fluxo > .card-fantasma::after {
+    content: attr(data-rotulo);
+    top: 6px;
+}
+
+#tab-geral .gb-fluxo > .card-fantasma.invalido {
+    background: none;
+}
+
+#tab-geral .gb-fluxo > .card-fantasma.invalido::after {
+    color: #a33;
+}
+
+#tab-geral .gb-fluxo > .card-geral.redimensionando::after {
+    content: attr(data-medida);
+    bottom: 18px;
+    padding: 1px 6px;
+    background: var(--p1, #f4ead2);
+    border-radius: 3px;
+}
+
+/* auxílios: alvo que cede espaço, vizinho com o fundo alinhado */
+#tab-geral .gb-fluxo > .card-geral.cedendo {
+    outline: 1px dashed var(--gold1);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+#tab-geral .gb-fluxo > .card-geral.ima {
+    box-shadow: 0 3px 0 -1px var(--gold1);
+}
+
+/* só o canto redimensiona (largura e altura juntas, com ímãs) */
+#tab-geral[data-blocos='fluxo'] .card-borda-d,
+#tab-geral[data-blocos='fluxo'] .card-borda-b {
+    display: none;
+}
+
+#tab-geral[data-blocos='fluxo'] .card-borda-c::after {
+    opacity: 0.35;
+}
+
+/* retrato: a altura vem da proporção (não estica junto com a linha, senão a medida cresce sem parar) */
+#tab-geral .gb-fluxo [data-card="retrato"] .card-corpo {
+    align-self: start;
+}
+
+#tab-geral .gb-fluxo .info-img {
+    flex: none;
+    aspect-ratio: 3 / 4;
+    max-height: 560px;
+    margin: 0 auto;
+}
+
+@media (pointer: coarse) {
+    #tab-geral[data-blocos='fluxo'] .card-borda-c {
+        width: 32px;
+        height: 32px;
+        right: -4px;
+    }
+}
+
+/* ── Telas estreitas (<= 900px), só nas candidatas antigas: cards em coluna única ─── */
+@media (max-width: 900px) {
+    #tab-geral:not([data-blocos='fluxo']).active {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: auto;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) > .geral-layout-barra {
+        display: none; /* sem arrastar no celular: nada a restaurar */
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) > .play-jump-row {
+        order: -1;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) > .mobile-rulebook-row {
+        order: 99;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .card-corpo {
+        grid-column: 1;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .card-geral {
+        grid-column: 1 / -1 !important;
+        grid-row: auto !important;
+        grid-template-columns: minmax(0, 1fr);
+        padding-bottom: 10px;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .card-alca,
+    #tab-geral:not([data-blocos='fluxo']) .card-borda,
+    .gb-divisor {
+        display: none;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .gb-faixa {
+        flex-direction: column;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .gb-coluna {
+        flex: none !important;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) .card-geral {
+        min-height: 0 !important;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) [data-card="retrato"] .info-img {
+        aspect-ratio: 3 / 4;
+        flex: none;
+        max-width: 260px;
+        margin: 0 auto;
+    }
+
+    #tab-geral:not([data-blocos='fluxo']) [data-card="retrato"] .card-corpo {
+        align-self: start;
+    }
+}
