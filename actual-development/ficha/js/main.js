@@ -2,6 +2,8 @@ import './config/classes.js';
 import './config/herancas.js';
 import { initRadar, updateRadarTheme } from './core/radar-service.js';
 import { initAutocomplete } from './ui/autocomplete.js';
+import { initSuggest } from './ui/suggest.js';
+import { initIdentidade } from './ui/identidade.js';
 import { initBars, refreshAllBars } from './ui/vitals.js';
 import { initPortrait, applyPortraitUrl } from './ui/portrait.js';
 import { initRetratoViewer } from './ui/retrato-viewer.js';
@@ -360,6 +362,8 @@ async function initAllModules() {
     initRadar('secao-radar');
     setThemeUpdateFn(updateRadarTheme); // radar redesenha ao mudar o tema
     initAutocomplete();
+    initSuggest(); // painel de sugestões no lugar do datalist nativo
+    initIdentidade(); // ícone da classe, cor da divindade e barra de Fé animada
     initSeletores();
     initBars();
     initPortrait();
@@ -536,7 +540,7 @@ async function iniciarFichaMock() {
         'personagem-nome': 'Vésper',
         'classe-nome': 'Certeiro',
         'ramo-nome': 'Mão Ampla',
-        'alinhamento-nome': 'Nenhum',
+        'alinhamento-nome': '',
         'pt-total': '20',
         'pt-atual': '4',
         'la-total': '10',
@@ -565,6 +569,36 @@ async function iniciarFichaMock() {
     document.querySelector('.sheet')?.prepend(nota);
 }
 
+// Modo Regras/Livre, Recalcular e o liga/desliga do auto-save. Não dependem de login:
+// também valem na ficha local (?mock=1), onde nada é gravado.
+function ligarBotoesDoHeader() {
+    // Livre → Regras conserva o número que está na ficha. Regras → Livre
+    // reaplica o log por cima da base. Nível, classe e os outros campos
+    // sensíveis continuam chamando o cálculo do livro por conta própria.
+    const autocalcBtn = document.getElementById('autocalc-switch');
+    if (autocalcBtn && autocalcBtn.dataset.modoBound !== '1') {
+        autocalcBtn.dataset.modoBound = '1';
+        autocalcBtn.addEventListener('click', () => {
+            const proximo = isModoRegras() ? MODO_LIVRE : MODO_REGRAS;
+            setSheetMode(proximo);
+            syncModoUi();
+            if (proximo === MODO_LIVRE) recalcularCampos(camposDoLog());
+            document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
+        });
+    }
+    document.addEventListener('ficha:recalcular', () => recalcularSobDemanda());
+
+    // Botão de toggle de auto-save
+    const autoSaveBtn = document.getElementById('autosave-switch');
+    if (autoSaveBtn) {
+        autoSaveBtn.addEventListener('click', () => {
+            autoSaveEnabled = !autoSaveEnabled;
+            autoSaveBtn.classList.toggle('active', autoSaveEnabled);
+            autoSaveBtn.title = autoSaveEnabled ? 'Auto-save ativado' : 'Auto-save desativado';
+        });
+    }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     initThemePanel(params.get('sheetId'));
@@ -572,6 +606,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (params.get('mock') === '1') {
         await iniciarFichaMock();
+        ligarBotoesDoHeader();
+        wireCalculations(); // nível, alinhamento (Fé), atributos e demais gatilhos de cálculo
+        document.getElementById('share-btn-wrapper')?.style.setProperty('display', 'none'); // compartilhar precisa de login
         marcarEtapa('dados');
         marcarEtapa('calculos');
         return;
@@ -746,31 +783,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initSharePopup(sheetId, user, sheetDoc);
     }
 
-    // Livre → Regras conserva o número que está na ficha. Regras → Livre
-    // reaplica o log por cima da base. Nível, classe e os outros campos
-    // sensíveis continuam chamando o cálculo do livro por conta própria.
-    const autocalcBtn = document.getElementById('autocalc-switch');
-    if (autocalcBtn && autocalcBtn.dataset.modoBound !== '1') {
-        autocalcBtn.dataset.modoBound = '1';
-        autocalcBtn.addEventListener('click', () => {
-            const proximo = isModoRegras() ? MODO_LIVRE : MODO_REGRAS;
-            setSheetMode(proximo);
-            syncModoUi();
-            if (proximo === MODO_LIVRE) recalcularCampos(camposDoLog());
-            document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
-        });
-    }
-    document.addEventListener('ficha:recalcular', () => recalcularSobDemanda());
-
-    // Botão de toggle de auto-save
-    const autoSaveBtn = document.getElementById('autosave-switch');
-    if (autoSaveBtn) {
-        autoSaveBtn.addEventListener('click', () => {
-            autoSaveEnabled = !autoSaveEnabled;
-            autoSaveBtn.classList.toggle('active', autoSaveEnabled);
-            autoSaveBtn.title = autoSaveEnabled ? 'Auto-save ativado' : 'Auto-save desativado';
-        });
-    }
+    ligarBotoesDoHeader();
 
     // Botão de salvamento manual
     const manualSaveBtn = document.getElementById('manual-save');

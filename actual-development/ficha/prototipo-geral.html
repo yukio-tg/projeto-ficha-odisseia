@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <base href="/ficha/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odisseia — Protótipo — aba Geral</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Habibi&family=Jost:ital,wght@0,100..900;1,100..900&family=UnifrakturCook:wght@700&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,apparel,arrow_back,arrow_drop_down,arrow_right,auto_awesome,auto_stories,backpack,block,bookmark,calculate,category_search,check,check_circle,chevron_right,close,cloud_alert,cloud_sync,content_copy,crown,delete,delete_forever,download,drag_indicator,earthquake,edit,edit_note,expand_less,expand_more,format_align_center,format_align_left,format_align_right,format_bold,format_clear,format_italic,format_list_bulleted,format_list_numbered,format_strikethrough,format_underlined,fullscreen,fullscreen_exit,group_add,groups,help,home,info,keyboard_arrow_down,link,lock,lock_open,logout,menu_book,more_horiz,palette,person,person_add,person_remove,pets,photo_library,progress_activity,redo,refresh,remove,restart_alt,save,search,shield,shopping_bag,star,stat_1,stat_minus_1,subject,swords,text_fields,title,trending_down,trending_up,tune,undo,visibility,warning"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="./css/style-main.css">
+    <link rel="stylesheet" href="./css/fundos.css">
+    <link rel="stylesheet" href="./css/base-visual.css">
+    <link rel="stylesheet" href="./css/suggest.css">
+    <link rel="stylesheet" href="./css/identidade.css">
+    <style>.tab-list li:not([data-tab="geral"]) { opacity: .4; cursor: not-allowed; }
+    .geral-top-grid { margin-bottom: 24px; }
+    .heranca-linha { display: flex; align-items: flex-start; gap: 10px; }
+    .heranca-linha .heranca-fieldset { flex: 1; min-width: 0; }
+    .monstro-mini { margin-top: 8px; }
+    .monstro-mini .monstro-check-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; padding: 9px 16px; }
+    .monstro-ic { width: 18px; height: 18px; background: currentColor; -webkit-mask: url(/image/abas/besta.svg) center / contain no-repeat; mask: url(/image/abas/besta.svg) center / contain no-repeat; }
+    /* Marcado: azul mana (o padrão da ficha é vermelho) */
+    .monstro-mini:hover .monstro-check-badge { border-color: var(--mana1); color: var(--mana1); }
+    .monstro-mini input:checked ~ .monstro-check-badge { background: linear-gradient(135deg, var(--mana2), var(--mana1)); border-color: var(--mana1); color: var(--p0); box-shadow: 0 1px 6px color-mix(in srgb, var(--mana0) 45%, transparent); }
+    /* Retrato: preenche toda a altura da linha e a largura é ajustada arrastando a borda direita. */
+    @media (min-width: 601px) {
+        .geral-top-grid { grid-template-columns: var(--retrato-w, 220px) 1fr; }
+        .info-img { max-width: none; max-height: none; height: auto; }
+        .retrato-alca { position: absolute; top: 0; right: -9px; bottom: 0; width: 18px; cursor: ew-resize; z-index: 6; touch-action: none; }
+        .retrato-alca::after { content: ''; position: absolute; top: 50%; left: 7px; width: 4px; height: 36px; margin-top: -18px; border-radius: 2px; background: var(--gold1); opacity: 0; transition: opacity .15s; }
+        .retrato-alca:hover::after, .geral-top-grid.redimensionando .retrato-alca::after { opacity: .9; }
+        .geral-top-grid.redimensionando { cursor: ew-resize; user-select: none; }
+    } .proto-vazio { display: grid; place-items: center; min-height: 40vh; text-align: center; opacity: .55; font-style: italic; }</style>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <a href="/index.html">
+                    <span class="selo" aria-hidden="true"><span class="selo-logo"></span></span>
+                    <span class="sidebar-logo-title">INÍCIO</span>
+                </a>
+            </div>
+            <ul class="tab-list" id="tabs">
+                <li class="active" data-tab="geral"><span class="aba-img" aria-hidden="true"></span><span>Geral</span></li>
+                <li data-tab="pericias"><span class="aba-img" aria-hidden="true"></span><span>Perícias</span></li>
+                <li data-tab="combate"><span class="material-symbols-outlined aba-ico" aria-hidden="true">swords</span><span>Combate</span></li>
+                <li data-tab="habilidades"><span class="aba-img" aria-hidden="true"></span><span>Habilidades</span></li>
+                <li data-tab="magias"><span class="aba-img" aria-hidden="true"></span><span>Magias</span></li>
+                <li data-tab="inventario"><span class="aba-img" aria-hidden="true"></span><span>Inventário</span></li>
+                <li data-tab="besta"><span class="aba-img" aria-hidden="true"></span><span>Besta</span></li>
+                <li data-tab="anotacoes"><span class="aba-img" aria-hidden="true"></span><span>Anotações</span></li>
+            </ul>
+            <div class="sidebar-bottom">
+                <a href="https://docs.google.com/document/d/1wdy6T7tU72ndB3-lACYrQiwr6JziWEdkuA40eTVmm-w/edit?usp=sharing"
+                    target="_blank" rel="noopener noreferrer"
+                    class="sidebar-rulebook-btn" title="Abrir Livro de Regras">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">subject</span>
+                    <span class="sidebar-rulebook-label">Regras</span>
+                </a>
+                <span class="sidebar-bottom-ornament">✦ ✦ ✦</span>
+            </div>
+        </aside>
+
+        <!-- Barra inferior do celular (montada pelo script, igual à da ficha real) -->
+        <nav class="sidebar-mobile-nav" id="mobile-nav" aria-label="Seções da ficha">
+            <div class="mobile-more-sheet" id="mobile-more-sheet"></div>
+            <ul id="mobile-tabs"></ul>
+        </nav>
+
+        <main class="sheet">
+            <header class="sheet-header">
+                <div class="header-body">
+                    <div class="header-crest">⚜</div>
+                    <div class="header-text">
+                        <div class="header-title">Nome do Personagem</div>
+                        <div class="header-eyebrow">Arcanista · Nível 4</div>
+                    </div>
+                    <div class="header-info">
+                        <a class="header-home-link" href="/index.html" title="Início" aria-label="Início">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+                        </a>
+                        <div class="header-login">
+                            <div class="owner-sheet" style="display:none">
+                                <span class="material-symbols-outlined"
+                                    style="font-variation-settings: 'FILL' 1;">crown</span>
+                                <div class="owner-account-name">—</div>
+                            </div>
+                            <div class="logged" style="display:flex">
+                                <span class="material-symbols-outlined"
+                                    style="font-variation-settings: 'FILL' 1;">person</span>
+                                <div class="your-account-name">Jogador</div>
+                            </div>
+                            <div class="not-logged" style="display:none">
+                                <a href="/index.html">Entrar</a>
+                            </div>
+                            <div id="presence-indicator" class="presence-indicator" style="display:none" title="Quem está vendo esta ficha">
+                                <span class="material-symbols-outlined"
+                                    style="font-variation-settings: 'FILL' 1;">groups</span>
+                                <span id="presence-list" class="presence-list"></span>
+                            </div>
+                        </div>
+                        <div class="header-buttons">
+                            <div class="header-feedback-save">
+                                <div id="saved" title="Alterações salvas" aria-label="Alterações salvas"><span
+                                        class="material-symbols-outlined"
+                                        style="font-variation-settings: 'FILL' 1;">check</span></div>
+                                <div id="non-saved" style="display:none;" title="Alterações não salvas"
+                                    aria-label="Alterações não salvas"><span class="material-symbols-outlined"
+                                        style="font-variation-settings: 'FILL' 1;">progress_activity</span></div>
+                                <div id="problem-save" style="display:none;" title="Erro ao salvar"><span
+                                        class="material-symbols-outlined"
+                                        style="font-variation-settings: 'FILL' 1;">cloud_alert</span><span
+                                        class="save-error-msg"></span></div>
+                            </div>
+                            <div class="header-save"><button id="manual-save" type="button" title="Salvar agora"
+                                    aria-label="Salvar"><span
+                                        class="material-symbols-outlined">save</span></button></div>
+                            <div id="grimorio-btn-wrapper">
+                                <button id="grimorio-btn" type="button" title="Assistente da ficha" aria-label="Assistente da ficha"
+                                    aria-expanded="false" aria-controls="grimorio-panel">
+                                    <span class="material-symbols-outlined">menu_book</span>
+                                </button>
+                            </div>
+                            <div id="theme-btn-wrapper">
+                                <button id="theme-btn" type="button" title="Personalizar cores da ficha" aria-label="Cores" aria-expanded="false" aria-controls="theme-panel"><span
+                                        class="material-symbols-outlined">palette</span></button>
+                            </div>
+                            <div class="header-autocalc"><button id="autocalc-switch" class="mode-btn active" type="button"
+                                    data-field="autocalc-switch" title="Modo Regras" aria-label="Modo Regras"><span
+                                        class="material-symbols-outlined mode-ico" aria-hidden="true">lock</span><span
+                                        class="mode-txt">Regras</span></button></div>
+                            <div id="more-btn-wrapper"><button id="more-btn" type="button" title="Mais opções"
+                                    aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false"
+                                    aria-controls="more-menu"><span class="material-symbols-outlined"
+                                        aria-hidden="true">more_horiz</span></button></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pop more-menu" id="more-menu" role="menu" aria-label="Mais opções" hidden>
+                    <div id="share-btn-wrapper" role="none"><button id="share-btn" class="mi" type="button" role="menuitem"
+                            title="Compartilhar ficha"><span class="material-symbols-outlined"
+                                aria-hidden="true">group_add</span><span class="mi-txt">Compartilhar</span></button></div>
+                    <div class="header-recalc" role="none"><button id="recalc-btn" class="mi" type="button" role="menuitem"
+                            title="Recalcular derivados, perícias e incrementos"><span class="material-symbols-outlined"
+                                aria-hidden="true">refresh</span><span class="mi-txt">Recalcular</span></button></div>
+                    <div class="header-autosave" role="none"><button id="autosave-switch" class="mi active" type="button" role="menuitem"
+                            title="Auto-save ativado"><span class="material-symbols-outlined"
+                                aria-hidden="true">cloud_sync</span><span class="mi-txt">Auto-save: ligado</span></button></div>
+                </div>
+                <div id="theme-panel" class="theme-panel" hidden>
+                    <div class="cp-view" id="cp-themes">
+                        <div class="cp-title">Temas</div>
+                        <div class="cp-grid" id="cp-grid"></div>
+                        <div class="cp-foot">
+                            <button type="button" class="cp-btn" id="cp-custom"><span class="material-symbols-outlined">tune</span>Personalizar</button>
+                            <button type="button" class="cp-btn" id="cp-reset"><span class="material-symbols-outlined">undo</span>Restaurar padrão</button>
+                        </div>
+                    </div>
+                    <div class="cp-view" id="cp-rgb" hidden>
+                        <div class="cp-title"><button type="button" class="cp-back" id="cp-back" title="Voltar aos temas" aria-label="Voltar aos temas"><span class="material-symbols-outlined">arrow_back</span></button>Personalizar</div>
+                        <div id="rgb-groups"></div>
+                        <div class="cp-note">Sem trava de contraste: qualquer cor é aceita. A ficha deriva os tons a partir da cor escolhida.</div>
+                        <div class="cp-foot">
+                            <button type="button" class="cp-btn" id="cp-reset2"><span class="material-symbols-outlined">undo</span>Restaurar padrão</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-wrap">
+                <div class="page active" id="tab-geral">
+
+                    <div class="play-jump-row">
+                        <button type="button" class="play-open-editor" id="geral-open-mesa">Vista de jogo</button>
+                    </div>
+
+                    <div class="geral-top-grid">
+
+                        <!-- Portrait -->
+                        <div class="portrait-column">
+                            <div class="info-img" id="retrato-area">
+                                <div class="portrait-corner portrait-corner-tl"></div>
+                                <div class="portrait-corner portrait-corner-tr"></div>
+                                <div class="portrait-corner portrait-corner-bl"></div>
+                                <div class="portrait-corner portrait-corner-br"></div>
+                                <div class="centralize-y">
+                                    <img id="retrato-img" src="" alt="Retrato" style="display: none">
+                                    <div id="retrato-inputs">
+                                        <div class="portrait-placeholder-icon">⚔</div>
+                                        <p class="portrait-placeholder-text">Retrato do Herói</p>
+                                        <input type="text" id="retrato-url" data-field="retrato-url"
+                                            placeholder="Insira URL da imagem">
+                                    </div>
+                                </div>
+                                <button type="button" id="limpar-retrato" style="display:none"><span
+                                        class="material-symbols-outlined">remove</span></button>
+                            </div>
+                        </div>
+
+                        <!-- Identity fields -->
+                        <div class="identity-column">
+                            <!-- Name + Title row -->
+                            <div class="identity-name-block">
+                                <div class="identity-field-main">
+                                    <label class="ifl">Nome do Personagem</label>
+                                    <input type="text" data-field="personagem-nome" class="ifinput-name" value=""
+                                        placeholder="…" autocomplete="off">
+                                </div>
+                                <div class="identity-field-sub">
+                                    <label class="ifl">Título</label>
+                                    <input type="text" data-field="personagem-titulo" class="ifinput-title" value=""
+                                        placeholder="…">
+                                </div>
+                            </div>
+                            <!-- 2-col grid of fields -->
+                            <div class="identity-fields-grid">
+                                <fieldset>
+                                    <legend>Classe</legend>
+                                    <input type="text" data-field="classe-nome" value="" list="classes">
+                                </fieldset>
+                                <fieldset>
+                                    <legend>Ramo</legend>
+                                    <input type="text" data-field="ramo-nome" list="ramos" value="">
+                                </fieldset>
+                                <fieldset>
+                                    <legend>Individualidade</legend>
+                                    <input type="text" data-field="individualidade-nome" value="">
+                                </fieldset>
+                                <fieldset>
+                                    <legend>Alinhamento</legend>
+                                    <input type="text" data-field="alinhamento-nome" value="">
+                                </fieldset>
+                                <fieldset>
+                                    <legend>Vínculo</legend>
+                                    <input type="text" data-field="besta-nome" value="">
+                                </fieldset>
+                                <div class="identity-tamanho-row">
+                                    <fieldset>
+                                        <legend>Tamanho</legend>
+                                        <select data-field="tamanho">
+                                            <option value="tam-minusculo">Minúsculo</option>
+                                            <option value="tam-pequeno">Pequeno</option>
+                                            <option value="tam-medio" selected>Médio</option>
+                                            <option value="tam-grande">Grande</option>
+                                            <option value="tam-enorme">Enorme</option>
+                                            <option value="tam-colossal">Colossal</option>
+                                        </select>
+                                    </fieldset>
+                                    <fieldset>
+                                        <legend>Inertidão-base</legend>
+                                        <input type="number" data-field="inertidao-base" value="8">
+                                    </fieldset>
+                                </div>
+                            </div>
+
+                            <!-- Herança + botão Monstro na mesma linha -->
+                            <div class="heranca-linha">
+                            <fieldset class="heranca-fieldset">
+                                <legend>Herança</legend>
+                                <div class="grouped" style="gap:6px; align-items:center;">
+                                    <button id="heranca-options-btn"><span
+                                            class="material-symbols-outlined">arrow_right</span><span
+                                            class="material-symbols-outlined"
+                                            style="display:none;">arrow_drop_down</span></button>
+                                    <input type="text" id="heranca-nome" data-field="heranca-nome" list="herancas"
+                                        value="" placeholder="Nome da herança">
+                                </div>
+                                <ol class="heranca-options">
+                                    <li><label><input type="checkbox" data-field="aumentoDeFortuna"> Aumento de
+                                            Fortuna</label></li>
+                                    <li><label><input type="checkbox" data-field="aprendizadoDaVida"> Aprendizado de
+                                            Vida</label>
+                                        <div id="aprendizado-escolha-container" style="display: none; margin-top: 6px;">
+                                            <p><small><em id="aprendizado-nota"></em></small></p>
+                                            <label>Escolha o atributo:
+                                                <select data-field="aprendizadoEscolha"></select>
+                                            </label>
+                                        </div>
+                                    </li>
+                                    <li><label><input type="checkbox" data-field="habilidadeAdquirida"> Habilidade
+                                            Adquirida</label></li>
+                                </ol>
+                            </fieldset>
+                            <label class="monstro-check-label monstro-mini" title="PM substitui PV, acumulando vida e mana.">
+                                <input type="checkbox" data-field="monstro" id="monstro-check">
+                                <span class="monstro-check-badge"><span class="monstro-ic" aria-hidden="true"></span>Monstro?</span>
+                            </label>
+                            </div>
+
+                            <!-- Fortune -->
+                            <div class="fortune-block">
+                                <fieldset class="fortune-fieldset">
+                                    <legend>Fortuna</legend>
+                                    <div class="grouped" style="gap:10px; align-items:center;">
+                                        <select data-field="hierarquia">
+                                            <option value="pobre">Pobre</option>
+                                            <option value="trabalhador">Trabalhador</option>
+                                            <option value="vendedor">Vendedor</option>
+                                            <option value="burgues">Burguês</option>
+                                            <option value="barao">Barão</option>
+                                            <option value="duque">Duque</option>
+                                            <option value="herdeiro">Herdeiro</option>
+                                            <option value="imperador">Imperador</option>
+                                        </select>
+                                        <label class="money-label">A$:<input type="number"
+                                                data-field="dinheiro"></label>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="vitals-attrs-grid">
+                        <!-- Vitals column -->
+                        <div class="vitals-column">
+                            <!-- HP bar -->
+                            <div class="vital-card vital-card-hp">
+                                <div class="vital-card-header">
+                                    <div class="vital-card-label">
+                                        <span class="vital-card-icon">♥</span>
+                                        Pontos de Vida
+                                    </div>
+                                    <button class="vital-temp-toggle" data-target="hp-temp"
+                                        title="Pontos de Vida Temporários">
+                                        <span class="material-symbols-outlined toggle-arrow"
+                                            style="font-size:14px;line-height:1;">arrow_right</span>
+                                        temp.
+                                    </button>
+                                </div>
+                                <div class="vital-bar">
+                                    <div class="vital-bar-fill" id="hp-fill"></div>
+                                    <div class="vital-bar-inputs">
+                                        <input type="number" data-field="pv-atual" value="0" min="-999">
+                                        <span class="separator">/</span>
+                                        <input type="number" data-field="pv-total" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="vital-temp-wrapper" id="hp-temp">
+                                    <div class="vital-temp-label">Pontos de Vida Temporários</div>
+                                    <div class="vital-bar vital-bar--temp">
+                                        <div class="vital-bar-fill" id="hp-temp-fill"></div>
+                                        <div class="vital-bar-inputs">
+                                            <input type="number" data-field="pv-temp-atual" value="0" min="0">
+                                            <span class="separator">/</span>
+                                            <input type="number" data-field="pv-temp-total" value="0" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Mana bar -->
+                            <div class="vital-card vital-card-mana">
+                                <div class="vital-card-header">
+                                    <div class="vital-card-label">
+                                        <span class="vital-card-icon">✦</span>
+                                        Pontos de Mana
+                                    </div>
+                                    <button class="vital-temp-toggle" data-target="mana-temp"
+                                        title="Pontos de Mana Temporários">
+                                        <span class="material-symbols-outlined toggle-arrow"
+                                            style="font-size:14px;line-height:1;">arrow_right</span>
+                                        temp.
+                                    </button>
+                                </div>
+                                <div class="vital-bar">
+                                    <div class="vital-bar-fill mana" id="mana-fill"></div>
+                                    <div class="vital-bar-inputs">
+                                        <input type="number" data-field="mana-atual" value="0" min="-999">
+                                        <span class="separator">/</span>
+                                        <input type="number" data-field="mana-total" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="vital-temp-wrapper" id="mana-temp">
+                                    <div class="vital-temp-label">Pontos de Mana Temporários</div>
+                                    <div class="vital-bar vital-bar--temp">
+                                        <div class="vital-bar-fill mana" id="mana-temp-fill"></div>
+                                        <div class="vital-bar-inputs">
+                                            <input type="number" data-field="mana-temp-atual" value="0" min="0">
+                                            <span class="separator">/</span>
+                                            <input type="number" data-field="mana-temp-total" value="0" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Fe bar -->
+                            <div class="vital-card vital-card-fe">
+                                <div class="vital-card-header">
+                                    <div class="vital-card-label">
+                                        <span class="vital-card-icon">✝</span>
+                                        Pontos de Fé
+                                    </div>
+                                    <button class="vital-temp-toggle" data-target="fe-temp"
+                                        title="Pontos de Fé Temporários">
+                                        <span class="material-symbols-outlined toggle-arrow"
+                                            style="font-size:14px;line-height:1;">arrow_right</span>
+                                        temp.
+                                    </button>
+                                </div>
+                                <div class="vital-bar">
+                                    <div class="vital-bar-fill fe" id="fe-fill"></div>
+                                    <div class="vital-bar-inputs">
+                                        <input type="number" data-field="fe-atual" value="0" min="-999">
+                                        <span class="separator">/</span>
+                                        <input type="number" data-field="fe-total" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="vital-temp-wrapper" id="fe-temp">
+                                    <div class="vital-temp-label">Pontos de Fé Temporários</div>
+                                    <div class="vital-bar vital-bar--temp">
+                                        <div class="vital-bar-fill fe" id="fe-temp-fill"></div>
+                                        <div class="vital-bar-inputs">
+                                            <input type="number" data-field="fe-temp-atual" value="0" min="0">
+                                            <span class="separator">/</span>
+                                            <input type="number" data-field="fe-temp-total" value="0" min="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ══ DEFESA / RD / DESLOCAMENTO ══ -->
+                            <div class="combat-stats-row">
+
+                                <!-- DEFESA -->
+                                <div class="cstat-block cstat-defesa">
+                                    <div class="cstat-accent"></div>
+                                    <div class="cstat-label">Defesa</div>
+                                    <div class="cstat-main-value">
+                                        <input type="number" data-field="defesa" value="10" class="cstat-main-input">
+                                    </div>
+                                    <div class="cstat-divider">
+                                        <span class="cstat-divider-text">casos especiais</span>
+                                    </div>
+                                    <div class="cstat-special-list" id="defesa-specials">
+                                        <div class="cstat-special-row">
+                                            <input type="text" class="cstat-type-input" placeholder="ex: de 4"
+                                                data-field="defesa-tipo-1">
+                                            <input type="number" class="cstat-val-input" placeholder="—"
+                                                data-field="defesa-val-1">
+                                        </div>
+                                        <div class="cstat-special-row">
+                                            <input type="text" class="cstat-type-input" placeholder="ex: esquivando"
+                                                data-field="defesa-tipo-2">
+                                            <input type="number" class="cstat-val-input" placeholder="—"
+                                                data-field="defesa-val-2">
+                                        </div>
+                                    </div>
+                                    <button class="cstat-add-btn" onclick="addSpecialRow('defesa-specials')"
+                                        title="Adicionar caso especial">+</button>
+                                </div>
+
+                                <!-- RD -->
+                                <div class="cstat-block cstat-rd">
+                                    <div class="cstat-accent"></div>
+                                    <div class="cstat-label">Red. de Dano</div>
+                                    <div class="cstat-main-value">
+                                        <input type="number" data-field="rd" value="0" class="cstat-main-input">
+                                    </div>
+                                    <div class="cstat-divider">
+                                        <span class="cstat-divider-text">casos especiais</span>
+                                    </div>
+                                    <div class="cstat-special-list" id="rd-specials">
+                                        <div class="cstat-special-row">
+                                            <input type="text" class="cstat-type-input" placeholder="ex: impacto"
+                                                data-field="rd-tipo-1">
+                                            <input type="number" class="cstat-val-input" placeholder="—"
+                                                data-field="rd-val-1">
+                                        </div>
+                                        <div class="cstat-special-row">
+                                            <input type="text" class="cstat-type-input" placeholder="ex: mágico"
+                                                data-field="rd-tipo-2">
+                                            <input type="number" class="cstat-val-input" placeholder="—"
+                                                data-field="rd-val-2">
+                                        </div>
+                                    </div>
+                                    <button class="cstat-add-btn" onclick="addSpecialRow('rd-specials')"
+                                        title="Adicionar caso especial">+</button>
+                                </div>
+
+                                <!-- DESLOCAMENTO -->
+                                <div class="cstat-block cstat-desl">
+                                    <div class="cstat-accent"></div>
+                                    <div class="cstat-label">Deslocamento</div>
+                                    <div class="cstat-main-value">
+                                        <input type="number" data-field="deslocamento" value="9"
+                                            class="cstat-main-input cstat-main-input--sm">
+                                        <span class="cstat-unit">m</span>
+                                    </div>
+                                    <div class="desl-modes">
+                                        <div class="desl-mode-row">
+                                            <input type="text" class="desl-mode-label-input" placeholder="Nado"
+                                                data-field="desl-label-2">
+                                            <input type="number" class="desl-mode-val" placeholder="—"
+                                                data-field="desl-val-2">
+                                            <span class="desl-mode-unit">m</span>
+                                        </div>
+                                        <div class="desl-mode-row">
+                                            <input type="text" class="desl-mode-label-input" placeholder="Voo"
+                                                data-field="desl-label-3">
+                                            <input type="number" class="desl-mode-val" placeholder="—"
+                                                data-field="desl-val-3">
+                                            <span class="desl-mode-unit">m</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Radar -->
+                        <div class="radar-column">
+                            <div class="radar-column-title">Atributos</div>
+                            <div id="secao-radar" style="width: 100%; max-width: 360px; margin: 0 auto;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Botão livro de regras (visível apenas no mobile) -->
+                    <div class="mobile-rulebook-row">
+                        <a href="https://docs.google.com/document/d/1wdy6T7tU72ndB3-lACYrQiwr6JziWEdkuA40eTVmm-w/edit?usp=sharing"
+                            target="_blank" rel="noopener noreferrer"
+                            class="mobile-rulebook-btn">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size:20px;">subject</span>
+                            Livro de Regras
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- PERÍCIAS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Roda a ficha de verdade em modo local (sem login, nada é gravado): vitais, retrato, atributos, cálculos.
+         As abas em blocos viram módulos vazios (import map) para a Geral original funcionar como era. -->
+    <script type="importmap">
+    { "imports": {
+        "/ficha/js/ui/geral-blocos.js": "/ficha/js/proto/sem-blocos.js",
+        "/ficha/js/ui/retrato-viewer.js": "/ficha/js/proto/sem-blocos.js",
+        "/ficha/js/ui/seletor.js": "/ficha/js/proto/sem-blocos.js"
+    } }
+    </script>
+    <script>
+        history.replaceState(null, '', location.pathname + '?mock=1');
+        // Os módulos esperam o DOM das outras abas: traz as páginas da ficha real (ficam inativas).
+        (() => {
+            const x = new XMLHttpRequest();
+            x.open('GET', './ficha.html', false);
+            x.send();
+            const real = new DOMParser().parseFromString(x.responseText, 'text/html');
+            const wrap = document.querySelector('.page-wrap');
+            real.querySelectorAll('.page-wrap > .page').forEach(p => { if (p.id !== 'tab-geral') wrap.append(document.adoptNode(p)); });
+            // Só a Geral faz parte do protótipo: as outras abas ficam apagadas e sem clique.
+            document.addEventListener('click', e => {
+                const t = e.target.closest('#tabs li, #mobile-tabs li, #mobile-more-sheet button');
+                if (t && !['geral', 'mesa'].includes(t.dataset.tab) && t.dataset.tab !== 'mais') { e.stopPropagation(); e.preventDefault(); }
+            }, true);
+        })();
+    </script>
+    <script src="./js/vendor/radar-rpg.js"></script>
+    <script type="module">
+        import './js/main.js';
+
+        // Retrato redimensionável: arrastar a borda direita muda a largura da coluna.
+        // O limite é o menor tamanho em que os campos ao lado ainda não precisam estourar.
+        (() => {
+            const grade = document.querySelector('.geral-top-grid');
+            const coluna = grade.querySelector('.portrait-column');
+            const ident = grade.querySelector('.identity-column');
+            const MIN = 160, CHAVE = 'odisseia-proto-retrato-w';
+            // Algum rótulo (NOME, INERTIDÃO-BASE...) quebrou em duas linhas?
+            const quebrou = () => [...ident.querySelectorAll('.ifl, legend')].some(l => {
+                if (!l.offsetParent) return false;
+                const r = document.createRange();
+                r.selectNodeContents(l);
+                return r.getClientRects().length > 1;
+            });
+            // Maior largura do retrato em que os campos ao lado seguem inteiros.
+            const limiteMax = () => {
+                const folga = parseFloat(getComputedStyle(grade).columnGap) || 0;
+                ident.style.width = 'min-content';
+                const teto = grade.clientWidth - folga - ident.offsetWidth;
+                ident.style.width = '';
+                const atual = grade.style.getPropertyValue('--retrato-w');
+                let w = Math.floor(teto);
+                for (; w > MIN; w -= 8) {
+                    grade.style.setProperty('--retrato-w', w + 'px');
+                    if (!quebrou()) break;
+                }
+                if (atual) grade.style.setProperty('--retrato-w', atual); else grade.style.removeProperty('--retrato-w');
+                return Math.max(MIN, w);
+            };
+            const aplicar = w => grade.style.setProperty('--retrato-w', Math.round(Math.min(limiteMax(), Math.max(MIN, w))) + 'px');
+            const alca = document.createElement('div');
+            alca.className = 'retrato-alca';
+            alca.title = 'Arraste para ajustar a largura do retrato';
+            coluna.append(alca);
+            alca.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                alca.setPointerCapture(e.pointerId);
+                const x0 = e.clientX, w0 = coluna.offsetWidth;
+                grade.classList.add('redimensionando');
+                const mover = ev => aplicar(w0 + ev.clientX - x0);
+                const soltar = () => {
+                    grade.classList.remove('redimensionando');
+                    alca.removeEventListener('pointermove', mover);
+                    alca.removeEventListener('pointerup', soltar);
+                    alca.removeEventListener('pointercancel', soltar);
+                    try { localStorage.setItem(CHAVE, parseInt(coluna.offsetWidth)); } catch { /* sem storage */ }
+                };
+                alca.addEventListener('pointermove', mover);
+                alca.addEventListener('pointerup', soltar);
+                alca.addEventListener('pointercancel', soltar);
+            });
+            const salvo = parseInt(localStorage.getItem(CHAVE));
+            if (salvo) aplicar(salvo);
+            // Janela menor: reencaixa para os campos não estourarem.
+            addEventListener('resize', () => { if (grade.style.getPropertyValue('--retrato-w')) aplicar(parseInt(grade.style.getPropertyValue('--retrato-w'))); });
+        })();
+
+
+        // Começa na aba Geral (no celular a ficha abriria na visão de jogo, que não existe aqui).
+        addEventListener('load', () => setTimeout(() => document.querySelector('#tabs li[data-tab="geral"]')?.click(), 800));
+    </script>
+</body>
+
+</html>

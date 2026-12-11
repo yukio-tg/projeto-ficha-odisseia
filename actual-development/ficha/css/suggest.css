@@ -1,0 +1,62 @@
+/* Sugestões dos campos de nome (js/ui/suggest.js): painel no tema da ficha, no lugar da lista do navegador. */
+.sg-lista {
+    position: fixed;
+    z-index: 200;
+    max-width: min(360px, calc(100vw - 8px));
+    max-height: 264px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--gold1);
+    border-radius: 7px;
+    background: var(--p0);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .38), 0 0 0 1px color-mix(in srgb, var(--gold0) 40%, transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold1) transparent;
+}
+.sg-lista[hidden] { display: none; }
+
+.sg-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    border-left: 2px solid transparent;
+    font-family: 'IM Fell English', serif;
+    font-size: 15px;
+    line-height: 1.25;
+    color: var(--ink0);
+    cursor: pointer;
+}
+.sg-item:hover,
+.sg-item.ativo {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold2) 22%, transparent), transparent);
+    border-left-color: var(--gold2);
+}
+.sg-item mark {
+    background: none;
+    color: var(--gold0);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--gold2);
+    text-underline-offset: 3px;
+}
+
+.sg-ic {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: var(--gold1);
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+
+.sg-livre {
+    margin-top: 3px;
+    padding: 7px 10px 5px;
+    border-top: 1px dashed color-mix(in srgb, var(--gold1) 50%, transparent);
+    font-family: 'Cinzel', serif;
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    color: var(--ink3);
+}

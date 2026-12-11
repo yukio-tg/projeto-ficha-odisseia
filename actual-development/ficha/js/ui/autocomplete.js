@@ -1,4 +1,4 @@
-import { CLASSES_PADRAO, CLASSE_RAMOS, TODOS_RAMOS } from '../config/classes.js';
+import { CLASSES_PADRAO, CLASSE_RAMOS, TODOS_RAMOS, ALINHAMENTOS_PADRAO } from '../config/classes.js';
 import { HERANCAS_PADRAO } from '../config/herancas.js';
 
 function criarDatalist(id, opcoes) {
@@ -28,6 +28,7 @@ export function atualizarDatalistRamos() {
 export function initAutocomplete() {
     criarDatalist('lista-classes', CLASSES_PADRAO);
     criarDatalist('lista-herancas', HERANCAS_PADRAO);
+    criarDatalist('lista-alinhamentos', ALINHAMENTOS_PADRAO);
     atualizarDatalistRamos();
 
     const classeInput = document.querySelector('[data-field="classe-nome"]');
@@ -40,4 +41,6 @@ export function initAutocomplete() {
     if (ramoInput) ramoInput.setAttribute('list', 'lista-ramos');
     const herancaInput = document.querySelector('[data-field="heranca-nome"]');
     if (herancaInput) herancaInput.setAttribute('list', 'lista-herancas');
+    const alinhamentoInput = document.querySelector('[data-field="alinhamento-nome"]');
+    if (alinhamentoInput) alinhamentoInput.setAttribute('list', 'lista-alinhamentos');
 }

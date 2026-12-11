@@ -1,0 +1,159 @@
+/* Identidade: ícone da classe, Individualidade em destaque, divindades do Alinhamento e barra de Fé animada.
+   Tudo usa as variáveis do tema (--gold*, --leath*, --ink*), então acompanha as cores personalizadas. */
+
+/* ── Classe conhecida: ícone antes do texto ───────────────────────── */
+fieldset[data-ico] { position: relative; }
+fieldset[data-ico] > input { padding-left: 27px; box-sizing: border-box; }
+fieldset[data-ico]::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    bottom: 7px;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    background: var(--ink0); /* mesma cor do texto ao lado */
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+
+/* ── Individualidade: couro escuro com ouro e brilho ───────────────── */
+fieldset:has([data-field="individualidade-nome"]) {
+    border: 1px solid var(--gold1);
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold1) 20%, transparent), transparent 55%),
+        linear-gradient(135deg, var(--leath0), var(--leath2) 70%, var(--leath1));
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--gold0) 55%, transparent),
+        inset 0 1px 8px rgba(0, 0, 0, .45),
+        0 0 14px color-mix(in srgb, var(--gold2) 26%, transparent);
+    transition: box-shadow .2s, border-color .2s;
+}
+/* A legenda cruza a borda: vira uma plaquinha, para o texto não ficar metade sobre papel claro */
+fieldset:has([data-field="individualidade-nome"]) legend {
+    color: var(--gold2);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--gold2) 60%, transparent);
+    background: linear-gradient(180deg, var(--leath2), var(--leath0));
+    border: 1px solid var(--gold1);
+    border-radius: 3px;
+    padding: 0 7px;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--gold2) 30%, transparent);
+}
+fieldset:has([data-field="individualidade-nome"]) input {
+    color: var(--gold3);
+    font-style: italic;
+    text-align: center;
+    text-shadow: 0 0 8px color-mix(in srgb, var(--gold2) 55%, transparent);
+    caret-color: var(--gold3);
+}
+fieldset:has([data-field="individualidade-nome"]) input::placeholder { color: color-mix(in srgb, var(--gold1) 70%, transparent); }
+fieldset:has([data-field="individualidade-nome"]):focus-within {
+    border-color: var(--gold3);
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold1) 30%, transparent), transparent 55%),
+        linear-gradient(135deg, var(--leath0), var(--leath2) 70%, var(--leath1));
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--gold1) 70%, transparent),
+        inset 0 1px 8px rgba(0, 0, 0, .45),
+        0 0 22px color-mix(in srgb, var(--gold2) 48%, transparent);
+}
+fieldset:has([data-field="individualidade-nome"]):focus-within legend { color: var(--gold3); }
+
+/* Papel escuro: o campo inverte e fica claro, com texto e borda no tom do couro */
+body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]),
+body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]):focus-within {
+    border-color: var(--gold2);
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold3) 35%, transparent), transparent 55%),
+        linear-gradient(135deg, var(--ink0), color-mix(in srgb, var(--ink0) 78%, var(--gold2)));
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--gold1) 45%, transparent),
+        0 0 16px color-mix(in srgb, var(--gold2) 38%, transparent);
+}
+body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]) legend {
+    color: var(--leath0);
+    text-shadow: none;
+    background: linear-gradient(180deg, var(--ink0), color-mix(in srgb, var(--ink0) 78%, var(--gold2)));
+    border-color: var(--gold2);
+}
+body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]) input {
+    color: var(--leath0);
+    text-shadow: none;
+    caret-color: var(--leath0);
+}
+body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]) input::placeholder { color: color-mix(in srgb, var(--leath1) 65%, transparent); }
+
+/* ── Divindades: texto em gradiente (o gradiente se repete, por isso é simétrico) ── */
+input[data-field="alinhamento-nome"][data-deusa] {
+    font-weight: 700;
+    letter-spacing: .02em;
+    background-repeat: repeat-x;
+    background-size: 7em 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: var(--ink0);
+    /* contorno fino para ler bem sobre papel claro e escuro */
+    filter: drop-shadow(0 0 .6px rgba(30, 18, 0, .75)) drop-shadow(0 0 5px rgba(255, 255, 255, .12));
+}
+input[data-field="alinhamento-nome"][data-deusa="agni"]     { background-image: linear-gradient(90deg, #7d1100, #e4380a, #ffab1f, #e4380a, #7d1100); }
+input[data-field="alinhamento-nome"][data-deusa="aurorya"]  { background-image: linear-gradient(90deg, #fffdf6, #f5e3b1, #fffdf6, #f5e3b1, #fffdf6); }
+input[data-field="alinhamento-nome"][data-deusa="gaya"]     { background-image: linear-gradient(90deg, #a6e22e, #4f6f23, #a6e22e, #4f6f23, #a6e22e); }
+input[data-field="alinhamento-nome"][data-deusa="nixya"]    { background-image: linear-gradient(90deg, #0b0b10, #6e7280, #0b0b10, #6e7280, #0b0b10); filter: drop-shadow(0 0 .6px rgba(255,255,255,.55)) drop-shadow(0 0 4px rgba(150,150,170,.25)); }
+input[data-field="alinhamento-nome"][data-deusa="thalasya"] { background-image: linear-gradient(90deg, #06858f, #34e3d2, #1aa6b8, #34e3d2, #06858f); }
+input[data-field="alinhamento-nome"][data-deusa="zephyra"]  { background-image: linear-gradient(90deg, #ffd21f, #ffffff, #ffe66b, #ffffff, #ffd21f); }
+
+/* Papel escuro: Agni e Nixya precisam de tons mais claros para ler */
+body.theme-dark-paper input[data-field="alinhamento-nome"][data-deusa="agni"]  { background-image: linear-gradient(90deg, #ff6a2b, #ffc23d, #ff8a2b, #ffc23d, #ff6a2b); filter: drop-shadow(0 0 4px rgba(255, 110, 30, .45)); }
+body.theme-dark-paper input[data-field="alinhamento-nome"][data-deusa="nixya"] { background-image: linear-gradient(90deg, #7c8196, #e4e6ef, #7c8196, #e4e6ef, #7c8196); filter: drop-shadow(0 0 4px rgba(190, 195, 220, .35)); }
+
+/* Tons claros (branco, baunilha, amarelo) precisam de contorno mais forte sobre o papel */
+input[data-field="alinhamento-nome"][data-deusa="aurorya"],
+input[data-field="alinhamento-nome"][data-deusa="zephyra"] {
+    filter: drop-shadow(0 0 .5px rgba(70, 42, 0, 1)) drop-shadow(0 0 .5px rgba(70, 42, 0, 1)) drop-shadow(0 0 1.5px rgba(70, 42, 0, .8));
+}
+
+/* ── Barras de Vida, Mana e Fé: uma imagem por barra; a parte vazia escurece ──
+   A imagem fica na barra inteira e o preenchimento (transparente) projeta uma sombra enorme
+   que escurece o que passa do valor atual, então a imagem nunca é esticada nem cortada. */
+.vital-card-hp   .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/vida.png); }
+.vital-card-mana .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/mana.png); }
+.vital-card-fe   .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/fe.png); }
+.vital-card-fe[data-deusa] .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/nixya.webp); }
+.vital-card-fe[data-deusa="zephyra"]  .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/zephyra.webp); }
+.vital-card-fe[data-deusa="agni"]     .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/agni.webp); }
+.vital-card-fe[data-deusa="thalasya"] .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/thalasya.webp); }
+.vital-card-fe[data-deusa="gaya"]     .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/gaya.webp); }
+.vital-card-fe[data-deusa="aurorya"]  .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/aurorya.webp); }
+
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) {
+    background: #000 var(--img) center / cover no-repeat;
+    border: 1px solid color-mix(in srgb, var(--gold1) 55%, #000);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .55);
+}
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-fill {
+    background: none;
+    position: relative;
+}
+/* a parte vazia (à direita do preenchimento) fica desbotada e escura */
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-fill::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 0;
+    width: 100vmax;
+    height: 100%;
+    background: rgba(30, 30, 30, .12);
+    -webkit-backdrop-filter: grayscale(.65) brightness(.5) contrast(.8);
+    backdrop-filter: grayscale(.65) brightness(.5) contrast(.8);
+}
+/* números legíveis sobre qualquer imagem (clara ou escura) */
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-inputs {
+    background: radial-gradient(ellipse 70px 70% at center, rgba(0, 0, 0, .5), transparent 80%);
+}
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-inputs input,
+:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .separator {
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 7px #000, 0 1px 2px #000;
+}

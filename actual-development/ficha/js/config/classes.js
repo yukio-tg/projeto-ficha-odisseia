@@ -4,6 +4,9 @@ export const CLASSES_PADRAO = [
     'Engenhoso', 'Treinador'
 ];
 
+// Divindades do alinhamento (o campo é livre; estas são as sugestões e têm visual próprio).
+export const ALINHAMENTOS_PADRAO = ['Agni', 'Aurorya', 'Gaya', 'Nixya', 'Thalasya', 'Zephyra'];
+
 export const CLASSE_RAMOS = {
     'Coração':       ['Abençoado', 'Altruísta', 'Prudente'],
     'Arcanista':     ['da Criação', 'Raiz', 'Lúdico'],
