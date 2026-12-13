@@ -22,8 +22,8 @@ import { initItemEffects, reaplicarBonusProtecao } from './core/item-effects.js'
 import { initBesta } from './ui/besta.js';
 import { initAnotacoes } from './ui/anotacoes.js';
 import { initClassCrest, refreshCrest } from './ui/class-crest.js';
-import { initGeralBlocos } from './ui/geral-blocos.js';
-import { initSeletores } from './ui/seletor.js';
+import { initRetratoEstado } from './ui/retrato-estado.js';
+import { initRetratoLargura } from './ui/retrato-largura.js';
 import {
     initFirebase, waitForAuth, getSheetId,
     loadSheetDoc, saveSheetData, saveSheetDataOnly,
@@ -358,15 +358,15 @@ function renderPresenceIndicator(emails) {
 // ── Inicialização dos módulos ────────────────────────────────────────────────
 
 async function initAllModules() {
-    initGeralBlocos(); // antes do radar: ele desenha com a largura que o card terá
+    initRetratoEstado();
     initRadar('secao-radar');
     setThemeUpdateFn(updateRadarTheme); // radar redesenha ao mudar o tema
     initAutocomplete();
     initSuggest(); // painel de sugestões no lugar do datalist nativo
     initIdentidade(); // ícone da classe, cor da divindade e barra de Fé animada
-    initSeletores();
     initBars();
     initPortrait();
+    initRetratoLargura();
     initRetratoViewer();
     initSkills();
     setAfterSkillsUpdate(() => {

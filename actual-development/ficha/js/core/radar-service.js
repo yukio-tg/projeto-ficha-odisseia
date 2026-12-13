@@ -19,8 +19,14 @@ export function initRadar(containerId) {
         theme: theme,
         level: 1,
         values: [0, 0, 0, 0, 0, 0],
-        padding: 72,
-        inputOffset: 46,
+    });
+    // O tema salvo já está aplicado em hsl()/hex; o radar só desenha com hex, então converte já na criação.
+    radarInstance.updateTheme();
+    // Independe do callback do theme.js: relê as cores quando o tema muda e de novo no quadro seguinte,
+    // já com o estilo recalculado (troca claro/escuro deixava o radar com as cores antigas).
+    document.addEventListener('ficha:tema-mudou', () => {
+        updateRadarTheme();
+        requestAnimationFrame(updateRadarTheme);
     });
     return radarInstance;
 }

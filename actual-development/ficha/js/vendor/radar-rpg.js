@@ -96,7 +96,7 @@ const RadarRPG = (() => {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 5;
@@ -105,7 +105,8 @@ const RadarRPG = (() => {
     /* Attr label */
     .radar-rpg .attr-label {
       font-family: 'Cinzel', serif;
-      font-size: clamp(0.46rem, 1.2vw, 0.64rem);
+      font-size: calc(var(--med, 44px) * 0.23);
+      line-height: 1.1;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       white-space: nowrap;
@@ -124,15 +125,15 @@ const RadarRPG = (() => {
     /* Attr input — wax-seal medallion */
     .radar-rpg .attr-input {
       pointer-events: all;
-      width:  clamp(34px, 7.5vw, 46px);
-      height: clamp(34px, 7.5vw, 46px);
+      width:  var(--med, 44px);
+      height: var(--med, 44px);
       background: radial-gradient(circle at 38% 35%, #2a1a06 0%, #0e0905 100%);
       border: 2px solid;
       border-radius: 50%;
       box-shadow: inset 0 1px 6px rgba(0,0,0,0.8);
       color: var(--gold-light);
       font-family: 'Cinzel', serif;
-      font-size: clamp(0.75rem, 1.7vw, 0.95rem);
+      font-size: calc(var(--med, 44px) * 0.36);
       font-weight: 700;
       text-align: center;
       outline: none;
@@ -140,6 +141,25 @@ const RadarRPG = (() => {
       -moz-appearance: textfield; appearance: textfield;
       cursor: pointer;
     }
+    /* Brilho pelo valor (--brilho 0..1, definido no placeInputs): 8 já acende, 16 arde, 20 ofusca */
+    .radar-rpg .attr-input {
+      --b: var(--brilho, 0);
+      color: color-mix(in srgb, var(--gold-light), #fff calc(var(--b) * 75%));
+      text-shadow: 0 0 calc(var(--b) * 10px) var(--cor), 0 0 calc(var(--b) * 3px) #fff;
+      box-shadow:
+        inset 0 1px 6px rgba(0,0,0,0.8),
+        inset 0 0 calc(var(--b) * 14px) color-mix(in srgb, var(--cor) calc(var(--b) * 80%), transparent),
+        0 0 calc(var(--b) * 22px) calc(var(--b) * 3px) color-mix(in srgb, var(--cor) calc(var(--b) * 85%), transparent);
+    }
+    .radar-rpg .attr-input.ofuscante {
+      border-color: color-mix(in srgb, var(--cor), #fff 45%) !important;
+      animation: radar-ofusca 2.4s ease-in-out infinite;
+    }
+    @keyframes radar-ofusca {
+      0%, 100% { box-shadow: inset 0 0 14px var(--cor), 0 0 18px 3px var(--cor), 0 0 34px 6px color-mix(in srgb, var(--cor) 55%, transparent); }
+      50%      { box-shadow: inset 0 0 18px var(--cor), 0 0 26px 5px color-mix(in srgb, var(--cor), #fff 25%), 0 0 52px 12px color-mix(in srgb, var(--cor) 60%, transparent); }
+    }
+    @media (prefers-reduced-motion: reduce) { .radar-rpg .attr-input.ofuscante { animation: none; } }
     .radar-rpg .attr-input::-webkit-inner-spin-button,
     .radar-rpg .attr-input::-webkit-outer-spin-button { -webkit-appearance: none; }
     .radar-rpg .attr-input:hover {
@@ -152,40 +172,33 @@ const RadarRPG = (() => {
         0 0 12px var(--glow-color, rgba(196,137,42,0.5));
     }
 
-    /* ── Modifier sub-inputs ── */
+    /* ── Modificador: aba presa à borda externa do medalhão ── */
     .radar-rpg .mod-wrap {
       pointer-events: all;
-      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      position: relative; z-index: 1;
+      display: flex;
     }
-    .radar-rpg .mod-label {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(0.40rem, 1vw, 0.52rem);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-      opacity: 0.85;
-      pointer-events: none;
-      white-space: nowrap;
-      text-shadow: 0 0 4px var(--parchment), 0 1px 2px rgba(0,0,0,0.4);
-    }
+    .radar-rpg .attr-wrap[data-lado="cima"]  .mod-wrap { margin-bottom: calc(var(--med, 44px) * -0.2); }
+    .radar-rpg .attr-wrap[data-lado="baixo"] .mod-wrap { margin-top:    calc(var(--med, 44px) * -0.2); }
     .radar-rpg .mod-input {
       pointer-events: all;
-      width: clamp(36px, 6vw, 46px);
-      height: clamp(20px, 3.5vw, 26px);
-      background: rgba(14, 9, 3, 0.9);
+      width: calc(var(--med, 44px) * 0.8);
+      height: calc(var(--med, 44px) * 0.4);
+      background: rgba(14, 9, 3, 0.95);
       border: 1px solid;
-      border-radius: 3px;
+      border-radius: 999px;
       color: var(--gold-light);
       font-family: 'Cinzel', serif;
-      font-size: clamp(0.54rem, 1.2vw, 0.70rem);
+      font-size: calc(var(--med, 44px) * 0.24);
       font-weight: 700;
       text-align: center;
       outline: none;
-      box-shadow: inset 0 0 4px rgba(0,0,0,0.7);
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.35);
       transition: border-color 0.2s, box-shadow 0.2s;
       -moz-appearance: textfield; appearance: textfield;
       cursor: text; padding: 0;
     }
+    .radar-rpg .mod-input::placeholder { color: var(--gold-light); opacity: 0.35; font-weight: 400; }
     .radar-rpg .mod-input::-webkit-inner-spin-button,
     .radar-rpg .mod-input::-webkit-outer-spin-button { -webkit-appearance: none; }
     .radar-rpg .mod-input:focus {
@@ -424,8 +437,9 @@ const RadarRPG = (() => {
       this.N = this.attrs.length;
       this.MAX = options.max || 20;
       this.TICKS = options.ticks || 4;
-      this.PADDING = options.padding || 76;
-      this.INPUT_OFFSET = options.inputOffset || 44;
+      this.D20_FACE = 0.618;   // icosaedro visto de frente: face central = (φ − 1) × raio da silhueta
+      this.GAP = 6;            // folga entre o vértice do radar e o bloco do atributo
+      this.unit = null;        // tamanho medido do bloco do atributo (largura/altura)
       this.minRadiusFactor = options.minRadiusFactor || 0.15;
       this.levelVal = options.level || 1;
       this.maxPoints = 10 + this.levelVal;
@@ -534,8 +548,34 @@ const RadarRPG = (() => {
       canvas.width = Math.round(side * this.DPR);
       canvas.height = Math.round(side * this.DPR);
       this.ctx.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
+      // medalhão proporcional ao radar, não à janela
+      this.container.style.setProperty('--med', Math.round(Math.max(30, Math.min(46, side * 0.125))) + 'px');
+      if (this.inputWraps.length === 0) this.createInputs();
+      const w = this.inputWraps[0].wrap;
+      this.unit = { w: w.offsetWidth, h: w.offsetHeight };
       this.draw();
     };
+
+    /** Maior raio em que todos os blocos de atributo cabem no quadro do radar. */
+    raioQueCabe(side) {
+      const { w, h } = this.unit;
+      const meio = side / 2 - 2;
+      let R = Infinity;
+      for (let i = 0; i < this.N; i++) {
+        const a = this.angleOf(i);
+        const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+        const off = this.distBloco(a);
+        if (c > 0.01) R = Math.min(R, (meio - w / 2) / c - off);
+        if (s > 0.01) R = Math.min(R, (meio - h / 2) / s - off);
+      }
+      return Math.max(20, R);
+    }
+
+    /** Distância do vértice ao centro do bloco: o bloco inteiro fica além do vértice. */
+    distBloco(a) {
+      const { w, h } = this.unit;
+      return this.GAP + Math.abs(Math.cos(a)) * w / 2 + Math.abs(Math.sin(a)) * h / 2;
+    }
 
     angleOf(i) { return -Math.PI / 2 + (2 * Math.PI / this.N) * i; }
 
@@ -554,20 +594,21 @@ const RadarRPG = (() => {
 
     // ── Main draw ─────────────────────────────────────────────────────────────
     draw() {
-      const { ctx, canvas, DPR, N, TICKS, PADDING, MAX, attrs, theme, minRadiusFactor } = this;
+      const { ctx, canvas, DPR, N, TICKS, MAX, attrs, theme, minRadiusFactor } = this;
       const dv = this.getDisplayValues();
       const W = canvas.width / DPR;
       const H = canvas.height / DPR;
       const cx = W / 2;
       const cy = H / 2;
-      const R = Math.min(W, H) / 2 - PADDING;
+      const R = this.unit ? this.raioQueCabe(Math.min(W, H)) : Math.min(W, H) / 2 - 76;
       const minR = R * minRadiusFactor;
+      const raio = v => this.raioDoValor(v, R, minR);
 
       ctx.clearRect(0, 0, W, H);
 
       // ── Grid rings ────────────────────────────────────────────────────────
       for (let t = 1; t <= TICKS; t++) {
-        const r = R * t / TICKS;
+        const r = raio(MAX * t / TICKS);
         const isOuter = t === TICKS;
         ctx.beginPath();
         for (let i = 0; i < N; i++) {
@@ -587,6 +628,8 @@ const RadarRPG = (() => {
         ctx.stroke();
       }
 
+      this.drawD20(cx, cy, R);
+
       // ── Axis lines ────────────────────────────────────────────────────────
       for (let i = 0; i < N; i++) {
         const v = this.vertex(cx, cy, R, i);
@@ -602,7 +645,7 @@ const RadarRPG = (() => {
 
         // Tick marks
         for (let t = 1; t < TICKS; t++) {
-          const tr = R * t / TICKS;
+          const tr = raio(MAX * t / TICKS);
           const tv = this.vertex(cx, cy, tr, i);
           const perp = this.angleOf(i) + Math.PI / 2;
           const tLen = 3;
@@ -620,7 +663,7 @@ const RadarRPG = (() => {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       for (let t = 1; t < TICKS; t++) {
-        const r = R * t / TICKS;
+        const r = raio(MAX * t / TICKS);
         const label = this.mode === 'percent'
           ? `${t * (100 / TICKS)}%`
           : `${t * (MAX / TICKS)}`;
@@ -634,7 +677,7 @@ const RadarRPG = (() => {
       // ── Data polygon ─────────────────────────────────────────────────────
       ctx.beginPath();
       for (let i = 0; i < N; i++) {
-        const r = minR + (R - minR) * (dv[i] / MAX);
+        const r = raio(dv[i]);
         const v = this.vertex(cx, cy, r, i);
         i === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y);
       }
@@ -658,12 +701,24 @@ const RadarRPG = (() => {
 
       // ── Data-point dots ───────────────────────────────────────────────────
       for (let i = 0; i < N; i++) {
-        const r = minR + (R - minR) * (dv[i] / MAX);
+        const r = raio(dv[i]);
         const v = this.vertex(cx, cy, r, i);
         const ac = attrs[i].color;
 
+        const b = this.brilho(this.values[i]);
+        if (b > 0) {
+          // halo na cor do atributo; no máximo ganha um núcleo branco
+          const halo = ctx.createRadialGradient(v.x, v.y, 0, v.x, v.y, 6 + 22 * b);
+          halo.addColorStop(0, hexToRgba(ac, 0.55 * b + 0.15));
+          halo.addColorStop(1, hexToRgba(ac, 0));
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(v.x, v.y, 6 + 22 * b, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.save();
+        ctx.shadowColor = ac; ctx.shadowBlur = 14 * b;
         ctx.beginPath(); ctx.arc(v.x, v.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = ac; ctx.fill();
+        ctx.fillStyle = b >= 1 ? lerpColor(ac, '#ffffff', 0.45) : ac; ctx.fill();
+        ctx.restore();
         ctx.strokeStyle = 'rgba(255,255,255,0.20)';
         ctx.lineWidth = 1.2; ctx.stroke();
         ctx.beginPath(); ctx.arc(v.x - 1.3, v.y - 1.3, 1.8, 0, Math.PI * 2);
@@ -678,6 +733,63 @@ const RadarRPG = (() => {
 
       this.placeInputs();
       this.placeLevelHex();
+    }
+
+    /** Intensidade do brilho (0..1): nada até 3, alto em 8, extremo em 16, máximo em 20. */
+    brilho(v) {
+      const pts = [[3, 0], [8, 0.3], [16, 0.75], [this.MAX, 1]];
+      if (v <= pts[0][0]) return 0;
+      for (let k = 1; k < pts.length; k++) {
+        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+        if (v <= x1) return y0 + (y1 - y0) * (v - x0) / (x1 - x0);
+      }
+      return 1;
+    }
+
+    /**
+     * Valor → distância do centro. 0 fica no centro (sob o nível); a partir de 1 a escala
+     * começa onde antes ficava o 3, para valores baixos não sumirem atrás do nível, e vai
+     * linear até MAX na borda.
+     */
+    raioDoValor(v, R, minR) {
+      const r1 = minR + (R - minR) * 3 / this.MAX;
+      if (v <= 0) return minR;
+      if (v < 1) return minR + (r1 - minR) * v;
+      return r1 + (R - r1) * (v - 1) / (this.MAX - 1);
+    }
+
+    /**
+     * Faces de um d20 visto de frente, em traço fino sob o radar: o contorno é o
+     * hexágono externo; a face central (onde fica o nível) é um triângulo apontado
+     * para cima, ligado aos vértices. Só para 6 eixos.
+     */
+    drawD20(cx, cy, R) {
+      if (this.N !== 6) return;
+      const { ctx, theme } = this;
+      const H = i => this.vertex(cx, cy, R, i);          // 0 topo, 1 dir-sup, 2 dir-inf, 3 base, 4 esq-inf, 5 esq-sup
+      const r = R * this.D20_FACE;
+      const T = { x: cx, y: cy - r };
+      const E = { x: cx - r * Math.cos(Math.PI / 6), y: cy + r / 2 };
+      const D = { x: cx + r * Math.cos(Math.PI / 6), y: cy + r / 2 };
+      const arestas = [
+        [T, E], [E, D], [D, T],                        // face central
+        [T, H(0)], [T, H(5)], [T, H(1)],
+        [E, H(5)], [E, H(4)], [E, H(3)],
+        [D, H(1)], [D, H(2)], [D, H(3)],
+      ];
+      ctx.save();
+      // faces vizinhas da central levemente sombreadas, para dar volume sem chamar atenção
+      ctx.fillStyle = hexToRgba(theme.gold, 0.035);
+      for (const [p, q, v] of [[T, E, H(5)], [E, D, H(3)], [D, T, H(1)]]) {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.lineTo(v.x, v.y); ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath();
+      for (const [p, q] of arestas) { ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); }
+      ctx.strokeStyle = hexToRgba(theme.gold, 0.3);
+      ctx.lineWidth = 0.75;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
     }
 
     // ── Attribute inputs ──────────────────────────────────────────────────────
@@ -698,6 +810,7 @@ const RadarRPG = (() => {
         inp.min = 0; inp.max = this.MAX;
         inp.value = this.values[i];
         inp.style.borderColor = attr.color;
+        inp.style.setProperty('--cor', attr.color);
         inp.style.setProperty('--glow-color', attr.color + '66');
         inp.style.setProperty('--attr-ring', attr.color + '30');
 
@@ -728,11 +841,6 @@ const RadarRPG = (() => {
         const modWrap = document.createElement('div');
         modWrap.className = 'mod-wrap';
 
-        const modLbl = document.createElement('span');
-        modLbl.className = 'mod-label';
-        modLbl.textContent = 'mod';
-        modLbl.style.color = attr.color + 'aa';
-
         const modInp = document.createElement('input');
         modInp.type = 'text';
         modInp.className = 'mod-input';
@@ -740,15 +848,15 @@ const RadarRPG = (() => {
         modInp.style.borderColor = attr.color + 'cc';
         modInp.style.setProperty('--glow-color', attr.color + '44');
         modInp.title = 'Modificador (livre)';
+        modInp.placeholder = 'mod';
         modInp.addEventListener('input', () => { this.modValues[i] = modInp.value; });
 
-        modWrap.appendChild(modLbl);
         modWrap.appendChild(modInp);
         wrap.appendChild(lbl);
         wrap.appendChild(inp);
         wrap.appendChild(modWrap);
         cont.appendChild(wrap);
-        this.inputWraps.push({ wrap, modInp });
+        this.inputWraps.push({ wrap, inp, modInp });
       });
     }
 
@@ -756,14 +864,17 @@ const RadarRPG = (() => {
       if (this.inputWraps.length === 0) this.createInputs();
       for (let i = 0; i < this.N; i++) {
         const { x, y, angle } = this.cssVertices[i];
-        const fx = x + this.INPUT_OFFSET * Math.cos(angle);
-        const fy = y + this.INPUT_OFFSET * Math.sin(angle);
-        const { wrap } = this.inputWraps[i];
-        wrap.style.left = fx + 'px';
-        wrap.style.top = fy + 'px';
-        // Label above medallion when vertex is on top half, below when on bottom
-        const sin = Math.sin(angle);
-        wrap.style.flexDirection = sin > 0.1 ? 'column' : 'column-reverse';
+        const d = this.unit ? this.distBloco(angle) : 44;
+        const { wrap, inp } = this.inputWraps[i];
+        const b = this.brilho(this.values[i]);
+        inp.style.setProperty('--brilho', b.toFixed(3));
+        inp.classList.toggle('ofuscante', this.values[i] >= this.MAX);
+        wrap.style.left = x + d * Math.cos(angle) + 'px';
+        wrap.style.top = y + d * Math.sin(angle) + 'px';
+        // nome sempre do lado do radar; a aba do modificador fica na borda de fora
+        const baixo = Math.sin(angle) > 0.1;
+        wrap.style.flexDirection = baixo ? 'column' : 'column-reverse';
+        wrap.dataset.lado = baixo ? 'baixo' : 'cima';
       }
     }
 

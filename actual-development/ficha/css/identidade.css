@@ -117,19 +117,19 @@ input[data-field="alinhamento-nome"][data-deusa="zephyra"] {
 /* ── Barras de Vida, Mana e Fé: uma imagem por barra; a parte vazia escurece ──
    A imagem fica na barra inteira e o preenchimento (transparente) projeta uma sombra enorme
    que escurece o que passa do valor atual, então a imagem nunca é esticada nem cortada. */
-.vital-card-hp   .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/vida.png); }
-.vital-card-mana .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/mana.png); }
-.vital-card-fe   .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/fe.png); }
-.vital-card-fe[data-deusa] .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/nixya.webp); }
-.vital-card-fe[data-deusa="zephyra"]  .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/zephyra.webp); }
-.vital-card-fe[data-deusa="agni"]     .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/agni.webp); }
-.vital-card-fe[data-deusa="thalasya"] .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/thalasya.webp); }
-.vital-card-fe[data-deusa="gaya"]     .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/gaya.webp); }
-.vital-card-fe[data-deusa="aurorya"]  .vital-bar:not(.vital-bar--temp) { --img: url(/image/barras/aurorya.webp); }
+.vital-card-hp   { --img: url(/image/barras/vida.png); }
+.vital-card-mana { --img: url(/image/barras/mana.png); }
+.vital-card-fe   { --img: url(/image/barras/fe.png); }
+.vital-card-fe[data-deusa] { --img: url(/image/barras/nixya.webp); }
+.vital-card-fe[data-deusa="zephyra"]  { --img: url(/image/barras/zephyra.webp); }
+.vital-card-fe[data-deusa="agni"]     { --img: url(/image/barras/agni.webp); }
+.vital-card-fe[data-deusa="thalasya"] { --img: url(/image/barras/thalasya.webp); }
+.vital-card-fe[data-deusa="gaya"]     { --img: url(/image/barras/gaya.webp); }
+.vital-card-fe[data-deusa="aurorya"]  { --img: url(/image/barras/aurorya.webp); }
 
 :is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) {
     background: #000 var(--img) center / cover no-repeat;
-    border: 1px solid color-mix(in srgb, var(--gold1) 55%, #000);
+    border: 1px solid #fff;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .55);
 }
 :is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-fill {
@@ -148,12 +148,151 @@ input[data-field="alinhamento-nome"][data-deusa="zephyra"] {
     -webkit-backdrop-filter: grayscale(.65) brightness(.5) contrast(.8);
     backdrop-filter: grayscale(.65) brightness(.5) contrast(.8);
 }
-/* números legíveis sobre qualquer imagem (clara ou escura) */
-:is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-inputs {
-    background: radial-gradient(ellipse 70px 70% at center, rgba(0, 0, 0, .5), transparent 80%);
-}
 :is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .vital-bar-inputs input,
 :is(.vital-card-hp, .vital-card-mana, .vital-card-fe) .vital-bar:not(.vital-bar--temp) .separator {
     color: #fff;
-    text-shadow: 0 0 3px #000, 0 0 7px #000, 0 1px 2px #000;
+    text-shadow: none;
+}
+
+/* Aurorya: imagem clara, então os números da barra de Fé ficam pretos */
+.vital-card-fe[data-deusa="aurorya"] .vital-bar:not(.vital-bar--temp) .vital-bar-inputs input,
+.vital-card-fe[data-deusa="aurorya"] .vital-bar:not(.vital-bar--temp) .separator {
+    color: #000;
+}
+
+/* Card de Fé: borda e título seguem a cor-base da imagem da divindade */
+body .vital-card.vital-card-fe[data-deusa] { border-color: color-mix(in srgb, var(--fe-cor) 70%, transparent); }
+body .vital-card.vital-card-fe[data-deusa] .vital-card-label { color: var(--fe-cor); }
+.vital-card-fe[data-deusa="gaya"]     { --fe-cor: #5f9a2e; }
+.vital-card-fe[data-deusa="agni"]     { --fe-cor: #f07a1a; }
+.vital-card-fe[data-deusa="thalasya"] { --fe-cor: #1f8fb0; }
+.vital-card-fe[data-deusa="zephyra"]  { --fe-cor: #d9a400; }
+.vital-card-fe[data-deusa="nixya"]    { --fe-cor: #7c8196; }
+.vital-card-fe[data-deusa="aurorya"]  { --fe-cor: #c9a24a; }
+
+/* ── Temporários: um medalhão ao lado da barra, no lugar da segunda barra ──
+   Fundo liso (escuro no pergaminho claro, claro no escuro) e duplo aro na cor-base do card. */
+.vital-card-hp   { --sp-cor: #d42a3a; }
+.vital-card-mana { --sp-cor: #3a5cf0; }
+.vital-card-fe   { --sp-cor: #c43fc4; }
+.vital-card-fe[data-deusa] { --sp-cor: var(--fe-cor); }
+
+.vital-linha { display: flex; align-items: center; margin: 6px 10px 8px; }
+.vital-linha > .vital-bar { flex: 1; min-width: 0; width: auto; margin: 0; }
+.vital-linha > .vital-temp-wrapper {
+    flex: none;
+    width: 0;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    opacity: 0;
+    transform: scale(.6);
+    transform-origin: left center;
+    transition: width .3s cubic-bezier(.4, 0, .2, 1), margin .3s, opacity .2s, transform .35s cubic-bezier(.34, 1.4, .64, 1);
+    pointer-events: none;
+}
+.vital-linha > .vital-temp-wrapper.open {
+    width: 46px;
+    margin-left: 8px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+.vital-splash {
+    width: 46px;
+    height: 36px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--sp-cor);
+    background:
+        radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--sp-cor) 28%, transparent), transparent 70%),
+        var(--ink0);
+    /* intervalo escuro e um segundo aro fino por dentro */
+    box-shadow:
+        inset 0 0 0 2px var(--ink0),
+        inset 0 0 0 3px color-mix(in srgb, var(--sp-cor) 45%, transparent),
+        0 0 12px color-mix(in srgb, var(--sp-cor) 30%, transparent);
+    transition: box-shadow .2s;
+}
+.vital-splash:focus-within {
+    box-shadow:
+        inset 0 0 0 2px var(--ink0),
+        inset 0 0 0 3px var(--sp-cor),
+        0 0 18px color-mix(in srgb, var(--sp-cor) 55%, transparent);
+}
+.vital-splash input {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+    background: none;
+    border: none;
+    color: color-mix(in srgb, var(--sp-cor) 55%, #fff);
+    font: 17px/1 'Cinzel Decorative', serif;
+    text-shadow: 0 0 8px color-mix(in srgb, var(--sp-cor) 60%, transparent);
+    -moz-appearance: textfield;
+}
+.vital-splash input::-webkit-outer-spin-button,
+.vital-splash input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.vital-splash input:focus { outline: none; }
+/* papel escuro: o medalhão vira claro e o número escurece */
+body.theme-dark-paper .vital-splash input {
+    color: color-mix(in srgb, var(--sp-cor) 70%, #000);
+    text-shadow: none;
+}
+
+/* ── Ornamento vitoriano sob Defesa/RD/Deslocamento ─────────────────────────
+   Divisor caligráfico (image/ornamentos/) que ocupa a sobra até o fim do radar.
+   Quando o card de Fé aparece e aperta o espaço, troca pela faixa só com a haste. */
+.vitals-attrs-grid:has(.ornamento-vitais) { align-items: stretch; }
+.ornamento-vitais {
+    flex: 1 1 auto;
+    min-height: 0; /* nunca empurra a coluna além do radar */
+    container-type: size;
+    position: relative;
+}
+.ornamento-vitais::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0;
+    pointer-events: none;
+    /* pergaminho claro: ouro velho escurecido, para ler como tinta e não sumir no papel */
+    background: linear-gradient(180deg, var(--gold1), var(--gold0) 55%, color-mix(in srgb, var(--gold0) 65%, var(--ink0)));
+    -webkit-mask: url(/image/ornamentos/vitoriano.svg) center / contain no-repeat;
+    mask: url(/image/ornamentos/vitoriano.svg) center / contain no-repeat;
+}
+body.theme-dark-paper .ornamento-vitais::before {
+    background: linear-gradient(180deg, var(--gold3), var(--gold1) 50%, var(--gold0));
+}
+@container (max-height: 64px) {
+    .ornamento-vitais::before {
+        -webkit-mask-image: url(/image/ornamentos/vitoriano-faixa.svg);
+        mask-image: url(/image/ornamentos/vitoriano-faixa.svg);
+    }
+}
+@container (max-height: 22px) {
+    .ornamento-vitais::before { display: none; }
+}
+
+/* ── Linha da herança, botão Monstro e retrato redimensionável (js/ui/retrato-largura.js) ── */
+.geral-top-grid { margin-bottom: 24px; }
+.heranca-linha { display: flex; align-items: flex-start; gap: 10px; }
+.heranca-linha .heranca-fieldset { flex: 1; min-width: 0; }
+.monstro-mini { margin-top: 8px; }
+.monstro-mini .monstro-check-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; padding: 9px 16px; }
+.monstro-ic { width: 18px; height: 18px; background: currentColor; -webkit-mask: url(/image/abas/besta.svg) center / contain no-repeat; mask: url(/image/abas/besta.svg) center / contain no-repeat; }
+/* Marcado: azul mana (o padrão da ficha é vermelho) */
+.monstro-mini:hover .monstro-check-badge { border-color: var(--mana1); color: var(--mana1); }
+.monstro-mini input:checked ~ .monstro-check-badge { background: linear-gradient(135deg, var(--mana2), var(--mana1)); border-color: var(--mana1); color: var(--p0); box-shadow: 0 1px 6px color-mix(in srgb, var(--mana0) 45%, transparent); }
+/* Retrato: preenche toda a altura da linha e a largura é ajustada arrastando a borda direita. */
+@media (min-width: 601px) {
+    .geral-top-grid { grid-template-columns: var(--retrato-w, 220px) 1fr; }
+    #tab-geral .info-img { max-width: none; max-height: none; height: auto; }
+    .retrato-alca { position: absolute; top: 0; right: -9px; bottom: 0; width: 18px; cursor: ew-resize; z-index: 6; touch-action: none; }
+    .retrato-alca::after { content: ''; position: absolute; top: 50%; left: 7px; width: 4px; height: 36px; margin-top: -18px; border-radius: 2px; background: var(--gold1); opacity: 0; transition: opacity .15s; }
+    .retrato-alca:hover::after, .geral-top-grid.redimensionando .retrato-alca::after { opacity: .9; }
+    .geral-top-grid.redimensionando { cursor: ew-resize; user-select: none; }
 }

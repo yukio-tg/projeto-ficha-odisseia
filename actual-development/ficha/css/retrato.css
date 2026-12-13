@@ -1,0 +1,382 @@
+/* ═══════════════════════════════════════════════════════════════
+   Retrato: enquadramento, as 6 molduras e o pop-up (js/ui/retrato-viewer.js)
+   Carregado pela ficha.html e pelo prototipo-geral.html.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Enquadramento (variáveis postas no #retrato-area) ─────────── */
+#retrato-area {
+    border-radius: var(--retrato-raio, 4px);
+}
+/* o ponto de foco da imagem fica no mesmo lugar relativo da moldura, e o zoom cresce em volta dele */
+#tab-geral #retrato-area #retrato-img,
+#retrato-area #retrato-img {
+    object-fit: cover;
+    object-position: var(--retrato-fx, 50%) var(--retrato-fy, 50%);
+    transform-origin: var(--retrato-fx, 50%) var(--retrato-fy, 50%);
+    transform: scale(var(--retrato-z, 1));
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+#retrato-area #retrato-img:focus-visible {
+    outline: 2px solid var(--gold2);
+    outline-offset: -4px;
+}
+
+/* ── Molduras ──────────────────────────────────────────────────
+   Tudo segue o border-radius (sombras, bordas, anéis com máscara e os
+   ornamentos de canto), então qualquer arredondamento funciona. O ::after fica por cima da imagem para
+   os filetes internos não sumirem atrás dela. --esp escala a espessura
+   (as miniaturas do pop-up usam metade). */
+.moldura-retrato {
+    --esp: 1;
+    position: relative;
+    border-radius: var(--retrato-raio, 4px);
+}
+.moldura-retrato::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Ornamentos de canto: os 4 .portrait-corner deslizam pela diagonal até o ponto da borda
+   arredondada (no quadrado é o próprio canto; no oval, o ponto a 45°), então servem para
+   qualquer arredondamento. Desenhados para o canto de cima à esquerda; os outros são espelhos.
+   --oc tamanho, --oi recuo para dentro do aro, --centro .5 centraliza o ornamento no ponto. */
+.moldura-retrato .portrait-corner {
+    --tam: calc(var(--oc, 26px) * var(--esp));
+    --pos: calc(var(--retrato-raio, 0%) * 0.2929 + var(--oi, 0px) * var(--esp) - var(--tam) * var(--centro, 0));
+    display: none;
+    width: var(--tam);
+    height: var(--tam);
+    top: var(--pos);
+    left: var(--pos);
+    right: auto;
+    bottom: auto;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.moldura-retrato .portrait-corner-tr { left: auto; right: var(--pos); transform: scaleX(-1); }
+.moldura-retrato .portrait-corner-bl { top: auto; bottom: var(--pos); transform: scaleY(-1); }
+.moldura-retrato .portrait-corner-br { top: auto; left: auto; right: var(--pos); bottom: var(--pos); transform: scale(-1); }
+.moldura-retrato .portrait-corner::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    background: var(--orn-img, linear-gradient(135deg, var(--gold3), var(--gold1) 45%, var(--gold0)));
+    -webkit-mask: var(--orn, none) center / contain no-repeat;
+    mask: var(--orn, none) center / contain no-repeat;
+}
+.moldura-retrato .portrait-corner::after {
+    display: none;
+}
+
+/* Sem moldura: só a imagem, com o arredondamento escolhido */
+.moldura-retrato[data-moldura="nenhuma"] {
+    border: 0;
+}
+
+/* 1. Clássica: aro de ouro polido e um filete por dentro */
+.moldura-retrato[data-moldura="classica"] {
+    border: 1px solid var(--gold0);
+}
+.moldura-retrato[data-moldura="classica"]::after {
+    border: calc(3px * var(--esp)) solid transparent;
+    background: linear-gradient(160deg, var(--gold3), var(--gold1) 35%, var(--gold0) 65%, var(--gold2)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+}
+.moldura-retrato[data-moldura="classica"]::before {
+    content: '';
+    position: absolute;
+    inset: calc(6px * var(--esp));
+    border: 1px solid color-mix(in srgb, var(--gold2) 70%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 4;
+}
+/* 2. Filigrana: faixa vazada em trama de quadrifólios, com rosetas nos cantos */
+.moldura-retrato[data-moldura="dupla"] {
+    border: 1px solid var(--gold1);
+}
+.moldura-retrato[data-moldura="dupla"]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: calc(7px * var(--esp)) solid rgba(22, 14, 5, 0.6);
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--gold1);
+    pointer-events: none;
+    z-index: 4;
+}
+.moldura-retrato[data-moldura="dupla"]::after {
+    border: calc(7px * var(--esp)) solid transparent;
+    background: linear-gradient(160deg, var(--gold3), var(--gold1) 50%, var(--gold2)) border-box;
+    -webkit-mask:
+        url(/image/ornamentos/molduras/trama.svg) 0 0 / calc(8px * var(--esp)) calc(8px * var(--esp)) border-box,
+        linear-gradient(#000 0 0) padding-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: source-in, xor;
+    mask:
+        url(/image/ornamentos/molduras/trama.svg) 0 0 / calc(8px * var(--esp)) calc(8px * var(--esp)) border-box intersect,
+        linear-gradient(#000 0 0) padding-box exclude,
+        linear-gradient(#000 0 0);
+}
+.moldura-retrato[data-moldura="dupla"] .portrait-corner {
+    display: block;
+    z-index: 5;
+    --orn: url(/image/ornamentos/molduras/roseta.svg);
+    --oc: 24px;
+    --oi: 9px;
+    --centro: 0.5;
+}
+
+/* 3. Folhagem: filete duplo e ramos de louro abrindo de cada canto */
+.moldura-retrato[data-moldura="contas"] {
+    border: 1px solid var(--gold1);
+}
+.moldura-retrato[data-moldura="contas"]::after {
+    inset: calc(3px * var(--esp));
+    border: 1px solid color-mix(in srgb, var(--gold1) 75%, transparent);
+}
+.moldura-retrato[data-moldura="contas"] .portrait-corner {
+    display: block;
+    --orn: url(/image/ornamentos/molduras/louro.svg);
+    --oc: 54px;
+    --oi: 3px;
+}
+
+/* 4. Relíquia: faixa de couro escuro entre dois filetes de ouro, com relevo */
+.moldura-retrato[data-moldura="reliquia"] {
+    border: calc(2px * var(--esp)) solid var(--gold1);
+    box-shadow: 0 0 0 1px var(--ink0), 0 0 0 2px var(--gold0);
+}
+.moldura-retrato[data-moldura="reliquia"]::after {
+    box-shadow:
+        inset 0 0 0 calc(5px * var(--esp)) color-mix(in srgb, var(--ink0) 85%, var(--gold0)),
+        inset 0 0 0 calc(5px * var(--esp) + 1px) var(--gold2),
+        inset 0 0 calc(16px * var(--esp)) calc(6px * var(--esp)) rgba(0, 0, 0, 0.45);
+}
+
+/* 5. Arcana: um aro fino que brilha para dentro e para fora */
+.moldura-retrato[data-moldura="arcana"] {
+    border: 1px solid var(--gold2);
+    box-shadow:
+        0 0 calc(10px * var(--esp)) color-mix(in srgb, var(--gold1) 60%, transparent),
+        0 0 calc(26px * var(--esp)) color-mix(in srgb, var(--gold1) 28%, transparent);
+}
+.moldura-retrato[data-moldura="arcana"]::after {
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--gold3) 45%, transparent),
+        inset 0 0 calc(18px * var(--esp)) color-mix(in srgb, var(--gold2) 45%, transparent);
+}
+
+/* ── Pop-up (vive no body) ─────────────────────────────────────── */
+.retrato-visualizador {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    background: rgba(18, 13, 4, 0.97);
+    color: #f4ead2;
+}
+.retrato-visualizador [hidden] {
+    display: none !important;
+}
+.retrato-visualizador .rv-palco {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.retrato-visualizador .rv-quadro {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+}
+/* na visualização não há moldura: a imagem inteira, sem corte */
+.retrato-visualizador .rv-quadro:not([data-moldura]) {
+    border-radius: 0;
+}
+.retrato-visualizador .rv-img {
+    display: block;
+    height: calc(100vh - 150px);
+    width: auto;
+    max-width: 92vw;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.retrato-visualizador.editando .rv-quadro {
+    cursor: grab;
+    touch-action: none;
+    background: #000;
+}
+.retrato-visualizador.editando .rv-quadro:active {
+    cursor: grabbing;
+}
+.retrato-visualizador.editando .rv-img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    transform-origin: center center;
+    pointer-events: none;
+}
+
+/* rodapés */
+.retrato-visualizador .rv-barra,
+.retrato-visualizador .rv-acoes,
+.retrato-visualizador .rv-troca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.retrato-visualizador .rv-troca {
+    width: min(560px, 100%);
+}
+.retrato-visualizador .rv-url {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 8px 12px;
+    font-family: 'IM Fell English', serif;
+    font-size: 14px;
+    color: #f4ead2;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--gold0);
+    border-radius: 3px;
+}
+.retrato-visualizador .rv-url:focus {
+    outline: none;
+    border-color: var(--gold2);
+    box-shadow: 0 0 0 1px var(--gold2);
+}
+.retrato-visualizador .rv-edicao {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 100%;
+}
+.retrato-visualizador .rv-controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: center;
+}
+.retrato-visualizador .rv-campo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+.retrato-visualizador .rv-campo output {
+    min-width: 3.4em;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold1);
+}
+.retrato-visualizador input[type='range'] {
+    width: min(200px, 36vw);
+    accent-color: var(--gold1);
+}
+.retrato-visualizador .rv-dica {
+    margin: 0;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(244, 234, 210, 0.6);
+}
+
+/* seletor de moldura: miniaturas com a própria imagem e o arredondamento atual */
+.retrato-visualizador .rv-molduras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+.retrato-visualizador .rv-moldura {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 72px;
+    padding: 8px 6px 6px;
+    white-space: nowrap;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: rgba(244, 234, 210, 0.75);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.retrato-visualizador .rv-moldura:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+.retrato-visualizador .rv-moldura[aria-checked="true"] {
+    color: var(--gold2);
+    border-color: color-mix(in srgb, var(--gold1) 60%, transparent);
+    background: rgba(196, 137, 42, 0.12);
+}
+.retrato-visualizador .rv-moldura:focus-visible {
+    outline: 2px solid var(--gold2);
+    outline-offset: 1px;
+}
+.retrato-visualizador .rv-amostra {
+    --esp: 0.5;
+    display: block;
+    width: 38px;
+    height: 48px;
+    background: #000 center / cover no-repeat;
+}
+
+/* botões */
+.retrato-visualizador .rv-btn {
+    padding: 8px 18px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #f4ead2;
+    background: none;
+    border: 1px solid var(--gold1);
+    border-radius: 3px;
+    cursor: pointer;
+}
+.retrato-visualizador .rv-btn:hover,
+.retrato-visualizador .rv-btn:focus-visible {
+    background: rgba(196, 137, 42, 0.25);
+    outline: none;
+}
+.retrato-visualizador .rv-concluir {
+    background: var(--gold1);
+    color: var(--ink0);
+}
+.retrato-visualizador .rv-remover {
+    border-color: color-mix(in srgb, var(--blood1, #c0392b) 70%, transparent);
+}
+.retrato-visualizador .rv-remover.armado {
+    background: var(--blood1, #c0392b);
+    border-color: var(--blood1, #c0392b);
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .retrato-visualizador { gap: 10px; padding: 10px; }
+    .retrato-visualizador .rv-moldura { min-width: 56px; font-size: 9px; }
+    .retrato-visualizador .rv-btn { padding: 8px 12px; }
+}

@@ -327,7 +327,6 @@ body.theme-dark-paper fieldset:focus-within {
 
 /* ── Contraste no pergaminho escuro: textos que tinham cor fixa escura ─────────
    (achados por auditoria automática de contraste nos temas escuros) */
-body.theme-dark-paper .mod-label,
 body.theme-dark-paper .portrait-placeholder-text,
 body.theme-dark-paper .pericia-total {
     color: var(--ink3) !important;

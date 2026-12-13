@@ -10,6 +10,7 @@
 
 const VITAL_CALC_FIELDS = [
     'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total',
+    'pv-temp-atual', 'mana-temp-atual', 'fe-temp-atual', // splash dos temporários: mesmo cálculo (+5, -3, ...)
 ];
 
 function evalCalcExpr(val, base) {
@@ -115,24 +116,6 @@ export function refreshAllBars() {
     updateBar('pv-atual', 'pv-total', document.getElementById('hp-fill'));
     updateBar('mana-atual', 'mana-total', document.getElementById('mana-fill'));
     updateBar('fe-atual', 'fe-total', document.getElementById('fe-fill'));
-
-    // Barras temporárias (caso existam)
-    const tempFields = [
-        { curr: 'pv-temp-atual', total: 'pv-temp-total', fillId: 'hp-temp-fill' },
-        { curr: 'mana-temp-atual', total: 'mana-temp-total', fillId: 'mana-temp-fill' },
-        { curr: 'fe-temp-atual', total: 'fe-temp-total', fillId: 'fe-temp-fill' }
-    ];
-    tempFields.forEach(({ curr, total, fillId }) => {
-        const currInput = document.querySelector(`[data-field="${curr}"]`);
-        const totalInput = document.querySelector(`[data-field="${total}"]`);
-        const fillEl = document.getElementById(fillId);
-        if (currInput && totalInput && fillEl) {
-            const currVal = parseInt(currInput.value, 10) || 0;
-            const totalVal = parseInt(totalInput.value, 10) || 0;
-            const percent = totalVal > 0 ? Math.min(100, (currVal / totalVal) * 100) : 0;
-            fillEl.style.width = percent + '%';
-        }
-    });
 }
 
 export function updateBestaBar(curr, max, fillEl) {
@@ -147,8 +130,7 @@ export function initBars() {
     // Listeners para mudanças manuais
     const fields = [
         'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total',
-        'pv-temp-atual', 'pv-temp-total', 'mana-temp-atual', 'mana-temp-total',
-        'fe-temp-atual', 'fe-temp-total'
+        'pv-temp-atual', 'mana-temp-atual', 'fe-temp-atual'
     ];
     fields.forEach(f => {
         document.querySelectorAll(`[data-field="${f}"]`).forEach(el => {

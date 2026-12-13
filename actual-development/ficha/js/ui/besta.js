@@ -1318,8 +1318,6 @@ function initBestaRadar(el, b) {
         values: ATTRS.map(a => b.attrs[a] || 0),
         attrs:  ATTRS.map(a => ({ abbr: a, color: ATTR_COLORS[a] || '#7a5c28' })),
         max: 20,
-        padding: 72,
-        inputOffset: 46,
     });
     // Besta formula: 13 + nivel (vendor defaults to 10 + nivel)
     instance.maxPoints = d.tetoAttr;

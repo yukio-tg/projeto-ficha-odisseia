@@ -2,19 +2,16 @@ let _limparRetrato = null;
 let _retratoImg = null;
 let _retratoUrlInput = null;
 let _retratoInputs = null;
-let _limparRetratoBtn = null;
 
 export function initPortrait() {
     _retratoImg = document.getElementById('retrato-img');
     _retratoUrlInput = document.getElementById('retrato-url');
-    _limparRetratoBtn = document.getElementById('limpar-retrato');
     _retratoInputs = document.getElementById('retrato-inputs');
 
     _limparRetrato = function limparRetrato() {
         _retratoImg.removeAttribute('src');
         _retratoImg.style.display = 'none';
         _retratoInputs.style.display = '';
-        _limparRetratoBtn.style.display = 'none';
         _retratoUrlInput.value = '';
     };
 
@@ -22,7 +19,6 @@ export function initPortrait() {
         if (!this.src || this.src === window.location.href) return;
         this.style.display = 'block';
         _retratoInputs.style.display = 'none';
-        _limparRetratoBtn.style.display = 'inline-flex';
     });
 
     _retratoImg.addEventListener('error', _limparRetrato);
@@ -35,8 +31,6 @@ export function initPortrait() {
             _limparRetrato();
         }
     });
-
-    _limparRetratoBtn.addEventListener('click', _limparRetrato);
 }
 
 /**

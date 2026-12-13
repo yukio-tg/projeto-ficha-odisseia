@@ -36,7 +36,7 @@ import {
 } from './state.js';
 import { syncModoUi } from '../ui/header.js';
 import { serializarCartoes, restaurarCartoes } from './card-state.js';
-import { getGeralLayoutState, setGeralLayoutState } from '../ui/geral-blocos.js';
+import { getGeralLayoutState, setGeralLayoutState } from '../ui/retrato-estado.js';
 
 const ATTRS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 
