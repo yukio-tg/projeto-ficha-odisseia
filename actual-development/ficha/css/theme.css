@@ -376,3 +376,14 @@ body.theme-dark-paper .pericia-desc-inner {
 body.theme-dark-paper .besta-condicao-alert {
     background: rgba(255, 243, 224, 0.08);
 }
+
+/* Couro claro: dentro das áreas de couro, o dourado e os tons claros usados como texto viram tons
+   escuros do metal (js/ui/theme.js calcula --couro-tinta0..3; 3 é o de mais contraste). */
+html[data-couro-claro] :is(.sidebar, .sheet-header, .theme-panel, .mobile-more-sheet, #mobile-tabs, #retrato-area) {
+    --gold0: var(--couro-tinta0);
+    --gold1: var(--couro-tinta1);
+    --gold2: var(--couro-tinta2);
+    --gold3: var(--couro-tinta3);
+    --leath3: var(--couro-tinta2);
+    --leath4: var(--couro-tinta2);
+}

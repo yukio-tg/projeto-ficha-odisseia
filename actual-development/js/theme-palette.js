@@ -58,11 +58,12 @@ export function hsl(h, s, l) {
 export function genFundo(h, s, b) {
     const sat = Math.min(s * 0.93, 88);
     return {
-        '--leath0': hsl(h, sat, clamp( 5 + b,  0, 42)),
-        '--leath1': hsl(h, sat, clamp( 9 + b,  0, 48)),
-        '--leath2': hsl(h, sat, clamp(17 + b,  2, 55)),
-        '--leath3': hsl(h, sat, clamp(28 + b,  5, 65)),
-        '--leath4': hsl(h, sat, clamp(40 + b,  8, 75)),
+        // sem teto baixo: um couro claro troca a cor do texto por cima (ficha/js/ui/theme.js, data-couro-claro)
+        '--leath0': hsl(h, sat, clamp( 5 + b,  0, 88)),
+        '--leath1': hsl(h, sat, clamp( 9 + b,  0, 92)),
+        '--leath2': hsl(h, sat, clamp(17 + b,  2, 95)),
+        '--leath3': hsl(h, sat, clamp(28 + b,  5, 97)),
+        '--leath4': hsl(h, sat, clamp(40 + b,  8, 98)),
     };
 }
 
@@ -136,7 +137,7 @@ export function buildThemeVars(fundo, metalico, pergaminho) {
 
 export function swatchColor(color, group) {
     const { h, s, bias: b, darkPaper } = color;
-    if (group === 'fundo')      return hsl(h, Math.min(s * 0.93, 88), clamp(20 + b, 3, 48));
+    if (group === 'fundo')      return hsl(h, Math.min(s * 0.93, 88), clamp(20 + b, 3, 95));
     if (group === 'metalico')   return hsl(h, Math.min(s, 92),        clamp(52 + b * 0.5, 22, 80));
     if (group === 'pergaminho') return darkPaper
         ? hsl(h, Math.min(s * 0.85, 78), clamp(18 + b * 0.3,  4, 38))

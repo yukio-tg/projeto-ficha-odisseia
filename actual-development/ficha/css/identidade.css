@@ -83,6 +83,18 @@ body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]) input {
 }
 body.theme-dark-paper fieldset:has([data-field="individualidade-nome"]) input::placeholder { color: color-mix(in srgb, var(--leath1) 65%, transparent); }
 
+/* Couro claro (cabeçalho/barra lateral claros) com papel claro: a placa não segue o couro, que
+   sumiria no papel; fica escura com o tom da tinta, mantendo o dourado do tema. */
+html[data-couro-claro] body:not(.theme-dark-paper) fieldset:has([data-field="individualidade-nome"]),
+html[data-couro-claro] body:not(.theme-dark-paper) fieldset:has([data-field="individualidade-nome"]):focus-within {
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold1) 22%, transparent), transparent 55%),
+        linear-gradient(135deg, var(--ink1), color-mix(in srgb, var(--ink1) 82%, var(--gold1)) 70%, var(--ink0));
+}
+html[data-couro-claro] body:not(.theme-dark-paper) fieldset:has([data-field="individualidade-nome"]) legend {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ink1) 82%, var(--gold1)), var(--ink0));
+}
+
 /* ── Divindades: texto em gradiente (o gradiente se repete, por isso é simétrico) ── */
 input[data-field="alinhamento-nome"][data-deusa] {
     font-weight: 700;
@@ -296,3 +308,13 @@ body.theme-dark-paper .ornamento-vitais::before {
     .retrato-alca:hover::after, .geral-top-grid.redimensionando .retrato-alca::after { opacity: .9; }
     .geral-top-grid.redimensionando { cursor: ew-resize; user-select: none; }
 }
+
+/* Bloco do radar justo ao conteúdo: a coluna só tem a largura do radar e as margens internas
+   ficam menores (o radar e o que está dentro não mudam de tamanho). */
+@media (min-width: 601px) {
+    #tab-geral .vitals-attrs-grid { grid-template-columns: 1fr auto; }
+    /* o radar (js/vendor/radar-rpg.js) se põe width:100% inline e ocupa a largura que tiver: fixa a de antes */
+    #tab-geral .radar-rpg { width: 360px !important; }
+}
+#tab-geral .radar-column { padding: 10px 8px 4px; }
+#tab-geral .radar-rpg { margin-inline: 0; }

@@ -20,6 +20,8 @@ import {
     rgbToHex,
     isHex6,
     clamp,
+    luminanciaRGB,
+    rgbToHsl,
 } from '../../../js/theme-palette.js';
 
 const STORAGE_KEY = 'odisseia-theme-v1';
@@ -101,12 +103,25 @@ function resolverHex(hexes) {
     return { vars: buildThemeVars(f, m, p), dark: p.darkPaper };
 }
 
+// Couro claro (cabeçalho, barra lateral, painéis): o texto dourado por cima vira um tom escuro do
+// mesmo metal (css/theme.css troca as variáveis só dentro dessas áreas).
+function marcarCouroClaro(root) {
+    const css = getComputedStyle(root);
+    const lum = luminanciaRGB(hexToRgb(corParaHex(css.getPropertyValue('--leath1').trim())));
+    if (lum < 0.25) { delete root.dataset.couroClaro; return; }
+    const { h, s } = rgbToHsl(hexToRgb(corParaHex(css.getPropertyValue('--gold1').trim())));
+    const sat = Math.min(s, 70).toFixed(1);
+    [34, 22, 15, 9].forEach((l, i) => root.style.setProperty(`--couro-tinta${i}`, `hsl(${h.toFixed(1)},${sat}%,${l}%)`));
+    root.dataset.couroClaro = '';
+}
+
 function aplicar() {
     const { vars, dark } = resolver(state);
     const root = document.documentElement;
     if (vars) for (const [prop, val] of Object.entries(vars)) root.style.setProperty(prop, val);
     else THEME_CSS_PROPS.forEach(p => root.style.removeProperty(p)); // volta aos valores do :root do CSS
     document.body.classList.toggle('theme-dark-paper', dark);
+    marcarCouroClaro(root);
     // Notifica quem precisa redesenhar (radar) e quem decide claro/escuro sozinho (Grimório)
     if (_onThemeUpdate) _onThemeUpdate();
     document.dispatchEvent(new CustomEvent('ficha:tema-mudou'));

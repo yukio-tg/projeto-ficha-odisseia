@@ -1,10 +1,21 @@
 // fundos.js — Fundos decorativos atrás da ficha, escolhidos numa aba do painel de cores.
 // Cada padrão é um ladrilho SVG usado como máscara: a cor vem do tema (--gold2),
 // então qualquer tema pinta o desenho sozinho. Para criar um tipo novo, basta incluir
-// um item em PADROES.
+// um item em PADROES. Além deles, imagens por link no fundo da página, no pergaminho
+// e no vidro do cabeçalho e da barra lateral.
 
 const CHAVE = 'odisseia-fundo-v1';
 const INTENSIDADE_PADRAO = 16;
+const IMAGEM_INT_PADRAO = 35;
+
+// Só http(s). O href normalizado já vem com aspas e quebras de linha codificadas, então cabe em url("...").
+function linkSeguro(texto) {
+    try {
+        const u = new URL(String(texto).trim());
+        return /^https?:$/.test(u.protocol) ? u.href : null;
+    } catch { return null; }
+}
+const urlCss = href => `url("${href}")`;
 
 const estrela = (x, y, s) =>
     `<path fill="#000" stroke="none" d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z"/>`;
@@ -188,21 +199,59 @@ function urlDoPadrao(p) {
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+// ── Estado ─────────────────────────────────────────────────────────────
+// pagina: o que fica atrás da ficha (padrão desenhado ou imagem por link)
+// pergaminho: imagem por link pintada na folha, por baixo do papel
+// vidro: imagem por link, borrada e vista através de vidro no cabeçalho e na barra lateral
+// Toda imagem é só por link (aceita GIF animado): nada é enviado nem guardado fora do navegador.
+// Cada imagem pode cobrir o espaço ('cobrir') ou repetir no tamanho original ('repetir').
+// Tudo fica só neste navegador (localStorage), como o tema.
+const limitar = (v, min, max, padrao) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.min(max, Math.max(min, Number(v))) : padrao);
+const modo = m => (m === 'repetir' ? 'repetir' : 'cobrir');
+
 function ler() {
+    let s = null;
     try {
-        const s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
-        if (s && PADROES.some(p => p.id === s.id)) return { id: s.id, int: Math.min(40, Math.max(0, Number(s.int) || 0)) };
+        s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+        localStorage.removeItem('odisseia-vidro-v1');   // versão com upload: a imagem enviada não é mais usada
     } catch (e) { /* sem localStorage */ }
-    return { id: 'liso', int: INTENSIDADE_PADRAO };
+    // primeira versão: { id: 'imagem', img, imgInt } era a imagem do pergaminho
+    const antigoPerg = s?.id === 'imagem' && !s.v ? linkSeguro(s.img) : null;
+    const pgImg = linkSeguro(s?.paginaImg);
+    const id = PADROES.some(p => p.id === s?.id) || (s?.id === 'imagem' && pgImg) ? s.id : 'liso';
+    return {
+        v: 2,
+        id,
+        int: limitar(s?.int, 0, 40, INTENSIDADE_PADRAO),
+        paginaImg: pgImg,
+        paginaImgInt: limitar(s?.paginaImgInt, 0, 100, 100),
+        paginaModo: modo(s?.paginaModo),
+        pergImg: linkSeguro(s?.pergImg) || antigoPerg,
+        pergInt: limitar(s?.pergInt ?? (antigoPerg ? s.imgInt : undefined), 0, 100, IMAGEM_INT_PADRAO),
+        pergModo: modo(s?.pergModo),
+        vidroImg: linkSeguro(s?.vidroImg),
+        vidroBlur: limitar(s?.vidroBlur, 0, 40, 14),
+        vidroModo: modo(s?.vidroModo),
+    };
 }
 
 function gravar(s) {
     try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { /* sem localStorage */ }
 }
 
+const raiz = document.documentElement;
+const marcarModo = (attr, m) => { if (m === 'repetir') raiz.setAttribute(attr, ''); else raiz.removeAttribute(attr); };
+
 let ultimoPedido = 0;
-async function aplicar(s) {
-    const raiz = document.documentElement, pedido = ++ultimoPedido;
+async function aplicarPagina(s) {
+    const pedido = ++ultimoPedido;
+    marcarModo('data-fundo-repetir', s.paginaModo);
+    if (s.id === 'imagem') {
+        raiz.dataset.fundo = 'imagem';
+        raiz.style.setProperty('--fundo-int', s.paginaImgInt / 100);
+        raiz.style.setProperty('--fundo-img', urlCss(s.paginaImg));
+        return;
+    }
     const p = PADROES.find(x => x.id === s.id);
     raiz.dataset.fundo = p.id;
     raiz.style.setProperty('--fundo-int', s.int / 100);
@@ -213,9 +262,64 @@ async function aplicar(s) {
     raiz.style.setProperty('--fundo-tam', tamanho(p));
 }
 
+function aplicarPergaminho(s) {
+    marcarModo('data-perg-repetir', s.pergModo);
+    if (!s.pergImg) { delete raiz.dataset.pergaminho; return; }
+    raiz.dataset.pergaminho = '';
+    raiz.style.setProperty('--perg-img', urlCss(s.pergImg));
+    raiz.style.setProperty('--perg-int', s.pergInt / 100);
+}
+
+// O vidro é uma camada (.vidro-camada) dentro do cabeçalho e da barra lateral; o borrão é CSS,
+// então um GIF continua animado (css/fundos.css).
+function aplicarVidro(s) {
+    marcarModo('data-vidro-repetir', s.vidroModo);
+    raiz.style.setProperty('--vidro-blur', s.vidroBlur + 'px');
+    if (!s.vidroImg) { delete raiz.dataset.vidro; return; }
+    raiz.dataset.vidro = '';
+    raiz.style.setProperty('--vidro-img', urlCss(s.vidroImg));
+}
+
+const carregarImg = src => new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = src; });
+
+// Campo "link de imagem": valida, confere se carrega e só então chama usar(href).
+function formLink(form, atual, usar) {
+    const campo = form.querySelector('input');
+    const erro = form.querySelector('.fundo-erro');
+    const aviso = msg => { erro.textContent = msg; erro.hidden = !msg; };
+    campo.value = atual || '';
+    campo.addEventListener('input', () => aviso(''));
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const href = linkSeguro(campo.value);
+        if (!href) { aviso('Cole um link de imagem começando com http:// ou https://.'); return; }
+        carregarImg(href).then(() => { aviso(''); usar(href); }, () => aviso('Não foi possível carregar uma imagem desse link.'));
+    });
+    return { limpar: () => { campo.value = ''; aviso(''); } };
+}
+
+const htmlLink = id => `<form class="fundo-url" novalidate>
+        <label for="${id}">Imagem por link</label>
+        <div class="fundo-url-linha"><input type="url" id="${id}" placeholder="https://… (aceita GIF)" spellcheck="false" autocomplete="off">
+        <button type="submit" class="cp-btn">Usar</button></div>
+        <p class="fundo-erro" role="alert" hidden></p>
+    </form>`;
+const htmlSlider = (id, rotulo, max) =>
+    `<label class="fundo-int"><span>${rotulo}</span><input type="range" id="${id}" min="0" max="${max}" step="1"><output></output></label>`;
+const htmlModo = nome => `<div class="fundo-modo" role="radiogroup" aria-label="Como a imagem ocupa o espaço" data-modo="${nome}">
+        <button type="button" role="radio" data-v="cobrir" title="A imagem cresce até cobrir todo o espaço">Cobrir</button>
+        <button type="button" role="radio" data-v="repetir" title="A imagem fica no tamanho original e se repete">Repetir</button>
+    </div>`;
+const htmlPrevia = '<div class="fundo-previa" hidden><span class="fundo-thumb fundo-thumb--img"></span><button type="button" class="cp-btn fundo-remover">Remover</button></div>';
+
 export function initFundos() {
     const estado = ler();
-    aplicar(estado);
+    aplicarPagina(estado);
+    aplicarPergaminho(estado);
+    aplicarVidro(estado);
+    document.querySelectorAll('.sidebar, .sheet-header').forEach(el => {
+        if (!el.querySelector(':scope > .vidro-camada')) el.insertAdjacentHTML('afterbegin', '<span class="vidro-camada" aria-hidden="true"></span>');
+    });
 
     const painel = document.getElementById('theme-panel');
     const botao = document.getElementById('theme-btn');
@@ -228,8 +332,31 @@ export function initFundos() {
     vFundos.className = 'cp-view';
     vFundos.id = 'cp-fundos';
     vFundos.hidden = true;
-    vFundos.innerHTML = `<div class="cp-title">Fundos</div><div class="cp-grid" id="fundo-grid"></div>
-        <label class="fundo-int"><span>Intensidade</span><input type="range" id="fundo-int" min="0" max="40" step="1"><output id="fundo-int-val"></output></label>`;
+    vFundos.innerHTML = `
+        <section class="fundo-secao" id="fundo-pagina">
+            <div class="cp-title">Fundo da página</div>
+            <p class="fundo-desc">O que aparece atrás da ficha, nas laterais da tela.</p>
+            <div class="cp-grid" id="fundo-grid"></div>
+            ${htmlLink('fundo-pagina-url')}
+            ${htmlModo('paginaModo')}
+            ${htmlSlider('fundo-int', 'Intensidade', 40)}
+        </section>
+        <section class="fundo-secao" id="fundo-perg">
+            <div class="cp-title">Fundo do pergaminho</div>
+            <p class="fundo-desc">Uma imagem por baixo do papel da ficha. A intensidade diz quanto dela atravessa o pergaminho.</p>
+            ${htmlPrevia}
+            ${htmlLink('fundo-perg-url')}
+            ${htmlModo('pergModo')}
+            ${htmlSlider('fundo-perg-int', 'Intensidade', 100)}
+        </section>
+        <section class="fundo-secao" id="fundo-vidro">
+            <div class="cp-title">Cabeçalho e barra lateral</div>
+            <p class="fundo-desc">Uma imagem atrás do cabeçalho e da barra lateral, vista através de vidro.</p>
+            ${htmlPrevia}
+            ${htmlLink('fundo-vidro-url')}
+            ${htmlModo('vidroModo')}
+            ${htmlSlider('fundo-vidro-blur', 'Borrão', 40)}
+        </section>`;
     painel.append(vFundos);
 
     const abas = document.createElement('div');
@@ -238,7 +365,11 @@ export function initFundos() {
     abas.innerHTML = '<button type="button" role="tab" data-aba="cores">Cores</button><button type="button" role="tab" data-aba="fundos">Fundos</button>';
     painel.prepend(abas);
 
+    const aplicarTudo = () => { gravar(estado); aplicarPagina(estado); aplicarPergaminho(estado); aplicarVidro(estado); marcar(); };
+
+    // ── Fundo da página ──
     const grade = vFundos.querySelector('#fundo-grid');
+    const escolher = id => { estado.id = id; aplicarTudo(); };
     PADROES.forEach(p => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -250,19 +381,66 @@ export function initFundos() {
             t.setProperty('--tam', tamanho(p, .6));
             imagem(p).then(img => t.setProperty('--img', img));
         }
-        b.addEventListener('click', () => { estado.id = p.id; gravar(estado); aplicar(estado); marcar(); });
+        b.addEventListener('click', () => escolher(p.id));
         grade.append(b);
     });
+    const cartaoImg = document.createElement('button');
+    cartaoImg.type = 'button';
+    cartaoImg.className = 'theme-card fundo-card';
+    cartaoImg.dataset.id = 'imagem';
+    cartaoImg.innerHTML = '<span class="fundo-thumb fundo-thumb--img"></span><span class="theme-name">Imagem</span>';
+    cartaoImg.addEventListener('click', () => escolher('imagem'));
+    grade.append(cartaoImg);
+    formLink(vFundos.querySelector('#fundo-pagina .fundo-url'), estado.paginaImg, href => { estado.paginaImg = href; escolher('imagem'); });
+    const slPag = vFundos.querySelector('#fundo-int');
+    slPag.addEventListener('input', () => { estado[estado.id === 'imagem' ? 'paginaImgInt' : 'int'] = Number(slPag.value); aplicarTudo(); });
 
-    const slider = vFundos.querySelector('#fundo-int');
-    const valor = vFundos.querySelector('#fundo-int-val');
-    slider.addEventListener('input', () => { estado.int = Number(slider.value); gravar(estado); aplicar(estado); marcar(); });
+    // ── Pergaminho e vidro: link, prévia com Remover e slider ──
+    const secPerg = vFundos.querySelector('#fundo-perg');
+    const secVidro = vFundos.querySelector('#fundo-vidro');
+    [[secPerg, 'pergImg'], [secVidro, 'vidroImg']].forEach(([sec, chave]) => {
+        const link = formLink(sec.querySelector('.fundo-url'), estado[chave], href => { estado[chave] = href; aplicarTudo(); });
+        sec.querySelector('.fundo-remover').addEventListener('click', () => { estado[chave] = null; link.limpar(); aplicarTudo(); });
+    });
+    const slPerg = secPerg.querySelector('#fundo-perg-int');
+    slPerg.addEventListener('input', () => { estado.pergInt = Number(slPerg.value); aplicarTudo(); });
+    const slVidro = secVidro.querySelector('#fundo-vidro-blur');
+    slVidro.addEventListener('input', () => { estado.vidroBlur = Number(slVidro.value); aplicarTudo(); });
 
+    // ── Cobrir / Repetir ──
+    vFundos.querySelectorAll('.fundo-modo').forEach(g => g.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        estado[g.dataset.modo] = b.dataset.v;
+        aplicarTudo();
+    }));
+
+    const slider = (el, v, ativo) => { el.value = v; el.nextElementSibling.textContent = v + (el.id === 'fundo-vidro-blur' ? 'px' : '%'); el.disabled = !ativo; };
+    const previa = (sec, src) => {
+        const pv = sec.querySelector('.fundo-previa');
+        pv.hidden = !src;
+        if (src) pv.firstElementChild.style.backgroundImage = urlCss(src);
+    };
     function marcar() {
         grade.querySelectorAll('.fundo-card').forEach(c => c.classList.toggle('active', c.dataset.id === estado.id));
-        slider.value = estado.int;
-        valor.textContent = estado.int + '%';
-        slider.disabled = estado.id === 'liso';
+        cartaoImg.hidden = !estado.paginaImg;
+        if (estado.paginaImg) cartaoImg.firstElementChild.style.backgroundImage = urlCss(estado.paginaImg);
+        const img = estado.id === 'imagem';
+        slPag.max = img ? 100 : 40;
+        slider(slPag, img ? estado.paginaImgInt : estado.int, estado.id !== 'liso');
+        previa(secPerg, estado.pergImg);
+        slider(slPerg, estado.pergInt, !!estado.pergImg);
+        previa(secVidro, estado.vidroImg);
+        slider(slVidro, estado.vidroBlur, !!estado.vidroImg);
+        const ativos = { paginaModo: img, pergModo: !!estado.pergImg, vidroModo: !!estado.vidroImg };
+        vFundos.querySelectorAll('.fundo-modo').forEach(g => {
+            g.classList.toggle('inativo', !ativos[g.dataset.modo]);
+            g.querySelectorAll('button').forEach(b => {
+                const on = b.dataset.v === estado[g.dataset.modo];
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-checked', String(on));
+            });
+        });
     }
     marcar();
 

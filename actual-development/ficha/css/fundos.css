@@ -19,6 +19,73 @@ html[data-fundo] body::before {
 
 html[data-fundo="liso"] body::before { display: none; }
 
+/* Fundo da página com imagem por link: a imagem inteira atrás da ficha, sem máscara */
+html[data-fundo="imagem"] body::before {
+    background: var(--fundo-img) center / cover no-repeat;
+    -webkit-mask: none;
+    mask: none;
+}
+
+/* Fundo do pergaminho: imagem na própria folha, sob o papel; --perg-int é quanto dela atravessa */
+html[data-pergaminho] .sheet {
+    background:
+        linear-gradient(color-mix(in srgb, var(--sheet-bg) calc((1 - var(--perg-int, 0.35)) * 100%), transparent) 0 0),
+        var(--perg-img) center / cover no-repeat fixed,
+        var(--sheet-bg);
+}
+
+/* Repetir: a imagem no tamanho original, repetida até preencher */
+html[data-fundo="imagem"][data-fundo-repetir] body::before { background-size: auto; background-repeat: repeat; }
+html[data-pergaminho][data-perg-repetir] .sheet { background-size: auto, auto, auto; background-repeat: repeat; }
+
+/* Vidro: camada (.vidro-camada, posta por js/ui/fundos.js) atrás do conteúdo do cabeçalho e da
+   barra lateral. A imagem fica presa à tela, então as duas mostram a mesma imagem contínua; o borrão
+   é filter (um GIF segue animado). Por cima: tinta do couro, brilho diagonal e filetes de luz. */
+.vidro-camada { display: none; }
+html[data-vidro] .vidro-camada {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+html[data-vidro] .vidro-camada::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--vidro-blur, 14px) * -2 - 2px);   /* sobra para a borda borrada não clarear */
+    background: var(--vidro-img) center / cover no-repeat fixed;
+    filter: blur(var(--vidro-blur, 14px)) saturate(1.35);
+}
+html[data-vidro][data-vidro-repetir] .vidro-camada::before { background-size: auto; background-repeat: repeat; }
+html[data-vidro] .vidro-camada::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 65%, rgba(255, 255, 255, 0.08)),
+        linear-gradient(color-mix(in srgb, var(--leath0) 58%, transparent) 0 0);
+}
+html[data-vidro] .sidebar,
+html[data-vidro] .sheet-header {
+    background: var(--leath0);
+    /* halo da cor do couro: o texto continua legível sobre partes claras ou escuras da imagem */
+    text-shadow: 0 0 2px var(--leath0), 0 0 5px var(--leath0);
+}
+html[data-vidro] .sidebar {
+    box-shadow:
+        inset -1px 0 0 rgba(255, 255, 255, 0.28),
+        inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+        inset -10px 0 24px rgba(0, 0, 0, 0.25);
+}
+html[data-vidro] .sheet-header {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -14px 28px rgba(0, 0, 0, 0.25),
+        0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
 /* Só o painel rola; a lista de temas deixa de ter barra própria. */
 .cp-grid { max-height: none; overflow: visible; }
 
@@ -78,6 +145,73 @@ html[data-fundo="liso"] body::before { display: none; }
 }
 
 .fundo-thumb--liso::after { display: none; }
+.fundo-thumb--img { background: var(--leath0) center / cover no-repeat; }
+.fundo-thumb--img::after { display: none; }
+.fundo-card[hidden] { display: none; }
+
+/* Seções da aba Fundos */
+.fundo-secao + .fundo-secao {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--gold1) 25%, transparent);
+}
+.fundo-desc {
+    margin: -4px 0 10px;
+    font: italic 12px/1.35 'IM Fell English', serif;
+    color: color-mix(in srgb, var(--gold3) 70%, transparent);
+}
+.fundo-previa { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fundo-previa[hidden] { display: none; }
+.fundo-previa .fundo-thumb { flex: 1; height: 42px; }
+
+/* Cobrir | Repetir */
+.fundo-modo {
+    display: flex;
+    margin-top: 10px;
+    border: 1px solid color-mix(in srgb, var(--gold1) 45%, transparent);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.fundo-modo button {
+    flex: 1;
+    padding: 5px 0;
+    font: 600 8.5px 'Cinzel', serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold1);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.fundo-modo button + button { border-left: 1px solid color-mix(in srgb, var(--gold1) 45%, transparent); }
+.fundo-modo button:hover { color: var(--gold3); }
+.fundo-modo button.active { color: var(--leath0); background: var(--gold2); }
+.fundo-modo.inativo { opacity: 0.35; pointer-events: none; }
+
+/* Imagem por link */
+.fundo-url { margin-top: 12px; }
+.fundo-url label {
+    display: block;
+    margin-bottom: 6px;
+    font: 600 8.5px 'Cinzel', serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold1);
+}
+.fundo-url-linha { display: flex; gap: 6px; }
+.fundo-url input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px;
+    font: 13px 'IM Fell English', serif;
+    color: var(--gold3);
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid color-mix(in srgb, var(--gold1) 45%, transparent);
+    border-radius: 3px;
+}
+.fundo-url input:focus { outline: none; border-color: var(--gold2); }
+.fundo-url .cp-btn { flex: none; }
+.fundo-erro { margin: 6px 0 0; font: italic 12px 'IM Fell English', serif; color: #e8907a; }
 
 .fundo-int {
     display: flex;
