@@ -367,12 +367,19 @@ const RadarRPG = (() => {
    * Converte qualquer valor CSS de cor válido (hex, hsl, rgb, etc.) para hex.
    * Usa um canvas 1×1 como intermediário para que o navegador faça a conversão.
    */
+  // Um canvas só, na CPU: um canvas novo por cor obrigava a GPU a devolver o pixel a cada redesenho.
+  let corCtx = null;
   function parseCSSColorToHex(cssColor) {
     if (!cssColor || !cssColor.trim()) return null;
     try {
-      const tmp = document.createElement('canvas');
-      tmp.width = tmp.height = 1;
-      const c = tmp.getContext('2d');
+      if (!corCtx) {
+        const tmp = document.createElement('canvas');
+        tmp.width = tmp.height = 1;
+        corCtx = tmp.getContext('2d', { willReadFrequently: true });
+      }
+      const c = corCtx;
+      c.clearRect(0, 0, 1, 1);
+      c.fillStyle = '#000';
       c.fillStyle = cssColor.trim();
       c.fillRect(0, 0, 1, 1);
       const [r, g, b] = c.getImageData(0, 0, 1, 1).data;

@@ -694,44 +694,195 @@
 }
 
 .play-vitals {
+    --hp: #ea4545;
+    --pm: #4f6bf0;
+    --pm-glow: #2fa8f5;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 4px;
+    align-items: start;
 }
 
 .play-vital {
-    border: 1px solid var(--p3);
-    border-radius: 8px;
-    padding: 14px 8px 16px;
-    text-align: center;
-    background: color-mix(in srgb, var(--p0) 72%, transparent);
+    display: grid;
+    gap: 2px 4px;
+    align-items: center;
+    min-width: 0;
+}
+
+.play-vital--hp {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: "steps ." "steps frame" "steps label" "steps .";
+}
+
+/* Mana desce um pouco, como no layout de mesa. */
+.play-vital--pm {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". steps" "label steps" "frame steps" ". steps";
+    padding-top: 28px;
 }
 
 .play-vital-label {
+    grid-area: label;
     font-family: 'Cinzel', serif;
-    font-size: 13px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink2);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--ink1);
 }
 
-.play-vital-now {
+.play-frame {
+    grid-area: frame;
+    position: relative;
+    aspect-ratio: 1.2;
+    container-type: inline-size;
+}
+
+.play-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ink3);
+    opacity: 0.8;
+    -webkit-mask: var(--moldura) center / contain no-repeat;
+    mask: var(--moldura) center / contain no-repeat;
+}
+
+.play-frame--hp { --moldura: url(/image/ornamentos/moldura-coracao.svg); }
+.play-frame--pm { --moldura: url(/image/ornamentos/moldura-espinhos.svg); }
+
+.play-frame-now,
+.play-frame-max {
+    position: absolute;
     font-family: 'Cinzel', serif;
     font-weight: 700;
-    font-size: clamp(52px, 18vw, 84px);
-    line-height: 0.95;
-    color: var(--blood1);
+    line-height: 1;
+    white-space: nowrap;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    width: 3ch;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
 
-.play-vital--pm .play-vital-now {
-    color: var(--mana0, #2318b5);
+.play-frame-now::-webkit-inner-spin-button,
+.play-frame-max::-webkit-inner-spin-button,
+.play-frame-now::-webkit-outer-spin-button,
+.play-frame-max::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
-.play-vital-max {
+.play-frame-now:focus,
+.play-frame-max:focus {
+    outline: 2px solid color-mix(in srgb, currentColor 50%, transparent);
+    background: color-mix(in srgb, var(--p0) 80%, transparent);
+}
+
+
+.play-frame-now {
+    left: 4%;
+    top: 20%;
+    font-size: 26cqw;
+    color: var(--hp);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--hp) 70%, transparent);
+}
+
+.play-frame--pm .play-frame-now {
+    top: 32%;
+    color: var(--pm-glow);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--pm-glow) 70%, transparent);
+}
+
+.play-frame-max {
+    right: 6%;
+    bottom: 20%;
+    font-size: 19cqw;
+    color: var(--ink1);
+}
+
+.play-frame--pm .play-frame-max { bottom: 14%; }
+
+.play-frame-slash {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 38%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink1);
+    transform: translate(-50%, -50%) rotate(-48deg);
+}
+
+.play-frame--pm .play-frame-slash { top: 60%; }
+
+.play-steps {
+    grid-area: steps;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.18));
+}
+
+.play-step {
+    --c: var(--hp);
+    width: 48px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--c) 65%, #fff),
+        var(--c) 50%,
+        color-mix(in srgb, var(--c) 70%, #000));
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+    color: #fff;
     font-family: 'Cinzel', serif;
-    font-size: 22px;
-    color: var(--ink2);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
 }
+
+.play-step:active { transform: scale(0.92); }
+
+.play-vital--pm .play-step { --c: var(--pm); }
+
+/* Os botões fazem um arco em volta da moldura. */
+.play-vital--hp .play-step:nth-child(1),
+.play-vital--hp .play-step:nth-child(6) { translate: 16px; }
+.play-vital--hp .play-step:nth-child(2),
+.play-vital--hp .play-step:nth-child(5) { translate: 6px; }
+.play-vital--pm .play-step:nth-child(1),
+.play-vital--pm .play-step:nth-child(6) { translate: -16px; }
+.play-vital--pm .play-step:nth-child(2),
+.play-vital--pm .play-step:nth-child(5) { translate: -6px; }
+
+.play-step--up,
+.play-step--down {
+    border-radius: 0;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.play-step--up {
+    clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+    padding-top: 10px;
+}
+
+.play-step--up::before { content: '+'; }
+
+.play-step--down {
+    clip-path: polygon(0 4%, 100% 4%, 50% 96%);
+    padding-bottom: 12px;
+}
+
+.play-step--down::before { content: '−'; }
 
 .play-block-title {
     font-family: 'Cinzel', serif;
@@ -1059,19 +1210,6 @@
         content: none;
     }
 
-    .play-vital {
-        min-width: 0;
-        overflow: hidden;
-        padding: 10px 6px 12px;
-    }
-
-    .play-vital-now {
-        font-size: clamp(36px, 12vw, 56px);
-    }
-
-    .play-vital-max {
-        font-size: 16px;
-    }
 
     /* Row 2, full width: login info + action buttons */
     /* Os filhos (Início, presença, botões) entram direto na grade do header */

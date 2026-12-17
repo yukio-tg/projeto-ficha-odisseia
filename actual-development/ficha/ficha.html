@@ -269,16 +269,38 @@
                 <div class="page" id="tab-mesa">
                     <section class="play-view" aria-label="Vista de jogo">
                         <div class="play-vitals">
-                            <div class="play-vital play-vital--hp">
-                                <div class="play-vital-label">Vida</div>
-                                <div class="play-vital-now" data-mirror="pv-atual">0</div>
-                                <div class="play-vital-max">/ <span data-mirror="pv-total">0</span></div>
+                        <div class="play-vital play-vital--hp">
+                            <div class="play-steps" data-target="pv-atual">
+                                <button type="button" class="play-step" data-step="10">+10</button>
+                                <button type="button" class="play-step" data-step="5">+5</button>
+                                <button type="button" class="play-step play-step--up" data-step="1" aria-label="+1"></button>
+                                <button type="button" class="play-step play-step--down" data-step="-1" aria-label="−1"></button>
+                                <button type="button" class="play-step" data-step="-5">−5</button>
+                                <button type="button" class="play-step" data-step="-10">−10</button>
                             </div>
-                            <div class="play-vital play-vital--pm">
-                                <div class="play-vital-label">Mana</div>
-                                <div class="play-vital-now" data-mirror="mana-atual">0</div>
-                                <div class="play-vital-max">/ <span data-mirror="mana-total">0</span></div>
+                            <div class="play-frame play-frame--hp">
+                                <input type="number" inputmode="numeric" class="play-frame-now" data-mirror="pv-atual" aria-label="Vida atual">
+                                <span class="play-frame-slash" aria-hidden="true"></span>
+                                <input type="number" inputmode="numeric" class="play-frame-max" data-mirror="pv-total" aria-label="Vida máxima">
                             </div>
+                            <div class="play-vital-label">Pontos<br>de Vida</div>
+                        </div>
+                        <div class="play-vital play-vital--pm">
+                            <div class="play-vital-label">Pontos<br>de Mana</div>
+                            <div class="play-frame play-frame--pm">
+                                <input type="number" inputmode="numeric" class="play-frame-now" data-mirror="mana-atual" aria-label="Mana atual">
+                                <span class="play-frame-slash" aria-hidden="true"></span>
+                                <input type="number" inputmode="numeric" class="play-frame-max" data-mirror="mana-total" aria-label="Mana máxima">
+                            </div>
+                            <div class="play-steps" data-target="mana-atual">
+                                <button type="button" class="play-step" data-step="10">+10</button>
+                                <button type="button" class="play-step" data-step="5">+5</button>
+                                <button type="button" class="play-step play-step--up" data-step="1" aria-label="+1"></button>
+                                <button type="button" class="play-step play-step--down" data-step="-1" aria-label="−1"></button>
+                                <button type="button" class="play-step" data-step="-5">−5</button>
+                                <button type="button" class="play-step" data-step="-10">−10</button>
+                            </div>
+                        </div>
                         </div>
                         <div class="play-block">
                             <h2 class="play-block-title">Condições</h2>
@@ -555,7 +577,7 @@
                                                 data-field="defesa-val-2">
                                         </div>
                                     </div>
-                                    <button class="cstat-add-btn" onclick="addSpecialRow('defesa-specials')"
+                                    <button class="cstat-add-btn" type="button" data-action="add-special-row" data-target="defesa-specials"
                                         title="Adicionar caso especial">+</button>
                                 </div>
 
@@ -583,7 +605,7 @@
                                                 data-field="rd-val-2">
                                         </div>
                                     </div>
-                                    <button class="cstat-add-btn" onclick="addSpecialRow('rd-specials')"
+                                    <button class="cstat-add-btn" type="button" data-action="add-special-row" data-target="rd-specials"
                                         title="Adicionar caso especial">+</button>
                                 </div>
 

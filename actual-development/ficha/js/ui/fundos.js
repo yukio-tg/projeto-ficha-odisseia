@@ -29,6 +29,14 @@ const FOLHA = (x, y, a) =>
 // ── Fundos pintados (sem SVG): desenhados num canvas, uma vez, e usados como máscara ──
 const sorteio = (semente) => () => (semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296;
 const novoCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+// Borra o desenho pronto numa passada só: ctx.filter ligado em cada forma custa centenas de
+// borrões de tela cheia e derrubava o processo da GPU ao abrir a ficha.
+function borrar(c, px) {
+    const b = novoCanvas(c.width, c.height), g = b.getContext('2d');
+    g.filter = `blur(${px}px)`;
+    g.drawImage(c, 0, 0);
+    return b;
+}
 
 // Contorno irregular e suave (curvas pelos pontos médios), como uma mancha de tinta.
 function mancha(g, cx, cy, raio, pontos, irregular, r) {
@@ -44,7 +52,6 @@ function mancha(g, cx, cy, raio, pontos, irregular, r) {
 
 function aquarela() {
     const W = 1600, H = 1000, c = novoCanvas(W, H), g = c.getContext('2d'), r = sorteio(11);
-    g.filter = 'blur(2.5px)';
     for (let i = 0; i < 11; i++) {
         const cx = r() * W, cy = r() * H, raio = 140 + r() * 260, pontos = 9 + Math.floor(r() * 6);
         for (let k = 0; k < 9; k++) {                       // camadas translúcidas somam a densidade
@@ -64,7 +71,7 @@ function aquarela() {
             g.fill();
         }
     }
-    return c;
+    return borrar(c, 2.5);
 }
 
 function folha(g, x, y, comp, larg, ang, r) {
@@ -96,7 +103,6 @@ function folha(g, x, y, comp, larg, ang, r) {
 
 function folhagem() {
     const W = 1600, H = 1000, c = novoCanvas(W, H), g = c.getContext('2d'), r = sorteio(5);
-    g.filter = 'blur(.5px)';
     for (let v = 0; v < 22; v++) {
         let x = r() * W, y = r() * H, dir = r() * Math.PI * 2, esc = .6 + r() * .9;
         const passos = 5 + Math.floor(r() * 6);
@@ -121,7 +127,7 @@ function folhagem() {
     for (let i = 0; i < 40; i++) {                                                   // bagas e folhas soltas
         g.beginPath(); g.arc(r() * W, r() * H, 2 + r() * 3.5, 0, 7); g.fillStyle = `rgba(0,0,0,${0.25 + r() * .3})`; g.fill();
     }
-    return c;
+    return borrar(c, .5);
 }
 
 const rasterCache = {};
@@ -368,6 +374,7 @@ export function initFundos() {
     const aplicarTudo = () => { gravar(estado); aplicarPagina(estado); aplicarPergaminho(estado); aplicarVidro(estado); marcar(); };
 
     // ── Fundo da página ──
+    const miniaturasPintadas = [];
     const grade = vFundos.querySelector('#fundo-grid');
     const escolher = id => { estado.id = id; aplicarTudo(); };
     PADROES.forEach(p => {
@@ -379,7 +386,9 @@ export function initFundos() {
         if (p.id !== 'liso') {
             const t = b.firstElementChild.style;
             t.setProperty('--tam', tamanho(p, .6));
-            imagem(p).then(img => t.setProperty('--img', img));
+            // os pintados (canvas) só são desenhados quando a aba Fundos abre
+            if (p.gerar) miniaturasPintadas.push(() => imagem(p).then(img => t.setProperty('--img', img)));
+            else imagem(p).then(img => t.setProperty('--img', img));
         }
         b.addEventListener('click', () => escolher(p.id));
         grade.append(b);
@@ -453,7 +462,7 @@ export function initFundos() {
             b.setAttribute('aria-selected', String(b.dataset.aba === nome));
         });
         vFundos.hidden = !f;
-        if (f) { vTemas.hidden = true; vRgb.hidden = true; }
+        if (f) { vTemas.hidden = true; vRgb.hidden = true; miniaturasPintadas.splice(0).forEach(gerar => gerar()); }
         else if (vTemas.hidden && vRgb.hidden) vTemas.hidden = false;
     }
     abas.addEventListener('click', e => { const b = e.target.closest('button'); if (b) mostrar(b.dataset.aba); });

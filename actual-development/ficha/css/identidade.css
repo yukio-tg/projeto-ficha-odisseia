@@ -210,30 +210,49 @@ body .vital-card.vital-card-fe[data-deusa] .vital-card-label { color: var(--fe-c
     transform: none;
     pointer-events: auto;
 }
+/* Molduras no lugar da caixa: coração (PV), espinhos (PM) e um estandarte de tecido (Fé),
+   pintadas na cor-base do card por máscara. */
+.vital-card-hp   { --sp-moldura: url(/image/ornamentos/moldura-coracao.svg); }
+.vital-card-mana { --sp-moldura: url(/image/ornamentos/moldura-espinhos.svg); }
+.vital-card-fe   { --sp-moldura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Crect x='1' y='1' width='38' height='3.5' rx='1.75'/%3E%3Ccircle cx='2' cy='2.75' r='2.2'/%3E%3Ccircle cx='38' cy='2.75' r='2.2'/%3E%3Cpath d='M5 4.5h30v2c-1 6 1 14 0 22s1 10 0 16.5L20 37.5 5 45c-1-6.5 1-8.5 0-16.5s1-16 0-22z'/%3E%3C/svg%3E"); }
 .vital-splash {
+    position: relative;
     width: 46px;
-    height: 36px;
+    height: 40px;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9px;
-    border: 1px solid var(--sp-cor);
-    background:
-        radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--sp-cor) 28%, transparent), transparent 70%),
-        var(--ink0);
-    /* intervalo escuro e um segundo aro fino por dentro */
-    box-shadow:
-        inset 0 0 0 2px var(--ink0),
-        inset 0 0 0 3px color-mix(in srgb, var(--sp-cor) 45%, transparent),
-        0 0 12px color-mix(in srgb, var(--sp-cor) 30%, transparent);
-    transition: box-shadow .2s;
 }
-.vital-splash:focus-within {
-    box-shadow:
-        inset 0 0 0 2px var(--ink0),
-        inset 0 0 0 3px var(--sp-cor),
-        0 0 18px color-mix(in srgb, var(--sp-cor) 55%, transparent);
+.vital-splash::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sp-cor);
+    opacity: .85;
+    -webkit-mask: var(--sp-moldura) center / contain no-repeat;
+    mask: var(--sp-moldura) center / contain no-repeat;
+    transition: opacity .2s;
+}
+.vital-splash:focus-within::before { opacity: 1; }
+.vital-card-hp .vital-splash input { padding-bottom: 5px; }
+/* Coração um pouco acima, para o número parecer centrado nele. */
+.vital-card-hp .vital-splash::before { translate: 0 -3px; }
+.vital-card-mana .vital-splash input { padding-top: 6px; }
+/* Fé: o tecido é cheio, com dobras sombreadas; o número fica claro por cima. */
+.vital-card-fe .vital-splash::before {
+    opacity: 1;
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--sp-cor) 70%, #000),
+        var(--sp-cor) 30%,
+        color-mix(in srgb, var(--sp-cor) 75%, #fff) 50%,
+        var(--sp-cor) 70%,
+        color-mix(in srgb, var(--sp-cor) 70%, #000));
+}
+body .vital-card-fe .vital-splash input {
+    padding-bottom: 6px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / .5);
 }
 .vital-splash input {
     width: 100%;
@@ -242,9 +261,10 @@ body .vital-card.vital-card-fe[data-deusa] .vital-card-label { color: var(--fe-c
     text-align: center;
     background: none;
     border: none;
-    color: color-mix(in srgb, var(--sp-cor) 55%, #fff);
-    font: 17px/1 'Cinzel Decorative', serif;
-    text-shadow: 0 0 8px color-mix(in srgb, var(--sp-cor) 60%, transparent);
+    position: relative;
+    color: var(--sp-cor);
+    font: 700 15px/1 'Cinzel', serif;
+    text-shadow: 0 0 6px color-mix(in srgb, var(--sp-cor) 50%, transparent);
     -moz-appearance: textfield;
 }
 .vital-splash input::-webkit-outer-spin-button,
@@ -252,8 +272,7 @@ body .vital-card.vital-card-fe[data-deusa] .vital-card-label { color: var(--fe-c
 .vital-splash input:focus { outline: none; }
 /* papel escuro: o medalhão vira claro e o número escurece */
 body.theme-dark-paper .vital-splash input {
-    color: color-mix(in srgb, var(--sp-cor) 70%, #000);
-    text-shadow: none;
+    color: color-mix(in srgb, var(--sp-cor) 60%, #fff);
 }
 
 /* ── Ornamento vitoriano sob Defesa/RD/Deslocamento ─────────────────────────
@@ -295,7 +314,7 @@ body.theme-dark-paper .ornamento-vitais::before {
 .heranca-linha .heranca-fieldset { flex: 1; min-width: 0; }
 .monstro-mini { margin-top: 8px; }
 .monstro-mini .monstro-check-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; padding: 9px 16px; }
-.monstro-ic { width: 18px; height: 18px; background: currentColor; -webkit-mask: url(/image/abas/besta.svg) center / contain no-repeat; mask: url(/image/abas/besta.svg) center / contain no-repeat; }
+.monstro-ic { width: 18px; height: 18px; background: currentColor; -webkit-mask: url(/image/monstro.svg) center / contain no-repeat; mask: url(/image/monstro.svg) center / contain no-repeat; }
 /* Marcado: azul mana (o padrão da ficha é vermelho) */
 .monstro-mini:hover .monstro-check-badge { border-color: var(--mana1); color: var(--mana1); }
 .monstro-mini input:checked ~ .monstro-check-badge { background: linear-gradient(135deg, var(--mana2), var(--mana1)); border-color: var(--mana1); color: var(--p0); box-shadow: 0 1px 6px color-mix(in srgb, var(--mana0) 45%, transparent); }
@@ -318,3 +337,102 @@ body.theme-dark-paper .ornamento-vitais::before {
 }
 #tab-geral .radar-column { padding: 10px 8px 4px; }
 #tab-geral .radar-rpg { margin-inline: 0; }
+
+/* ── Defesa / RD / Deslocamento como estandartes ────────────────────────────
+   Tecido pendurado numa haste dourada (.cstat-accent), com dobras e ponta em
+   rabo de andorinha. A cor nasce do fundo + pergaminho da página, puxada para
+   azul (Defesa), vermelho (RD) ou verde (Deslocamento). */
+.combat-stats-row { gap: 12px; }
+.cstat-block {
+    --bn-base: color-mix(in oklab, var(--leath3) 55%, var(--p4));
+    --bn: color-mix(in oklab, var(--bn-base) 62%, var(--bn-tom));
+    isolation: isolate;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0 6px 22px;
+    filter: drop-shadow(0 3px 3px rgb(0 0 0 / .22));
+}
+.cstat-defesa { --bn-tom: #1f55e0; }
+.cstat-rd     { --bn-tom: #b52f2a; }
+.cstat-desl   { --bn-tom: #2f8f4a; }
+.cstat-block:hover { border: 0; box-shadow: none; }
+.cstat-block::before {
+    content: '';
+    position: absolute;
+    inset: 3px 3px 0;
+    z-index: -1;
+    background: linear-gradient(to bottom,
+        color-mix(in oklab, var(--bn) 80%, #000),
+        var(--bn) 30%,
+        color-mix(in oklab, var(--bn) 85%, #000));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%);
+}
+/* A haste: mais larga que o tecido, com pontas em losango. */
+.cstat-block .cstat-accent {
+    position: relative;
+    width: calc(100% + 12px);
+    height: 6px;
+    margin: 0 0 8px;
+    background: linear-gradient(to bottom, var(--gold2), var(--gold0));
+}
+.cstat-block .cstat-accent::before,
+.cstat-block .cstat-accent::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, var(--gold2), var(--gold0));
+    translate: 0 -50%;
+    rotate: 45deg;
+}
+.cstat-block .cstat-accent::before { left: -5px; }
+.cstat-block .cstat-accent::after { right: -5px; }
+
+/* Texto claro sobre o tecido. */
+.cstat-block .cstat-label,
+.cstat-block .cstat-unit,
+.cstat-block .cstat-divider-text,
+.cstat-block .desl-mode-unit {
+    color: color-mix(in srgb, #fff 82%, var(--bn));
+    opacity: 1;
+}
+.cstat-block .cstat-label { font-size: 9px; font-weight: 700; }
+.cstat-block .cstat-main-input {
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(0 0 0 / .45);
+}
+.cstat-block .cstat-main-input:focus { color: var(--gold3); }
+.cstat-block .cstat-divider::before,
+.cstat-block .cstat-divider::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35));
+}
+.cstat-block .cstat-divider::after {
+    background: linear-gradient(270deg, transparent, rgb(255 255 255 / .35));
+}
+body .cstat-block .cstat-type-input,
+body .cstat-block .cstat-val-input,
+body .cstat-block .desl-mode-label-input,
+body .cstat-block .desl-mode-val {
+    background: rgb(0 0 0 / .18);
+    border-color: rgb(255 255 255 / .18);
+    color: #fff;
+}
+body .cstat-block .cstat-type-input:focus,
+body .cstat-block .cstat-val-input:focus,
+body .cstat-block .desl-mode-label-input:focus,
+body .cstat-block .desl-mode-val:focus {
+    background: rgb(0 0 0 / .3);
+    border-color: var(--gold2);
+}
+.cstat-block .cstat-type-input::placeholder,
+.cstat-block .cstat-val-input::placeholder,
+.cstat-block .desl-mode-label-input::placeholder,
+.cstat-block .desl-mode-val::placeholder { color: rgb(255 255 255 / .5); }
+.cstat-block .cstat-row-remove-btn { color: #fff; }
+.cstat-block .cstat-add-btn {
+    color: #fff;
+    border-color: rgb(255 255 255 / .35);
+}

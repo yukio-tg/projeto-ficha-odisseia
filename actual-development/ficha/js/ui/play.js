@@ -13,7 +13,8 @@ function syncMirrors() {
     MIRROR_FIELDS.forEach(field => {
         const value = fieldValue(field);
         document.querySelectorAll(`[data-mirror="${field}"]`).forEach(node => {
-            node.textContent = value === '' ? '0' : value;
+            if (node === document.activeElement) return; // não atropela quem está digitando
+            node.value = value === '' ? '0' : value;
         });
     });
 }
@@ -152,8 +153,43 @@ function disableCrestShortcut() {
     }, true);
 }
 
+// Botões rápidos: mexem no campo real da ficha e disparam os eventos que salvam e atualizam as barras.
+// Digitar no número da mesa escreve no campo real da ficha.
+function initFrameInputs() {
+    document.querySelectorAll('.play-frame input[data-mirror]').forEach(node => {
+        node.addEventListener('input', () => {
+            const input = document.querySelector(`[data-field="${node.dataset.mirror}"]`);
+            if (!input || node.value === '') return;
+            input.value = node.value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        node.addEventListener('focus', () => node.select());
+        node.addEventListener('blur', syncMirrors);
+        node.addEventListener('keydown', (event) => { if (event.key === 'Enter') node.blur(); });
+    });
+}
+
+function initQuickSteps() {
+    document.querySelectorAll('.play-steps').forEach(group => {
+        group.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-step]');
+            const input = document.querySelector(`[data-field="${group.dataset.target}"]`);
+            if (!btn || !input) return;
+            const max = Number(document.querySelector(`[data-field="${group.dataset.target.replace('atual', 'total')}"]`)?.value) || 0;
+            let next = (Number(input.value) || 0) + Number(btn.dataset.step);
+            if (max > 0) next = Math.min(next, max);
+            input.value = Math.max(next, Number(input.min) || -999);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+}
+
 export function initPlayView({ openTab }) {
     watchSources();
+    initQuickSteps();
+    initFrameInputs();
     disableCrestShortcut();
     document.getElementById('play-open-geral')?.addEventListener('click', () => openTab('geral'));
     document.getElementById('geral-open-mesa')?.addEventListener('click', () => openTab('mesa'));

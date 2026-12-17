@@ -171,6 +171,14 @@ export const SHEET_THEME_PRESETS = [
     { slug: 'cinza',              name: 'Cinza',               claro: true,  f: 'cinza-escuro', m: 'cinza-claro',    p: 'cinza-claro' },
     { slug: 'ambar',              name: 'Âmbar',               claro: true,  hex: ['#3b2a1a', '#e8872f', '#fdf3e1'] },
     { slug: 'lavanda',            name: 'Lavanda',             claro: true,  hex: ['#3a3350', '#8f7bd1', '#f4f0fb'] },
+    { slug: 'alvorada',           name: 'Alvorada',            claro: true,  hex: ['#660f1e', '#ffaa00', '#fbf5ec'] },
+    { slug: 'escudeiro',          name: 'Escudeiro',           claro: true,  hex: ['#000c6b', '#ffaa00', '#f6f4ee'] },
+    { slug: 'terras-altas',       name: 'Terras Altas',        claro: true,  hex: ['#5b4030', '#c9a24d', '#efe0c4'] },
+    { slug: 'thalasya',           name: 'Thalasya',            claro: true,  hex: ['#073241', '#2aa294', '#e1f9ef'] },
+    { slug: 'gaya',               name: 'Gaya',                claro: true,  hex: ['#653f25', '#84c436', '#f9e2c8'] },
+    { slug: 'zephyra',            name: 'Zephyra',             claro: true,  hex: ['#ffffff', '#949489', '#fffbf0'] },
+    { slug: 'aurorya',            name: 'Aurorya',             claro: true,  hex: ['#eee6ba', '#e6be3d', '#fff9dc'] },
+    { slug: 'floresta-encantada', name: 'Floresta Encantada',  claro: true,  hex: ['#d99bc6', '#788be8', '#fff5fa'] },
     // Pergaminho escuro
     { slug: 'noite',              name: 'Noite',               claro: false, f: 'azul-escuro',  m: 'azul-claro',     p: 'azul-escuro' },
     { slug: 'cripta',             name: 'Cripta',              claro: false, f: 'preto',        m: 'amarelo-escuro', p: 'preto' },
@@ -182,6 +190,18 @@ export const SHEET_THEME_PRESETS = [
     { slug: 'gruvbox-noturno',    name: 'Gruvbox Noturno',     claro: false, hex: ['#3c3836', '#fabd2f', '#282828'] },
     { slug: 'solarized-noturno',  name: 'Solarized Noturno',   claro: false, hex: ['#073642', '#b58900', '#002b36'] },
     { slug: 'one-dark',           name: 'One Dark',            claro: false, hex: ['#3e4451', '#56b6c2', '#21252b'] },
+    { slug: 'copas-vermelhas',    name: 'Copas Vermelhas',     claro: false, hex: ['#c71f38', '#d6455a', '#1f1216'] },
+    { slug: 'deserto-vermelho',   name: 'Deserto Vermelho',    claro: false, hex: ['#793a25', '#d6b58f', '#17120f'] },
+    { slug: 'trupe-do-leste',     name: 'Trupe do Leste',      claro: false, hex: ['#4a1426', '#f48fb1', '#170a10'] },
+    { slug: 'agni',               name: 'Agni',                claro: false, hex: ['#181111', '#ff4f14', '#100a0a'] },
+    { slug: 'nixya',              name: 'Nixya',               claro: false, hex: ['#0a0a0a', '#2b2b2b', '#050505'] },
+    { slug: 'tormenta',           name: 'Tormenta',            claro: false, hex: ['#31072c', '#00fbff', '#0c070d'] },
+    { slug: 'filho-das-cinzas',   name: 'Filho das Cinzas',    claro: false, hex: ['#26232b', '#10001f', '#0f0d12'] },
+    { slug: 'sangue',             name: 'Sangue',              claro: false, hex: ['#7a0c0c', '#e01b1b', '#120505'] },
+    { slug: 'meca',               name: 'Meca',                claro: false, hex: ['#45200c', '#45260d', '#0f0c0a'] },
+    { slug: 'solabranco',         name: 'Solabranco',          claro: false, hex: ['#741a1a', '#b5a073', '#000000'] },
+    { slug: 'pesadelo',           name: 'Pesadelo',            claro: false, hex: ['#190900', '#b30000', '#0a0200'] },
+    { slug: 'dortcha',            name: 'Dórtcha',             claro: false, hex: ['#3b4252', '#88c0d0', '#2e3440'] },
 ];
 
 export function hexToRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
