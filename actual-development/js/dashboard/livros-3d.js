@@ -438,29 +438,40 @@ export function iniciarLivros(raiz, { dados, aoEntrar }) {
     raiz.querySelector('.dash-track').style.marginTop = Math.round(-alturaY * ppu - 14) + 'px';
   }
 
-  async function livro(r) {
+  // Desempenho: só os livros perto do da frente têm imagens (capa, lombada, folhas); os de trás
+  // ficam só com as cores do tema, sem texturas na placa de vídeo. Entra com até PERTO livros de
+  // distância e sai com LONGE ou mais (a folga evita redesenhar quando se anda um livro para lá e para cá).
+  const PERTO = 2, LONGE = 4, VISIVEL = 2.5;
+
+  function livro(r) {
     const pal = paleta(r ? r.cores : CLASSICO);
-    const im = await icone(r ? (r.icone || ICONE_PADRAO) : ICONE_PADRAO);
-    const [C, Lb] = await Promise.all([r ? capa(r, pal) : capaNova(pal), lombada(r, pal)]);
     const mats = [];
-    const mat = (o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o)); m.userData.base = m.color.clone(); mats.push(m); return m; };
-    const couroM = mat({ color: new THREE.Color(pal.F).convertSRGBToLinear() });
-    const capaM = mat({ map: textura(C.cor, true), roughnessMap: textura(C.rug), roughness: 1 });
-    const guardaM = mat({ map: textura(guarda(pal, im), true), roughness: 0.9 });
-    const lombM = mat({ map: textura(Lb.cor, true), roughnessMap: textura(Lb.rug), roughness: 1 });
-    const papelM = mat({ color: new THREE.Color(pal.P).convertSRGBToLinear(), roughness: 0.95 });
-    const bordaTex = textura(bordaPaginas(pal), true);
-    const bordaM = mat({ map: bordaTex, roughness: 0.95 });
-    const bordaMh = mat({ map: bordaTex.clone(), roughness: 0.95 }); bordaMh.map.rotation = Math.PI / 2; bordaMh.map.center.set(0.5, 0.5); bordaMh.map.needsUpdate = true;
-    const rosto = mat({ map: textura(folha(pal, false, r ? r.nome : 'Nova ficha', im), true), roughness: 0.95 });
-    const paginaM = mat({ map: textura(folha(pal, true), true), roughness: 0.95, side: THREE.DoubleSide });
+    const cor = (h) => new THREE.Color(h).convertSRGBToLinear();
+    // `simples`: a cor sem imagem. Com imagem, a cor do material é branca e a textura manda.
+    const mat = (o, simples) => {
+      const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
+      m.userData.simples = simples || m.color.clone(); m.color.copy(m.userData.simples); m.userData.base = m.color.clone();
+      m.userData.rugSimples = m.roughness;
+      mats.push(m); return m;
+    };
+    const couroM = mat({ color: cor(pal.F) });
+    const capaM = mat({}, cor(pal.F));
+    const guardaM = mat({ roughness: 0.9 }, cor(pal.P2));
+    const lombM = mat({}, cor(pal.F));
+    const papelM = mat({ color: cor(pal.P), roughness: 0.95 });
+    const bordaM = mat({ roughness: 0.95 }, cor(pal.P));
+    const bordaMh = mat({ roughness: 0.95 }, cor(pal.P));
+    const rosto = mat({ roughness: 0.95 }, cor(pal.P));
+    const paginaM = mat({ roughness: 0.95, side: THREE.DoubleSide }, cor(pal.P));
 
     const grupo = new THREE.Group();
     const corpo = new THREE.Group(); grupo.add(corpo);
-    const tras = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [couroM, couroM, couroM, couroM, guardaM, couroM]);
+    // Faces da caixa: +x, -x, +y, -y, +z, -z. Sem material = não desenha: a capa de trás (-z)
+    // nunca fica de frente para a câmera, nem o fundo do miolo, escondido por ela.
+    const tras = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [couroM, couroM, couroM, couroM, guardaM, null]);
     tras.position.set(0, 0, -ZC); corpo.add(tras);
     // miolo: +x, +y, -y mostram a borda das folhas; +z é a folha de rosto
-    const miolo = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, H - 0.08, MIOLO), [bordaM, papelM, bordaMh, bordaMh, rosto, papelM]);
+    const miolo = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, H - 0.08, MIOLO), [bordaM, papelM, bordaMh, bordaMh, rosto, null]);
     miolo.position.set(-0.02, 0, 0); corpo.add(miolo);
     const lomb = new THREE.Mesh(new THREE.BoxGeometry(T, H, ZC * 2 + T), [couroM, lombM, couroM, couroM, couroM, couroM]);
     lomb.position.set(-W / 2 - T / 2 + 0.002, 0, 0); corpo.add(lomb);
@@ -478,10 +489,43 @@ export function iniciarLivros(raiz, { dados, aoEntrar }) {
     }
     const sombra = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.7), new THREE.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false }));
     sombra.position.set(0, -H / 2 - 0.42, -0.4); grupo.add(sombra);
-    return { chave: chave(r), r, pal, grupo, corpo, dobra, paginas, sombra, mats, k: 0, fase: Math.random() * 6, escala: 0.8, giro: 0, brilho: 0.6 };
+    return { chave: chave(r), r, pal, grupo, corpo, dobra, paginas, sombra, mats, k: 0, fase: Math.random() * 6, escala: 0.8, giro: 0, brilho: 0.6,
+      m: { capaM, guardaM, lombM, bordaM, bordaMh, rosto, paginaM }, imagens: false, pedido: 0 };
+  }
+
+  /** Desenha as imagens do livro e põe nos materiais (livro perto do da frente). */
+  async function comImagens(l) {
+    const pedido = ++l.pedido;
+    l.imagens = true;
+    const { r, pal } = l;
+    const im = await icone(r ? (r.icone || ICONE_PADRAO) : ICONE_PADRAO);
+    const [C, Lb] = await Promise.all([r ? capa(r, pal) : capaNova(pal), lombada(r, pal)]);
+    if (pedido !== l.pedido || l.morto) return; // afastou-se (ou saiu) enquanto desenhava
+    const { capaM, guardaM, lombM, bordaM, bordaMh, rosto, paginaM } = l.m;
+    const bordaTex = textura(bordaPaginas(pal), true);
+    const bordaTexH = bordaTex.clone(); bordaTexH.rotation = Math.PI / 2; bordaTexH.center.set(0.5, 0.5); bordaTexH.needsUpdate = true;
+    const poe = (m, map, rug) => { m.map = map; m.roughnessMap = rug || null; if (rug) m.roughness = 1; m.userData.base.set(0xffffff); m.needsUpdate = true; };
+    poe(capaM, textura(C.cor, true), textura(C.rug));
+    poe(guardaM, textura(guarda(pal, im), true));
+    poe(lombM, textura(Lb.cor, true), textura(Lb.rug));
+    poe(bordaM, bordaTex);
+    poe(bordaMh, bordaTexH);
+    poe(rosto, textura(folha(pal, false, r ? r.nome : 'Nova ficha', im), true));
+    poe(paginaM, textura(folha(pal, true), true));
+  }
+
+  /** Tira as imagens e devolve a memória da placa de vídeo (livro longe do da frente). */
+  function semImagens(l) {
+    l.pedido++; l.imagens = false;
+    Object.values(l.m).forEach((m) => {
+      if (m.map) m.map.dispose();
+      if (m.roughnessMap) m.roughnessMap.dispose();
+      m.map = null; m.roughnessMap = null; m.roughness = m.userData.rugSimples; m.userData.base.copy(m.userData.simples); m.needsUpdate = true;
+    });
   }
 
   function descartar(l) {
+    l.morto = true;
     scene.remove(l.grupo);
     l.grupo.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     l.mats.forEach((m) => { ['map', 'roughnessMap'].forEach((k) => m[k] && m[k].dispose()); m.dispose(); });
@@ -493,8 +537,10 @@ export function iniciarLivros(raiz, { dados, aoEntrar }) {
     const novos = await Promise.all(slides.map((s) => {
       const r = s.dataset.id ? dados(s.dataset.id) : null;
       const velho = livros.find((l) => l.chave === chave(r));
-      return velho ? Promise.resolve(velho) : livro(r);
+      return velho || livro(r);
     }));
+    // Os livros que aparecem já entram com as imagens: nada de livro liso piscando ao abrir a página.
+    await Promise.all(novos.filter((l, k) => !l.imagens && Math.abs(k - i) <= PERTO).map(comImagens));
     if (gen !== geracao) { novos.filter((l) => !livros.includes(l)).forEach(descartar); return; }
     livros.filter((l) => !novos.includes(l)).forEach(descartar);
     livros = novos;
@@ -525,9 +571,14 @@ export function iniciarLivros(raiz, { dados, aoEntrar }) {
     }
     rig.position.x = camera.position.x;
     livros.forEach((l) => {
-      if (aberto && aberto.l === l) return;
       const off = l.k - i, ativo = off === 0, g = l.grupo;
+      if (!l.imagens && Math.abs(off) <= PERTO) comImagens(l);
+      else if (l.imagens && Math.abs(off) >= LONGE) semImagens(l);
+      if (aberto && aberto.l === l) return;
       g.position.x = l.k * ESP;
+      // Fora da tela: não desenha nem anima (a câmera pode estar passando entre livros).
+      g.visible = Math.abs(l.k - camX / ESP) <= VISIVEL;
+      if (!g.visible) return;
       l.escala += ((ativo ? 1 : 0.8) - l.escala) * k * 0.6;
       l.giro += ((ativo ? 0 : -Math.sign(off) * 0.5) - l.giro) * k * 0.6;
       l.brilho += ((ativo ? 1 : 0.5) - l.brilho) * k * 0.5;
