@@ -11,20 +11,26 @@
     <style>
         /* Fundo transparente: o OBS (Fonte de navegador) mostra só o retrato e as barras sobre a câmera. */
         html, body { margin: 0; background: transparent; overflow: hidden; }
-        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 8px; }
+        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 24px; } /* folga para a borda rasgada do retrato */
 
         /* Sem cartão: retrato, etiqueta do nome e barras finas, para ficar no canto da câmera do jogador. */
         .ov { display: inline-flex; align-items: flex-end; }
         .ov[hidden] { display: none; }
 
-        .ov-retrato { position: relative; z-index: 2; flex: none; width: 120px; height: 120px; border-radius: 50%;
-            background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat;
-            border: 4px solid #0e0e10; box-shadow: 0 0 0 1px #55585f, 0 3px 10px rgba(0, 0, 0, .6); }
+        /* Moldura: disco escuro com a borda rasgada pelo filtro #rasgo; a foto fica por cima. */
+        .ov-moldura { position: relative; z-index: 2; flex: none; width: 120px; height: 120px; }
+        .ov-moldura::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: #0e0e10;
+            filter: url(#rasgo) drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
+        .ov-retrato { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #2a2b2f;
+            background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat; }
         .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
 
         /* A coluna entra 24 px por trás do retrato; o padding devolve esse espaço ao texto. */
         .ov-lado { width: 260px; margin: 0 0 10px -24px; display: grid; gap: 2px;
             filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+        /* Uma barra só: a coluna fica no meio da altura do retrato. */
+        .ov-lado:not(:has(.ov-barra:not([hidden]) ~ .ov-barra:not([hidden])))
+            { align-self: center; margin-bottom: 0; }
         .ov-nome { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 2px 12px 0 32px;
             background: var(--p0); color: var(--ink1); font-size: 19px; line-height: 1.25;
             border: 1px solid #0e0e10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -56,7 +62,7 @@
 
 <body>
     <div class="ov" id="ov" hidden>
-        <div class="ov-retrato" id="ov-retrato"></div>
+        <div class="ov-moldura"><div class="ov-retrato" id="ov-retrato"></div></div>
         <div class="ov-lado">
             <div class="ov-nome" id="ov-nome"></div>
             <div class="ov-barra ov-pv" id="ov-pv-barra" title="Pontos de Vida"><div class="ov-fill" id="ov-pv-fill"></div><div class="ov-txt" id="ov-pv"></div></div>
@@ -65,6 +71,10 @@
         </div>
     </div>
     <div class="ov-aviso" id="ov-aviso" hidden></div>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <filter id="rasgo" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.13" numOctaves="4" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="16" /></filter>
+    </svg>
 
     <script type="module">
         import { initFirebase, waitForAuth, getSheetId, listenToSheet } from './js/core/firebase-service.js';
