@@ -188,7 +188,7 @@ body.lv-abrindo .tm-fundo { opacity: .35; }
 .dash.criando .dash-stage { pointer-events: none; }
 .cr { position: fixed; inset: 0; z-index: 150; background: #000; opacity: 0; transition: opacity 1s ease; display: grid; place-items: center; color: #f4efe2; }
 .cr.is-on { opacity: 1; }
-.cr-voltar { position: absolute; left: 22px; top: 20px; padding: 8px 16px; font: 600 12px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase;
+.cr-voltar { position: absolute; z-index: 10; left: 22px; top: 20px; padding: 8px 16px; font: 600 12px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase;
     color: rgba(244, 239, 226, .62); background: transparent; border: 1px solid rgba(244, 239, 226, .22); border-radius: 2px; opacity: 0; transition: opacity 1.2s ease 1s, color .2s, border-color .2s; }
 .cr.is-on .cr-voltar { opacity: 1; }
 .cr .cr-voltar.is-oculto, .cr.cr-some .cr-voltar.is-oculto { opacity: 0; pointer-events: none; transition: opacity .4s; }
