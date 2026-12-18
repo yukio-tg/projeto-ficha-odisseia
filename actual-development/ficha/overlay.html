@@ -56,6 +56,29 @@
         .ov-txt { position: absolute; inset: 0 0 0 24px; display: grid; place-items: center; font-size: 16px;
             line-height: 1; text-shadow: 0 0 3px #000, 0 0 5px #000, 0 1px 1px #000; }
 
+        /* O retrato é um botão: abre o popup das imagens da live. */
+        .ov-moldura { appearance: none; padding: 0; border: 0; background: none; cursor: pointer; }
+        .ov-moldura:focus-visible { outline: 2px solid var(--gold2); outline-offset: 12px; border-radius: 50%; }
+
+        .ov-config { width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-sizing: border-box; padding: 16px 18px;
+            background: var(--leath1); color: var(--p0); border: 2px solid var(--gold1); border-radius: 10px;
+            font: 14px Georgia, serif; box-shadow: 0 8px 30px rgba(0, 0, 0, .7); }
+        .ov-config::backdrop { background: rgba(0, 0, 0, .55); }
+        .ov-config h2 { margin: 0 0 4px; font: 20px 'IM Fell English SC', Georgia, serif; color: var(--gold3); }
+        .ov-config p { margin: 0 0 12px; font-size: 12.5px; opacity: .8; }
+        .ov-config label { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 10px; margin-bottom: 10px; }
+        .ov-config label img { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #161616; border: 2px solid #0e0e10; }
+        .ov-config label img:not([src]) { content: linear-gradient(transparent, transparent); } /* sem o contorno de imagem vazia */
+        .ov-config label b { font-weight: normal; color: var(--gold3); }
+        .ov-config label small { opacity: .7; }
+        .ov-config input { grid-column: 2; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 5px 7px; font: inherit;
+            background: var(--p0); color: var(--ink1); border: 1px solid #0e0e10; border-radius: 4px; }
+        .ov-config menu { display: flex; justify-content: flex-end; gap: 8px; margin: 14px 0 0; padding: 0; }
+        .ov-config button { font: inherit; padding: 6px 14px; border-radius: 5px; cursor: pointer; border: 1px solid var(--gold0); }
+        .ov-config .ov-ok { background: var(--gold1); color: var(--ink0); }
+        .ov-config .ov-cancelar { background: transparent; color: var(--p0); }
+        .ov-config .ov-erro { color: #ff9b8a; min-height: 1em; margin: 6px 0 0; }
+
         .ov-aviso { width: 440px; padding: 12px 16px; border-radius: 10px; font: 14px Georgia, serif;
             background: rgba(26, 13, 2, .9); border: 1px solid var(--gold1); color: var(--p0); }
         .ov-aviso a { color: var(--gold3); }
@@ -64,7 +87,7 @@
 
 <body>
     <div class="ov" id="ov" hidden>
-        <div class="ov-moldura"><div class="ov-retrato" id="ov-retrato"></div></div>
+        <button type="button" class="ov-moldura" id="ov-moldura" title="Imagens da live" aria-label="Imagens da live"><div class="ov-retrato" id="ov-retrato"></div></button>
         <div class="ov-lado">
             <div class="ov-nome" id="ov-nome"></div>
             <div class="ov-barra ov-pv" id="ov-pv-barra" title="Pontos de Vida"><div class="ov-fill" id="ov-pv-fill"></div><div class="ov-txt" id="ov-pv"></div></div>
@@ -73,13 +96,26 @@
         </div>
     </div>
     <div class="ov-aviso" id="ov-aviso" hidden></div>
+    <dialog class="ov-config" id="ov-config" aria-labelledby="ov-config-titulo">
+        <form method="dialog" id="ov-config-form">
+            <h2 id="ov-config-titulo">Imagens da live</h2>
+            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Campo vazio: vale o caso seguinte.</p>
+            <label><img alt=""><b>Retrato da live</b><input name="retrato" placeholder="https://…"></label>
+            <label><img alt=""><span><b>Machucado</b> <small>Vida na metade ou menos</small></span><input name="machucado" placeholder="https://…"></label>
+            <label><img alt=""><span><b>Desconcentrado</b> <small>Mana na metade ou menos</small></span><input name="desconcentrado" placeholder="https://…"></label>
+            <label><img alt=""><span><b>Alquebrado</b> <small>Mana 0 ou menos</small></span><input name="alquebrado" placeholder="https://…"></label>
+            <label><img alt=""><span><b>Inconsciente</b> <small>Vida 0 ou menos</small></span><input name="inconsciente" placeholder="https://…"></label>
+            <p class="ov-erro" id="ov-config-erro" role="alert"></p>
+            <menu><button value="cancelar" class="ov-cancelar" formnovalidate>Cancelar</button><button value="salvar" class="ov-ok">Salvar</button></menu>
+        </form>
+    </dialog>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
         <filter id="rasgo" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.13" numOctaves="4" seed="7" />
             <feDisplacementMap in="SourceGraphic" scale="16" /></filter>
     </svg>
 
     <script type="module">
-        import { initFirebase, waitForAuth, getSheetId, listenToSheet } from './js/core/firebase-service.js';
+        import { initFirebase, waitForAuth, getSheetId, listenToSheet, saveSheetLive } from './js/core/firebase-service.js';
         import { normalizar } from './js/core/utils.js';
         import { ALINHAMENTOS_PADRAO, CLASSES_PADRAO } from './js/config/classes.js';
 
@@ -115,9 +151,29 @@
             $(`ov-${nome}-barra`).hidden = total <= 0; // a ficha não usa esse recurso: sem barra
         }
 
-        function render(f) {
+        const CAMPOS_LIVE = ['retrato', 'machucado', 'desconcentrado', 'alquebrado', 'inconsciente'];
+        let fichaAtual = {};
+        let liveAtual = {};
+
+        // Imagem do retrato: o caso mais grave que tiver imagem; senão o retrato da live; senão o da ficha.
+        function escolherRetrato(f, live) {
+            const pv = num(f['pv-atual']), pvT = num(f['pv-total']);
+            const pm = num(f['mana-atual']), pmT = num(f['mana-total']);
+            const casos = [
+                ['inconsciente', pvT > 0 && pv <= 0],
+                ['alquebrado', pmT > 0 && pm <= 0],
+                ['machucado', pvT > 0 && pv <= pvT / 2],
+                ['desconcentrado', pmT > 0 && pm <= pmT / 2],
+            ];
+            const caso = casos.find(([nome, vale]) => vale && live[nome]?.trim());
+            return (caso ? live[caso[0]] : live.retrato?.trim() || f['retrato-url'] || '').trim();
+        }
+
+        function render(f = fichaAtual, live = liveAtual) {
+            fichaAtual = f;
+            liveAtual = live || {};
             ultimoNome = (f['personagem-nome'] || '').trim() || 'Sem nome';
-            const url = (f['retrato-url'] || '').trim();
+            const url = escolherRetrato(f, liveAtual);
             const classe = normalizar(f['classe-nome']);
             const crest = !url && CLASSES.has(classe) ? `/image/${classe}.svg` : '';
             $('ov-retrato').style.backgroundImage = url || crest ? `url(${JSON.stringify(url || crest)})` : '';
@@ -135,9 +191,40 @@
         // A fonte web chega depois e muda a largura do texto: mede de novo.
         document.fonts.ready.then(() => { if (ultimoNome) encaixarNome(ultimoNome); });
 
+        // Popup das imagens: abre pelo retrato; a gravação depende do modo (Firestore ou mock).
+        let salvarLive = async () => {};
+        const form = $('ov-config-form');
+        const previa = (input) => {
+            const img = input.closest('label').querySelector('img');
+            if (input.value.trim()) img.src = input.value.trim(); else img.removeAttribute('src');
+        };
+        form.addEventListener('input', (e) => previa(e.target));
+        $('ov-moldura').addEventListener('click', () => {
+            CAMPOS_LIVE.forEach(c => { form.elements[c].value = liveAtual[c] || ''; previa(form.elements[c]); });
+            $('ov-config-erro').textContent = '';
+            $('ov-config').showModal();
+        });
+        form.addEventListener('submit', async (e) => {
+            if (e.submitter?.value !== 'salvar') return;
+            e.preventDefault(); // fecha só depois de gravar
+            const live = Object.fromEntries(CAMPOS_LIVE.map(c => [c, form.elements[c].value.trim()]));
+            try {
+                await salvarLive(live);
+                render(fichaAtual, live);
+                $('ov-config').close();
+            } catch (err) {
+                $('ov-config-erro').textContent = err?.code === 'permission-denied'
+                    ? 'Esta conta só pode ler a ficha.' : 'Não deu para salvar. Tente de novo.';
+            }
+        });
+
         const sheetId = getSheetId();
         if (new URLSearchParams(location.search).get('mock') === '1') {
             // Par da ficha ?mock=1, aberta em outra aba deste navegador.
+            // shortcut: no mock as imagens ficam no localStorage deste navegador.
+            const CHAVE_MOCK = 'odisseia-live-mock';
+            liveAtual = JSON.parse(localStorage.getItem(CHAVE_MOCK) || '{}');
+            salvarLive = async (live) => localStorage.setItem(CHAVE_MOCK, JSON.stringify(live));
             const canal = new BroadcastChannel('odisseia-overlay');
             canal.onmessage = (e) => { if (typeof e.data === 'object') render(e.data); };
             canal.postMessage('pedir');
@@ -151,8 +238,9 @@
                 // O OBS guarda o login: entre uma vez pelo "Interagir" da Fonte de navegador.
                 aviso('Entre na sua conta neste navegador para o overlay ler a ficha. <a href="/">Entrar</a>');
             } else {
+                salvarLive = (live) => saveSheetLive(sheetId, live);
                 listenToSheet(sheetId,
-                    (snap) => snap.exists() ? render(snap.data().data?.fields || {}) : aviso('Ficha não encontrada.'),
+                    (snap) => snap.exists() ? render(snap.data().data?.fields || {}, snap.data().live) : aviso('Ficha não encontrada.'),
                     () => aviso('Sem acesso a esta ficha com esta conta.'));
             }
         }

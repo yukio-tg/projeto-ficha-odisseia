@@ -63,3 +63,68 @@ test('overlay: crest só sem retrato; nome comprido corta na última palavra int
   await escrever('personagem-nome', 'Vésper');
   await expect(nome).toHaveText('Vésper');
 });
+
+test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', async ({ page }) => {
+  await page.goto('/ficha/overlay.html?mock=1');
+  await page.evaluate(() => localStorage.removeItem('odisseia-live-mock'));
+  const enviar = (f) => page.evaluate((f) => new BroadcastChannel('odisseia-overlay').postMessage(f), {
+    'personagem-nome': 'Vésper', 'classe-nome': 'Certeiro', 'retrato-url': '/ficha.png',
+    'pv-total': '20', 'mana-total': '10', 'pv-atual': '20', 'mana-atual': '10', ...f });
+  await enviar({});
+  const retrato = page.locator('#ov-retrato');
+  await expect(retrato).toHaveCSS('background-image', /ficha\.png/);
+
+  await page.getByRole('button', { name: 'Imagens da live' }).click();
+  const popup = page.getByRole('dialog', { name: 'Imagens da live' });
+  for (const nome of ['retrato', 'machucado', 'desconcentrado', 'alquebrado', 'inconsciente']) {
+    await popup.locator(`input[name="${nome}"]`).fill(`/${nome}.png`);
+  }
+  await popup.getByRole('button', { name: 'Salvar' }).click();
+  await expect(popup).toBeHidden();
+  await expect(retrato).toHaveCSS('background-image', /\/retrato\.png/);
+
+  const casos = [
+    [{ 'pv-atual': '10' }, 'machucado'],
+    [{ 'mana-atual': '5' }, 'desconcentrado'],
+    [{ 'mana-atual': '0', 'pv-atual': '9' }, 'alquebrado'],
+    [{ 'pv-atual': '0', 'mana-atual': '0' }, 'inconsciente'],
+  ];
+  for (const [f, img] of casos) {
+    await enviar(f);
+    await expect(retrato).toHaveCSS('background-image', new RegExp(`/${img}\\.png`));
+  }
+
+  // Caso sem imagem: vale o caso seguinte (inconsciente vazio → alquebrado).
+  await page.getByRole('button', { name: 'Imagens da live' }).click();
+  await popup.locator('input[name="inconsciente"]').fill('');
+  await popup.getByRole('button', { name: 'Salvar' }).click();
+  await expect(retrato).toHaveCSS('background-image', /\/alquebrado\.png/);
+});
+
+test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {
+  await criarConta(page, novoEmail());
+  await criarFicha(page, 'Joe');
+  await page.getByRole('button', { name: 'Abrir' }).click();
+  await page.waitForURL(/\/ficha\?sheetId=/);
+  await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
+  const sheetId = new URL(page.url()).searchParams.get('sheetId');
+
+  const overlay = await context.newPage();
+  await overlay.goto(`/ficha/overlay.html?sheetId=${sheetId}`);
+  await overlay.getByRole('button', { name: 'Imagens da live' }).click();
+  const popup = overlay.getByRole('dialog', { name: 'Imagens da live' });
+  await popup.locator('input[name="retrato"]').fill('/live.png');
+  await popup.getByRole('button', { name: 'Salvar' }).click();
+  await expect(popup).toBeHidden();
+  const retrato = overlay.locator('#ov-retrato');
+  await expect(retrato).toHaveCSS('background-image', /\/live\.png/);
+
+  // O save da ficha regrava data; as imagens da live continuam lá.
+  await page.locator('input[data-field="personagem-nome"]').fill('Joe Jyouki');
+  await page.locator('input[data-field="personagem-nome"]').dispatchEvent('input');
+  await page.click('#manual-save');
+  await expect(page.locator('#saved')).toBeVisible();
+  await expect(overlay.locator('#ov-nome')).toHaveText('Joe Jyouki'); // o save chegou ao Firestore
+  await overlay.reload();
+  await expect(overlay.locator('#ov-retrato')).toHaveCSS('background-image', /\/live\.png/);
+});

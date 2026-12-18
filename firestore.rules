@@ -136,7 +136,7 @@ service cloud.firestore {
 
       function onlyDataFields() {
         return request.resource.data.diff(resource.data)
-               .affectedKeys().hasOnly(['data', 'name', 'updatedAt', 'theme']);
+               .affectedKeys().hasOnly(['data', 'name', 'updatedAt', 'theme', 'live']);
       }
 
       // "Público" ainda exige conta. O texto do compartilhamento diz isso.
