@@ -158,9 +158,21 @@
         let liveAtual = {};
 
         // Imagem do retrato: o caso de maior prioridade (inconsciente > machucado > alquebrado > desconcentrado) que tiver imagem; senão o retrato da live; senão o da ficha.
+        // As barras que a ficha mostra: no Monstro ela esconde a Vida (os números ficam guardados);
+        // sem deusa (alinhamento vazio ou "nenhum") ela esconde a Fé. Total 0 = sem barra.
+        function vitais(f) {
+            const monstro = f.monstro === true || f.monstro === 'true';
+            const deusa = (f['alinhamento-nome'] || '').trim().toLowerCase();
+            const feAtiva = deusa !== '' && deusa !== 'nenhum';
+            return {
+                pv: num(f['pv-atual']), pvT: monstro ? 0 : num(f['pv-total']),
+                pm: num(f['mana-atual']), pmT: num(f['mana-total']),
+                fe: num(f['fe-atual']), feT: feAtiva ? num(f['fe-total']) : 0,
+            };
+        }
+
         function escolherRetrato(f, live) {
-            let pv = num(f['pv-atual']), pvT = num(f['pv-total']);
-            let pm = num(f['mana-atual']), pmT = num(f['mana-total']);
+            let { pv, pvT, pm, pmT } = vitais(f);
             // Sem barra de Vida, a Mana faz o papel dela: metade = machucado, zero = inconsciente.
             if (pvT <= 0 && pmT > 0) { [pv, pvT, pm, pmT] = [pm, pmT, 0, 0]; }
             const casos = [
@@ -183,9 +195,10 @@
             $('ov-retrato').style.backgroundImage = url || crest ? `url(${JSON.stringify(url || crest)})` : '';
             $('ov-retrato').classList.toggle('tem-img', !!url);
             $('ov-retrato').classList.toggle('tem-crest', !!crest);
-            barra('pv', num(f['pv-atual']), num(f['pv-total']));
-            barra('mana', num(f['mana-atual']), num(f['mana-total']));
-            barra('fe', num(f['fe-atual']), num(f['fe-total']));
+            const v = vitais(f);
+            barra('pv', v.pv, v.pvT);
+            barra('mana', v.pm, v.pmT);
+            barra('fe', v.fe, v.feT);
             const deusa = normalizar(f['alinhamento-nome']);
             if (DEUSAS.has(deusa)) $('ov-fe-barra').dataset.deusa = deusa; else delete $('ov-fe-barra').dataset.deusa;
             $('ov-aviso').hidden = true;

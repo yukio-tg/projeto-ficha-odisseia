@@ -61,7 +61,11 @@ let _suppressBeforeUnload = false;
 const AUTO_SAVE_IDLE_MS = 30_000;
 const AUTO_SAVE_COLLABORATIVE_MS = 1_500;
 // O overlay de live (overlay.html) lê estes campos do Firestore: salvam rápido.
-const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total', 'alinhamento-nome', 'classe-nome']);
+const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total', 'alinhamento-nome', 'classe-nome', 'monstro']);
+const valorDoCampo = (el) => el?.type === 'checkbox' ? el.checked : el?.value ?? '';
+// O que o overlay mostra agora, para saber se um recálculo (classe, Monstro, atributos) mexeu nele.
+const fotoOverlay = () => JSON.stringify([...CAMPOS_OVERLAY].map(c => valorDoCampo(document.querySelector(`[data-field="${c}"]`))));
+let fotoOverlaySalva = '';
 
 // Controle de realtime
 let snapshotUnsubscribe = null;
@@ -140,6 +144,7 @@ async function writeSheetOnce() {
     const data = sanitizeForFirestore(rawData); // defensive: removes any remaining nested arrays
     rememberSent(data);
     const name = data.fields?.['personagem-nome'] || 'Sem nome';
+    fotoOverlaySalva = fotoOverlay();
     if (currentPermission === 'owner') {
         await saveSheetData(currentSheetId, currentUser.uid, name, data);
     } else {
@@ -178,6 +183,15 @@ function triggerAutoSave(e) {
     showNonSaved();
     // Um save rápido já agendado continua rápido, mesmo se outro campo mudar depois.
     if (CAMPOS_OVERLAY.has(e?.target?.dataset?.field)) saveRapido = true;
+    agendarSave();
+    // O recálculo das vitais pode vir depois do evento (classe, Monstro, atributos):
+    // se ele mudou o que o overlay mostra, o save vira rápido.
+    if (!saveRapido) setTimeout(() => {
+        if (saveTimer && !saveRapido && fotoOverlay() !== fotoOverlaySalva) { saveRapido = true; agendarSave(); }
+    }, 1000);
+}
+
+function agendarSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
         saveTimer = null;
@@ -542,7 +556,7 @@ function wireCalculations() {
 function ligarOverlayMock() {
     const canal = new BroadcastChannel('odisseia-overlay');
     const enviar = () => canal.postMessage(Object.fromEntries([...CAMPOS_OVERLAY].map(campo =>
-        [campo, document.querySelector(`[data-field="${campo}"]`)?.value ?? ''])));
+        [campo, valorDoCampo(document.querySelector(`[data-field="${campo}"]`))])));
     document.addEventListener('input', enviar);
     document.addEventListener('change', enviar);
     canal.onmessage = (e) => { if (e.data === 'pedir') enviar(); };

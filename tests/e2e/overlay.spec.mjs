@@ -138,3 +138,18 @@ test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ pa
   await overlay.reload();
   await expect(overlay.locator('#ov-retrato')).toHaveCSS('background-image', /\/live\.png/);
 });
+
+test('overlay mock: no Monstro some a Vida e a Mana recalculada aparece', async ({ page, context }) => {
+  await page.goto('/ficha?mock=1');
+  const overlay = await context.newPage();
+  await overlay.goto('/ficha/overlay.html?mock=1');
+  await expect(overlay.locator('#ov-pv-barra')).toBeVisible();
+
+  await page.locator('[data-field="monstro"]').check();
+  await expect(overlay.locator('#ov-pv-barra')).toBeHidden();
+  const mana = await page.locator('input[data-field="mana-total"]').inputValue();
+  await expect(overlay.locator('#ov-mana')).toHaveText(new RegExp(`/${mana}$`));
+
+  await page.locator('[data-field="monstro"]').uncheck();
+  await expect(overlay.locator('#ov-pv-barra')).toBeVisible();
+});
