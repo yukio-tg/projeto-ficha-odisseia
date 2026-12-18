@@ -26,7 +26,7 @@ import { initRetratoEstado } from './ui/retrato-estado.js';
 import { initRetratoLargura } from './ui/retrato-largura.js';
 import {
     initFirebase, waitForAuth, getSheetId,
-    loadSheetDoc, saveSheetData, saveSheetDataOnly,
+    loadSheetDoc, saveSheetData, saveSheetDataOnly, saveOverlayFields,
     ensureUserDoc, addToUserSharedSheets,
     listenToSheet, listenToPresence, updatePresence, deletePresence,
     saveSheetTheme, extractSheetTheme
@@ -62,6 +62,20 @@ const AUTO_SAVE_IDLE_MS = 30_000;
 const AUTO_SAVE_COLLABORATIVE_MS = 1_500;
 // O overlay de live (overlay.html) lê estes campos do Firestore: salvam rápido.
 const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total', 'alinhamento-nome', 'classe-nome']);
+
+// Publica a cópia pública do overlay (overlays/{sheetId}) quando os campos dele mudam.
+let ultimoOverlay = '';
+function publicarOverlay(fields, liveAntigo) {
+    const campos = Object.fromEntries([...CAMPOS_OVERLAY].map(c => [c, String(fields?.[c] ?? '')]));
+    const json = JSON.stringify(campos);
+    if (json === ultimoOverlay && !liveAntigo) return;
+    ultimoOverlay = json;
+    // best-effort: o overlay atrasar não pode travar o save da ficha
+    saveOverlayFields(currentSheetId, campos, liveAntigo).catch(e => {
+        ultimoOverlay = '';
+        console.warn('[Overlay] Erro ao publicar:', e);
+    });
+}
 
 // Controle de realtime
 let snapshotUnsubscribe = null;
@@ -145,6 +159,7 @@ async function writeSheetOnce() {
     } else {
         await saveSheetDataOnly(currentSheetId, name, data);
     }
+    publicarOverlay(data.fields);
     showSaved();
     _hasUnsavedChanges = false;
 }
@@ -777,6 +792,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.open(`/ficha/overlay.html?sheetId=${encodeURIComponent(sheetId)}`, '_blank'));
 
     // Aplica UI de acordo com a permissão
+    if (perm !== 'read') publicarOverlay(sheetDoc.data?.fields, sheetDoc.live);
     if (perm === 'read') {
         applyReadOnlyMode(ownerEmail);
         return; // sem wires de edição

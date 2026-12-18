@@ -1,14 +1,14 @@
-import { test, expect } from './fixtures.mjs';
+import { test, expect, novaPessoa } from './fixtures.mjs';
 import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
 
-test('overlay acompanha nome e vida da ficha sem salvar à mão', async ({ page, context }) => {
+test('overlay sem login acompanha nome e vida da ficha sem salvar à mão', async ({ page, browser }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Vésper');
   await page.getByRole('button', { name: 'Abrir' }).click();
   await page.waitForURL(/\/ficha\?sheetId=/);
   const sheetId = new URL(page.url()).searchParams.get('sheetId');
 
-  const overlay = await context.newPage();
+  const overlay = await novaPessoa(browser); // outro navegador, sem conta: como o OBS
   await overlay.goto(`/ficha/overlay.html?sheetId=${sheetId}`);
   await expect(overlay.locator('#ov-nome')).toHaveText('Vésper');
 
@@ -105,7 +105,7 @@ test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', asyn
   await expect(retrato).toHaveCSS('background-image', /\/machucado\.png/);
 });
 
-test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {
+test('imagens da live gravam sem login e o save da ficha não apaga', async ({ page, browser }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Joe');
   await page.getByRole('button', { name: 'Abrir' }).click();
@@ -113,7 +113,7 @@ test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ pa
   await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
   const sheetId = new URL(page.url()).searchParams.get('sheetId');
 
-  const overlay = await context.newPage();
+  const overlay = await novaPessoa(browser);
   await overlay.goto(`/ficha/overlay.html?sheetId=${sheetId}`);
   await overlay.getByRole('button', { name: 'Imagens da live' }).click();
   const popup = overlay.getByRole('dialog', { name: 'Imagens da live' });

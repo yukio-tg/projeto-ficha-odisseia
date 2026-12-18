@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -85,4 +85,24 @@ test('wiki: leitura aberta; comunidade exige login; canônico exige admin', asyn
   await assertSucceeds(setDoc(doc(as('bia'), 'wiki_docs/d3'), { authorId: 'bia', status: 'community' }));
   await assertFails(setDoc(doc(as('bia'), 'wiki_docs/d4'), { authorId: 'bia', status: 'canonical' }));
   await assertSucceeds(setDoc(doc(as('root'), 'wiki_docs/d5'), { authorId: 'root', status: 'canonical' }));
+});
+
+test('overlay: sem login lê e troca só as imagens; os campos só quem edita a ficha', async () => {
+  const fields = { 'personagem-nome': 'Vésper', 'pv-atual': '7', 'pv-total': '20' };
+  await assertFails(setDoc(doc(as('caio'), 'overlays/edicao'), { fields }));        // não edita a ficha
+  await assertSucceeds(setDoc(doc(as('bia'), 'overlays/edicao'), { fields }));       // editora
+  await assertFails(setDoc(doc(as('ana'), 'overlays/edicao'), { fields: { ...fields, anotacoes: 'segredo' } })); // só campos do overlay
+  await assertFails(setDoc(doc(as('ana'), 'overlays/edicao'), { fields, data: {} }));
+
+  const db = anon();
+  await assertSucceeds(getDoc(doc(db, 'overlays/edicao')));
+  await assertFails(getDocs(collection(db, 'overlays')));                            // não lista
+  await assertSucceeds(updateDoc(doc(db, 'overlays/edicao'), { live: { retrato: 'x.png', machucado: '' } }));
+  await assertFails(updateDoc(doc(db, 'overlays/edicao'), { fields: { 'pv-atual': '0' } }));
+  await assertFails(updateDoc(doc(db, 'overlays/edicao'), { live: { retrato: 'x'.repeat(2001) } }));
+  await assertFails(updateDoc(doc(db, 'overlays/edicao'), { live: { outro: 'x.png' } }));
+  await assertFails(setDoc(doc(db, 'overlays/nova'), { live: { retrato: 'x.png' } }));
+  await assertFails(deleteDoc(doc(db, 'overlays/edicao')));
+  await assertFails(deleteDoc(doc(as('bia'), 'overlays/edicao')));
+  await assertSucceeds(deleteDoc(doc(as('ana'), 'overlays/edicao')));               // dono
 });

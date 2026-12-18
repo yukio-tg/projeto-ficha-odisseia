@@ -115,7 +115,7 @@
     </svg>
 
     <script type="module">
-        import { initFirebase, waitForAuth, getSheetId, listenToSheet, saveSheetLive } from './js/core/firebase-service.js';
+        import { initFirebase, getSheetId, listenToOverlay, saveSheetLive } from './js/core/firebase-service.js';
         import { normalizar } from './js/core/utils.js';
         import { ALINHAMENTOS_PADRAO, CLASSES_PADRAO } from './js/config/classes.js';
 
@@ -214,7 +214,7 @@
                 $('ov-config').close();
             } catch (err) {
                 $('ov-config-erro').textContent = err?.code === 'permission-denied'
-                    ? 'Esta conta só pode ler a ficha.' : 'Não deu para salvar. Tente de novo.';
+                    ? 'Endereço de imagem inválido ou longo demais.' : 'Não deu para salvar. Tente de novo.';
             }
         });
 
@@ -232,17 +232,13 @@
         } else if (!sheetId) {
             aviso('Falta o <b>sheetId</b> no endereço. Abra pelo menu ⋯ da ficha → “Overlay para live”.');
         } else {
+            // Sem login: lê a cópia pública que a ficha publica em overlays/{sheetId}.
             initFirebase();
-            const user = await waitForAuth();
-            if (!user) {
-                // O OBS guarda o login: entre uma vez pelo "Interagir" da Fonte de navegador.
-                aviso('Entre na sua conta neste navegador para o overlay ler a ficha. <a href="/">Entrar</a>');
-            } else {
-                salvarLive = (live) => saveSheetLive(sheetId, live);
-                listenToSheet(sheetId,
-                    (snap) => snap.exists() ? render(snap.data().data?.fields || {}, snap.data().live) : aviso('Ficha não encontrada.'),
-                    () => aviso('Sem acesso a esta ficha com esta conta.'));
-            }
+            salvarLive = (live) => saveSheetLive(sheetId, live);
+            listenToOverlay(sheetId,
+                (snap) => snap.exists() ? render(snap.data().fields || {}, snap.data().live)
+                    : aviso('Esta ficha ainda não apareceu para o overlay. Abra a ficha uma vez com a conta de quem a edita.'),
+                () => aviso('Não deu para ler o overlay desta ficha.'));
         }
     </script>
 </body>

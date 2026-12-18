@@ -90,13 +90,27 @@ export async function saveSheetTheme(sheetId, theme) {
     await updateDoc(ref, { theme: theme ?? deleteField() });
 }
 
+// ── Overlay de live ──────────────────────────────────────────────────────────
+// overlays/{sheetId}: cópia pública (lida sem login) só com o que o overlay mostra.
+// `fields` é gravado pela ficha; `live` (as imagens) qualquer um com o link pode trocar.
+
+/** Grava os campos do overlay (só quem edita a ficha). `live` só na migração das imagens antigas. */
+export async function saveOverlayFields(sheetId, fields, live) {
+    await setDoc(doc(db, 'overlays', sheetId), live ? { fields, live } : { fields }, { merge: true });
+    // As imagens moravam em sheets/{id}.live: depois de copiadas, saem de lá para não voltarem velhas.
+    if (live) await updateDoc(doc(db, 'sheets', sheetId), { live: deleteField() });
+}
+
 /**
- * Salva as imagens do overlay de live (campo separado, fora de `data`: o save da ficha
- * regrava `data` inteiro a partir da tela e apagaria o que não tem campo lá).
+ * Salva as imagens do overlay de live.
  * @param {{ retrato?: string, machucado?: string, desconcentrado?: string, alquebrado?: string, inconsciente?: string }} live
  */
 export async function saveSheetLive(sheetId, live) {
-    await updateDoc(doc(db, 'sheets', sheetId), { live });
+    await updateDoc(doc(db, 'overlays', sheetId), { live });
+}
+
+export function listenToOverlay(sheetId, callback, onError) {
+    return onSnapshot(doc(db, 'overlays', sheetId), callback, onError || (() => {}));
 }
 
 /**
