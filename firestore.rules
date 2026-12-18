@@ -117,54 +117,6 @@ service cloud.firestore {
                     );
     }
 
-    // ── overlays collection ───────────────────────────────────────────────
-    // Cópia pública do overlay de live: só nome, classe, deusa, retrato e Vida/Mana/Fé.
-    // Leitura sem login por id (o link do OBS); ninguém lista a coleção.
-    // `fields`: só quem edita a ficha grava. `live` (as 5 imagens): qualquer um com o link troca.
-    match /overlays/{sheetId} {
-      function ficha() {
-        return get(/databases/$(database)/documents/sheets/$(sheetId)).data;
-      }
-
-      function editaFicha() {
-        return request.auth != null
-            && exists(/databases/$(database)/documents/sheets/$(sheetId))
-            && (ficha().owner == request.auth.uid
-                || request.auth.uid in ficha().get('sharedUidsEdit', [])
-                || (ficha().get('isPublic', false) == true
-                    && ficha().get('publicPermission', 'read') == 'edit'));
-      }
-
-      function imagemOk(live, nome) {
-        return live.get(nome, '') is string && live.get(nome, '').size() <= 2000;
-      }
-
-      function liveOk(live) {
-        return live is map
-            && live.keys().hasOnly(['retrato', 'machucado', 'desconcentrado', 'alquebrado', 'inconsciente'])
-            && imagemOk(live, 'retrato') && imagemOk(live, 'machucado')
-            && imagemOk(live, 'desconcentrado') && imagemOk(live, 'alquebrado')
-            && imagemOk(live, 'inconsciente');
-      }
-
-      function camposOk(data) {
-        return data.keys().hasOnly(['fields', 'live'])
-            && data.fields is map
-            && data.fields.keys().hasOnly(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total',
-                 'mana-atual', 'mana-total', 'fe-atual', 'fe-total', 'alinhamento-nome', 'classe-nome'])
-            && (!('live' in data) || liveOk(data.live));
-      }
-
-      allow get: if true;
-      allow create: if editaFicha() && camposOk(request.resource.data);
-      allow update: if (editaFicha() && camposOk(request.resource.data))
-                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['live'])
-                        && liveOk(request.resource.data.live));
-      allow delete: if request.auth != null
-                    && exists(/databases/$(database)/documents/sheets/$(sheetId))
-                    && ficha().owner == request.auth.uid;
-    }
-
     match /sheets/{sheetId} {
 
       function isOwner() {
@@ -187,9 +139,11 @@ service cloud.firestore {
                .affectedKeys().hasOnly(['data', 'name', 'updatedAt', 'theme', 'live']);
       }
 
-      // "Público" ainda exige conta. O texto do compartilhamento diz isso.
-      // Presença continua só para autenticados, no bloco abaixo.
-      allow read:   if request.auth != null && (isOwner() || hasReadAccess());
+      // Leitura de UMA ficha pelo id é aberta, sem login: o overlay de live (OBS) lê assim.
+      // Quem tem o link lê o documento inteiro. Listar fichas continua exigindo acesso.
+      // Gravar continua exigindo conta, abaixo. Presença só para autenticados.
+      allow get:    if true;
+      allow list:   if request.auth != null && (isOwner() || hasReadAccess());
       allow create: if request.auth != null
                     && request.resource.data.owner == request.auth.uid;
       allow update: if request.auth != null

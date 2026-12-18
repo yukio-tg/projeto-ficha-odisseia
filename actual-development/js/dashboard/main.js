@@ -329,8 +329,6 @@ async function renomear(r) {
 async function excluir(r) {
   if (!await confirmar({ titulo: 'Excluir ficha', texto: `A ficha "${r.nome}" será apagada.\nIsso não pode ser desfeito.`, botaoOk: 'Excluir', perigo: true })) return;
   try {
-    // a cópia pública do overlay sai antes: a regra dela confere o dono na ficha
-    await db.collection('overlays').doc(r.id).delete().catch(() => {});
     await db.collection('sheets').doc(r.id).delete();
     await carregar();
   } catch (e) { avisar({ titulo: 'Não foi possível excluir', texto: e.message }); }

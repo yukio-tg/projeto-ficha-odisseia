@@ -105,7 +105,7 @@ test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', asyn
   await expect(retrato).toHaveCSS('background-image', /\/machucado\.png/);
 });
 
-test('imagens da live gravam sem login e o save da ficha não apaga', async ({ page, browser }) => {
+test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Joe');
   await page.getByRole('button', { name: 'Abrir' }).click();
@@ -113,7 +113,7 @@ test('imagens da live gravam sem login e o save da ficha não apaga', async ({ p
   await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
   const sheetId = new URL(page.url()).searchParams.get('sheetId');
 
-  const overlay = await novaPessoa(browser);
+  const overlay = await context.newPage();
   await overlay.goto(`/ficha/overlay.html?sheetId=${sheetId}`);
   await overlay.getByRole('button', { name: 'Imagens da live' }).click();
   const popup = overlay.getByRole('dialog', { name: 'Imagens da live' });

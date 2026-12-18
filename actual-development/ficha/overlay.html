@@ -115,8 +115,7 @@
     </svg>
 
     <script type="module">
-        // ?v=2: navegadores que guardaram o firebase-service.js antigo (sem listenToOverlay) buscam o novo
-        import { initFirebase, getSheetId, listenToOverlay, saveSheetLive } from './js/core/firebase-service.js?v=2';
+        import { initFirebase, getSheetId, listenToSheet, saveSheetLive } from './js/core/firebase-service.js?v=3';
         import { normalizar } from './js/core/utils.js';
         import { ALINHAMENTOS_PADRAO, CLASSES_PADRAO } from './js/config/classes.js';
 
@@ -215,7 +214,7 @@
                 $('ov-config').close();
             } catch (err) {
                 $('ov-config-erro').textContent = err?.code === 'permission-denied'
-                    ? 'Endereço de imagem inválido ou longo demais.' : 'Não deu para salvar. Tente de novo.';
+                    ? 'Para trocar as imagens, entre (em /) com uma conta que edita a ficha.' : 'Não deu para salvar. Tente de novo.';
             }
         });
 
@@ -233,13 +232,12 @@
         } else if (!sheetId) {
             aviso('Falta o <b>sheetId</b> no endereço. Abra pelo menu ⋯ da ficha → “Overlay para live”.');
         } else {
-            // Sem login: lê a cópia pública que a ficha publica em overlays/{sheetId}.
+            // Sem login: qualquer um com o link lê a ficha (só leitura; as regras liberam o get por id).
             initFirebase();
             salvarLive = (live) => saveSheetLive(sheetId, live);
-            listenToOverlay(sheetId,
-                (snap) => snap.exists() ? render(snap.data().fields || {}, snap.data().live)
-                    : aviso('Esta ficha ainda não apareceu para o overlay. Abra a ficha uma vez com a conta de quem a edita.'),
-                () => aviso('Não deu para ler o overlay desta ficha.'));
+            listenToSheet(sheetId,
+                (snap) => snap.exists() ? render(snap.data().data?.fields || {}, snap.data().live) : aviso('Ficha não encontrada.'),
+                () => aviso('Não deu para ler esta ficha.'));
         }
     </script>
 </body>
