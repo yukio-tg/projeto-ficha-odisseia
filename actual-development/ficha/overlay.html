@@ -9,31 +9,32 @@
     <link rel="stylesheet" href="../css/palette.css">
     <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
     <style>
-        /* Fundo transparente: o OBS (Fonte de navegador) mostra só o cartão sobre a cena. */
+        /* Fundo transparente: o OBS (Fonte de navegador) mostra só o retrato e as barras sobre a câmera. */
         html, body { margin: 0; background: transparent; overflow: hidden; }
-        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 12px; }
+        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 8px; }
 
-        /* Cartão: retrato e barras dentro da mesma caixa; nada vaza. As medidas vêm do estilo. */
-        .ov { display: inline-flex; align-items: center; gap: var(--gap); padding: var(--pad);
-            background: linear-gradient(160deg, #26282e, #14151a); border: 2px solid #33363e;
-            border-radius: var(--raio-caixa); box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
+        /* Sem cartão: retrato, etiqueta do nome e barras finas, para ficar no canto da câmera do jogador. */
+        .ov { display: inline-flex; align-items: flex-end; }
         .ov[hidden] { display: none; }
 
-        .ov-retrato { flex: none; width: var(--r); height: var(--r); border-radius: var(--raio-retrato);
+        .ov-retrato { position: relative; z-index: 2; flex: none; width: 120px; height: 120px; border-radius: 50%;
             background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat;
-            border: 3px solid #0e0e10; box-shadow: 0 0 0 1px #44474f; }
+            border: 4px solid #0e0e10; box-shadow: 0 0 0 1px #55585f, 0 3px 10px rgba(0, 0, 0, .6); }
         .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
 
-        .ov-lado { width: var(--w); display: grid; gap: 4px; }
-        .ov-nome { font-size: var(--fn); line-height: 1.05; white-space: nowrap; overflow: hidden;
-            text-overflow: ellipsis; text-shadow: 0 0 4px #000, 0 2px 2px #000; }
+        /* A coluna entra 24 px por trás do retrato; o padding devolve esse espaço ao texto. */
+        .ov-lado { width: 260px; margin: 0 0 10px -24px; display: grid; gap: 2px;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+        .ov-nome { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 2px 12px 0 32px;
+            background: var(--p0); color: var(--ink1); font-size: 19px; line-height: 1.25;
+            border: 1px solid #0e0e10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* Mesmas texturas da ficha (identidade.css): a imagem cobre a barra e a sombra do
            preenchimento escurece o que passa do valor atual. */
-        .ov-barra { position: relative; height: var(--h); overflow: hidden; border-radius: 3px;
-            background: #000 var(--img) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6); }
+        .ov-barra { position: relative; height: 20px; overflow: hidden; border: 1px solid #0e0e10;
+            background: #000 var(--img) center / cover no-repeat; }
         .ov-barra[hidden] { display: none; }
-        .ov-fill { height: 100%; width: 0; transition: width .6s ease; box-shadow: 0 0 0 2000px rgba(0, 0, 0, .72); }
+        .ov-fill { height: 100%; width: 0; transition: width .6s ease; box-shadow: 0 0 0 2000px rgba(0, 0, 0, .65); }
         .ov-pv { --img: url(/image/barras/vida.png); }
         .ov-mana { --img: url(/image/barras/mana.png); }
         .ov-fe { --img: url(/image/barras/fe.png); }
@@ -44,16 +45,8 @@
         .ov-fe[data-deusa="thalasya"] { --img: url(/image/barras/thalasya.webp); }
         .ov-fe[data-deusa="gaya"]     { --img: url(/image/barras/gaya.webp); }
         .ov-fe[data-deusa="aurorya"]  { --img: url(/image/barras/aurorya.webp); }
-        .ov-txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--h) * .82);
-            line-height: 1; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 1px #000; }
-
-        /* Candidatas (?estilo=a|b|c). */
-        .ov--a { --r: 96px;  --w: 240px; --h: 22px; --fn: 22px; --gap: 12px; --pad: 8px 14px 8px 8px;
-            --raio-caixa: 56px 10px 10px 56px; --raio-retrato: 50%; }
-        .ov--b { --r: 112px; --w: 280px; --h: 26px; --fn: 24px; --gap: 12px; --pad: 8px 12px 8px 8px;
-            --raio-caixa: 10px; --raio-retrato: 8px; }
-        .ov--c { --r: 72px;  --w: 200px; --h: 18px; --fn: 19px; --gap: 10px; --pad: 6px 12px 6px 6px;
-            --raio-caixa: 42px 8px 8px 42px; --raio-retrato: 50%; }
+        .ov-txt { position: absolute; inset: 0 0 0 24px; display: grid; place-items: center; font-size: 16px;
+            line-height: 1; text-shadow: 0 0 3px #000, 0 0 5px #000, 0 1px 1px #000; }
 
         .ov-aviso { width: 440px; padding: 12px 16px; border-radius: 10px; font: 14px Georgia, serif;
             background: rgba(26, 13, 2, .9); border: 1px solid var(--gold1); color: var(--p0); }
@@ -109,9 +102,6 @@
             $('ov-aviso').hidden = true;
             $('ov').hidden = false;
         }
-
-        const estilo = new URLSearchParams(location.search).get('estilo');
-        $('ov').classList.add(`ov--${['a', 'b', 'c'].includes(estilo) ? estilo : 'a'}`);
 
         const sheetId = getSheetId();
         if (new URLSearchParams(location.search).get('mock') === '1') {
