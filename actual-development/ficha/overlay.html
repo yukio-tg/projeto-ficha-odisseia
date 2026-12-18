@@ -115,7 +115,8 @@
     </svg>
 
     <script type="module">
-        import { initFirebase, getSheetId, listenToOverlay, saveSheetLive } from './js/core/firebase-service.js';
+        // ?v=2: navegadores que guardaram o firebase-service.js antigo (sem listenToOverlay) buscam o novo
+        import { initFirebase, getSheetId, listenToOverlay, saveSheetLive } from './js/core/firebase-service.js?v=2';
         import { normalizar } from './js/core/utils.js';
         import { ALINHAMENTOS_PADRAO, CLASSES_PADRAO } from './js/config/classes.js';
 
