@@ -7,38 +7,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Odisseia — Overlay</title>
     <link rel="stylesheet" href="../css/palette.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" rel="stylesheet">
     <style>
         /* Fundo transparente: o OBS (Fonte de navegador) mostra só o retrato e as barras sobre a cena. */
         html, body { margin: 0; background: transparent; overflow: hidden; }
-        body { font-family: 'Cinzel', Georgia, serif; color: #fff; padding: 16px; }
+        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 16px; }
 
-        /* Retrato grande à esquerda; as barras saem de trás dele, na metade de baixo. */
-        .ov { position: relative; width: 560px; height: 260px; }
+        /* Retrato à esquerda; as barras saem de trás dele, na metade de baixo. */
+        .ov { position: relative; width: 760px; height: 190px; }
         .ov[hidden] { display: none; }
 
-        .ov-retrato { position: absolute; left: 0; top: 0; z-index: 2; width: 250px; height: 250px; border-radius: 50%;
+        .ov-retrato { position: absolute; left: 0; top: 0; z-index: 2; width: 170px; height: 170px; border-radius: 50%;
             background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat;
-            border: 9px solid #1b1b1b; outline: 2px solid #3d3d3d; outline-offset: -4px;
+            border: 7px solid #1b1b1b; outline: 2px solid #3d3d3d; outline-offset: -4px;
             box-shadow: 0 0 0 2px #000, 0 6px 22px rgba(0, 0, 0, .6); }
         .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
 
-        .ov-lado { position: absolute; left: 190px; right: 0; bottom: 26px; }
-        .ov-nome { margin: 0 0 6px 76px; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden;
+        .ov-lado { position: absolute; left: 130px; right: 0; bottom: 0; }
+        .ov-nome { margin: 0 0 4px 74px; font-size: 32px; line-height: 1.1; white-space: nowrap; overflow: hidden;
             text-overflow: ellipsis; text-shadow: 0 0 6px #000, 0 2px 3px #000; }
-        .ov-barras { padding: 4px 4px 4px 60px; background: #1f2126; border: 2px solid #2c2f36;
+        .ov-barras { padding: 4px 4px 4px 58px; background: #1f2126; border: 2px solid #2c2f36;
             box-shadow: 0 4px 14px rgba(0, 0, 0, .55); display: grid; gap: 4px; }
 
         /* Mesmas texturas da ficha (identidade.css): a imagem cobre a barra e a sombra do
            preenchimento escurece o que passa do valor atual. */
-        .ov-barra { position: relative; height: 34px; overflow: hidden; background: #000 var(--img) center / cover no-repeat; }
+        .ov-barra { position: relative; height: 40px; overflow: hidden; background: #000 var(--img) center / cover no-repeat; }
         .ov-barra[hidden] { display: none; }
         .ov-fill { height: 100%; width: 0; transition: width .6s ease; box-shadow: 0 0 0 2000px rgba(0, 0, 0, .72); }
         .ov-pv { --img: url(/image/barras/vida.png); }
         .ov-mana { --img: url(/image/barras/mana.png); }
         .ov-fe { --img: url(/image/barras/fe.png); }
-        .ov-txt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 24px 'Segoe UI', Roboto, Arial, sans-serif;
-            text-shadow: 0 0 6px rgba(255, 255, 255, .55), 0 1px 2px #000; }
+        /* Alinhamento = deusa conhecida: textura dela, como na ficha (identidade.css). */
+        .ov-fe[data-deusa] { --img: url(/image/barras/nixya.webp); }
+        .ov-fe[data-deusa="zephyra"]  { --img: url(/image/barras/zephyra.webp); }
+        .ov-fe[data-deusa="agni"]     { --img: url(/image/barras/agni.webp); }
+        .ov-fe[data-deusa="thalasya"] { --img: url(/image/barras/thalasya.webp); }
+        .ov-fe[data-deusa="gaya"]     { --img: url(/image/barras/gaya.webp); }
+        .ov-fe[data-deusa="aurorya"]  { --img: url(/image/barras/aurorya.webp); }
+        .ov-txt { position: absolute; inset: 0; display: grid; place-items: center; font-size: 32px; line-height: 1;
+            text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
 
         .ov-aviso { width: 440px; padding: 12px 16px; border-radius: 10px; font: 14px Georgia, serif;
             background: rgba(26, 13, 2, .9); border: 1px solid var(--gold1); color: var(--p0); }
@@ -62,6 +69,10 @@
 
     <script type="module">
         import { initFirebase, waitForAuth, getSheetId, listenToSheet } from './js/core/firebase-service.js';
+        import { normalizar } from './js/core/utils.js';
+        import { ALINHAMENTOS_PADRAO } from './js/config/classes.js';
+
+        const DEUSAS = new Set(ALINHAMENTOS_PADRAO.map(normalizar));
 
         const $ = (id) => document.getElementById(id);
         const num = (v) => parseInt(v, 10) || 0;
@@ -87,6 +98,8 @@
             barra('mana', num(f['mana-atual']), num(f['mana-total']));
             barra('fe', num(f['fe-atual']), num(f['fe-total']));
             $('ov-fe-barra').hidden = num(f['fe-total']) <= 0; // sem Fé na ficha, sem barra
+            const deusa = normalizar(f['alinhamento-nome']);
+            if (DEUSAS.has(deusa)) $('ov-fe-barra').dataset.deusa = deusa; else delete $('ov-fe-barra').dataset.deusa;
             $('ov-aviso').hidden = true;
             $('ov').hidden = false;
         }

@@ -61,7 +61,7 @@ let _suppressBeforeUnload = false;
 const AUTO_SAVE_IDLE_MS = 30_000;
 const AUTO_SAVE_COLLABORATIVE_MS = 1_500;
 // O overlay de live (overlay.html) lê estes campos do Firestore: salvam rápido.
-const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total']);
+const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total', 'alinhamento-nome']);
 
 // Controle de realtime
 let snapshotUnsubscribe = null;
