@@ -12,6 +12,8 @@ test('overlay acompanha nome e vida da ficha sem salvar à mão', async ({ page,
   await overlay.goto(`/ficha/overlay.html?sheetId=${sheetId}`);
   await expect(overlay.locator('#ov-nome')).toHaveText('Vésper');
 
+  // Edição durante a carga é ignorada de propósito; espera a tela de carregamento sair.
+  await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
   const pv = page.locator('input[data-field="pv-atual"]');
   // Enquanto a ficha carrega, ela ignora a digitação. Repete até ela marcar "não salvo".
   await expect(async () => {
