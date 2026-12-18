@@ -197,6 +197,16 @@
     color: var(--gold1);
 }
 
+/* Ícone próprio em SVG, pintado com a mesma cor dos ícones de fonte (segue o tema). */
+#more-menu button.mi .mi-ico {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: var(--gold1);
+    mask: var(--ico) center / contain no-repeat;
+}
+.mi-ico-live { --ico: url(/image/overlay-live.svg); }
+
 #more-menu #autosave-switch:not(.active) .material-symbols-outlined {
     opacity: 0.45;
 }
