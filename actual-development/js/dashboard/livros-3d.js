@@ -225,8 +225,9 @@ async function capa(r, pal) {
   L.ouro((c, real) => { c.strokeStyle = real ? pal.M : '#3a3a3a'; c.lineWidth = 7; c.beginPath(); c.arc(CW / 2, my, mr, 0, 7); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(CW / 2, my, mr + 16, 0, 7); c.stroke(); });
   if (!retrato) textoOuro(L, pal, iniciais(r.nome), CW / 2, my + 42, 700, 118, "'Cinzel Decorative', serif");
 
-  const pxNome = textoCabe(a, r.nome, 800, 700, 70, "'Cinzel Decorative', serif", 36);
-  textoOuro(L, pal, r.nome, CW / 2, 590, 700, pxNome, "'Cinzel Decorative', serif");
+  const nome = r.nome.toUpperCase(); // tudo em maiúsculas, como a classe e a lombada
+  const pxNome = textoCabe(a, nome, 800, 700, 70, "'Cinzel Decorative', serif", 36);
+  textoOuro(L, pal, nome, CW / 2, 590, 700, pxNome, "'Cinzel Decorative', serif");
   if (r.titulo) { a.fillStyle = pal.M; a.globalAlpha = 0.85; textoCabe(a, r.titulo, 800, 'italic 400', 30, 'Georgia, serif', 18); a.textAlign = 'center'; a.fillText(r.titulo, CW / 2, 636); a.globalAlpha = 1; }
   ornamento(L, pal, 676, 230);
 
@@ -319,7 +320,7 @@ async function capaNova(pal) {
   couro(L.a, CW, CH, pal, 4242);
   moldura(L, pal, true);
   textoOuro(L, pal, '+', CW / 2, 740, 400, 360, "'Cinzel', serif");
-  textoOuro(L, pal, 'Nova ficha', CW / 2, 900, 700, 76, "'Cinzel Decorative', serif");
+  textoOuro(L, pal, 'NOVA FICHA', CW / 2, 900, 700, 76, "'Cinzel Decorative', serif");
   ornamento(L, pal, 950, 200);
   L.a.fillStyle = pal.M; fonte(L.a, 'italic 400', 32, 'Georgia, serif'); L.a.textAlign = 'center';
   L.a.fillText('Um novo herói para escrever', CW / 2, 1010);
@@ -355,6 +356,7 @@ function folha(pal, linhas, titulo, im) {
     pintarIcone(a, im, pal.tinta, w / 2, h * 0.36, 260, 0.22);
     a.fillStyle = pal.tinta; a.textAlign = 'center';
     fonte(a, 600, 26); espaco(a, 10); a.fillText('FICHA DE', w / 2, h * 0.56); espaco(a, 0);
+    titulo = titulo.toUpperCase();
     const px = textoCabe(a, titulo, w - 160, 700, 62, "'Cinzel Decorative', serif", 30); a.fillText(titulo, w / 2, h * 0.56 + px + 18);
     a.globalAlpha = 0.5; a.fillRect(w / 2 - 120, h * 0.56 + px + 52, 240, 2); a.globalAlpha = 1;
   }
