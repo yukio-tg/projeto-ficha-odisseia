@@ -90,6 +90,11 @@ export async function saveSheetTheme(sheetId, theme) {
     await updateDoc(ref, { theme: theme ?? deleteField() });
 }
 
+/** Salva o fundo da ficha (padrão, imagens da página, do pergaminho e do vidro); igual para todos que a abrem. */
+export async function saveSheetFundo(sheetId, fundo) {
+    await updateDoc(doc(db, 'sheets', sheetId), { fundo });
+}
+
 /**
  * Salva as imagens do overlay de live (campo separado, fora de `data`: o save da ficha
  * regrava `data` inteiro a partir da tela e apagaria o que não tem campo lá).

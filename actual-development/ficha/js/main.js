@@ -29,13 +29,13 @@ import {
     loadSheetDoc, saveSheetData, saveSheetDataOnly,
     ensureUserDoc, addToUserSharedSheets,
     listenToSheet, listenToPresence, updatePresence, deletePresence,
-    saveSheetTheme, extractSheetTheme
+    saveSheetTheme, extractSheetTheme, saveSheetFundo
 } from './core/firebase-service.js';
 import { serializeSheet, deserializeSheet } from './core/sheet-serializer.js';
 import { shouldApplyRemoteSnapshot, fingerprintSheet } from './core/save-guard.js';
 import { initSharePopup } from './ui/share.js';
 import { initThemePanel, applyRemoteTheme, setThemeSaveFn, setThemeUpdateFn } from './ui/theme.js';
-import { initFundos } from './ui/fundos.js';
+import { initFundos, aplicarFundoDaFicha, setFundoSaveFn } from './ui/fundos.js';
 import { initEfeitosPassivosUi, isRestaurandoEfeitosPassivos } from './ui/efeitos-passivos-ui.js';
 import { initIncrementosUi, recalcularCampos, camposDoLog, sincronizarTetoAtributos } from './ui/incrementos-ui.js';
 import { initGrimorio } from './ui/grimorio-ui.js';
@@ -287,6 +287,7 @@ function setupRealtimeSync(sheetId) {
 
             // Tema em tempo real: outra pessoa mudou (ou restaurou) as cores
             applyRemoteTheme(extractSheetTheme(snap.data()), true);
+            aplicarFundoDaFicha(snap.data().fundo ?? null);
 
             const remoteData = snap.data()?.data;
             if (!remoteData) return;
@@ -637,7 +638,7 @@ function ligarBotoesDoHeader() {
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     initThemePanel(params.get('sheetId'));
-    initFundos();
+    initFundos(params.get('sheetId'));
 
     if (params.get('mock') === '1') {
         await iniciarFichaMock();
@@ -725,6 +726,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Aplica o tema salvo no Firestore (sobrepõe o cache local se houver)
     const remoteTheme = extractSheetTheme(sheetDoc);
     if (remoteTheme) applyRemoteTheme(remoteTheme);
+    aplicarFundoDaFicha(sheetDoc.fundo ?? null); // sem fundo na ficha: liso, para todos
 
     // Ficha recém-criada no dashboard (só nome e classe): calcula tudo na primeira abertura.
     // O próximo save não leva `nova`, então isso acontece uma vez só.
@@ -814,6 +816,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveSheetTheme(currentSheetId, theme).catch(e =>
             console.warn('[Theme] Erro ao salvar tema:', e)
         );
+    });
+
+    setFundoSaveFn((fundo) => {
+        if (!currentSheetId) return;
+        saveSheetFundo(currentSheetId, fundo).catch(e => console.warn('[Fundo] Erro ao salvar fundo:', e));
     });
 
     // Modo edit ou owner: exibe botão de share apenas para o dono

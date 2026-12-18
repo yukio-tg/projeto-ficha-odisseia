@@ -136,7 +136,7 @@ service cloud.firestore {
 
       function onlyDataFields() {
         return request.resource.data.diff(resource.data)
-               .affectedKeys().hasOnly(['data', 'name', 'updatedAt', 'theme', 'live']);
+               .affectedKeys().hasOnly(['data', 'name', 'updatedAt', 'theme', 'fundo', 'live']);
       }
 
       // Leitura de UMA ficha pelo id é aberta, sem login: o overlay de live (OBS) lê assim.

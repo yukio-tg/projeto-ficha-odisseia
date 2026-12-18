@@ -209,18 +209,30 @@ function urlDoPadrao(p) {
 // pagina: o que fica atrás da ficha (padrão desenhado ou imagem por link)
 // pergaminho: imagem por link pintada na folha, por baixo do papel
 // vidro: imagem por link, borrada e vista através de vidro no cabeçalho e na barra lateral
-// Toda imagem é só por link (aceita GIF animado): nada é enviado nem guardado fora do navegador.
+// Toda imagem é só por link (aceita GIF animado): só o link vai para a ficha.
 // Cada imagem pode cobrir o espaço ('cobrir') ou repetir no tamanho original ('repetir').
-// Tudo fica só neste navegador (localStorage), como o tema.
+// Como o tema: a fonte de verdade é a ficha (campo `fundo` no Firestore), igual para todos
+// que a abrem; o localStorage, por ficha, só evita o fundo piscar ao carregar.
 const limitar = (v, min, max, padrao) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.min(max, Math.max(min, Number(v))) : padrao);
 const modo = m => (m === 'repetir' ? 'repetir' : 'cobrir');
+
+let chaveCache = CHAVE;   // por ficha: `${CHAVE}-${sheetId}`; sem ficha (mock), a chave antiga
+let estado = null;
+let marcar = () => {};    // redesenha o painel; troca quando o painel existe
+let salvarNaFicha = null; // (fundo) → void; só para quem edita a ficha
+let timerSalvar = null;
 
 function ler() {
     let s = null;
     try {
-        s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+        s = JSON.parse(localStorage.getItem(chaveCache) || 'null');
         localStorage.removeItem('odisseia-vidro-v1');   // versão com upload: a imagem enviada não é mais usada
     } catch (e) { /* sem localStorage */ }
+    return normalizar(s);
+}
+
+// Qualquer valor (cache, Firestore, versões antigas) → estado válido; inválido volta ao padrão.
+function normalizar(s) {
     // primeira versão: { id: 'imagem', img, imgInt } era a imagem do pergaminho
     const antigoPerg = s?.id === 'imagem' && !s.v ? linkSeguro(s.img) : null;
     const pgImg = linkSeguro(s?.paginaImg);
@@ -242,8 +254,35 @@ function ler() {
 }
 
 function gravar(s) {
-    try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { /* sem localStorage */ }
+    try { localStorage.setItem(chaveCache, JSON.stringify(s)); } catch (e) { /* sem localStorage */ }
 }
+
+function aplicarEstado() { aplicarPagina(estado); aplicarPergaminho(estado); aplicarVidro(estado); marcar(); }
+
+/** Escolha feita aqui: aplica, guarda no cache e grava na ficha (o slider gera muitos eventos: espera parar). */
+function mudou() {
+    gravar(estado);
+    aplicarEstado();
+    if (!salvarNaFicha) return;
+    clearTimeout(timerSalvar);
+    timerSalvar = setTimeout(() => { timerSalvar = null; salvarNaFicha({ ...estado }); }, 600);
+}
+
+/**
+ * Fundo vindo da ficha (ao carregar e em tempo real). `null` = a ficha não tem fundo: liso.
+ * @param {object|null} fundo  valor do campo `fundo`.
+ */
+export function aplicarFundoDaFicha(fundo) {
+    if (timerSalvar) return;   // uma escolha daqui ainda vai ser gravada: o eco antigo não a desfaz
+    const novo = normalizar(fundo);
+    if (JSON.stringify(novo) === JSON.stringify(estado)) return;
+    estado = novo;
+    gravar(estado);
+    aplicarEstado();
+}
+
+/** Liga a gravação na ficha (chamado quando a permissão de edição é confirmada). */
+export function setFundoSaveFn(fn) { salvarNaFicha = fn; }
 
 const raiz = document.documentElement;
 const marcarModo = (attr, m) => { if (m === 'repetir') raiz.setAttribute(attr, ''); else raiz.removeAttribute(attr); };
@@ -318,11 +357,10 @@ const htmlModo = nome => `<div class="fundo-modo" role="radiogroup" aria-label="
     </div>`;
 const htmlPrevia = '<div class="fundo-previa" hidden><span class="fundo-thumb fundo-thumb--img"></span><button type="button" class="cp-btn fundo-remover">Remover</button></div>';
 
-export function initFundos() {
-    const estado = ler();
-    aplicarPagina(estado);
-    aplicarPergaminho(estado);
-    aplicarVidro(estado);
+export function initFundos(sheetId = null) {
+    chaveCache = sheetId ? `${CHAVE}-${sheetId}` : CHAVE;
+    estado = ler();
+    aplicarEstado();
     document.querySelectorAll('.sidebar, .sheet-header').forEach(el => {
         if (!el.querySelector(':scope > .vidro-camada')) el.insertAdjacentHTML('afterbegin', '<span class="vidro-camada" aria-hidden="true"></span>');
     });
@@ -371,7 +409,7 @@ export function initFundos() {
     abas.innerHTML = '<button type="button" role="tab" data-aba="cores">Cores</button><button type="button" role="tab" data-aba="fundos">Fundos</button>';
     painel.prepend(abas);
 
-    const aplicarTudo = () => { gravar(estado); aplicarPagina(estado); aplicarPergaminho(estado); aplicarVidro(estado); marcar(); };
+    const aplicarTudo = mudou;
 
     // ── Fundo da página ──
     const miniaturasPintadas = [];
@@ -430,7 +468,12 @@ export function initFundos() {
         pv.hidden = !src;
         if (src) pv.firstElementChild.style.backgroundImage = urlCss(src);
     };
-    function marcar() {
+    marcar = () => {
+        // fundo vindo da ficha (outra pessoa mudou): os campos de link mostram o atual
+        [['fundo-pagina-url', 'paginaImg'], ['fundo-perg-url', 'pergImg'], ['fundo-vidro-url', 'vidroImg']].forEach(([id, chave]) => {
+            const campo = vFundos.querySelector('#' + id);
+            if (document.activeElement !== campo) campo.value = estado[chave] || '';
+        });
         grade.querySelectorAll('.fundo-card').forEach(c => c.classList.toggle('active', c.dataset.id === estado.id));
         cartaoImg.hidden = !estado.paginaImg;
         if (estado.paginaImg) cartaoImg.firstElementChild.style.backgroundImage = urlCss(estado.paginaImg);
@@ -450,7 +493,7 @@ export function initFundos() {
                 b.setAttribute('aria-checked', String(on));
             });
         });
-    }
+    };
     marcar();
 
     let aba = 'cores';

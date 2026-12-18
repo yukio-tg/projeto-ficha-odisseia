@@ -50,12 +50,14 @@ test('compartilhada só para leitura: lê, mas não edita', async () => {
   await assertSucceeds(getDoc(doc(db, 'sheets/leitura')));
   await assertFails(updateDoc(doc(db, 'sheets/leitura'), { name: 'Hack' }));
   await assertFails(updateDoc(doc(db, 'sheets/leitura'), { live: { retrato: 'x.png' } }));
+  await assertFails(updateDoc(doc(db, 'sheets/leitura'), { fundo: { id: 'liso' } }));
 });
 
 test('compartilhada com edição: edita os dados, mas não troca o dono nem apaga', async () => {
   const db = as('bia');
   await assertSucceeds(updateDoc(doc(db, 'sheets/edicao'), { name: 'Editada' }));
   await assertSucceeds(updateDoc(doc(db, 'sheets/edicao'), { live: { retrato: 'x.png' } })); // imagens do overlay
+  await assertSucceeds(updateDoc(doc(db, 'sheets/edicao'), { fundo: { id: 'liso' } })); // fundo da ficha
   await assertFails(updateDoc(doc(db, 'sheets/edicao'), { owner: 'bia' }));
   await assertFails(deleteDoc(doc(db, 'sheets/edicao')));
 });
