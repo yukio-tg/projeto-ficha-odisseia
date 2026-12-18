@@ -11,10 +11,12 @@
     <style>
         /* Fundo transparente: o OBS (Fonte de navegador) mostra só o retrato e as barras sobre a câmera. */
         html, body { margin: 0; background: transparent; overflow: hidden; }
-        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; padding: 24px; } /* folga para a borda rasgada do retrato */
+        body { font-family: 'IM Fell English SC', Georgia, serif; color: #fff; }
+        .ov-aviso { margin: 24px; }
 
         /* Sem cartão: retrato, etiqueta do nome e barras finas, para ficar no canto da câmera do jogador. */
-        .ov { display: inline-flex; align-items: flex-end; }
+        /* padding: folga para a borda rasgada do retrato. O zoom (JS) estica tudo até caber na janela do OBS. */
+        .ov { display: inline-flex; align-items: flex-end; padding: 24px; }
         .ov[hidden] { display: none; }
 
         /* Moldura: disco escuro com a borda rasgada pelo filtro #rasgo; a foto fica por cima. */
@@ -187,9 +189,20 @@
             $('ov-aviso').hidden = true;
             $('ov').hidden = false;
             encaixarNome(ultimoNome); // medir só com o cartão visível
+            encaixarNaJanela(); // uma barra a mais ou a menos muda a altura
         }
+        // Estica o overlay até a largura ou a altura da janela (a que acabar antes), sem distorcer:
+        // no OBS, o tamanho da Fonte de navegador decide o tamanho do overlay.
+        function encaixarNaJanela() {
+            const ov = $('ov');
+            if (ov.hidden) return;
+            ov.style.zoom = 1;
+            ov.style.zoom = Math.min(innerWidth / ov.offsetWidth, innerHeight / ov.offsetHeight);
+        }
+        addEventListener('resize', encaixarNaJanela);
+
         // A fonte web chega depois e muda a largura do texto: mede de novo.
-        document.fonts.ready.then(() => { if (ultimoNome) encaixarNome(ultimoNome); });
+        document.fonts.ready.then(() => { if (ultimoNome) encaixarNome(ultimoNome); encaixarNaJanela(); });
 
         // Popup das imagens: abre pelo retrato; a gravação depende do modo (Firestore ou mock).
         let salvarLive = async () => {};
