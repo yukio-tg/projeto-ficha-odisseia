@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <base href="/ficha/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odisseia — Overlay</title>
+    <link rel="stylesheet" href="../css/palette.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fundo transparente: o OBS (Fonte de navegador) mostra só o retrato e as barras sobre a cena. */
+        html, body { margin: 0; background: transparent; overflow: hidden; }
+        body { font-family: 'Cinzel', Georgia, serif; color: #fff; padding: 16px; }
+
+        /* Retrato grande à esquerda; as barras saem de trás dele, na metade de baixo. */
+        .ov { position: relative; width: 560px; height: 260px; }
+        .ov[hidden] { display: none; }
+
+        .ov-retrato { position: absolute; left: 0; top: 0; z-index: 2; width: 250px; height: 250px; border-radius: 50%;
+            background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat;
+            border: 9px solid #1b1b1b; outline: 2px solid #3d3d3d; outline-offset: -4px;
+            box-shadow: 0 0 0 2px #000, 0 6px 22px rgba(0, 0, 0, .6); }
+        .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
+
+        .ov-lado { position: absolute; left: 190px; right: 0; bottom: 26px; }
+        .ov-nome { margin: 0 0 6px 76px; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis; text-shadow: 0 0 6px #000, 0 2px 3px #000; }
+        .ov-barras { padding: 4px 4px 4px 60px; background: #1f2126; border: 2px solid #2c2f36;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .55); display: grid; gap: 4px; }
+
+        /* Mesmas texturas da ficha (identidade.css): a imagem cobre a barra e a sombra do
+           preenchimento escurece o que passa do valor atual. */
+        .ov-barra { position: relative; height: 34px; overflow: hidden; background: #000 var(--img) center / cover no-repeat; }
+        .ov-barra[hidden] { display: none; }
+        .ov-fill { height: 100%; width: 0; transition: width .6s ease; box-shadow: 0 0 0 2000px rgba(0, 0, 0, .72); }
+        .ov-pv { --img: url(/image/barras/vida.png); }
+        .ov-mana { --img: url(/image/barras/mana.png); }
+        .ov-fe { --img: url(/image/barras/fe.png); }
+        .ov-txt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 24px 'Segoe UI', Roboto, Arial, sans-serif;
+            text-shadow: 0 0 6px rgba(255, 255, 255, .55), 0 1px 2px #000; }
+
+        .ov-aviso { width: 440px; padding: 12px 16px; border-radius: 10px; font: 14px Georgia, serif;
+            background: rgba(26, 13, 2, .9); border: 1px solid var(--gold1); color: var(--p0); }
+        .ov-aviso a { color: var(--gold3); }
+    </style>
+</head>
+
+<body>
+    <div class="ov" id="ov" hidden>
+        <div class="ov-retrato" id="ov-retrato"></div>
+        <div class="ov-lado">
+            <div class="ov-nome" id="ov-nome"></div>
+            <div class="ov-barras">
+                <div class="ov-barra ov-pv" title="Pontos de Vida"><div class="ov-fill" id="ov-pv-fill"></div><div class="ov-txt" id="ov-pv"></div></div>
+                <div class="ov-barra ov-mana" title="Pontos de Mana"><div class="ov-fill" id="ov-mana-fill"></div><div class="ov-txt" id="ov-mana"></div></div>
+                <div class="ov-barra ov-fe" id="ov-fe-barra" title="Fé"><div class="ov-fill" id="ov-fe-fill"></div><div class="ov-txt" id="ov-fe"></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="ov-aviso" id="ov-aviso" hidden></div>
+
+    <script type="module">
+        import { initFirebase, waitForAuth, getSheetId, listenToSheet } from './js/core/firebase-service.js';
+
+        const $ = (id) => document.getElementById(id);
+        const num = (v) => parseInt(v, 10) || 0;
+
+        function aviso(html) {
+            $('ov').hidden = true;
+            $('ov-aviso').hidden = false;
+            $('ov-aviso').innerHTML = html;
+        }
+
+        function barra(nome, atual, total) {
+            $(`ov-${nome}`).textContent = `${atual}/${total}`;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (atual / total) * 100)) : 0;
+            $(`ov-${nome}-fill`).style.width = pct + '%';
+        }
+
+        function render(f) {
+            $('ov-nome').textContent = f['personagem-nome'] || 'Sem nome';
+            const url = (f['retrato-url'] || '').trim();
+            $('ov-retrato').style.backgroundImage = url ? `url(${JSON.stringify(url)})` : '';
+            $('ov-retrato').classList.toggle('tem-img', !!url);
+            barra('pv', num(f['pv-atual']), num(f['pv-total']));
+            barra('mana', num(f['mana-atual']), num(f['mana-total']));
+            barra('fe', num(f['fe-atual']), num(f['fe-total']));
+            $('ov-fe-barra').hidden = num(f['fe-total']) <= 0; // sem Fé na ficha, sem barra
+            $('ov-aviso').hidden = true;
+            $('ov').hidden = false;
+        }
+
+        const sheetId = getSheetId();
+        if (new URLSearchParams(location.search).get('mock') === '1') {
+            // Par da ficha ?mock=1, aberta em outra aba deste navegador.
+            const canal = new BroadcastChannel('odisseia-overlay');
+            canal.onmessage = (e) => { if (typeof e.data === 'object') render(e.data); };
+            canal.postMessage('pedir');
+            aviso('Esperando a ficha local (<a href="/ficha?mock=1" target="_blank">/ficha?mock=1</a>) em outra aba.');
+        } else if (!sheetId) {
+            aviso('Falta o <b>sheetId</b> no endereço. Abra pelo menu ⋯ da ficha → “Overlay para live”.');
+        } else {
+            initFirebase();
+            const user = await waitForAuth();
+            if (!user) {
+                // O OBS guarda o login: entre uma vez pelo "Interagir" da Fonte de navegador.
+                aviso('Entre na sua conta neste navegador para o overlay ler a ficha. <a href="/">Entrar</a>');
+            } else {
+                listenToSheet(sheetId,
+                    (snap) => snap.exists() ? render(snap.data().data?.fields || {}) : aviso('Ficha não encontrada.'),
+                    () => aviso('Sem acesso a esta ficha com esta conta.'));
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -60,6 +60,8 @@ let _suppressBeforeUnload = false;
 
 const AUTO_SAVE_IDLE_MS = 30_000;
 const AUTO_SAVE_COLLABORATIVE_MS = 1_500;
+// O overlay de live (overlay.html) lê estes campos do Firestore: salvam rápido.
+const CAMPOS_OVERLAY = new Set(['personagem-nome', 'retrato-url', 'pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total']);
 
 // Controle de realtime
 let snapshotUnsubscribe = null;
@@ -168,15 +170,20 @@ function performSave() {
     return saveChain;
 }
 
-function triggerAutoSave() {
+let saveRapido = false;
+
+function triggerAutoSave(e) {
     if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos() || !autoSaveEnabled) return;
     _hasUnsavedChanges = true;
     showNonSaved();
+    // Um save rápido já agendado continua rápido, mesmo se outro campo mudar depois.
+    if (CAMPOS_OVERLAY.has(e?.target?.dataset?.field)) saveRapido = true;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
         saveTimer = null;
+        saveRapido = false;
         performSave();
-    }, hasActiveCollaborators ? AUTO_SAVE_COLLABORATIVE_MS : AUTO_SAVE_IDLE_MS);
+    }, hasActiveCollaborators || saveRapido ? AUTO_SAVE_COLLABORATIVE_MS : AUTO_SAVE_IDLE_MS);
 }
 
 // ── Lógica de permissão ──────────────────────────────────────────────────────
@@ -530,6 +537,20 @@ function wireCalculations() {
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────
 
+// Ficha mock (sem Firebase): o overlay da mesma origem recebe os campos pelo BroadcastChannel.
+// shortcut: só alcança abas deste mesmo navegador; o OBS (outro navegador) precisa da ficha real.
+function ligarOverlayMock() {
+    const canal = new BroadcastChannel('odisseia-overlay');
+    const enviar = () => canal.postMessage(Object.fromEntries([...CAMPOS_OVERLAY].map(campo =>
+        [campo, document.querySelector(`[data-field="${campo}"]`)?.value ?? ''])));
+    document.addEventListener('input', enviar);
+    document.addEventListener('change', enviar);
+    canal.onmessage = (e) => { if (e.data === 'pedir') enviar(); };
+    enviar(); // overlay aberto antes da ficha terminar de carregar
+    document.getElementById('overlay-btn')?.addEventListener('click', () =>
+        window.open('/ficha/overlay.html?mock=1', '_blank'));
+}
+
 async function iniciarFichaMock() {
     suppressSave = true;
     document.body.classList.add('grimorio-mock');
@@ -611,6 +632,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('share-btn-wrapper')?.style.setProperty('display', 'none'); // compartilhar precisa de login
         marcarEtapa('dados');
         marcarEtapa('calculos');
+        ligarOverlayMock();
         return;
     }
 
@@ -750,6 +772,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             URL.revokeObjectURL(url);
         });
     }
+
+    document.getElementById('overlay-btn')?.addEventListener('click', () =>
+        window.open(`/ficha/overlay.html?sheetId=${encodeURIComponent(sheetId)}`, '_blank'));
 
     // Aplica UI de acordo com a permissão
     if (perm === 'read') {
