@@ -24,6 +24,8 @@
         .ov-retrato { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #2a2b2f;
             background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat; }
         .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
+        /* Sem retrato na ficha: crest da classe, menor, no disco escuro. */
+        .ov-retrato.tem-crest { background-color: #161616; background-size: 70%; background-position: center; }
 
         /* A coluna entra 24 px por trás do retrato; o padding devolve esse espaço ao texto. */
         .ov-lado { width: 260px; margin: 0 0 10px -24px; display: grid; gap: 2px;
@@ -79,9 +81,23 @@
     <script type="module">
         import { initFirebase, waitForAuth, getSheetId, listenToSheet } from './js/core/firebase-service.js';
         import { normalizar } from './js/core/utils.js';
-        import { ALINHAMENTOS_PADRAO } from './js/config/classes.js';
+        import { ALINHAMENTOS_PADRAO, CLASSES_PADRAO } from './js/config/classes.js';
 
         const DEUSAS = new Set(ALINHAMENTOS_PADRAO.map(normalizar));
+        const CLASSES = new Set(CLASSES_PADRAO.map(normalizar)); // o crest é /image/<classe>.svg, como em identidade.js
+
+        // Nome maior que a etiqueta: corta na última palavra inteira que couber.
+        // Se nem a primeira palavra couber, sobra o text-overflow: ellipsis do CSS.
+        function encaixarNome(nome) {
+            const el = $('ov-nome');
+            const palavras = nome.split(/\s+/);
+            el.textContent = nome;
+            while (palavras.length > 1 && el.scrollWidth > el.clientWidth) {
+                palavras.pop();
+                el.textContent = palavras.join(' ');
+            }
+        }
+        let ultimoNome = '';
 
         const $ = (id) => document.getElementById(id);
         const num = (v) => parseInt(v, 10) || 0;
@@ -100,10 +116,13 @@
         }
 
         function render(f) {
-            $('ov-nome').textContent = f['personagem-nome'] || 'Sem nome';
+            ultimoNome = (f['personagem-nome'] || '').trim() || 'Sem nome';
             const url = (f['retrato-url'] || '').trim();
-            $('ov-retrato').style.backgroundImage = url ? `url(${JSON.stringify(url)})` : '';
+            const classe = normalizar(f['classe-nome']);
+            const crest = !url && CLASSES.has(classe) ? `/image/${classe}.svg` : '';
+            $('ov-retrato').style.backgroundImage = url || crest ? `url(${JSON.stringify(url || crest)})` : '';
             $('ov-retrato').classList.toggle('tem-img', !!url);
+            $('ov-retrato').classList.toggle('tem-crest', !!crest);
             barra('pv', num(f['pv-atual']), num(f['pv-total']));
             barra('mana', num(f['mana-atual']), num(f['mana-total']));
             barra('fe', num(f['fe-atual']), num(f['fe-total']));
@@ -111,7 +130,10 @@
             if (DEUSAS.has(deusa)) $('ov-fe-barra').dataset.deusa = deusa; else delete $('ov-fe-barra').dataset.deusa;
             $('ov-aviso').hidden = true;
             $('ov').hidden = false;
+            encaixarNome(ultimoNome); // medir só com o cartão visível
         }
+        // A fonte web chega depois e muda a largura do texto: mede de novo.
+        document.fonts.ready.then(() => { if (ultimoNome) encaixarNome(ultimoNome); });
 
         const sheetId = getSheetId();
         if (new URLSearchParams(location.search).get('mock') === '1') {

@@ -36,3 +36,30 @@ test('overlay da ficha mock recebe os campos pela outra aba', async ({ page, con
   await mana.dispatchEvent('input');
   await expect(overlay.locator('#ov-mana')).toHaveText(/^5\//);
 });
+
+test('overlay: crest só sem retrato; nome comprido corta na última palavra inteira', async ({ page, context }) => {
+  await page.goto('/ficha?mock=1'); // a ficha mock é Certeiro, sem retrato
+  const overlay = await context.newPage();
+  await overlay.goto('/ficha/overlay.html?mock=1');
+  const retrato = overlay.locator('#ov-retrato');
+  await expect(retrato).toHaveCSS('background-image', /certeiro\.svg/);
+
+  const escrever = async (campo, valor) => {
+    const el = page.locator(`input[data-field="${campo}"]`);
+    await el.fill(valor);
+    await el.dispatchEvent('input');
+  };
+  await escrever('retrato-url', '/image/odisseia-logo.png');
+  await expect(retrato).toHaveCSS('background-image', /odisseia-logo\.png/);
+
+  const longo = 'Aurelianus Maximilianus Constantinopolitano da Silva Pereira de Albuquerque';
+  await escrever('personagem-nome', longo);
+  const nome = overlay.locator('#ov-nome');
+  await expect(nome).not.toHaveText(longo);
+  const cortado = await nome.textContent();
+  expect(longo.startsWith(cortado + ' ')).toBe(true); // prefixo de palavras inteiras
+  expect(await nome.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  await escrever('personagem-nome', 'Vésper');
+  await expect(nome).toHaveText('Vésper');
+});
