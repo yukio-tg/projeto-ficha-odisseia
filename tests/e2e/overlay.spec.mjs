@@ -98,6 +98,12 @@ test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', asyn
     await expect(retrato).toHaveCSS('background-image', new RegExp(`/${img}\\.png`));
   }
 
+  // Sem barra de Vida: a Mana conta como Vida (metade = machucado, zero = inconsciente).
+  await enviar({ 'pv-total': '0', 'pv-atual': '0', 'mana-atual': '5' });
+  await expect(retrato).toHaveCSS('background-image', /\/machucado\.png/);
+  await enviar({ 'pv-total': '0', 'pv-atual': '0', 'mana-atual': '0' });
+  await expect(retrato).toHaveCSS('background-image', /\/inconsciente\.png/);
+
   // Caso sem imagem: vale o caso seguinte (inconsciente vazio → machucado, pois Vida 0 também é metade ou menos).
   await page.getByRole('button', { name: 'Imagens da live' }).click();
   await popup.locator('input[name="inconsciente"]').fill('');

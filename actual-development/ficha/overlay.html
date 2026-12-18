@@ -101,7 +101,7 @@
     <dialog class="ov-config" id="ov-config" aria-labelledby="ov-config-titulo">
         <form method="dialog" id="ov-config-form">
             <h2 id="ov-config-titulo">Imagens da live</h2>
-            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Vários casos ao mesmo tempo: vence o de baixo. Campo vazio: vale o caso seguinte.</p>
+            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Vários casos ao mesmo tempo: vence o de baixo. Campo vazio: vale o caso seguinte. Sem barra de Vida, a Mana conta como Vida.</p>
             <label><img alt=""><b>Retrato da live</b><input name="retrato" placeholder="https://…"></label>
             <label><img alt=""><span><b>Desconcentrado</b> <small>Mana na metade ou menos</small></span><input name="desconcentrado" placeholder="https://…"></label>
             <label><img alt=""><span><b>Alquebrado</b> <small>Mana 0 ou menos</small></span><input name="alquebrado" placeholder="https://…"></label>
@@ -159,8 +159,10 @@
 
         // Imagem do retrato: o caso de maior prioridade (inconsciente > machucado > alquebrado > desconcentrado) que tiver imagem; senão o retrato da live; senão o da ficha.
         function escolherRetrato(f, live) {
-            const pv = num(f['pv-atual']), pvT = num(f['pv-total']);
-            const pm = num(f['mana-atual']), pmT = num(f['mana-total']);
+            let pv = num(f['pv-atual']), pvT = num(f['pv-total']);
+            let pm = num(f['mana-atual']), pmT = num(f['mana-total']);
+            // Sem barra de Vida, a Mana faz o papel dela: metade = machucado, zero = inconsciente.
+            if (pvT <= 0 && pmT > 0) { [pv, pvT, pm, pmT] = [pm, pmT, 0, 0]; }
             const casos = [
                 ['inconsciente', pvT > 0 && pv <= 0],
                 ['machucado', pvT > 0 && pv <= pvT / 2],
