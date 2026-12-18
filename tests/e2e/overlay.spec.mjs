@@ -83,22 +83,26 @@ test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', asyn
   await expect(popup).toBeHidden();
   await expect(retrato).toHaveCSS('background-image', /\/retrato\.png/);
 
+  // Prioridade: inconsciente > machucado > alquebrado > desconcentrado.
   const casos = [
-    [{ 'pv-atual': '10' }, 'machucado'],
     [{ 'mana-atual': '5' }, 'desconcentrado'],
-    [{ 'mana-atual': '0', 'pv-atual': '9' }, 'alquebrado'],
-    [{ 'pv-atual': '0', 'mana-atual': '0' }, 'inconsciente'],
+    [{ 'mana-atual': '0' }, 'alquebrado'],
+    [{ 'pv-atual': '10' }, 'machucado'],
+    [{ 'pv-atual': '10', 'mana-atual': '5' }, 'machucado'],   // machucado vence desconcentrado
+    [{ 'pv-atual': '10', 'mana-atual': '0' }, 'machucado'],   // machucado vence alquebrado
+    [{ 'pv-atual': '20', 'mana-atual': '0' }, 'alquebrado'],  // alquebrado vence desconcentrado
+    [{ 'pv-atual': '0', 'mana-atual': '0' }, 'inconsciente'], // inconsciente vence todos
   ];
   for (const [f, img] of casos) {
     await enviar(f);
     await expect(retrato).toHaveCSS('background-image', new RegExp(`/${img}\\.png`));
   }
 
-  // Caso sem imagem: vale o caso seguinte (inconsciente vazio → alquebrado).
+  // Caso sem imagem: vale o caso seguinte (inconsciente vazio → machucado, pois Vida 0 também é metade ou menos).
   await page.getByRole('button', { name: 'Imagens da live' }).click();
   await popup.locator('input[name="inconsciente"]').fill('');
   await popup.getByRole('button', { name: 'Salvar' }).click();
-  await expect(retrato).toHaveCSS('background-image', /\/alquebrado\.png/);
+  await expect(retrato).toHaveCSS('background-image', /\/machucado\.png/);
 });
 
 test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {

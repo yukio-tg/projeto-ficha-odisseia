@@ -99,11 +99,11 @@
     <dialog class="ov-config" id="ov-config" aria-labelledby="ov-config-titulo">
         <form method="dialog" id="ov-config-form">
             <h2 id="ov-config-titulo">Imagens da live</h2>
-            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Campo vazio: vale o caso seguinte.</p>
+            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Vários casos ao mesmo tempo: vence o de baixo. Campo vazio: vale o caso seguinte.</p>
             <label><img alt=""><b>Retrato da live</b><input name="retrato" placeholder="https://…"></label>
-            <label><img alt=""><span><b>Machucado</b> <small>Vida na metade ou menos</small></span><input name="machucado" placeholder="https://…"></label>
             <label><img alt=""><span><b>Desconcentrado</b> <small>Mana na metade ou menos</small></span><input name="desconcentrado" placeholder="https://…"></label>
             <label><img alt=""><span><b>Alquebrado</b> <small>Mana 0 ou menos</small></span><input name="alquebrado" placeholder="https://…"></label>
+            <label><img alt=""><span><b>Machucado</b> <small>Vida na metade ou menos</small></span><input name="machucado" placeholder="https://…"></label>
             <label><img alt=""><span><b>Inconsciente</b> <small>Vida 0 ou menos</small></span><input name="inconsciente" placeholder="https://…"></label>
             <p class="ov-erro" id="ov-config-erro" role="alert"></p>
             <menu><button value="cancelar" class="ov-cancelar" formnovalidate>Cancelar</button><button value="salvar" class="ov-ok">Salvar</button></menu>
@@ -151,18 +151,18 @@
             $(`ov-${nome}-barra`).hidden = total <= 0; // a ficha não usa esse recurso: sem barra
         }
 
-        const CAMPOS_LIVE = ['retrato', 'machucado', 'desconcentrado', 'alquebrado', 'inconsciente'];
+        const CAMPOS_LIVE = ['retrato', 'desconcentrado', 'alquebrado', 'machucado', 'inconsciente'];
         let fichaAtual = {};
         let liveAtual = {};
 
-        // Imagem do retrato: o caso mais grave que tiver imagem; senão o retrato da live; senão o da ficha.
+        // Imagem do retrato: o caso de maior prioridade (inconsciente > machucado > alquebrado > desconcentrado) que tiver imagem; senão o retrato da live; senão o da ficha.
         function escolherRetrato(f, live) {
             const pv = num(f['pv-atual']), pvT = num(f['pv-total']);
             const pm = num(f['mana-atual']), pmT = num(f['mana-total']);
             const casos = [
                 ['inconsciente', pvT > 0 && pv <= 0],
-                ['alquebrado', pmT > 0 && pm <= 0],
                 ['machucado', pvT > 0 && pv <= pvT / 2],
+                ['alquebrado', pmT > 0 && pm <= 0],
                 ['desconcentrado', pmT > 0 && pm <= pmT / 2],
             ];
             const caso = casos.find(([nome, vale]) => vale && live[nome]?.trim());
