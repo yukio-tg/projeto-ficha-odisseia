@@ -36,6 +36,7 @@ import {
 } from './state.js';
 import { syncModoUi } from '../ui/header.js';
 import { serializarCartoes, restaurarCartoes } from './card-state.js';
+import { serializarAlturasTexto, restaurarAlturasTexto } from './alturas-texto.js';
 import { getGeralLayoutState, setGeralLayoutState } from '../ui/retrato-estado.js';
 
 const ATTRS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
@@ -186,6 +187,7 @@ export function serializeSheet() {
         incrementos: getIncrementos(),
         cartoesAbertos: serializarCartoes(),
         layoutGeral: getGeralLayoutState(),
+        alturasTexto: serializarAlturasTexto(),
     };
     setStableSnapshot(clonePlain(snap));
     return snap;
@@ -249,6 +251,7 @@ export function deserializeSheet(data) {
         if (data.anotacoes) setAnotacoesState(data.anotacoes);
         adoptLegacyNotes(data.fields?.['anotacoes-geral']);
         if (data.bestas) setBestasState(data.bestas);
+        restaurarAlturasTexto(data.alturasTexto);
         syncModoUi();
         // Nenhum input dispara na restauração; as barras leem o atual e o total salvos.
         refreshAllBars();

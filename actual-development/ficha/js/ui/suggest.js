@@ -155,4 +155,14 @@ export function initSuggest() {
 
     window.addEventListener('resize', posicionar);
     window.addEventListener('scroll', posicionar, true);
+
+    // Liga os campos assim que aparecem: com o atributo list, o navegador mostra a setinha da lista nativa
+    // até o primeiro foco (cartões trocados ao renomear uma reação, por exemplo).
+    const ligarEm = raiz => raiz.querySelectorAll?.('input[list]').forEach(ligar);
+    ligarEm(document);
+    new MutationObserver(mudancas => {
+        for (const m of mudancas) for (const n of m.addedNodes) {
+            if (n instanceof HTMLInputElement) ligar(n); else ligarEm(n);
+        }
+    }).observe(document.body, { childList: true, subtree: true });
 }

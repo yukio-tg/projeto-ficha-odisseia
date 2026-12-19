@@ -767,7 +767,7 @@
                         </label>
                     </div>
 
-                    <!-- ══ QUADROS: cada seção vira um quadro com rolagem própria (por ora só Ataques) ══ -->
+                    <!-- ══ QUADROS: cada seção vira um quadro com rolagem própria (Ataques, Reações) ══ -->
                     <div class="combate-quadros">
                         <section class="combate-quadro" id="quadro-ataques" aria-labelledby="quadro-ataques-titulo">
                             <div class="combate-quadro__cabeca">
@@ -782,16 +782,22 @@
                                 </button>
                             </div>
                         </section>
-                    </div>
 
-                    <!-- ══ REAÇÕES COMPLEXAS ══ -->
-                    <div class="sh">Reações Complexas</div>
-                    <div id="reacoes-aviso" class="reacoes-aviso" hidden aria-live="polite"></div>
-                    <div class="combat-cards-list" id="reacoes-container" aria-label="Lista de reações complexas"></div>
-                    <button type="button" id="add-reacao-btn" class="combat-adicionar">
-                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                        Adicionar Reação
-                    </button>
+                        <section class="combate-quadro" id="quadro-reacoes" aria-labelledby="quadro-reacoes-titulo">
+                            <div class="combate-quadro__cabeca">
+                                <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Reações Complexas (setas)" title="Arraste para mover o quadro">drag_indicator</button>
+                                <h2 class="combate-quadro__titulo" id="quadro-reacoes-titulo">Reações Complexas</h2>
+                            </div>
+                            <div class="combate-quadro__rolagem">
+                                <div id="reacoes-aviso" class="reacoes-aviso" hidden aria-live="polite"></div>
+                                <div class="combat-cards-list" id="reacoes-container" aria-label="Lista de reações complexas"></div>
+                                <button type="button" id="add-reacao-btn" class="combat-adicionar">
+                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                    Adicionar Reação
+                                </button>
+                            </div>
+                        </section>
+                    </div>
 
                     <!-- ══ BÔNUS E ÔNUS ══ -->
                     <div class="sh">Bônus &amp; Ônus</div>

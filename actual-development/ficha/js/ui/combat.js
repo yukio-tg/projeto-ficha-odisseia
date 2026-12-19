@@ -11,6 +11,7 @@ import { isHydrating, shouldWriteLevelAction } from '../core/state.js';
 import { bindEmptyHint, offerUndo } from './escrita-ui.js';
 import { formatarRolagem, formatarRolagemAtaque, compactarRolagem } from '../core/rolagem.js';
 import { ligarArrasteCards } from './arraste-cards.js';
+import { formatarDescricao } from '../core/descricao.js';
 
 function normalizePresetClass(nome) {
     if (!nome) return '';
@@ -99,8 +100,7 @@ export const REACOES_PRESET = {
         tipo: "recurso",
         template: "Quando for alvo de um ataque, você recebe um valor igual à sua Inteligência em pontos de Brecha. Pontos de Brecha podem ser gastos para ganhar vantagens em combate:\n- Você pode gastar uma quantidade de Brecha para receber o mesmo valor em RD a dano contra um inimigo até o fim da rodada.\n- Você pode gastar uma quantidade de Brecha para receber o mesmo valor em dano extra ou bônus de ataque no seu próximo ataque ou em qualquer outro método de dano.",
         templateValor: "BRECHA: {brecha}",
-        formatters: { inteligencia: () => getAtributoBase('INT') },
-        requiresExtraUI: true
+        formatters: { inteligencia: () => getAtributoBase('INT') }
     },
     "Proteção Mágica": {
         tipo: "gasto-mana",
@@ -110,11 +110,7 @@ export const REACOES_PRESET = {
             sabedoria: () => getAtributoBase('SAB'),
             gastoPM: (val) => val || 0,
             rd: (val) => (val || 0) * 5
-        },
-        allowsInput: true,
-        inputLabel: "PM gastos",
-        inputMin: 1,
-        inputMax: () => getAtributoBase('SAB')
+        }
     },
     "Dramatizar": {
         tipo: "static",
@@ -212,7 +208,8 @@ function gerarStatsChips(nome, valoresInput = {}) {
     const preset = REACOES_PRESET[nome];
     if (!preset || !preset.templateValor) return null;
 
-    // Resolve os valores dos formatters para montar os chips
+    // Resolve os valores dos formatters para montar os chips.
+    // A ordem é a de importância: sem espaço, o trilho esconde do último para o primeiro (ajustarTrilho).
     const chips = [];
 
     if (nome === 'Bloquear') {
@@ -234,9 +231,9 @@ function gerarStatsChips(nome, valoresInput = {}) {
         chips.push({ label: 'Brecha/ataque', valor: int });
     } else if (nome === 'Proteção Mágica') {
         const sab = getAtributoBase('SAB');
-        chips.push({ label: 'Máx. RD', valor: sab * 5 });
+        chips.push({ label: 'RD/PM', valor: 5 });
         chips.push({ label: 'Máx. PM', valor: sab, sub: true });
-        chips.push({ label: 'RD por PM', valor: 5, sub: true });
+        chips.push({ label: 'Máx. RD', valor: sab * 5, sub: true });
     } else if (nome === 'Dramatizar') {
         const car = getAtributoBase('CAR');
         chips.push({ label: 'RD extra', valor: car });
@@ -251,6 +248,16 @@ function gerarStatsChips(nome, valoresInput = {}) {
     }
 
     return chips;
+}
+
+/** Sem espaço na linha, esconde os nós do fim (os menos importantes) até caber; o primeiro sempre fica. */
+function ajustarTrilho(trilho) {
+    const nos = [...trilho.querySelectorAll('.reacao-stat-chip')];
+    nos.forEach(n => { n.hidden = false; });
+    for (let i = nos.length - 1; i > 0 && trilho.scrollWidth > trilho.clientWidth; i--) nos[i].hidden = true;
+    // o que sumiu continua no título do trilho
+    const escondidos = nos.some(n => n.hidden);
+    trilho.title = escondidos ? nos.map(n => n.textContent.trim().replace(/\s+/g, ' ')).join(' · ') : '';
 }
 
 // Renderiza os chips no setor de stats do card de reação
@@ -270,6 +277,119 @@ function renderizarStatsChips(container, chips) {
     });
 }
 
+// Tema (ícone em image/reacoes/<tema>.svg e cor) de cada reação do livro; as que o jogador inventa usam o padrão.
+const ICONES_REACAO = new Set(['bloquear', 'esquivar', 'contra-atacar', 'ataque-de-oportunidade', 'brecha', 'protecao-magica', 'dramatizar']);
+function temaReacao(nome) {
+    const k = normalizar(nome || '').trim().replace(/\s+/g, '-');
+    return ICONES_REACAO.has(k) ? k : 'padrao';
+}
+
+/** Reação no quadro: alça, ícone, nome, trilho com os valores e minimizar, como o ataque; a lixeira vai ao lado da descrição. */
+function vestirReacao(card) {
+    const header = card.querySelector('.combat-card__header');
+    const esquerda = header.querySelector('.combat-card__header-left');
+    // os valores da reação viram nós na linha ao lado do nome, no lugar do divisor
+    const trilho = card.querySelector('.reacao-stats-bar') || document.createElement('span');
+    trilho.classList.add('reacao-trilho');
+    esquerda.after(trilho);
+    // reajusta quando o quadro muda de largura ou os valores mudam
+    const reajustar = () => ajustarTrilho(trilho);
+    new ResizeObserver(reajustar).observe(trilho);
+    new MutationObserver(reajustar).observe(trilho, { childList: true, subtree: true, characterData: true });
+    card.querySelector('.combat-card__chevron').classList.add('ataque-minimizar');
+    const icone = Object.assign(document.createElement('span'), { className: 'reacao-ico' });
+    icone.setAttribute('aria-hidden', 'true');
+    esquerda.prepend(icone);
+    const nome = card.querySelector('.combat-card__name-input');
+    // o tema dá o ícone e a cor da reação (combate.css, [data-tema])
+    const mostrarIcone = () => {
+        card.dataset.tema = temaReacao(nome?.value || card.dataset.preset);
+        icone.style.setProperty('--ico', `url(/image/reacoes/${card.dataset.tema}.svg)`);
+    };
+    nome?.addEventListener('input', mostrarIcone);
+    nome?.addEventListener('change', mostrarIcone);
+    mostrarIcone();
+    {
+        const alca = document.createElement('button');
+        alca.type = 'button';
+        alca.className = 'ataque-alca material-symbols-outlined';
+        alca.textContent = 'drag_indicator';
+        alca.title = 'Arraste para mover';
+        alca.setAttribute('aria-label', 'Mover reação (setas)');
+        // a alça não abre nem fecha o cartão
+        alca.addEventListener('click', e => e.stopPropagation());
+        alca.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+        header.prepend(alca);
+    }
+    const excluir = card.querySelector('.combat-card__acoes');
+    const desc = card.querySelector('[data-field^="reacao-desc-"]');
+    if (excluir && desc) {
+        const linha = Object.assign(document.createElement('div'), { className: 'ataque-notas__linha' });
+        desc.before(linha);
+        linha.append(desc, excluir);
+        excluir.classList.add('combat-card__acoes--ataque');
+        [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
+    }
+    if (desc) ligarVistaDescricao(desc);
+    // renomear para outra reação do livro troca a definição inteira (descrição, valores, campos extras)
+    if (nome && !card.dataset.oportunidade) {
+        nome.addEventListener('change', () => {
+            const novo = nome.value.trim();
+            const atual = card.dataset.preset || '';
+            if (novo === atual || (!REACOES_PRESET[novo] && !atual)) return;
+            redefinirReacao(card, novo, atual);
+        });
+    }
+    return card;
+}
+
+/** Troca o cartão por um da nova definição, no mesmo lugar e com o mesmo id. */
+function redefinirReacao(card, novo, antigo) {
+    const id = card.dataset.reacaoId;
+    const open = isAccordionOpen(card);
+    let novoCard;
+    if (REACOES_PRESET[novo]) {
+        novoCard = criarCardReacaoPreset(novo, id, { open });
+    } else {
+        // virou reação do jogador: a descrição fica, a não ser que ainda seja o texto do livro da antiga
+        const desc = card.querySelector('[data-field^="reacao-desc-"]')?.value || '';
+        const manter = desc.trim() !== gerarDescricaoLimpa(antigo).trim();
+        novoCard = criarCardReacao(id, novo, manter ? desc : '', false, { open });
+    }
+    card.replaceWith(novoCard);
+    atualizarAvisoReacoes();
+    document.dispatchEvent(new Event('ficha:changed'));
+}
+
+/**
+ * Lendo, a descrição aparece formatada (formatarDescricao); ao clicar ou focar, volta a ser o campo de texto.
+ * O valor continua no textarea, que é o que se salva.
+ */
+function ligarVistaDescricao(desc) {
+    const vista = Object.assign(document.createElement('div'), { className: 'reacao-desc-vista', tabIndex: 0 });
+    vista.setAttribute('role', 'button');
+    vista.setAttribute('aria-label', 'Descrição da reação (editar)');
+    const mostrar = () => {
+        vista.innerHTML = formatarDescricao(desc.value) || `<p class="reacao-desc-vazia">${escapeHtml(desc.placeholder || '')}</p>`;
+    };
+    // o valor também muda por código (preset, restauração): o setter avisa a vista
+    const proto = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    Object.defineProperty(desc, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); mostrar(); } });
+    const ler = () => { mostrar(); desc.hidden = true; vista.hidden = false; };
+    const editar = () => {
+        vista.hidden = true;
+        desc.hidden = false;
+        desc.focus();
+        if (document.activeElement !== desc) ler(); // sem foco (cartão fechado), não há blur para voltar
+    };
+    vista.addEventListener('click', e => { if (!e.target.closest('a')) editar(); });
+    vista.addEventListener('focus', editar);
+    desc.addEventListener('blur', ler);
+    desc.before(vista);
+    desc.hidden = true;
+    mostrar();
+}
+
 // Cria um card de reação especial (preset)
 function criarCardReacaoPreset(nome, id, { open } = {}) {
     const preset = REACOES_PRESET[nome];
@@ -284,7 +404,7 @@ function criarCardReacaoPreset(nome, id, { open } = {}) {
     const headerHtml = `
         <div class="combat-card__header" data-action="toggle-accordion" role="button" tabindex="0" aria-expanded="false">
             <div class="combat-card__header-left">
-                <input type="text" class="combat-card__name-input" data-field="reacao-nome-${id}" value="${nome}" placeholder="Nome da Reação" list="reacoes-preset-list" style="background:var(--p0); color:var(--mana1);">
+                <input type="text" class="combat-card__name-input" data-field="reacao-nome-${id}" value="${nome}" placeholder="Nome da Reação" list="reacoes-preset-list">
             </div>
             <span class="combat-card__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>`;
@@ -294,37 +414,25 @@ function criarCardReacaoPreset(nome, id, { open } = {}) {
 
     let corpoHtml = `<div class="combat-card__body" hidden>`;
 
-    // Campos extras por tipo
-    if (preset.tipo === 'recurso' && nome === 'Brecha') {
+    // Brecha: um losango para os pontos atuais e um campo de notas
+    if (nome === 'Brecha') {
         corpoHtml += `
-            <div class="reacao-recurso-row">
-                <label class="combat-label">Pontos de Brecha atuais</label>
-                <div class="reacao-recurso-controls">
-                    <input type="number" class="combat-input combat-input--sm" data-field="brecha-pontos-${id}" value="0" min="0" style="width: 72px;">
-                    <button type="button" class="combat-add-btn reacao-btn-gasto" data-action="gastar-brecha-rd">Gastar RD</button>
-                    <button type="button" class="combat-add-btn reacao-btn-gasto" data-action="gastar-brecha-dano">Gastar Dano Extra</button>
+            <div class="reacao-brecha">
+                <div class="reacao-pontos">
+                    <span class="reacao-losango"><input type="text" inputmode="numeric" maxlength="3" class="reacao-losango__valor" data-field="brecha-pontos-${id}" value="0" aria-label="Pontos de Brecha atuais"></span>
+                    <span class="reacao-pontos__rotulo">Pontos<br>de Brecha</span>
                 </div>
-                <small class="combat-label" style="font-size:9px; margin-top:2px; display:block;">1 ponto = +1 RD ou +1 dano extra (até fim da rodada/próximo ataque).</small>
-            </div>
-            <div style="margin-bottom: 8px;">
-                <label class="combat-label">Notas de Brecha</label>
-                <textarea class="combat-textarea combat-textarea--sm" data-field="brecha-notas-${id}" rows="2" placeholder="Anotações sobre alvos, gastos específicos..."></textarea>
-            </div>`;
-    } else if (preset.allowsInput) {
-        const maxVal = typeof preset.inputMax === 'function' ? preset.inputMax() : preset.inputMax;
-        corpoHtml += `
-            <div class="reacao-input-row">
-                <label class="combat-label">${preset.inputLabel}</label>
-                <input type="number" class="combat-input combat-input--sm" data-field="reacao-input-${id}" value="1" min="${preset.inputMin}" max="${maxVal}" style="width: 72px;">
-                <small class="combat-label" style="margin-left: 6px;">máx. ${maxVal}</small>
+                <div class="reacao-notas__bloco">
+                    <label class="combat-label reacao-notas__rotulo" for="brecha-notas-${id}">Notas da Brecha</label>
+                    <textarea class="combat-textarea combat-textarea--sm reacao-notas" id="brecha-notas-${id}" data-field="brecha-notas-${id}" rows="1" placeholder="Alvos, gastos, lembretes…"></textarea>
+                </div>
             </div>`;
     }
 
     // Descrição: apenas texto descritivo, sem valores calculados embutidos
     const descricaoLimpa = gerarDescricaoLimpa(nome);
     corpoHtml += `
-        <label class="combat-label">Descrição</label>
-        <textarea class="combat-textarea combat-textarea--sm" data-field="reacao-desc-${id}" rows="4" placeholder="Descrição da reação…">${descricaoLimpa}</textarea>
+        <textarea class="combat-textarea combat-textarea--sm" data-field="reacao-desc-${id}" rows="4" placeholder="Descrição da reação…" aria-label="Descrição da reação">${descricaoLimpa}</textarea>
     </div>`;
 
     card.innerHTML = headerHtml + statsHtml + corpoHtml;
@@ -341,66 +449,17 @@ function criarCardReacaoPreset(nome, id, { open } = {}) {
     setupAccordion(card, { open: open ?? cartaoAberto(chave, false), onUserToggle: aoAbrirFechar(chave) });
     ligarExcluir(card, { chave, rotulo: 'reação', aviso: 'Reação excluída', depois: atualizarAvisoReacoes });
 
-    // Para Proteção Mágica: atualiza stats e descrição ao mudar gasto de PM
-    if (preset.allowsInput) {
-        const inputGasto = card.querySelector(`[data-field="reacao-input-${id}"]`);
-        const updateTudo = () => {
-            const gasto = parseInt(inputGasto.value, 10) || 0;
-            // Atualiza apenas o chip de RD resultante
-            const rdResultante = gasto * 5;
-            if (statsBar) {
-                const rdChip = statsBar.querySelector('.reacao-stat-chip__valor');
-                // Re-renderiza com valor calculado pelo gasto atual
-                const chips = gerarStatsChips(nome, { gastoPM: gasto });
-                renderizarStatsChips(statsBar, chips);
-                // Adiciona chip de RD atual
-                const rdAtualEl = document.createElement('div');
-                rdAtualEl.className = 'reacao-stat-chip reacao-stat-chip--highlight';
-                rdAtualEl.innerHTML = `<span class="reacao-stat-chip__label">RD atual</span><span class="reacao-stat-chip__valor">${rdResultante}</span>`;
-                statsBar.appendChild(rdAtualEl);
-            }
-        };
-        inputGasto.addEventListener('input', updateTudo);
-        updateTudo();
-    }
+    // o losango só aceita número
+    card.querySelector('.reacao-losango__valor')?.addEventListener('input', e => {
+        const limpo = e.target.value.replace(/\D/g, '');
+        if (limpo !== e.target.value) e.target.value = limpo;
+    });
 
-    // Lógica para Brecha: botões de gastar
-    if (nome === 'Brecha') {
-        const pontosInput = card.querySelector(`[data-field="brecha-pontos-${id}"]`);
-        const btnRd = card.querySelector('[data-action="gastar-brecha-rd"]');
-        const btnDano = card.querySelector('[data-action="gastar-brecha-dano"]');
-        const notasTA = card.querySelector(`[data-field="brecha-notas-${id}"]`);
-
-        const gastar = (tipo) => {
-            let pontos = parseInt(pontosInput.value, 10) || 0;
-            if (pontos <= 0) { alert('Sem pontos de Brecha!'); return; }
-            const gasto = prompt(`Quantos pontos de Brecha deseja gastar para ${tipo === 'rd' ? 'RD extra' : 'dano extra'}? (até ${pontos})`);
-            const qtd = parseInt(gasto, 10);
-            if (isNaN(qtd) || qtd <= 0 || qtd > pontos) return;
-            pontosInput.value = pontos - qtd;
-            const timestamp = new Date().toLocaleTimeString();
-            notasTA.value += `\n[${timestamp}] Gastou ${qtd} ponto(s) para ${tipo === 'rd' ? 'RD' : 'dano extra'}.`;
-            atualizarStats();
-            alert(`${qtd} ponto(s) gasto(s). Efeito temporário aplicado.`);
-        };
-        pontosInput.addEventListener('input', () => atualizarStats());
-        btnRd.addEventListener('click', () => gastar('rd'));
-        btnDano.addEventListener('click', () => gastar('dano'));
-    }
-
-    return card;
+    return vestirReacao(card);
 }
 
 // Gera a descrição textual do preset SEM os valores calculados embutidos inline
 // (os valores ficam no setor de stats separado)
-// Sobrescreve o card existente com a versão preset
-function upgradeCardToPreset(card, nome) {
-    const id = card.dataset.reacaoId;
-    const novoCard = criarCardReacaoPreset(nome, id, { open: isAccordionOpen(card) });
-    card.parentNode.replaceChild(novoCard, card);
-    // Reatachar eventos de remoção e arrasto se necessário
-    atualizarAvisoReacoes();
-}
 
 // ============================================================
 // UTILITIES
@@ -971,7 +1030,6 @@ function criarCardReacao(id, nome = '', desc = '', isOportunidade = false, { ope
     card.innerHTML = `
         <div class="combat-card__header" data-action="toggle-accordion" role="button" tabindex="0" aria-expanded="false">
             <div class="combat-card__header-left">
-                ${isOportunidade ? `<span class="combat-card__oportunidade-badge">Básico</span>` : ''}
                 <input type="text"
                     class="combat-card__name-input"
                     data-field="reacao-nome-${id}"
@@ -985,7 +1043,6 @@ function criarCardReacao(id, nome = '', desc = '', isOportunidade = false, { ope
         </div>
         <div class="reacao-stats-bar" data-stats-bar="reacao-${id}"></div>
         <div class="combat-card__body" hidden>
-            <label class="combat-label">Descrição</label>
             <textarea
                 class="combat-textarea"
                 data-field="reacao-desc-${id}"
@@ -1067,7 +1124,7 @@ function criarCardReacao(id, nome = '', desc = '', isOportunidade = false, { ope
                   rows="2" 
                   placeholder="Registre aqui os pontos de Brecha recebidos e gastos, ou outras anotações..."></textarea>
     `;
-        bodyDiv.insertBefore(extraDiv, bodyDiv.querySelector('.combat-card__acoes')); // antes do "Excluir"
+        bodyDiv.append(extraDiv); // a lixeira mora na linha da descrição (vestirReacao)
         campoExtra = extraDiv;
     }
 
@@ -1086,7 +1143,7 @@ function criarCardReacao(id, nome = '', desc = '', isOportunidade = false, { ope
         verificarNomeBrecha();
     }
 
-    return card;
+    return vestirReacao(card);
 }
 
 function adicionarReacao() {
@@ -1580,18 +1637,7 @@ function atualizarTodasStatsBars() {
             || '';
         if (!nome || !REACOES_PRESET[nome]) return;
 
-        const inputGasto = card.querySelector(`[data-field="reacao-input-${id}"]`);
-        const valoresInput = inputGasto ? { gastoPM: parseInt(inputGasto.value, 10) || 0 } : {};
-        const chips = gerarStatsChips(nome, valoresInput);
-        renderizarStatsChips(statsBar, chips);
-        // Para Proteção Mágica, re-adiciona chip de RD atual
-        if (inputGasto) {
-            const rdAtualEl = document.createElement('div');
-            rdAtualEl.className = 'reacao-stat-chip reacao-stat-chip--highlight';
-            const rd = (parseInt(inputGasto.value, 10) || 0) * 5;
-            rdAtualEl.innerHTML = `<span class="reacao-stat-chip__label">RD atual</span><span class="reacao-stat-chip__valor">${rd}</span>`;
-            statsBar.appendChild(rdAtualEl);
-        }
+        renderizarStatsChips(statsBar, gerarStatsChips(nome));
     });
 }
 
@@ -1605,6 +1651,17 @@ export function initCombat() {
             // a ordem do DOM é a ordem salva (getCombatState)
             aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
             rolagem: ataques.closest('.combate-quadro__rolagem'),
+        });
+    }
+
+    const reacoes = document.getElementById('reacoes-container');
+    if (reacoes) {
+        ligarArrasteCards(reacoes, {
+            card: '.combat-card--reacao',
+            alca: '.ataque-alca',
+            criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
+            aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
+            rolagem: reacoes.closest('.combate-quadro__rolagem'),
         });
     }
 
@@ -1710,6 +1767,8 @@ export function getCombatState() {
         isPorrada: card.dataset.isPorrada === 'true' || false,
         fields: serializeCardFields(card),
     }));
+    // o Ataque de Oportunidade não é salvo como reação, só a posição dele na lista
+    const posicaoOportunidade = [...document.querySelectorAll('#reacoes-container .combat-card--reacao')].findIndex(c => c.dataset.oportunidade);
     const reacoes = Array.from(document.querySelectorAll('#reacoes-container .combat-card--reacao:not([data-oportunidade])')).map(card => ({
         id: card.dataset.reacaoId,
         preset: card.dataset.preset || null,
@@ -1725,7 +1784,7 @@ export function getCombatState() {
     }));
     // Aberto/fechado não vai aqui: é guardado por pessoa em core/card-state.js.
     const ordemQuadros = [...document.querySelectorAll('.combate-quadros > .combate-quadro')].map(q => q.id);
-    return { ataques, reacoes, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled };
+    return { ataques, reacoes, posicaoOportunidade, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled };
 }
 
 // Ao abrir a ficha, ataque salvo só com o bônus ("+6", formato antigo) ganha o d20.
@@ -1765,7 +1824,7 @@ export function setCombatState(data) {
     if (data.reacoes) {
         const c = document.getElementById('reacoes-container');
         if (c) {
-            // Remove apenas reações personalizadas; mantém o card fixo de Ataque de Oportunidade
+            // Remove apenas reações personalizadas; o card de Ataque de Oportunidade é o mesmo de sempre
             Array.from(c.querySelectorAll('.combat-card--reacao:not([data-oportunidade])')).forEach(el => el.remove());
             data.reacoes.forEach(r => {
                 const nome = (r.fields && r.fields[`reacao-nome-${r.id}`]) || '';
@@ -1785,6 +1844,10 @@ export function setCombatState(data) {
                 c.appendChild(card);
             });
             const oportunidadeCard = c.querySelector('.combat-card--reacao[data-oportunidade]');
+            const pos = data.posicaoOportunidade;
+            if (oportunidadeCard && Number.isInteger(pos) && pos > 0) {
+                c.insertBefore(oportunidadeCard, c.querySelectorAll('.combat-card--reacao:not([data-oportunidade])')[pos] || null);
+            }
             if (oportunidadeCard) setAccordionOpen(oportunidadeCard, abertoSalvo('reacao:oportunidade', data.reacaoOportunidade));
         }
     }

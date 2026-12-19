@@ -10,6 +10,7 @@ import { initRetratoViewer } from './ui/retrato-viewer.js';
 import { initSkills, atualizarPericias, setAfterSkillsUpdate } from './ui/skills.js';
 import { initTabs } from './ui/tabs.js';
 import { initHeaderSync, refreshHeader, updateAuthHeader, updateOwnerHeader, syncModoUi } from './ui/header.js';
+import { ligarAlturasTexto } from './core/alturas-texto.js';
 import { initCombat, atualizarAcoesPorNivel, atualizarAvisoReacoes, atualizarAtaquesAcerto, popularReacoesPreset, checkMorrendoCondition } from './ui/combat.js';
 import { initHerancaToggle } from './ui/heranca-toggle.js';
 import { atualizarHeranca } from './core/heranca-logic.js';
@@ -398,6 +399,7 @@ async function initAllModules() {
     initTabs();
     initHeaderSync();
     initCombat();
+    ligarAlturasTexto();
     popularReacoesPreset();
     initHerancaToggle();
     initItemEffects();

@@ -1,0 +1,4 @@
+Icones de game-icons.net, licenca CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+bloquear.svg ("shield"): sbed.
+brecha.svg ("eye-target"): Delapouite.
+esquivar (dodging), contra-atacar (sword-clash), ataque-de-oportunidade (backstab), protecao-magica (aura), dramatizar (drama-masks), padrao (lightning-helix): Lorc.
