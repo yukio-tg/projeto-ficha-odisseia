@@ -616,8 +616,8 @@ export function renderizarPainel() {
     list.replaceChildren(...linhas);
     _painel.querySelector('.incr-panel__count').textContent = String(linhas.length);
     _painel.querySelector('.incr-panel__empty').hidden = linhas.length > 0;
-    // O log vale nos dois modos. No Livre o painel fica sempre; no Regras só aparece se houver linhas.
-    _painel.hidden = !(isModoLivre() || linhas.length > 0);
+    // As linhas continuam valendo no modo Regras, mas o painel do log só aparece no Livre.
+    _painel.hidden = !isModoLivre();
     reposicionarPainel();
 }
 

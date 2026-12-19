@@ -596,6 +596,8 @@ async function iniciarFichaMock() {
         const input = wrap.querySelector('.attr-input');
         if (input) input.value = '2';
     });
+    // Como no carregamento de uma ficha salva: valores postos sem evento, depois a tabela e o teto de perícias.
+    atualizarPericias(true);
     refreshHeader();
     refreshCrest();
 

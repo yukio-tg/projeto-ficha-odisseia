@@ -1,0 +1,6 @@
+Odisseia Dados (odisseia-dados.ttf / .woff2), gerada por gerar.py.
+
+Os números vazados vêm da Cinzel Bold:
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+Por isso esta fonte é distribuída sob a SIL Open Font License 1.1: https://openfontlicense.org
+Os formatos dos dados (d4 a d20) são desenhos do projeto Odisseia.

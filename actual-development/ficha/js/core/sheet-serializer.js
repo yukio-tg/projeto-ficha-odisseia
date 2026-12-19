@@ -7,7 +7,7 @@ import {
     setBonusAprendizadoRestaurado,
     notarHerancaDinheiroRestaurada,
 } from './heranca-logic.js';
-import { getSkillsState, setSkillsState } from '../ui/skills.js';
+import { getSkillsState, setSkillsState, getOrdemCardsPericias, setOrdemCardsPericias } from '../ui/skills.js';
 import { getPowersState, setPowersState } from '../ui/powers.js';
 import { getMagiasState, setMagiasState } from '../ui/magias.js';
 import { getCombatState, setCombatState } from '../ui/combat.js';
@@ -165,6 +165,7 @@ export function serializeSheet() {
         fields: serializeFields(),
         radar: serializeRadar(),
         pericias: getSkillsState(),
+        periciasOrdem: getOrdemCardsPericias(),
         poderes: getPowersState(),
         magias: getMagiasState(),
         combate: getCombatState(),
@@ -235,6 +236,7 @@ export function deserializeSheet(data) {
         sincronizarTamanhoPassivo();
         notarHerancaDinheiroRestaurada();
         deserializeRadar(data.radar);
+        setOrdemCardsPericias(data.periciasOrdem);
         if (data.pericias) setSkillsState(data.pericias);
         if (data.inventario) setInventarioState(data.inventario);
         // Bases antes dos efeitos. Com base restaurada, recalcProtectionBonuses

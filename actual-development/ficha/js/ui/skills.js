@@ -52,12 +52,70 @@ export const periciasEstado = periciasData.map((p, idx) => ({
     idx
 }));
 
+const NOMES_ATTR = { FOR: 'Força', DES: 'Destreza', CON: 'Constituição', INT: 'Inteligência', SAB: 'Sabedoria', CAR: 'Carisma' };
+const ORDEM_PADRAO = ['FOR', 'CON', 'DES', 'CAR', 'INT', 'SAB'];
+
+// Silhuetas do game-icons.net (CC BY 3.0, ver image/atributos/LICENCA.txt), mesma fonte das abas.
+const ICONES_ATTR = {
+    FOR: 'biceps', CON: 'heart-organ', DES: 'sprint', CAR: 'public-speaker', INT: 'brain', SAB: 'meditation'
+};
+const iconeAttr = attr => `<span class="pericia-card-icone" aria-hidden="true"><span style="--ico:url(/image/atributos/${ICONES_ATTR[attr]}.svg)"></span></span>`;
+
+// Dados de proficiência: d4 pirâmide, d6 quadrado, d8 losango, d10 pipa, d12 pentágono.
+const FORMAS_DADO = {
+    1: { forma: '<polygon points="12,2.5 22,20.5 2,20.5"/>', n: 4, y: 17.5, fs: 8.5 },
+    2: { forma: '<rect x="3" y="3" width="18" height="18" rx="2.5"/>', n: 6, y: 16, fs: 10 },
+    3: { forma: '<polygon points="12,1.5 22.5,12 12,22.5 1.5,12"/>', n: 8, y: 15.5, fs: 9.5 },
+    4: { forma: '<polygon points="12,1.5 22,10 12,22.5 2,10"/>', n: 10, y: 14, fs: 7.5 },
+    5: { forma: '<polygon points="12,1.8 22,9.2 18.2,21 5.8,21 2,9.2"/>', n: 12, y: 16, fs: 7.5 }
+};
+const svgDado = lvl => {
+    const d = FORMAS_DADO[lvl];
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${d.forma}<text x="12" y="${d.y}" font-size="${d.fs}">${d.n}</text></svg>`;
+};
+let ordemCards = [...ORDEM_PADRAO];
+
+/** Ordem dos cards de perícia escolhida pelo jogador (vai no save da ficha). */
+export const getOrdemCardsPericias = () => [...ordemCards];
+
+export function setOrdemCardsPericias(raw) {
+    const valida = Array.isArray(raw) ? raw.filter(a => ORDEM_PADRAO.includes(a)) : [];
+    ordemCards = [...new Set([...valida, ...ORDEM_PADRAO])];
+    renderizarTabelaPericias();
+    if (autoCalcEnabled) atualizarPericias(true, { somenteTabela: true });
+}
+
+function criarCard(attr) {
+    const card = document.createElement('section');
+    card.className = 'pericia-card';
+    card.dataset.attr = attr;
+    card.innerHTML = `
+        <header class="pericia-card-topo">
+            <button type="button" class="pericia-card-alca material-symbols-outlined"
+                aria-label="Mover card de ${NOMES_ATTR[attr]} (setas do teclado também movem)">drag_indicator</button>
+            ${iconeAttr(attr)}
+            <h3 class="pericia-card-titulo">${NOMES_ATTR[attr]}</h3>
+        </header>
+        <table class="pericia-card-tbl">
+            <thead><tr><th>Perícia</th><th>Prof.</th><th>Bônus</th><th>Total</th></tr></thead>
+            <tbody></tbody>
+        </table>`;
+    return card;
+}
+
 export function renderizarTabelaPericias() {
-    const tbody = document.getElementById('skill-tbody');
-    tbody.innerHTML = '';
+    const container = document.getElementById('pericias-cards');
+    container.innerHTML = '';
+    const tbodies = {};
+    ordemCards.forEach(attr => {
+        const card = criarCard(attr);
+        container.appendChild(card);
+        tbodies[attr] = card.querySelector('tbody');
+    });
 
     periciasEstado.forEach(pericia => {
         const attrColor = attrColors[pericia.attr] || '#7a5c28';
+        const tbody = tbodies[pericia.attr];
 
         const tr = document.createElement('tr');
         tr.dataset.idx = pericia.idx;
@@ -78,34 +136,6 @@ export function renderizarTabelaPericias() {
         nomeTd.appendChild(nomeSpan);
         tr.appendChild(nomeTd);
 
-        // Atributo - badje colorido
-        const attrTd = document.createElement('td');
-        attrTd.style.textAlign = 'center';
-        const attrBadge = document.createElement('span');
-        attrBadge.textContent = pericia.attr;
-        attrBadge.style.cssText = `
-            font-family: 'Cinzel', serif;
-            font-size: 8.5px;
-            font-weight: 700;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: ${attrColor};
-            background: ${attrColor}18;
-            border: 1px solid ${attrColor}55;
-            border-radius: 3px;
-            padding: 1px 4px;
-            display: inline-block;
-        `;
-        attrTd.appendChild(attrBadge);
-        tr.appendChild(attrTd);
-
-        // Base
-        const baseTd = document.createElement('td');
-        baseTd.className = 'pericia-base';
-        baseTd.style.textAlign = 'center';
-        baseTd.textContent = '0';
-        tr.appendChild(baseTd);
-
         // Proficiência - pips
         const profTd = document.createElement('td');
         profTd.style.textAlign = 'center';
@@ -118,7 +148,7 @@ export function renderizarTabelaPericias() {
                 const pl = parseInt(p.dataset.level);
                 p.classList.toggle('active', pl > 0 && pl <= pericia.proficiencia);
             });
-            labelSpan.textContent = pericia.proficiencia === 0 ? '—' : diceLabels[pericia.proficiencia];
+            pintarLabel();
             menosBtn.disabled = pericia.proficiencia <= 0;
             maisBtn.disabled = pericia.proficiencia >= 5;
             atualizarPericias();
@@ -127,14 +157,14 @@ export function renderizarTabelaPericias() {
         // Celular: botões − / + no lugar das bolinhas (CSS escolhe qual aparece)
         const menosBtn = document.createElement('button');
         menosBtn.type = 'button';
-        menosBtn.className = 'prof-step prof-step-menos';
-        menosBtn.textContent = '−';
+        menosBtn.className = 'prof-step prof-step-menos material-symbols-outlined';
+        menosBtn.textContent = 'chevron_left';
         menosBtn.setAttribute('aria-label', `Diminuir grau de ${pericia.nome}`);
         menosBtn.addEventListener('click', () => setGrau(pericia.proficiencia - 1));
         const maisBtn = document.createElement('button');
         maisBtn.type = 'button';
-        maisBtn.className = 'prof-step prof-step-mais';
-        maisBtn.textContent = '+';
+        maisBtn.className = 'prof-step prof-step-mais material-symbols-outlined';
+        maisBtn.textContent = 'chevron_right';
         maisBtn.setAttribute('aria-label', `Aumentar grau de ${pericia.nome}`);
         maisBtn.addEventListener('click', () => setGrau(pericia.proficiencia + 1));
 
@@ -145,12 +175,26 @@ export function renderizarTabelaPericias() {
             pip.dataset.level = lvl;
             pip.title = lvl === 0 ? 'Sem proficiência' : `Grau ${lvl} — ${diceLabels[lvl]}`;
             if (lvl === 0) pip.style.display = 'none';
+            else {
+                pip.classList.add('prof-dado');
+                pip.innerHTML = svgDado(lvl);
+                pip.setAttribute('aria-label', `${pericia.nome}: ${pip.title}`);
+            }
             pip.addEventListener('click', () => setGrau(pericia.proficiencia === lvl ? 0 : lvl));
             pipsDiv.appendChild(pip);
         }
         const labelSpan = document.createElement('span');
         labelSpan.className = 'prof-label';
-        labelSpan.textContent = pericia.proficiencia === 0 ? '—' : diceLabels[pericia.proficiencia];
+        // Celular: o grau atual aparece como o mesmo dado das bolinhas
+        const pintarLabel = () => {
+            const g = pericia.proficiencia;
+            labelSpan.classList.toggle('prof-dado', g > 0);
+            labelSpan.classList.toggle('active', g > 0);
+            labelSpan.dataset.level = g;
+            labelSpan.innerHTML = g > 0 ? svgDado(g) : '—';
+            labelSpan.setAttribute('aria-label', g > 0 ? diceLabels[g] : 'Sem proficiência');
+        };
+        pintarLabel();
         menosBtn.disabled = pericia.proficiencia <= 0;
         maisBtn.disabled = pericia.proficiencia >= 5;
         pipsDiv.appendChild(menosBtn);
@@ -165,7 +209,7 @@ export function renderizarTabelaPericias() {
         const bonusInput = document.createElement('input');
         bonusInput.type = 'text';
         bonusInput.className = 'pericia-bonus';
-        bonusInput.placeholder = 'ex: +1';
+        bonusInput.placeholder = '+0';
         bonusInput.value = pericia.bonus;
         bonusInput.addEventListener('input', (e) => {
             pericia.bonus = e.target.value;
@@ -188,7 +232,7 @@ export function renderizarTabelaPericias() {
         descTr.className = 'pericia-desc-row';
         descTr.style.setProperty('--row-attr-color', attrColor);
         const descTd = document.createElement('td');
-        descTd.colSpan = 6;
+        descTd.colSpan = 4;
         const descContent = document.createElement('div');
         descContent.className = 'pericia-desc-content';
         const descInner = document.createElement('div');
@@ -275,40 +319,21 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
     }
 
     // Blocos de atributos (na aba perícias)
-    const mapeamentoIds = {
-        FOR: { base: 'base-for', mod: 'mod-for', total: 'total-for' },
-        DES: { base: 'base-des', mod: 'mod-des', total: 'total-des' },
-        CON: { base: 'base-con', mod: 'mod-con', total: 'total-con' },
-        INT: { base: 'base-int', mod: 'mod-int', total: 'total-int' },
-        SAB: { base: 'base-sab', mod: 'mod-sab', total: 'total-sab' },
-        CAR: { base: 'base-car', mod: 'mod-car', total: 'total-car' }
-    };
-
-    for (const [attr, ids] of Object.entries(mapeamentoIds)) {
-        const base = valoresAttr[attr] || 0;
-        const mod = modsAttr[attr] || 0;
-        const baseTotal = base + mod;
-        const baseEl = document.getElementById(ids.base);
-        const modEl = document.getElementById(ids.mod);
-        const totalEl = document.getElementById(ids.total);
-        if (baseEl) baseEl.textContent = base;
-        if (modEl) modEl.textContent = (mod >= 0 ? '+' : '') + mod;
-        if (totalEl) totalEl.textContent = baseTotal;
+    for (const attr of ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR']) {
+        const totalEl = document.getElementById(`total-${attr.toLowerCase()}`);
+        if (totalEl) totalEl.textContent = (valoresAttr[attr] || 0) + (modsAttr[attr] || 0);
     }
 
     // Tabela de perícias
     const diceMap = { 0: '', 1: '1d4', 2: '1d6', 3: '1d8', 4: '1d10', 5: '1d12' };
 
     periciasEstado.forEach(pericia => {
-        const row = document.querySelector(`#skill-tbody tr[data-idx='${pericia.idx}']`);
+        const row = document.querySelector(`#pericias-cards tr[data-idx='${pericia.idx}']`);
         if (!row) return;
 
         const baseAttr = valoresAttr[pericia.attr] || 0;
         const modAttr = modsAttr[pericia.attr] || 0;
         const baseTotal = baseAttr + modAttr;
-
-        const baseCell = row.querySelector('.pericia-base');
-        if (baseCell) baseCell.textContent = baseTotal;
 
         let bonusNum = 0;
         if (pericia.bonus) {
@@ -318,17 +343,18 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
         const bonusAuto = getBonusPericia(pericia.nome, pericia.attr);
         const somaBonusBase = bonusNum + bonusAuto + baseTotal;
         const grauEf = grauEfetivo(pericia);
-        const dice = diceMap[grauEf] || '';
-        let totalStr = dice;
-        if (dice) {
-            totalStr += somaBonusBase !== 0 ? (somaBonusBase >= 0 ? '+' : '') + somaBonusBase : '';
-        } else {
-            totalStr = somaBonusBase !== 0 ? (somaBonusBase >= 0 ? '+' : '') + somaBonusBase : '0';
-        }
 
+        // Total em ícones: o d20, o dado da proficiência ao lado e a soma em número
         const totalCell = row.querySelector('.pericia-total');
         if (totalCell) {
-            totalCell.innerHTML = buildD20Html(totalStr);
+            // Fonte Odisseia Dados: o texto "d20", "d4"... vira o ícone do dado (ligadura)
+            const dadoProf = grauEf > 0 ? `<span class="dado-fonte" data-level="${grauEf}">${diceMap[grauEf].slice(1)}</span>` : '';
+            // "d20 + d4 + 2": cada parte separada pelo sinal, como dados jogados juntos
+            const partes = [`<span class="dado-fonte">d20</span>`, dadoProf].filter(Boolean)
+                .join('<span class="total-sinal">+</span>');
+            const resto = somaBonusBase === 0 ? ''
+                : `<span class="total-sinal">${somaBonusBase > 0 ? '+' : '−'}</span><span class="total-soma">${Math.abs(somaBonusBase)}</span>`;
+            totalCell.innerHTML = `<span class="total-dados">${partes}${resto}</span>`;
             const ac = attrColors[pericia.attr];
             if (ac) totalCell.style.color = ac;
         }
@@ -439,8 +465,109 @@ export function setSkillsState(data) {
     if (autoCalcEnabled) atualizarPericias(true);
 }
 
+const DURACAO_FLIP = 220;
+
+/** Roda `mudar` (que mexe na ordem do DOM) e desliza cada filho da posição antiga até a nova. */
+function reordenarSuave(container, mudar) {
+    const filhos = [...container.children];
+    const antes = new Map(filhos.map(el => [el, el.getBoundingClientRect()]));
+    mudar();
+    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const el of container.children) {
+        const r0 = antes.get(el);
+        if (!r0 || reduzir || getComputedStyle(el).position === 'fixed') continue;
+        const r1 = el.getBoundingClientRect();
+        const dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (!dx && !dy) continue;
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+            { duration: DURACAO_FLIP, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    }
+}
+
+/**
+ * Arrasta o card pela alça (canto superior esquerdo): o card flutua sob o cursor e uma
+ * sombra marca no grid onde ele vai cair; os outros cards deslizam para abrir espaço.
+ */
+function ligarArrasteCards(container) {
+    const gravarOrdem = () => {
+        ordemCards = [...container.querySelectorAll(':scope > .pericia-card')].map(c => c.dataset.attr);
+        // mesmo evento de um campo editado: dispara o autosave da ficha
+        container.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    container.addEventListener('pointerdown', e => {
+        const alca = e.target.closest('.pericia-card-alca');
+        if (!alca || e.button !== 0) return;
+        e.preventDefault();
+        const card = alca.closest('.pericia-card');
+        const r = card.getBoundingClientRect();
+        const dx = e.clientX - r.left, dy = e.clientY - r.top;
+
+        const sombra = document.createElement('div');
+        sombra.className = 'pericia-card-sombra';
+        sombra.dataset.attr = card.dataset.attr;
+        sombra.style.height = `${r.height}px`;
+        container.insertBefore(sombra, card);
+
+        // tira o card do grid: ele passa a seguir o cursor
+        Object.assign(card.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+        card.classList.add('arrastando');
+        document.body.classList.add('arrastando-card');
+
+        const mover = ev => {
+            card.style.left = `${ev.clientX - dx}px`;
+            card.style.top = `${ev.clientY - dy}px`;
+            const alvo = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.pericia-card');
+            // enquanto o alvo ainda desliza, esperar: evita o vai-e-volta
+            if (!alvo || alvo === card || alvo.parentElement !== container || alvo.getAnimations().length) return;
+            const filhos = [...container.children];
+            const depois = filhos.indexOf(sombra) < filhos.indexOf(alvo);
+            reordenarSuave(container, () => container.insertBefore(sombra, depois ? alvo.nextSibling : alvo));
+        };
+        const soltar = () => {
+            document.removeEventListener('pointermove', mover);
+            document.removeEventListener('pointerup', soltar);
+            document.removeEventListener('pointercancel', soltar);
+            const solto = card.getBoundingClientRect();
+            container.replaceChild(card, sombra);
+            card.style.cssText = '';
+            card.classList.remove('arrastando');
+            document.body.classList.remove('arrastando-card');
+            // pousa: desliza de onde foi solto até a vaga
+            const fim = card.getBoundingClientRect();
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                card.animate([{ transform: `translate(${solto.left - fim.left}px, ${solto.top - fim.top}px)` }, { transform: 'none' }],
+                    { duration: DURACAO_FLIP, easing: 'cubic-bezier(.2,.7,.3,1)' });
+            }
+            gravarOrdem();
+        };
+        // no document, não na alça: mover o card no DOM solta o pointer capture
+        document.addEventListener('pointermove', mover);
+        document.addEventListener('pointerup', soltar);
+        document.addEventListener('pointercancel', soltar);
+    });
+
+    // Teclado: setas movem o card uma posição.
+    container.addEventListener('keydown', e => {
+        const alca = e.target.closest('.pericia-card-alca');
+        if (!alca) return;
+        const card = alca.closest('.pericia-card');
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            if (!card.previousElementSibling) return;
+            reordenarSuave(container, () => container.insertBefore(card, card.previousElementSibling));
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            if (!card.nextElementSibling) return;
+            reordenarSuave(container, () => container.insertBefore(card.nextElementSibling, card));
+        } else return;
+        e.preventDefault();
+        alca.focus();
+        gravarOrdem();
+    });
+}
+
 export function initSkills() {
     renderizarTabelaPericias();
+    ligarArrasteCards(document.getElementById('pericias-cards'));
     const radarDiv = document.getElementById('secao-radar');
     if (radarDiv) {
         radarDiv.querySelectorAll('.attr-input, .mod-input, .level-input').forEach(input => {

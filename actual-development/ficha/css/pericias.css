@@ -28,120 +28,103 @@
     padding: 6px 4px;
 }
 
-/* Blocos de atributos */
+/* Banners de atributos: bandeiras de tecido penduradas numa haste, com a ponta rasgada */
 .atributos-resumo {
     display: flex;
     flex-wrap: nowrap;
-    gap: 6px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 4px 8px 6px;
     overflow-x: auto;
 }
 
 .atributo-card {
-    background: linear-gradient(160deg, var(--p1) 0%, var(--p0) 100%);
-    border: 1px solid var(--attr-color, var(--p3));
-    border-radius: 6px;
-    padding: 6px 6px 5px;
-    text-align: center;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    --attr-color: var(--gold1);
+    position: relative;
+    isolation: isolate;
     flex: 1;
     min-width: 0;
-    position: relative;
-    overflow: hidden;
+    padding: 16px 6px 34px;
+    text-align: center;
+    transform-origin: top center;
+    /* a sombra segue o recorte rasgado do tecido */
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.28));
 }
 
-/* Top accent bar in attr color */
+/* haste de latão */
 .atributo-card::before {
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--attr-color, var(--gold1));
-    border-radius: 6px 6px 0 0;
+    left: -5px;
+    right: -5px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #f3d68a 0%, #b8862f 55%, #6b4614 100%);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
-.atributo-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--attr-color, var(--p3));
+/* o tecido: cor do atributo dessaturada, só gradientes */
+.atributo-card::after {
+    content: '';
+    position: absolute;
+    inset: 4px 0 0 0;
+    z-index: -1;
+    background:
+        /* volume do pano: bordas mais escuras */
+        linear-gradient(90deg, rgba(0, 0, 0, 0.22), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.26)),
+        /* sombra da haste */
+        linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0, transparent 10px),
+        linear-gradient(180deg,
+            color-mix(in oklab, var(--attr-color) 58%, #7a6a58) 0%,
+            color-mix(in oklab, var(--attr-color) 48%, #2b1d14) 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 80.1%, 98% 79.7%, 96.6% 84.8%, 95.2% 86%, 92.7% 81.4%, 90.9% 95.7%, 89.3% 89.2%, 86.9% 95.1%, 84.7% 86.8%, 82.9% 91.1%, 80.4% 88.7%, 78.6% 96.3%, 77% 97.7%, 74.6% 91.9%, 72.1% 89.2%, 68.8% 80.8%, 66.2% 92.9%, 64.1% 96.5%, 62.7% 84.5%, 60.9% 79.8%, 58.5% 92%, 56.7% 87.7%, 53.4% 95.3%, 51.1% 79.7%, 49.1% 89.1%, 46.8% 81.6%, 43.8% 91.9%, 41.8% 78.3%, 40.1% 78%, 38.6% 81.5%, 36% 85.3%, 34% 85.1%, 31.8% 94.6%, 30% 94.1%, 27.7% 80.1%, 24.3% 91.8%, 22.3% 85.5%, 19.4% 87%, 16% 91.7%, 13.2% 86%, 11.9% 84.3%, 9.2% 92.6%, 5.8% 92.6%, 4.1% 85.8%, 0.9% 91.6%, 0 82.7%);
 }
 
-/* Per-attribute color vars on the elements */
-.atributo-card[data-attr="FOR"] {
-    --attr-color: var(--attr-for);
+/* cada bandeira rasga de um jeito */
+.atributo-card:nth-child(3n+2)::after {
+    clip-path: polygon(0 0, 100% 0, 100% 85.5%, 97.7% 85.9%, 95.4% 79.5%, 92.9% 84.6%, 91.2% 84.4%, 88.1% 95.8%, 86.6% 92.6%, 83.6% 85.1%, 81.2% 87.1%, 79.9% 91.8%, 78.3% 92.7%, 75.4% 89.2%, 73.2% 91.4%, 70% 87.7%, 68% 78.4%, 65.2% 92.9%, 62.8% 90.7%, 60.3% 89.6%, 58.4% 92.3%, 56.5% 98.5%, 54.5% 90.2%, 51.2% 87.7%, 48.7% 91.9%, 46.9% 94.4%, 44% 79%, 42.2% 94.4%, 39% 92.9%, 37.3% 92.6%, 36% 85.9%, 32.9% 89.4%, 29.8% 86.8%, 26.9% 84.1%, 25.6% 89.3%, 23.2% 86.3%, 20% 79.8%, 18.5% 91.8%, 16.1% 86.9%, 14.5% 85.7%, 12.1% 84.4%, 9.2% 81.1%, 7.6% 90.4%, 5.7% 84.4%, 2.5% 86.7%, 0 82.8%);
 }
 
-.atributo-card[data-attr="DES"] {
-    --attr-color: var(--attr-des);
+.atributo-card:nth-child(3n)::after {
+    clip-path: polygon(0 0, 100% 0, 100% 95.5%, 97.2% 79.7%, 95.9% 78.8%, 93.3% 88.9%, 90.3% 84.1%, 88.4% 85.4%, 87% 84.9%, 84% 90.6%, 81.9% 89%, 78.8% 78.9%, 77% 79.1%, 74.4% 87.3%, 72.6% 92.4%, 71% 96.1%, 68.4% 89%, 65.5% 95.7%, 63.9% 92.5%, 61.2% 87.6%, 59.4% 86.2%, 57% 92.1%, 53.6% 80.5%, 50.6% 96.1%, 48.3% 80.9%, 45.6% 88.8%, 44.1% 87.9%, 41% 86.4%, 37.8% 91.8%, 35.2% 85.4%, 32.3% 81.7%, 29.2% 81.5%, 25.9% 81%, 23% 85.2%, 21.2% 91.9%, 18.9% 90.6%, 15.5% 89.8%, 14% 86%, 12.3% 97.5%, 9.1% 95.3%, 7.4% 85.2%, 5.2% 91.1%, 3.8% 87.9%, 1% 79.6%, 0 88.9%);
 }
 
-.atributo-card[data-attr="CON"] {
-    --attr-color: var(--attr-con);
-}
-
-.atributo-card[data-attr="INT"] {
-    --attr-color: var(--attr-int);
-}
-
-.atributo-card[data-attr="SAB"] {
-    --attr-color: var(--attr-sab);
-}
-
-.atributo-card[data-attr="CAR"] {
-    --attr-color: var(--attr-car);
-}
+.atributo-card[data-attr="FOR"] { --attr-color: var(--attr-for); }
+.atributo-card[data-attr="DES"] { --attr-color: var(--attr-des); }
+.atributo-card[data-attr="CON"] { --attr-color: var(--attr-con); }
+.atributo-card[data-attr="INT"] { --attr-color: var(--attr-int); }
+.atributo-card[data-attr="SAB"] { --attr-color: var(--attr-sab); }
+.atributo-card[data-attr="CAR"] { --attr-color: var(--attr-car); }
 
 .atributo-nome {
-    font-family: 'Cinzel', serif;
-    font-size: 8px;
-    letter-spacing: 0.18em;
-    color: var(--attr-color, var(--ink3));
-    text-transform: uppercase;
-    margin-bottom: 4px;
-    margin-top: 1px;
-    font-weight: 700;
-}
-
-.atributo-valores-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 2px;
-}
-
-.atributo-valor {
-    font-family: 'Cinzel Decorative', serif;
-    color: var(--ink0);
-    font-size: 17px;
+    font-family: 'Uncial Antiqua', serif;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: rgba(250, 238, 214, 0.78);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     line-height: 1;
-}
-
-.atributo-mod {
-    font-family: 'Cinzel', serif;
-    color: var(--attr-color, var(--blood1));
-    font-size: 9px;
-    line-height: 1;
-    font-weight: 600;
 }
 
 .atributo-total {
-    font-family: 'Cinzel Decorative', serif;
-    color: var(--attr-color, var(--gold0));
-    font-size: 13px;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    margin-top: 3px;
-    padding-top: 3px;
+    font-family: 'Uncial Antiqua', serif;
+    font-size: 40px;
     line-height: 1;
-    opacity: 0.9;
+    margin-top: 2px;
+    color: #f7ecd6;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
 }
 
-.atributo-card small {
-    font-family: 'IM Fell English', serif;
-    font-size: 10px;
-    color: var(--ink3);
-    display: block;
+@media (prefers-reduced-motion: no-preference) {
+    .atributo-card:hover {
+        animation: bandeira-balanca 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes bandeira-balanca {
+    0%, 100% { transform: skewX(0deg); }
+    30% { transform: skewX(-2.5deg); }
+    70% { transform: skewX(2deg); }
 }
 
 .pericia-proficiencia {
@@ -366,6 +349,233 @@
 }
 
 /* ── Pericia row attr color accent ── */
+/* ── Cards de perícias por atributo ── */
+.pericias-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.pericia-card {
+    --attr-color: var(--gold1);
+    background: linear-gradient(170deg, var(--p1) 0%, var(--p0) 100%);
+    border: 1px solid color-mix(in oklab, var(--attr-color) 30%, var(--p3));
+    border-top: 3px solid color-mix(in oklab, var(--attr-color) 60%, #5a4a3a);
+    border-radius: 8px;
+    padding: 6px 10px 8px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.pericia-card[data-attr="FOR"] { --attr-color: var(--attr-for); }
+.pericia-card[data-attr="DES"] { --attr-color: var(--attr-des); }
+.pericia-card[data-attr="CON"] { --attr-color: var(--attr-con); }
+.pericia-card[data-attr="INT"] { --attr-color: var(--attr-int); }
+.pericia-card[data-attr="SAB"] { --attr-color: var(--attr-sab); }
+.pericia-card[data-attr="CAR"] { --attr-color: var(--attr-car); }
+
+.pericia-card.arrastando {
+    z-index: 1000;
+    pointer-events: none;
+    transform: rotate(-1.2deg) scale(1.02);
+    box-shadow: 0 0 0 1px var(--attr-color), 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+body.arrastando-card,
+body.arrastando-card * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+/* vaga onde o card arrastado vai cair */
+.pericia-card-sombra {
+    --attr-color: var(--gold1);
+    box-sizing: border-box;
+    border: 2px dashed color-mix(in oklab, var(--attr-color) 55%, transparent);
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--attr-color) 10%, transparent);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.pericia-card-sombra[data-attr="FOR"] { --attr-color: var(--attr-for); }
+.pericia-card-sombra[data-attr="DES"] { --attr-color: var(--attr-des); }
+.pericia-card-sombra[data-attr="CON"] { --attr-color: var(--attr-con); }
+.pericia-card-sombra[data-attr="INT"] { --attr-color: var(--attr-int); }
+.pericia-card-sombra[data-attr="SAB"] { --attr-color: var(--attr-sab); }
+.pericia-card-sombra[data-attr="CAR"] { --attr-color: var(--attr-car); }
+
+.pericia-card-topo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 4px -6px;
+}
+
+.pericia-card-alca {
+    background: none;
+    border: 0;
+    padding: 2px;
+    font-size: 20px;
+    color: var(--ink3);
+    cursor: grab;
+    touch-action: none;
+    border-radius: 4px;
+}
+
+.pericia-card-alca:hover,
+.pericia-card-alca:focus-visible { color: var(--attr-color); }
+.pericia-card.arrastando .pericia-card-alca { cursor: grabbing; }
+
+.pericia-card-icone {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: color-mix(in oklab, var(--attr-color) 70%, var(--ink0));
+    /* no envoltório: o filtro age depois da máscara do ícone */
+    filter: url(#ruido-icone);
+}
+
+.pericia-card-icone > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+
+@font-face {
+    font-family: 'Odisseia Dados';
+    src: url('../fonts/dados/odisseia-dados.woff2') format('woff2');
+    font-display: block;
+}
+
+/* ── Proficiência em dados (d4 → d12) ── */
+.prof-pip.prof-dado {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    --dado-cor: var(--blood1);
+}
+
+.pericia-card-tbl .prof-pips { gap: 2px; }
+
+.prof-dado svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+/* desmarcado: só uma sombra leve do dado, o número por cima */
+.prof-dado svg :is(polygon, rect) {
+    fill: color-mix(in srgb, var(--ink3) 13%, transparent);
+    stroke: none;
+    transition: fill 0.15s;
+}
+
+.prof-dado svg text {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    text-anchor: middle;
+    fill: color-mix(in srgb, var(--ink3) 75%, transparent);
+    transition: fill 0.15s;
+}
+
+.prof-pip.prof-dado:hover { transform: scale(1.15); }
+.prof-pip.prof-dado:hover svg :is(polygon, rect) { fill: color-mix(in srgb, var(--dado-cor) 30%, transparent); }
+
+/* marcado: cores vivas, de alto contraste */
+:is(.prof-dado, .dado-fonte)[data-level="1"] { --dado-cor: #5f6b78; }
+:is(.prof-dado, .dado-fonte)[data-level="2"] { --dado-cor: #c98a12; }
+:is(.prof-dado, .dado-fonte)[data-level="3"] { --dado-cor: #d42a1e; }
+:is(.prof-dado, .dado-fonte)[data-level="4"] { --dado-cor: #2a4fe0; }
+:is(.prof-dado, .dado-fonte)[data-level="5"] { --dado-cor: #9b25c4; }
+
+.prof-pip.prof-dado.active { background: none; box-shadow: none; }
+.prof-dado.active svg :is(polygon, rect) {
+    fill: var(--dado-cor);
+    stroke: none;
+}
+.prof-dado.active svg { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)); }
+.prof-dado.active svg text { fill: #fff; }
+
+/* Total da perícia: d20 na cor do atributo + dado da proficiência + soma */
+.total-dados {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+}
+/* d20 na cor do atributo (herdada da célula); o dado do grau na cor dele */
+.dado-fonte { font: 1.55em/1 'Odisseia Dados'; color: var(--dado-cor, currentColor); }
+/* a fonte deixa folga dos lados do dado: encolhe para o + ficar perto */
+.total-dados > .dado-fonte { margin: 0 -0.04em; }
+.total-sinal { margin: 0 0.18em; opacity: 0.8; }
+
+.pericia-card-titulo {
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--attr-color) 70%, var(--ink0));
+}
+
+.pericia-card-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.pericia-card-tbl th {
+    font-family: 'Cinzel', serif;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    padding: 0 4px 5px;
+    text-align: center;
+    border-bottom: 1.5px solid var(--p3);
+}
+
+.pericia-card-tbl th:first-child { text-align: left; padding-left: 0; }
+.pericia-card-tbl th:nth-child(2) { width: 124px; }
+.pericia-card-tbl th:nth-child(3) { width: 50px; }
+.pericia-card-tbl th:nth-child(4) { width: 96px; }
+
+.pericia-card-tbl td {
+    padding: 4px;
+    border-bottom: 1px dotted color-mix(in srgb, var(--leath3) 20%, transparent);
+    font-family: 'IM Fell English', serif;
+    color: var(--ink1);
+    font-size: 15px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.pericia-card-tbl td:first-child { text-align: left; padding-left: 0; }
+.pericia-card-tbl tbody tr:last-child td { border-bottom: 0; }
+.pericia-card-tbl .pericia-bonus { width: 100%; box-sizing: border-box; }
+.pericia-card-tbl .pericia-total { font-size: 12.5px !important; white-space: nowrap; }
+.pericia-card-tbl .prof-label { display: none; }
+
+@media (max-width: 600px) {
+    .pericias-cards { grid-template-columns: 1fr; }
+    .pericia-card-tbl th:nth-child(2) { width: 84px; }
+    .pericia-card-tbl th:nth-child(3) { width: 44px; }
+    .pericia-card-tbl th:nth-child(4) { width: 76px; }
+    .pericia-card-tbl .dado-fonte { font-size: 1.35em; }
+    .pericia-card-tbl .total-sinal { margin: 0 0.1em; }
+    .pericia-card-tbl .prof-label { display: inline; }
+}
+
 .stbl tbody tr[data-attr-color] td:first-child {
     border-left: 2px solid var(--row-attr-color, transparent);
 }
@@ -480,39 +690,34 @@
 
     /* Perícias no celular: − grau + no lugar das bolinhas */
     #tab-pericias .prof-pip { display: none !important; }
-    #tab-pericias .prof-pips { gap: 6px; }
+    #tab-pericias .prof-pips { gap: 2px; }
+    /* Setas pequenas; o alvo de toque continua com 32px de altura */
     #tab-pericias .prof-step {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        border: 1.5px solid var(--p3);
-        background: var(--p1);
-        color: var(--ink0);
-        font-family: 'Cinzel', serif;
-        font-size: 20px;
+        width: 26px;
+        height: 32px;
+        border: 0;
+        background: none;
+        color: var(--ink2);
+        font-size: 22px;
         line-height: 1;
         cursor: pointer;
         padding: 0;
     }
-    #tab-pericias .prof-step:disabled { opacity: 0.35; cursor: default; }
-    #tab-pericias .prof-step:active:not(:disabled) { border-color: var(--gold1); }
+    #tab-pericias .prof-step:disabled { opacity: 0.25; cursor: default; }
+    #tab-pericias .prof-step:active:not(:disabled) { color: var(--gold1); }
     #tab-pericias .prof-label {
-        min-width: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
         text-align: center;
         font-size: 12px;
         color: var(--ink0);
     }
-    /* Atrib. e Base somem (display:none) e as células visíveis passam a ocupar as 4 primeiras
-       <col> na ordem. Por isso as larguras abaixo seguem a posição, não o nome da coluna. */
-    #tab-pericias .stbl col:nth-child(1) { width: auto; }
-    #tab-pericias .stbl col:nth-child(2) { width: 136px; } /* proficiência */
-    #tab-pericias .stbl col:nth-child(3) { width: 52px; }  /* bônus */
-    #tab-pericias .stbl col:nth-child(4) { width: 44px; min-width: 0; }  /* total */
-    #tab-pericias .stbl col:nth-child(5),
-    #tab-pericias .stbl col:nth-child(6) { width: 0; }
 
     /* Alvo de 44px; o círculo visível continua em 16px. */
     .prof-pip,
