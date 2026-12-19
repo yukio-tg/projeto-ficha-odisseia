@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Teste — fonte Odisseia Dados</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    @font-face {
+        font-family: 'Odisseia Dados';
+        src: url('../ficha/fonts/dados/odisseia-dados.woff2') format('woff2');
+    }
+    .dado { font-family: 'Odisseia Dados'; font-weight: normal; }
+    body { margin: 0; padding: 32px; background: #efe3c6; color: #2b1d14; font: 18px/1.5 'EB Garamond', serif; }
+    h2 { font: 700 13px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: #8a6a3a; margin: 32px 0 8px; }
+    .linha { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+    .grande { font-size: 72px; }
+    .d4 { color: #5f6b78 } .d6 { color: #c98a12 } .d8 { color: #d42a1e } .d10 { color: #2a4fe0 } .d12 { color: #9b25c4 } .d20 { color: #b52418 }
+    .escuro { background: #2b1d14; color: #efe3c6; padding: 12px 18px; border-radius: 8px; }
+    .total { font: 700 15px 'Cinzel', serif; }
+    textarea { font: 32px 'Odisseia Dados', 'Cinzel', serif; width: 100%; max-width: 640px; height: 80px; }
+</style>
+</head>
+<body>
+<h2>Os seis dados (72px, cores dos graus)</h2>
+<div class="linha grande dado">
+    <span class="d4">d4</span><span class="d6">d6</span><span class="d8">d8</span>
+    <span class="d10">d10</span><span class="d12">d12</span><span class="d20">d20</span>
+</div>
+
+<h2>No meio do texto (18px)</h2>
+<p>Role <span class="dado d20">d20</span> + <span class="dado d4">d4</span> + 3 para Lutar. Com grau maior, vira <span class="dado d20">d20</span> + <span class="dado d12">d12</span> + 3.</p>
+
+<h2>Total da perícia (Cinzel 15px)</h2>
+<div class="linha total">
+    <span><span class="dado d20">d20</span></span>
+    <span><span class="dado d20">d20</span><span class="dado d4">d4</span> +3</span>
+    <span><span class="dado d20">d20</span><span class="dado d10">d10</span> −1</span>
+</div>
+
+<h2>Multiplicador: número na frente</h2>
+<div class="linha total">
+    <span><span class="dado d20">d20</span> + <span class="dado d4">2d4</span> + 5</span>
+    <span><span class="dado d6">3d6</span></span>
+    <span><span class="dado d20">2d20</span> − 1</span>
+</div>
+
+<h2>Tamanhos</h2>
+<div class="linha dado d20">
+    <span style="font-size:12px">d20</span><span style="font-size:16px">d20</span><span style="font-size:24px">d20</span>
+    <span style="font-size:36px">d20</span><span style="font-size:48px">d20</span>
+</div>
+
+<h2>Fundo escuro (o número mostra o fundo)</h2>
+<div class="linha escuro dado" style="font-size:40px">
+    <span>d4</span><span>d6</span><span>d8</span><span>d10</span><span>d12</span><span>d20</span>
+</div>
+
+<h2>Pelos códigos (U+E004 … U+E020)</h2>
+<div class="linha dado" style="font-size:40px">&#xE004; &#xE006; &#xE008; &#xE010; &#xE012; &#xE020;</div>
+
+<h2>Digite aqui (d4, d6, d8, d10, d12, d20)</h2>
+<textarea>d20 d4 d3 d10 D12</textarea>
+</body>
+</html>

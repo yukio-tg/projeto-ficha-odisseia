@@ -332,8 +332,6 @@ body.theme-dark-paper .pericia-total {
     color: var(--ink3) !important;
 }
 body.theme-dark-paper .attr-label,
-body.theme-dark-paper .atributo-nome,
-body.theme-dark-paper .atributo-mod,
 body.theme-dark-paper .pericia-info-btn {
     /* mantém a cor de identidade do atributo, só mais clara */
     filter: brightness(1.6) saturate(0.95);
