@@ -697,6 +697,7 @@
     --hp: #ea4545;
     --pm: #4f6bf0;
     --pm-glow: #2fa8f5;
+    --fe: #f05fae;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
@@ -753,6 +754,7 @@
 
 .play-frame--hp { --moldura: url(/image/ornamentos/moldura-coracao.svg); }
 .play-frame--pm { --moldura: url(/image/ornamentos/moldura-espinhos.svg); }
+.play-frame--fe { --moldura: url(/image/ornamentos/moldura-estrela.svg); aspect-ratio: 1.3; }
 
 .play-frame-now,
 .play-frame-max {
@@ -852,6 +854,45 @@
 .play-step:active { transform: scale(0.92); }
 
 .play-vital--pm .play-step { --c: var(--pm); }
+.play-vital--fe .play-step { --c: var(--fe); }
+.play-vital[hidden] { display: none; }
+
+/* Atributos: a mesma linha do topo da aba Perícias. */
+.play-atributos { margin-bottom: 0; }
+
+/* Fé: a estrela embaixo, com os botões em duas colunas ao lado. */
+.play-vital--fe {
+    grid-column: 1 / -1;
+    grid-template-columns: 46% auto;
+    grid-template-areas: "frame steps" "label steps";
+    justify-content: center;
+    column-gap: 18px;
+}
+
+.play-vital--fe .play-steps {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    gap: 12px 14px;
+    align-content: center;
+}
+
+.play-frame--fe .play-frame-now { top: 30%; left: 12%; font-size: 22cqw; color: var(--fe); text-shadow: 0 0 6px color-mix(in srgb, var(--fe) 70%, transparent); }
+.play-frame--fe .play-frame-max { right: 14%; bottom: 22%; font-size: 17cqw; }
+.play-frame--fe .play-frame-slash { top: 56%; width: 32%; }
+
+/* Monstro (sem Vida): a Mana fica sozinha no meio, com os botões numa linha embaixo. */
+.play-vitals.sem-pv { grid-template-columns: 1fr; }
+.play-vitals.sem-pv .play-vital--pm {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "label" "frame" "steps";
+    justify-items: center;
+    padding-top: 0;
+}
+.play-vitals.sem-pv .play-frame--pm { width: min(260px, 70%); }
+.play-vitals.sem-pv .play-vital--pm .play-steps { flex-direction: row; align-items: center; gap: 8px; margin-top: 10px; }
+.play-vitals.sem-pv .play-vital--pm .play-step { translate: none; }
 
 /* Os botões fazem um arco em volta da moldura. */
 .play-vital--hp .play-step:nth-child(1),
@@ -885,6 +926,7 @@
 .play-step--down::before { content: '−'; }
 
 .play-block-title {
+    text-align: center;
     font-family: 'Cinzel', serif;
     font-size: 14px;
     letter-spacing: 0.14em;
@@ -903,6 +945,7 @@
 }
 
 .play-empty {
+    text-align: center;
     font-family: 'IM Fell English', serif;
     font-style: italic;
     font-size: 16px;
@@ -914,6 +957,7 @@
     border: 1px solid var(--p3);
     border-radius: 8px;
     padding: 10px 12px;
+    text-align: center;
     background: color-mix(in srgb, var(--p1) 55%, transparent);
 }
 
@@ -935,6 +979,7 @@
 
 .play-attack-nums {
     display: flex;
+    justify-content: center;
     gap: 16px;
     align-items: baseline;
     margin-top: 4px;

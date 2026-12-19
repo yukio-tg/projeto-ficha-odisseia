@@ -271,6 +271,8 @@
                 <!-- VISTA DE JOGO (celular) — espelhos sem data-field -->
                 <div class="page" id="tab-mesa">
                     <section class="play-view" aria-label="Vista de jogo">
+                        <!-- cópia dos atributos da aba Perícias, preenchida por play.js -->
+                        <div class="atributos-resumo play-atributos" aria-label="Atributos"></div>
                         <div class="play-vitals">
                         <div class="play-vital play-vital--hp">
                             <div class="play-steps" data-target="pv-atual">
@@ -304,14 +306,28 @@
                                 <button type="button" class="play-step" data-step="-10">−10</button>
                             </div>
                         </div>
+                        <div class="play-vital play-vital--fe" hidden>
+                            <div class="play-frame play-frame--fe">
+                                <input type="number" inputmode="numeric" class="play-frame-now" data-mirror="fe-atual" aria-label="Fé atual">
+                                <span class="play-frame-slash" aria-hidden="true"></span>
+                                <input type="number" inputmode="numeric" class="play-frame-max" data-mirror="fe-total" aria-label="Fé máxima">
+                            </div>
+                            <div class="play-vital-label">Pontos<br>de Fé</div>
+                            <div class="play-steps" data-target="fe-atual">
+                                <button type="button" class="play-step play-step--up" data-step="1" aria-label="+1"></button>
+                                <button type="button" class="play-step play-step--down" data-step="-1" aria-label="−1"></button>
+                                <button type="button" class="play-step" data-step="5">+5</button>
+                                <button type="button" class="play-step" data-step="-5">−5</button>
+                            </div>
                         </div>
-                        <div class="play-block">
-                            <h2 class="play-block-title">Condições</h2>
-                            <ul class="play-list" id="play-condicoes"></ul>
                         </div>
                         <div class="play-block">
                             <h2 class="play-block-title">Ataques</h2>
                             <ul class="play-list" id="play-ataques"></ul>
+                        </div>
+                        <div class="play-block">
+                            <h2 class="play-block-title">Condições</h2>
+                            <ul class="play-list" id="play-condicoes"></ul>
                         </div>
                         <button type="button" class="play-open-editor" id="play-open-geral">Ficha completa</button>
                     </section>

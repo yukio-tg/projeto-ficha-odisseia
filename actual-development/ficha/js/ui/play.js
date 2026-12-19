@@ -1,7 +1,7 @@
 // Vista de jogo no celular: espelha PV/PM, condições e ataques.
 // Os nós usam data-mirror (não data-field) para ficar fora do serializeFields.
 
-const MIRROR_FIELDS = ['pv-atual', 'pv-total', 'mana-atual', 'mana-total'];
+const MIRROR_FIELDS = ['pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total'];
 
 function fieldValue(field) {
     const el = document.querySelector(`[data-field="${field}"]`);
@@ -17,6 +17,28 @@ function syncMirrors() {
             node.value = value === '' ? '0' : value;
         });
     });
+}
+
+// Mostra na mesa só as barras que a aba Geral mostra (Monstro sem Vida, Fé só com divindade).
+function syncVitals() {
+    const vitals = document.querySelector('.play-vitals');
+    if (!vitals) return;
+    const aparece = (sel) => { const card = document.querySelector(sel); return !!card && card.style.display !== 'none'; };
+    const pv = aparece('.vital-card-hp'), fe = aparece('.vital-card-fe');
+    vitals.querySelector('.play-vital--hp').hidden = !pv;
+    vitals.querySelector('.play-vital--fe').hidden = !fe;
+    vitals.classList.toggle('sem-pv', !pv);
+    vitals.classList.toggle('com-fe', fe);
+}
+
+// Copia os cards de atributo da aba Perícias, sem os ids.
+function syncAttributes() {
+    const src = document.querySelector('#tab-pericias .atributos-resumo');
+    const row = document.querySelector('.play-atributos');
+    if (!src || !row) return;
+    const copy = src.cloneNode(true);
+    copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    row.replaceChildren(...copy.children);
 }
 
 function emptyItem(text) {
@@ -111,6 +133,8 @@ function syncAttacks() {
 
 function refreshPlayView() {
     syncMirrors();
+    syncVitals();
+    syncAttributes();
     syncConditions();
     syncAttacks();
 }
@@ -141,6 +165,11 @@ function watchSources() {
         if (!node) return;
         new MutationObserver(schedule).observe(node, { childList: true, subtree: true });
     });
+    // Valores dos atributos e cards de Vida/Fé que o cálculo mostra ou esconde.
+    const attrs = document.querySelector('#tab-pericias .atributos-resumo');
+    if (attrs) new MutationObserver(schedule).observe(attrs, { childList: true, subtree: true, characterData: true });
+    document.querySelectorAll('.vital-card-hp, .vital-card-fe').forEach(card =>
+        new MutationObserver(schedule).observe(card, { attributes: true, attributeFilter: ['style'] }));
 }
 
 function disableCrestShortcut() {

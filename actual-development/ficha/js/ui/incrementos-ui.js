@@ -77,7 +77,7 @@ const CAMPO_DO_INPUT = {
 const ANCORAS_FICHA = [
     ['#tab-geral .vital-card-hp .vital-bar, #tab-mesa .play-vital--hp', 'pv'],
     ['#tab-geral .vital-card-mana .vital-bar, #tab-mesa .play-vital--pm', 'pm'],
-    ['#tab-geral .vital-card-fe .vital-bar', 'fe'],
+    ['#tab-geral .vital-card-fe .vital-bar, #tab-mesa .play-vital--fe', 'fe'],
     ['.total-pt:has([data-field="pt-total"])', 'pt'],
     ['.total-pt:has([data-field="la-total"])', 'la'],
     ['.total-inv:has([data-field="inv-total"])', 'inv'],
