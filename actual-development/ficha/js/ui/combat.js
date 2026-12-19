@@ -9,6 +9,8 @@ import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.
 import { ONUS_LISTA } from '../config/onus.js';
 import { isHydrating, shouldWriteLevelAction } from '../core/state.js';
 import { bindEmptyHint, offerUndo } from './escrita-ui.js';
+import { formatarRolagem, formatarRolagemAtaque, compactarRolagem } from '../core/rolagem.js';
+import { ligarArrasteCards } from './arraste-cards.js';
 
 function normalizePresetClass(nome) {
     if (!nome) return '';
@@ -51,7 +53,26 @@ function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
         </button>`;
     (card.querySelector('.combat-card__body') || card).appendChild(linha);
 
-    linha.querySelector('button').addEventListener('click', () => {
+    // Dois cliques para excluir: o primeiro só arma o botão, que desarma sozinho depois de 3 s.
+    const botao = linha.querySelector('button');
+    const icone = botao.querySelector('.material-symbols-outlined');
+    let desarmar = null;
+    function armar(ligado) {
+        clearTimeout(desarmar);
+        botao.classList.toggle('is-confirmando', ligado);
+        icone.textContent = ligado ? 'delete_forever' : 'delete';
+        const texto = [...botao.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+        if (texto) texto.textContent = ligado ? 'Confirmar?' : 'Excluir';
+        const rotuloBotao = ligado ? `Clique de novo para excluir ${rotulo}` : `Excluir ${rotulo}`;
+        botao.title = rotuloBotao;
+        botao.setAttribute('aria-label', rotuloBotao);
+        if (ligado) desarmar = setTimeout(() => armar(false), 3000);
+    }
+    botao.addEventListener('blur', () => armar(false));
+
+    botao.addEventListener('click', () => {
+        if (!botao.classList.contains('is-confirmando')) { armar(true); return; }
+        armar(false);
         const pai = card.parentNode;
         const proximo = card.nextSibling;
         const estavaAberto = chave ? cartaoAberto(chave, true) : true;
@@ -506,9 +527,46 @@ function categoriaAtaque(card) {
     if (pericia === 'Magia') return 'magia';
     if (pericia === 'Atirar') return 'distancia';
     if (pericia === 'Lutar') return 'corpo';
-    const alcance = (card.querySelector('[data-field^="ataque-alcance-"]')?.value || '').trim();
-    if (!alcance || /corpo|adjacente|toque/i.test(alcance)) return 'corpo';
-    return 'distancia';
+    return categoriaAlcance(card.querySelector('[data-field^="ataque-alcance-"]')?.value);
+}
+
+// ── Tipos de dano do sistema; texto antigo ("Cortante", "trevas") vira o tipo certo ──
+export const TIPOS_DANO = [
+    { nome: 'Corte', re: /^cort/ },
+    { nome: 'Impacto', re: /^(impact|contund|esmag)/ },
+    { nome: 'Perfurante', re: /^perfur/ },
+    { nome: 'Terra', re: /^terr/ },
+    { nome: 'Água', re: /^agua/ },
+    { nome: 'Fogo', re: /^fog/ },
+    { nome: 'Vento', re: /^(ar$|vento)/ },
+    { nome: 'Radiante', re: /^(radia|luz|sagrad)/ },
+    { nome: 'Sombrio', re: /^(sombr|trev)/ },
+];
+
+const letraTipo = (t) => normalizar(t.nome)[0].toUpperCase();
+
+function tipoDano(valor) {
+    const v = normalizar(String(valor ?? '').trim());
+    return v ? TIPOS_DANO.find(t => t.re.test(v)) || null : null;
+}
+
+// ── Alcance: lista fixa; texto antigo ("4.5m", "toque") vira a opção mais próxima ou fica como opção extra ──
+export const ALCANCES = ['Corpo-a-corpo', 'Curto', 'Médio', 'Longo', 'Extremo'];
+
+function categoriaAlcance(alcance) {
+    const a = (alcance || '').trim();
+    return !a || /corpo|adjacente|toque/i.test(a) ? 'corpo' : 'distancia';
+}
+
+/** Põe `valor` no select de alcance sem perder o que a ficha antiga guardava. */
+export function definirAlcance(select, valor) {
+    const v = String(valor ?? '').trim();
+    if (!v) { select.value = ALCANCES[0]; return; }
+    const igual = ALCANCES.find(a => normalizar(a) === normalizar(v));
+    if (igual) { select.value = igual; return; }
+    if (categoriaAlcance(v) === 'corpo') { select.value = ALCANCES[0]; return; }
+    if (![...select.options].some(o => o.value === v)) select.add(new Option(v, v));
+    select.value = v;
 }
 
 /** Soma `extra` ao número que fecha a expressão ("1d8+4" + 2 = "1d8+6"; "1d8+FOR" + 2 = "1d8+FOR+2"). */
@@ -542,7 +600,7 @@ function atualizarLinhaAuto(card, auto) {
         linha = document.createElement('div');
         linha.className = 'ataque-auto';
         linha.style.cssText = 'margin:6px 0;padding:4px 8px;font-size:12px;border-left:3px solid var(--gold1);opacity:.9;';
-        corpo.querySelector('.ataque-fields-grid')?.after(linha);
+        corpo.querySelector('.ataque-corpo')?.after(linha);
     }
     linha.textContent = `Automático: ${partes.join(' · ')}`;
     linha.title = 'Vem do painel de incrementos (poderes, itens e aspectos). Os campos acima não mudam.';
@@ -564,132 +622,138 @@ export function criarCardAtaque(id, { open } = {}) {
         .map(p => `<option value="${p.nome}">${p.nome}</option>`)
         .join('');
 
+    // Resumo escondido: a vista de mesa (play.js) lê acerto e dano daqui.
     card.innerHTML = `
         <div class="combat-card__header" data-action="toggle-accordion" role="button" tabindex="0" aria-expanded="false">
-            <div class="combat-card__header-left">
-                <input type="text"
-                    class="combat-card__name-input"
-                    data-field="ataque-nome-${id}"
-                    placeholder="Nome do Ataque"
-                    aria-label="Nome do ataque">
-            </div>
-            <div class="combat-card__header-summary" aria-hidden="true">
+            <button type="button" class="ataque-alca material-symbols-outlined"
+                aria-label="Mover ataque (setas do teclado também movem)" title="Arraste para mover">drag_indicator</button>
+            <input type="text"
+                class="combat-card__name-input"
+                data-field="ataque-nome-${id}"
+                placeholder="Nome do Ataque"
+                aria-label="Nome do ataque">
+            <span class="ataque-divisor" aria-hidden="true"></span>
+            <div class="combat-card__header-summary" hidden>
                 <span class="combat-card__summary-acerto" data-summary="acerto">—</span>
-                <span class="combat-card__summary-sep">·</span>
-                <span class="combat-card__summary-dano"  data-summary="dano">—</span>
+                <span class="combat-card__summary-dano" data-summary="dano">—</span>
             </div>
-            <span class="combat-card__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+            <span class="combat-card__chevron ataque-minimizar material-symbols-outlined" title="Minimizar / expandir" aria-hidden="true">expand_more</span>
         </div>
 
         <div class="combat-card__body" hidden>
-            <div class="ataque-fields-grid">
-
-                <div class="ataque-field-group">
-                    <label class="combat-label">Perícia</label>
-                    <select class="ataque-pericia combat-select" data-field="ataque-pericia-${id}" aria-label="Perícia vinculada">
-                        <option value="">— livre —</option>
-                        ${periciasOpts}
-                    </select>
-                </div>
-
-                <div class="ataque-field-group">
-                    <label class="combat-label">Atributo</label>
-                    <select class="ataque-attr combat-select" data-field="ataque-attr-${id}" aria-label="Atributo base">
-                        <option value="FOR">FOR</option>
-                        <option value="DES">DES</option>
-                        <option value="CON">CON</option>
-                        <option value="INT">INT</option>
-                        <option value="SAB">SAB</option>
-                        <option value="CAR">CAR</option>
-                    </select>
-                </div>
-
-                <div class="ataque-field-group">
-                    <label class="combat-label">Acerto</label>
-                    <div class="acerto-input-wrap">
-                        <span class="acerto-d20-prefix" aria-hidden="true" style="display:none">d20</span>
-                        <input type="text"
-                            class="ataque-acerto combat-input"
-                            data-field="ataque-acerto-${id}"
-                            placeholder="+6"
-                            aria-label="Bônus de acerto">
-                    </div>
-                </div>
-
-                <div class="ataque-field-group">
-                    <label class="combat-label">Dano</label>
-                    <input type="text"
-                        class="combat-input ataque-dano"
-                        data-field="ataque-dano-${id}"
-                        placeholder="1d8+4"
-                        aria-label="Expressão de dano">
-                </div>
-
-                <div class="ataque-field-group">
-                    <label class="combat-label">Margem de Ameaça</label>
-                    <div style="display: flex; align-items: center; gap: 4px;">
-                        <input type="number" class="combat-input combat-input--sm" data-field="ataque-ameaca-${id}" value="20" min="1" max="20">
-                        <div class="grouped-btn">
-                            <button type="button" class="combat-add-btn increase" data-action="inc-ameaca"><span class="material-symbols-outlined">stat_1</span></button>
-                            <button type="button" class="combat-add-btn decrease" data-action="dec-ameaca"><span class="material-symbols-outlined">stat_minus_1</span></button>
+            <div class="ataque-corpo">
+                <div class="ataque-principal">
+                    <div class="ataque-linha">
+                        <label class="ataque-rotulo" for="ataque-acerto-${id}"><span class="campo-ico" style="--ico: url(/image/campos/ataque.svg)" aria-hidden="true"></span>Ataque</label>
+                        <div class="acerto-input-wrap ataque-caixa">
+                            <input type="text" id="ataque-acerto-${id}"
+                                class="ataque-acerto combat-input campo-rolagem"
+                                data-field="ataque-acerto-${id}"
+                                value="d20"
+                                placeholder="d20 + 6"
+                                aria-label="Rolagem de ataque">
                         </div>
                     </div>
-                </div>
 
-                <div class="ataque-field-group">
-                    <label class="combat-label">Multiplicador</label>
-                    <div style="display: flex; align-items: center; gap: 4px;">
-                        <input type="number" step="0.5" class="combat-input combat-input--sm" data-field="ataque-multi-${id}" value="1.5" min="1">
-                        <div class="grouped-btn">
-                            <button type="button" class="combat-add-btn increase" data-action="inc-multi"><span class="material-symbols-outlined">stat_1</span></button>
-                            <button type="button" class="combat-add-btn decrease" data-action="dec-multi"><span class="material-symbols-outlined">stat_minus_1</span></button>
+                    <div class="ataque-linha">
+                        <label class="ataque-rotulo" for="ataque-dano-${id}"><span class="campo-ico" style="--ico: url(/image/campos/dano.svg)" aria-hidden="true"></span>Dano</label>
+                        <input type="text" id="ataque-dano-${id}"
+                            class="combat-input ataque-dano ataque-caixa campo-rolagem"
+                            data-field="ataque-dano-${id}"
+                            placeholder="d8 + 4"
+                            aria-label="Expressão de dano">
+                        <input type="hidden" class="ataque-tipo" data-field="ataque-tipo-${id}">
+                        <button type="button" class="ataque-tipo-btn" aria-haspopup="listbox" popovertarget="ataque-tipos-${id}">
+                            <span class="ataque-tipo-letra" aria-hidden="true"></span>
+                        </button>
+                        <div class="ataque-tipo-lista" id="ataque-tipos-${id}" popover role="listbox" aria-label="Tipo de dano">
+                            ${TIPOS_DANO.map(t => `<button type="button" role="option" data-tipo="${t.nome}">
+                                <span class="ataque-tipo-letra" aria-hidden="true">${letraTipo(t)}</span>${t.nome}
+                            </button>`).join('')}
                         </div>
+                    </div>
+
+                    <div class="ataque-linha ataque-linha--critico">
+                        <span class="ataque-rotulo"><span class="campo-ico" style="--ico: url(/image/campos/critico.svg)" aria-hidden="true"></span>Crítico</span>
+                        <div class="ataque-critico-parte" data-dica="Margem de ameaça">
+                        <div class="ataque-passo">
+                            <input type="number" class="combat-input" data-field="ataque-ameaca-${id}" value="20" min="1" max="20" aria-label="Margem de ameaça">
+                            <div class="ataque-setas">
+                                <button type="button" data-action="inc-ameaca" aria-label="Aumentar margem"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_up</span></button>
+                                <button type="button" data-action="dec-ameaca" aria-label="Diminuir margem"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</span></button>
+                            </div>
+                        </div>
+                        </div>
+                        <div class="ataque-critico-parte" data-dica="Multiplicador de crítico">
+                        <div class="ataque-passo">
+                            <span class="ataque-x" aria-hidden="true">×</span>
+                            <input type="number" step="0.5" class="combat-input" data-field="ataque-multi-${id}" value="1.5" min="1" aria-label="Multiplicador de crítico">
+                            <div class="ataque-setas">
+                                <button type="button" data-action="inc-multi" aria-label="Aumentar multiplicador"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_up</span></button>
+                                <button type="button" data-action="dec-multi" aria-label="Diminuir multiplicador"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</span></button>
+                            </div>
+                        </div>
+                        </div>
+                        <!-- munição divide a linha do crítico; some no corpo a corpo -->
+                        <label class="ataque-critico-parte ataque-municao" data-dica="Munição">
+                            <span class="campo-ico" style="--ico: url(/image/campos/municao.svg)" aria-hidden="true"></span>
+                            <input type="number" class="combat-input ataque-municao__valor" data-field="ataque-municao-atual-${id}" value="0" min="0" aria-label="Munição">
+                        </label>
                     </div>
                 </div>
 
-                <div class="ataque-field-group">
-                    <label class="combat-label">Tipo</label>
-                    <input type="text"
-                        class="combat-input"
-                        data-field="ataque-tipo-${id}"
-                        placeholder="Cortante"
-                        aria-label="Tipo de dano">
+                <div class="ataque-lateral">
+                    <div class="ataque-lateral__campo">
+                        <span class="ataque-mini-rotulo"><span class="campo-ico" style="--ico: url(/image/campos/pericia.svg)" aria-hidden="true"></span>Perícia</span>
+                        <div class="ataque-pericia-par">
+                            <select class="ataque-pericia combat-select" data-field="ataque-pericia-${id}" aria-label="Perícia vinculada">
+                                <option value="">— livre —</option>
+                                ${periciasOpts}
+                            </select>
+                            <select class="ataque-attr combat-select" data-field="ataque-attr-${id}" aria-label="Atributo base">
+                                <option value="FOR">FOR</option>
+                                <option value="DES">DES</option>
+                                <option value="CON">CON</option>
+                                <option value="INT">INT</option>
+                                <option value="SAB">SAB</option>
+                                <option value="CAR">CAR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ataque-lateral__campo">
+                        <label class="ataque-mini-rotulo" for="ataque-alcance-${id}"><span class="campo-ico" style="--ico: url(/image/campos/alcance.svg)" aria-hidden="true"></span>Alcance</label>
+                        <select id="ataque-alcance-${id}" class="combat-select ataque-alcance" data-field="ataque-alcance-${id}" aria-label="Alcance">
+                            ${ALCANCES.map(a => `<option value="${a}">${a}</option>`).join('')}
+                        </select>
+                    </div>
                 </div>
 
-                <div class="ataque-field-group">
-    <label class="combat-label">Munição</label>
-    <div style="display: flex; align-items: center; gap: 4px;">
-        <input type="number" class="combat-input combat-input--sm" data-field="ataque-municao-atual-${id}" value="0" min="0" style="width: 48px;" placeholder="atual">
-        <span style="font-size: 12px;">/</span>
-        <input type="number" class="combat-input combat-input--sm" data-field="ataque-municao-max-${id}" value="0" min="0" style="width: 48px;" placeholder="máx">
-    </div>
-</div>
-
-                <div class="ataque-field-group ataque-field-group--alcance">
-                    <label class="combat-label">Alcance</label>
-                    <input type="text"
-                        class="combat-input"
-                        data-field="ataque-alcance-${id}"
-                        placeholder="Corpo a corpo / 30 m"
-                        aria-label="Alcance ou distância">
+                <div class="ataque-notas">
+                    <label class="ataque-mini-rotulo" for="ataque-desc-${id}"><span class="campo-ico" style="--ico: url(/image/campos/notas.svg)" aria-hidden="true"></span>Notas</label>
+                    <div class="ataque-notas__linha">
+                        <textarea id="ataque-desc-${id}"
+                            class="combat-textarea"
+                            data-field="ataque-desc-${id}"
+                            placeholder="Efeitos especiais, condições, notas…"
+                            rows="2"
+                            aria-label="Notas do ataque"></textarea>
+                    </div>
                 </div>
-
-            </div>
-
-            <div class="ataque-desc-row">
-                <label class="combat-label">Notas</label>
-                <textarea
-                    class="combat-textarea"
-                    data-field="ataque-desc-${id}"
-                    placeholder="Efeitos especiais, condições, notas…"
-                    rows="2"
-                    aria-label="Notas do ataque"></textarea>
             </div>
         </div>`;
 
     const chave = 'ataque:' + id;
-    setupAccordion(card, { open: open ?? cartaoAberto(chave, false), onUserToggle: aoAbrirFechar(chave) });
+    setupAccordion(card, {
+        open: open ?? cartaoAberto(chave, false),
+        onUserToggle: aoAbrirFechar(chave),
+        ignoreSelectors: ['.combat-card__name-input', '.ataque-alca'],
+    });
     ligarExcluir(card, { chave, rotulo: 'ataque', aviso: 'Ataque excluído', depois: atualizarAvisoReacoes });
+    // No ataque, a lixeira divide a linha com as notas e fica só com o ícone.
+    const excluir = card.querySelector('.combat-card__acoes');
+    excluir.classList.add('combat-card__acoes--ataque');
+    [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
+    card.querySelector('.ataque-notas__linha').append(excluir);
 
     // --- Live summary update ---
     const acertoInput = card.querySelector('.ataque-acerto');
@@ -699,52 +763,24 @@ export function criarCardAtaque(id, { open } = {}) {
     const summaryAcerto = card.querySelector('[data-summary="acerto"]');
     const summaryDano = card.querySelector('[data-summary="dano"]');
 
-    // Cria o elemento de crítico uma única vez
-    let critSpan = card.querySelector('.combat-card__summary-crit');
-    const headerSummary = card.querySelector('.combat-card__header-summary');
-
-    if (!critSpan && headerSummary) {
-        critSpan = document.createElement('span');
-        critSpan.className = 'combat-card__summary-crit';
-
-        // Adiciona um separador antes do crítico
-        const sep = document.createElement('span');
-        sep.className = 'combat-card__summary-sep';
-        sep.textContent = '·';
-        headerSummary.appendChild(sep);
-        headerSummary.appendChild(critSpan);
-    }
-
-    const D20_TEXT = 'd20';
-    function buildAcertoDisplay(val) {
-        if (!val || val === '—') return '—';
-        if (val === '0' || val === '+0') return D20_TEXT;
-        const sep = (val.startsWith('+') || val.startsWith('-')) ? '' : '+';
-        return D20_TEXT + sep + escapeHtml(val);
-    }
-
     function atualizarSummary() {
-        const acerto = acertoInput.value.trim() || '—';
-        const dano = danoInput.value.trim() || '—';
-        const ameaca = ameacaInput.value || '20';
-        const multi = multiInput.value || '1.5';
+        const acerto = compactarRolagem(acertoInput.value) || '—';
+        const dano = compactarRolagem(danoInput.value) || '—';
 
         // Bônus automáticos do log de incrementos (poderes, itens, aspectos). Os campos do jogador não mudam.
         const auto = getBonusAtaque(categoriaAtaque(card));
         const acertoFinal = acerto === '—' ? acerto : somarNaExpressao(acerto, auto.acerto);
         let danoFinal = dano === '—' ? dano : somarNaExpressao(dano, auto.dano);
         if (dano !== '—' && auto.dados) danoFinal = somarDadosNaExpressao(danoFinal, auto.dados);
-        const ameacaFinal = Math.max(1, (parseInt(ameaca, 10) || 20) - auto.margem);
-        const multiFinal = (parseFloat(multi) || 1.5) + auto.multi;
 
-        summaryAcerto.innerHTML = buildAcertoDisplay(acertoFinal);
-        summaryDano.textContent = danoFinal;
+        summaryAcerto.textContent = acertoFinal === '—' ? acertoFinal : formatarRolagem(acertoFinal);
+        summaryDano.textContent = danoFinal === '—' ? danoFinal : formatarRolagem(danoFinal);
 
-        // Crit com pipe e espaço antes
-        if (critSpan) {
-            critSpan.textContent = `${ameacaFinal}/×${multiFinal}`;  // exemplo: · 20/×1.5
-        }
         atualizarLinhaAuto(card, auto);
+        // Munição só faz sentido fora do corpo a corpo; sem ela, o espaço fica em branco.
+        const corpo = categoriaAlcance(alcanceSelect.value) === 'corpo';
+        card.querySelector('.ataque-municao').hidden = corpo;
+        mostrarTipo();
     }
     card._atualizarSummary = atualizarSummary;
 
@@ -752,7 +788,39 @@ export function criarCardAtaque(id, { open } = {}) {
     danoInput.addEventListener('input', atualizarSummary);
     ameacaInput.addEventListener('input', atualizarSummary);
     multiInput.addEventListener('input', atualizarSummary);
-    card.querySelector('[data-field^="ataque-alcance-"]')?.addEventListener('input', atualizarSummary);
+    const alcanceSelect = card.querySelector('.ataque-alcance');
+
+    // — Tipo de dano: botão com o ícone; a lista abre como popover (não fica presa na rolagem do quadro)
+    const tipoInput = card.querySelector('.ataque-tipo');
+    const tipoBtn = card.querySelector('.ataque-tipo-btn');
+    const tipoLista = card.querySelector('.ataque-tipo-lista');
+    function mostrarTipo() {
+        const tipo = tipoDano(tipoInput.value);
+        if (tipoInput.value !== (tipo?.nome || '')) tipoInput.value = tipo?.nome || '';
+        tipoBtn.querySelector('.ataque-tipo-letra').textContent = tipo ? letraTipo(tipo) : '?';
+        tipoBtn.classList.toggle('is-vazio', !tipo);
+        const rotulo = `Tipo de dano: ${tipo?.nome || 'escolher'}`;
+        tipoBtn.title = rotulo;
+        tipoBtn.setAttribute('aria-label', rotulo);
+        tipoLista.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tipo === tipo?.nome)));
+    }
+    tipoLista.addEventListener('toggle', (e) => {
+        if (e.newState !== 'open') return;
+        const r = tipoBtn.getBoundingClientRect();
+        tipoLista.style.top = `${Math.min(r.bottom + 4, innerHeight - tipoLista.offsetHeight - 8)}px`;
+        tipoLista.style.left = `${Math.max(8, Math.min(r.left, innerWidth - tipoLista.offsetWidth - 8))}px`;
+        tipoLista.querySelector('[aria-selected="true"]')?.focus();
+    });
+    tipoLista.addEventListener('click', (e) => {
+        const opcao = e.target.closest('[data-tipo]');
+        if (!opcao) return;
+        tipoInput.value = opcao.dataset.tipo;
+        mostrarTipo();
+        tipoLista.hidePopover();
+        tipoBtn.focus();
+        document.dispatchEvent(new Event('ficha:changed'));
+    });
+    alcanceSelect.addEventListener('change', atualizarSummary);
     card.querySelector('[data-action="inc-ameaca"]').addEventListener('click', () => {
         let val = parseInt(ameacaInput.value, 10) || 20;
         if (val < 20) ameacaInput.value = val + 1;
@@ -780,22 +848,19 @@ export function criarCardAtaque(id, { open } = {}) {
     const periciaSelect = card.querySelector('.ataque-pericia');
     const attrSelect = card.querySelector('.ataque-attr');
 
-    const d20Prefix = card.querySelector('.acerto-d20-prefix');
-
+    // Com perícia, a ficha preenche a rolagem; o jogador pode reescrevê-la, e aí o ataque passa a livre.
     function sincronizarAcerto() {
-        if (!periciaSelect.value) {
-            acertoInput.readOnly = false;
-            acertoInput.classList.remove('combat-input--readonly');
-            if (d20Prefix) d20Prefix.style.display = 'none';
-        } else {
-            acertoInput.readOnly = true;
-            acertoInput.classList.add('combat-input--readonly');
-            if (d20Prefix) d20Prefix.style.display = '';
+        if (periciaSelect.value) {
             const total = getTotalPericia(periciaSelect.value, attrSelect.value || 'FOR');
-            acertoInput.value = total != null ? String(total) : '';
+            acertoInput.value = total != null ? formatarRolagemAtaque(String(total)) : '';
         }
         atualizarSummary();
     }
+    acertoInput.addEventListener('input', () => {
+        if (!periciaSelect.value) return;
+        periciaSelect.value = '';
+        periciaSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
 
     periciaSelect.addEventListener('change', () => {
         const p = periciasEstado.find(p => p.nome === periciaSelect.value);
@@ -840,7 +905,7 @@ export function criarCardPorrada(id, opts = {}) {
     if (tipoInput) tipoInput.value = 'Impacto';
 
     const alcanceInput = card.querySelector(`[data-field="ataque-alcance-${id}"]`);
-    if (alcanceInput) alcanceInput.value = 'Corpo-a-corpo';
+    if (alcanceInput) definirAlcance(alcanceInput, 'Corpo-a-corpo');
 
     const descInput = card.querySelector(`[data-field="ataque-desc-${id}"]`);
     if (descInput) descInput.value = 'Golpe desarmado';
@@ -856,7 +921,6 @@ export function criarCardPorrada(id, opts = {}) {
     const danoInput = card.querySelector('.ataque-dano');
     const attrSelect = card.querySelector('.ataque-attr');
 
-    const d20PrefixPorrada = card.querySelector('.acerto-d20-prefix');
     card._sincronizarAcerto = function syncPorrada() {
         const forVal = getAtributoBase('FOR');
         const desVal = getAtributoBase('DES');
@@ -866,18 +930,15 @@ export function criarCardPorrada(id, opts = {}) {
         // Atualiza o atributo selecionado
         if (attrSelect) attrSelect.value = melhorAttr;
 
-        // Acerto: Lutar + melhor atributo
-        if (acertoInput) {
+        // Acerto: Lutar + melhor atributo, enquanto o jogador não reescrever a rolagem
+        if (acertoInput && periciaSelect?.value) {
             const total = getTotalPericia('Lutar', melhorAttr);
-            acertoInput.value = total != null ? String(total) : '';
-            acertoInput.readOnly = true;
-            acertoInput.classList.add('combat-input--readonly');
-            if (d20PrefixPorrada) d20PrefixPorrada.style.display = '';
+            acertoInput.value = total != null ? formatarRolagemAtaque(String(total)) : '';
         }
 
         // Dano base do ataque desarmado, antes dos bônus do log.
         if (danoInput) {
-            danoInput.value = melhorVal > 0 ? `1d4+${melhorVal}` : '1d4';
+            danoInput.value = formatarRolagem(melhorVal > 0 ? `1d4+${melhorVal}` : '1d4');
         }
 
         card._atualizarSummary();
@@ -1535,6 +1596,40 @@ function atualizarTodasStatsBars() {
 }
 
 export function initCombat() {
+    const ataques = document.getElementById('ataques-container');
+    if (ataques) {
+        ligarArrasteCards(ataques, {
+            card: '.combat-card--ataque',
+            alca: '.ataque-alca',
+            criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
+            // a ordem do DOM é a ordem salva (getCombatState)
+            aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
+            rolagem: ataques.closest('.combate-quadro__rolagem'),
+        });
+    }
+
+    // Quadros (Ataques e os que vierem) trocam de lugar pela alça do título; a ordem vai em getCombatState.
+    const quadros = document.querySelector('.combate-quadros');
+    if (quadros) {
+        ligarArrasteCards(quadros, {
+            card: '.combate-quadro',
+            alca: '.quadro-alca',
+            criarSombra: () => Object.assign(document.createElement('div'), { className: 'quadro-sombra' }),
+            aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
+        });
+    }
+
+    // Rolagem digitada ("1D8+4") vira o formato da ficha ao sair do campo, antes do autosave ler (captura).
+    document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!el?.classList?.contains('campo-rolagem')) return;
+        // O que o jogador escreve é respeitado: se apagar o d20, ele não volta.
+        const formatado = formatarRolagem(el.value);
+        if (formatado === el.value) return;
+        el.value = formatado;
+        el.closest('.combat-card--ataque')?._atualizarSummary?.();
+    }, true);
+
     function popularDatalistCondicoes() {
         const datalist = document.getElementById('condicoes-sugestoes');
         if (!datalist) return;
@@ -1629,19 +1724,28 @@ export function getCombatState() {
         fields: serializeCardFields(card),
     }));
     // Aberto/fechado não vai aqui: é guardado por pessoa em core/card-state.js.
-    return { ataques, reacoes, condicoes, bonus, conditionEffectsEnabled: _conditionEffectsEnabled };
+    const ordemQuadros = [...document.querySelectorAll('.combate-quadros > .combate-quadro')].map(q => q.id);
+    return { ataques, reacoes, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled };
 }
+
+// Ao abrir a ficha, ataque salvo só com o bônus ("+6", formato antigo) ganha o d20.
+const formatarCampoRolagem = (el, v) => (el.classList.contains('ataque-acerto') ? formatarRolagemAtaque : formatarRolagem)(v);
 
 function restoreFields(card, fields) {
     if (!fields) return;
     Object.entries(fields).forEach(([key, val]) => {
         const el = card.querySelector(`[data-field="${key}"]`);
-        if (el) el.value = val;
+        if (!el) return;
+        if (key.startsWith('ataque-alcance-') && el.tagName === 'SELECT') definirAlcance(el, val);
+        else el.value = el.classList.contains('campo-rolagem') ? formatarCampoRolagem(el, val) : val;
     });
 }
 
 export function setCombatState(data) {
     if (!data) return;
+    const quadros = document.querySelector('.combate-quadros');
+    // quadro que não está na ordem salva (novo) fica no fim
+    data.ordemQuadros?.forEach(id => { const q = document.getElementById(id); if (q?.parentElement === quadros) quadros.appendChild(q); });
     if (data.ataques) {
         const c = document.getElementById('ataques-container');
         if (c) {

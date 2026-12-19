@@ -468,9 +468,10 @@
 
 /* Readonly state (auto-calculated from perícia) */
 .combat-input--readonly {
-    background: color-mix(in srgb, var(--blood1) 6%, transparent);
-    border-color: color-mix(in srgb, var(--blood1) 20%, transparent);
-    color: var(--blood1);
+    /* cor de detalhe do tema: legível em fundo claro e escuro */
+    background: color-mix(in srgb, var(--gold1) 8%, transparent);
+    border-color: color-mix(in srgb, var(--gold1) 28%, transparent);
+    color: var(--gold1);
     cursor: default;
 }
 
@@ -950,6 +951,16 @@
     outline: 2px solid var(--blood2);
     outline-offset: 2px;
 }
+
+/* Primeiro clique: o botão fica vermelho cheio pedindo o segundo */
+.combat-card__excluir.is-confirmando,
+body.theme-dark-paper .combat-card__excluir.is-confirmando {
+    background: var(--blood1);
+    border-color: var(--blood1);
+    color: #fff;
+    animation: excluir-pulso 0.6s ease-in-out infinite alternate;
+}
+@keyframes excluir-pulso { to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blood1) 35%, transparent); } }
 
 /* Papel escuro: o vermelho do tema claro some; usa um vermelho claro legível */
 body.theme-dark-paper .combat-card__excluir {
@@ -1460,3 +1471,444 @@ textarea[data-brecha-notes]:focus {
     text-align: center;
 }
 
+
+/* ══ QUADROS DO COMBATE: cada seção é um quadro com rolagem própria ══ */
+.combate-quadros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 22px;
+}
+
+.combate-quadro {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--p3);
+    border-radius: 8px;
+    background: linear-gradient(158deg, color-mix(in srgb, var(--p1) 70%, transparent), color-mix(in srgb, var(--p0) 70%, transparent));
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--p0) 60%, transparent), 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.combate-quadro__cabeca {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--p3) 60%, transparent);
+}
+.combate-quadro__cabeca .combate-quadro__titulo { padding-left: 2px; border-bottom: 0; }
+
+.quadro-alca {
+    flex: none;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font-size: 20px;
+    color: var(--ink3);
+    cursor: grab;
+    touch-action: none;
+    opacity: 0.55;
+    transition: opacity 0.15s, color 0.15s;
+}
+.combate-quadro__cabeca:hover .quadro-alca,
+.quadro-alca:focus-visible { opacity: 1; color: var(--gold1); outline: none; }
+
+.combate-quadro.arrastando {
+    z-index: 1000;
+    pointer-events: none;
+    background: var(--p0);
+    box-shadow: 0 0 0 1px var(--gold1), 0 18px 36px rgba(0, 0, 0, 0.35);
+    transform: rotate(-0.6deg) scale(1.01);
+    transition: transform 0.15s ease;
+}
+.combate-quadro.arrastando .quadro-alca { cursor: grabbing; opacity: 1; }
+.quadro-sombra {
+    box-sizing: border-box;
+    border: 2px dashed color-mix(in srgb, var(--gold1) 55%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--gold1) 10%, transparent);
+}
+
+.combate-quadro__titulo {
+    margin: 0;
+    padding: 10px 16px 8px;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink1);
+    border-bottom: 1px solid color-mix(in srgb, var(--p3) 60%, transparent);
+}
+
+.combate-quadro__rolagem {
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 10px 14px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--p3) transparent;
+}
+
+/* ── Cartão de ataque dentro do quadro: nome, divisor e minimizar ── */
+#quadro-ataques .combat-cards-list { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+
+/* os números do ataque ficam bem legíveis */
+.ataque-principal .combat-input { font-size: 15px; padding: 5px 8px; }
+
+#quadro-ataques .combat-card--ataque {
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+}
+#quadro-ataques .combat-card--ataque::before { display: none; }
+#quadro-ataques .combat-card__header-summary { display: none; }
+
+#quadro-ataques .combat-card__header {
+    gap: 10px;
+    padding: 6px 2px;
+    min-height: 0;
+}
+
+#quadro-ataques .combat-card__name-input {
+    flex: 0 1 auto;
+    width: auto;
+    field-sizing: content;
+    min-width: 6ch;
+    max-width: 60%;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: none;
+}
+
+.ataque-divisor {
+    flex: 1;
+    height: 2px;
+    min-width: 16px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold1), color-mix(in srgb, var(--gold1) 25%, transparent));
+}
+
+.ataque-minimizar {
+    flex: none;
+    font-size: 20px;
+    color: var(--ink3);
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+}
+#quadro-ataques .combat-card__header:hover .ataque-minimizar {
+    color: var(--gold0);
+    background: color-mix(in srgb, var(--gold1) 14%, transparent);
+}
+
+/* corpo aberto: fio vertical à esquerda, como um ramo do nome */
+#quadro-ataques .combat-card__body {
+    margin: 0 0 8px 6px;
+    padding: 8px 4px 4px 14px;
+    border-left: 2px solid color-mix(in srgb, var(--gold1) 55%, transparent);
+}
+
+.combat-card--ataque .combat-card__body { container-type: inline-size; }
+
+/* Abrir/fechar o ataque: o corpo estica até a altura certa e assenta, em vez de surgir de uma vez. */
+#quadro-ataques .combat-card__body {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    transition: height 0.32s cubic-bezier(.25, 1.1, .4, 1), opacity 0.22s ease, display 0.32s allow-discrete;
+}
+#quadro-ataques .combat-card__body[hidden] { display: none; height: 0; opacity: 0; }
+@starting-style {
+    #quadro-ataques .combat-card__body:not([hidden]) { height: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #quadro-ataques .combat-card__body { transition: none; }
+}
+
+.ataque-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 38%);
+    /* as notas ocupam a largura toda do cartão, por baixo das duas colunas */
+    grid-template-areas: "principal lateral" "notas notas";
+    gap: 10px 16px;
+}
+.ataque-principal { grid-area: principal; }
+.ataque-lateral { grid-area: lateral; }
+.ataque-notas { grid-area: notas; }
+
+.ataque-principal { display: flex; flex-direction: column; gap: 8px; }
+
+.ataque-linha {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ataque-rotulo {
+    flex: none;
+    width: 84px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink2);
+}
+
+.ataque-caixa { flex: 1; min-width: 0; }
+/* tipo de dano: botão só com o ícone, lista em popover */
+.ataque-tipo-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--gold1) 35%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--gold1) 8%, transparent);
+    color: var(--gold1);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.ataque-tipo-btn:hover,
+.ataque-tipo-btn:focus-visible { border-color: var(--gold1); background: color-mix(in srgb, var(--gold1) 16%, transparent); outline: none; }
+.ataque-tipo-btn.is-vazio .ataque-tipo-letra { opacity: 0.35; }
+
+/* tipo de dano = inicial do nome */
+.ataque-tipo-letra {
+    font-family: 'Cinzel', serif; /* na Decorative o I parece um 1 */
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ícone de cada campo, antes do rótulo */
+.campo-ico {
+    display: inline-block;
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    margin-right: 0.4em;
+    vertical-align: -0.28em;
+    background: var(--gold1);
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+
+.ataque-tipo-lista {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 6px;
+    width: max-content;
+    overflow: visible;
+    border: 1px solid var(--gold1);
+    border-radius: 8px;
+    background: var(--p0);
+    color: var(--ink1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.ataque-tipo-lista:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.ataque-tipo-lista [data-tipo] {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 6px;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    font-family: 'Cinzel', serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.ataque-tipo-lista [data-tipo] .ataque-tipo-letra {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--gold1) 18%, transparent);
+    color: var(--gold0);
+    font-size: 12px;
+}
+.ataque-tipo-lista [data-tipo]:hover,
+.ataque-tipo-lista [data-tipo]:focus-visible { background: color-mix(in srgb, var(--gold1) 16%, transparent); outline: none; }
+.ataque-tipo-lista [aria-selected="true"] { background: color-mix(in srgb, var(--gold1) 24%, transparent); }
+
+/* número com setas: margem de ameaça e multiplicador */
+.ataque-passo {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+.ataque-passo input {
+    width: 40px;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+.ataque-passo input::-webkit-inner-spin-button,
+.ataque-passo input::-webkit-outer-spin-button { -webkit-appearance: none; }
+/* crítico: o nome de cada parte cai num cartãozinho ao passar o mouse (ou focar) */
+.ataque-critico-parte { position: relative; display: flex; }
+.ataque-critico-parte + .ataque-critico-parte { margin-left: 6px; }
+.ataque-critico-parte::after {
+    content: attr(data-dica);
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    z-index: 5;
+    padding: 4px 8px;
+    border: 1px solid var(--gold1);
+    border-radius: 5px;
+    background: var(--p0);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: var(--ink1);
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% -6px;
+    rotate: -2deg;
+    transition: opacity 0.15s ease, translate 0.25s cubic-bezier(.2,.9,.3,1.3), rotate 0.25s ease;
+}
+.ataque-critico-parte:hover::after,
+.ataque-critico-parte:focus-within::after { opacity: 1; translate: -50% 0; rotate: 0deg; }
+.ataque-x { font-family: 'Cinzel', serif; font-size: 13px; color: var(--ink3); }
+
+.ataque-setas { display: flex; flex-direction: column; }
+.ataque-setas button {
+    display: flex;
+    padding: 0;
+    height: 14px;
+    width: 18px;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--ink3);
+    cursor: pointer;
+}
+.ataque-setas button:hover { color: var(--gold0); }
+.ataque-setas .material-symbols-outlined { font-size: 20px; }
+
+.ataque-lateral { display: flex; flex-direction: column; gap: 8px; }
+.ataque-lateral__campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+.ataque-mini-rotulo {
+    font-family: 'Cinzel', serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink3);
+}
+
+.ataque-pericia-par { display: flex; gap: 4px; }
+.ataque-pericia-par .ataque-pericia { flex: 1; min-width: 0; }
+.ataque-pericia-par .ataque-attr { flex: none; width: 58px; }
+.ataque-alcance { width: 100%; }
+
+.ataque-municao { align-items: center; margin-left: auto; padding-left: 10px; }
+.ataque-municao[hidden] { display: none; }
+.ataque-municao .campo-ico { margin-right: 4px; vertical-align: 0; }
+.ataque-municao__valor { width: 48px; text-align: center; }
+
+
+.ataque-notas { display: flex; flex-direction: column; gap: 3px; }
+
+/* notas + lixeira na mesma linha */
+.ataque-notas__linha { display: flex; align-items: center; gap: 6px; }
+.ataque-notas__linha .combat-textarea { flex: 1; min-width: 0; }
+.combat-card__acoes--ataque { margin: 0; padding: 0; border: 0; }
+.combat-card__acoes--ataque .combat-card__excluir {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    opacity: 0.6;
+}
+.combat-card__acoes--ataque .combat-card__excluir .material-symbols-outlined { font-size: 20px; }
+.combat-card__acoes--ataque { position: relative; }
+.combat-card__acoes--ataque .combat-card__excluir.is-confirmando { padding: 2px; border-radius: 4px; opacity: 1; background: var(--blood1); color: #fff; }
+.combat-card__acoes--ataque .combat-card__excluir.is-confirmando::after {
+    content: 'Confirmar?';
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--blood1);
+    color: #fff;
+    font: 700 10px 'Cinzel';
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.combat-card__acoes--ataque .combat-card__excluir:not(.is-confirmando):hover,
+.combat-card__acoes--ataque .combat-card__excluir:not(.is-confirmando):focus-visible { background: none; opacity: 1; }
+
+/* cartão estreito: a coluna da direita desce para baixo do crítico */
+@container (max-width: 440px) {
+    .ataque-corpo {
+        grid-template-columns: 1fr;
+        grid-template-areas: "principal" "lateral" "notas";
+        grid-template-rows: auto;
+    }
+    .ataque-lateral { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+}
+
+/* ── Rolagens: a fonte Odisseia Dados troca d4…d20 pelo ícone; o resto cai na fonte do campo ── */
+.campo-rolagem {
+    font-family: 'Odisseia Dados', 'Cinzel Decorative', serif;
+    font-variant-ligatures: common-ligatures;
+    letter-spacing: 0;
+}
+.ataque-principal .campo-rolagem { font-size: 17px; }
+
+/* ── Arrastar ataques pela alça (mesmo comportamento das Perícias: js/ui/arraste-cards.js) ── */
+.ataque-alca {
+    flex: none;
+    margin-left: -6px;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font-size: 18px;
+    color: var(--ink3);
+    cursor: grab;
+    touch-action: none;
+    opacity: 0.55;
+    transition: opacity 0.15s, color 0.15s;
+}
+#quadro-ataques .combat-card__header:hover .ataque-alca,
+.ataque-alca:focus-visible { opacity: 1; color: var(--gold1); outline: none; }
+
+#quadro-ataques .combat-card--ataque.arrastando {
+    z-index: 1000;
+    pointer-events: none;
+    border-radius: 8px;
+    background: var(--p0);
+    box-shadow: 0 0 0 1px var(--gold1), 0 14px 30px rgba(0, 0, 0, 0.3);
+    transform: rotate(-1deg) scale(1.02);
+    transition: transform 0.15s ease;
+}
+#quadro-ataques .combat-card--ataque.arrastando .ataque-alca { cursor: grabbing; opacity: 1; }
+
+.ataque-sombra {
+    box-sizing: border-box;
+    border: 2px dashed color-mix(in srgb, var(--gold1) 55%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--gold1) 10%, transparent);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.12);
+}

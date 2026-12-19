@@ -1,0 +1,3 @@
+municao.svg: icone "heavy-bullets" de Delapouite, game-icons.net, licenca CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+pericia.svg: copia de ../abas/pericias.svg (mesma licenca da pasta abas).
+Os demais (ataque, dano, critico, alcance, notas) foram desenhados para a ficha.
