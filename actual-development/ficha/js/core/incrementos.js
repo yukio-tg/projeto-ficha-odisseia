@@ -27,6 +27,9 @@ export const CAMPOS_INCREMENTO = {
     attr:  { rotulo: 'Atributos', nome: 'Teto de pontos de atributo' },
     skill: { rotulo: 'Perícias',  nome: 'Teto de perícias' },
     bio:   { rotulo: 'Biológicos', nome: 'Limite de aspectos biológicos' },
+    'acao-coesao':  { rotulo: 'Coesão',       nome: 'Ações de coesão por rodada' },
+    'acao-prot':    { rotulo: 'Protagonista', nome: 'Ações protagonistas por rodada' },
+    'acao-reacao':  { rotulo: 'Reação',       nome: 'Reações complexas por rodada' },
 };
 
 export const ATRIBUTOS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];

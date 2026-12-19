@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Caveat+Brush&family=Sedgwick+Ave+Display&display=swap"
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Habibi&family=Jost:ital,wght@0,100..900;1,100..900&family=UnifrakturCook:wght@700&display=swap"
@@ -681,7 +681,6 @@
                 <!-- PERÍCIAS -->
                 <div class="page" id="tab-pericias">
 
-                    <div class="sh">Perícias</div>
                     <!-- Banners de atributos (valor total) -->
                     <div class="atributos-resumo">
                         <div class="atributo-card" data-attr="FOR">
@@ -733,9 +732,38 @@
 
                 <!-- ═══════════════════════════════════════════════════════════
      TAB-COMBATE
-     Ordem: Ataques → Reações Complexas → Bônus/Ônus → Ações por Rodada → Condições
+     Ordem: Ações por Rodada (bandeiras) → Ataques → Reações Complexas → Bônus/Ônus → Condições
      ════════════════════════════════════════════════════════════ -->
                 <div class="page" id="tab-combate">
+
+                    <!-- ══ AÇÕES POR RODADA — bandeiras no topo; só se digita no modo Livre (trava de CAMPOS_DERIVADOS) ══ -->
+                    <!-- tinta de pincel: borda seca e irregular nas letras pintadas -->
+                    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                        <filter id="tinta-pincel" x="-5%" y="-5%" width="110%" height="110%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.5" numOctaves="2" seed="7" result="fibras"/>
+                            <feDisplacementMap in="SourceGraphic" in2="fibras" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+                        </filter>
+                    </svg>
+                    <div class="acoes-bandeiras" id="acoes-por-rodada-section">
+                        <label class="bandeira" data-acao="coesao">
+                            <span class="bandeira__emblema" style="--ico: url(/image/velocidade.svg)" aria-hidden="true"></span>
+                            <span class="bandeira__nome">Coesão</span>
+                            <input type="number" class="bandeira__valor" data-field="acoes-coesao" value="1" min="0"
+                                aria-label="Ações de coesão por rodada">
+                        </label>
+                        <label class="bandeira" data-acao="protagonista">
+                            <span class="bandeira__emblema" style="--ico: url(/image/terrivel.svg)" aria-hidden="true"></span>
+                            <span class="bandeira__nome">Protagonista</span>
+                            <input type="number" class="bandeira__valor" data-field="acoes-protagonistas" value="1"
+                                min="0" aria-label="Ações protagonistas por rodada">
+                        </label>
+                        <label class="bandeira" data-acao="reacao">
+                            <span class="bandeira__emblema" style="--ico: url(/image/escudo.svg)" aria-hidden="true"></span>
+                            <span class="bandeira__nome">Reação</span>
+                            <input type="number" class="bandeira__valor" data-field="acoes-reacoes" value="1" min="0"
+                                aria-label="Reações complexas por rodada">
+                        </label>
+                    </div>
 
                     <!-- ══ ATAQUES ══ -->
                     <div class="sh">Ataques</div>
@@ -764,28 +792,6 @@
                         <span class="material-symbols-outlined" aria-hidden="true">add</span>
                         Adicionar Bônus / Ônus
                     </button>
-
-                    <!-- ══ AÇÕES POR RODADA — visível apenas a partir do nível 8 ══ -->
-                    <div id="acoes-por-rodada-section" style="display:none;">
-                        <div class="sh">Ações por Rodada</div>
-                        <div class="acoes-grid">
-                            <div class="acoes-tile">
-                                <div class="acoes-tile__label">Protagonistas</div>
-                                <input type="number" class="acoes-tile__input" data-field="acoes-protagonistas" value="1"
-                                    min="0" aria-label="Ações protagonistas por rodada">
-                            </div>
-                            <div class="acoes-tile">
-                                <div class="acoes-tile__label">Coesão</div>
-                                <input type="number" class="acoes-tile__input" data-field="acoes-coesao" value="1" min="0"
-                                    aria-label="Ações de coesão por rodada">
-                            </div>
-                            <div class="acoes-tile">
-                                <div class="acoes-tile__label">Reações</div>
-                                <input type="number" class="acoes-tile__input" data-field="acoes-reacoes" value="1" min="0"
-                                    aria-label="Reações por rodada">
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- ══ CONDIÇÕES ══ -->
                     <div class="sh-row">

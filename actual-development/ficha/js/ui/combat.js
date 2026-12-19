@@ -1,6 +1,6 @@
 import { getRadarAttrWrap, getAtributoBase } from '../core/radar-service.js';
 import { periciasEstado, getTotalPericia, grauEfetivo } from './skills.js';
-import { getBonusAtaque, somarDadosNaExpressao } from '../core/incrementos.js';
+import { getBonusAtaque, somarDadosNaExpressao, incrementar } from '../core/incrementos.js';
 import { CONDICOES_LISTA } from '../config/condicoes.js';
 import { EFEITOS_CONDICOES, combinarEfeitos } from '../config/efeitos-condicoes.js';
 import { uid, normalizar, escapeHtml } from '../core/utils.js';
@@ -427,36 +427,31 @@ function addSpecialRow(listId) {
 // AÇÕES POR NÍVEL
 // ============================================================
 
+// Campo da ficha → campo do log de incrementos.
+export const CAMPO_ACAO = {
+    'acoes-protagonistas': 'acao-prot',
+    'acoes-coesao': 'acao-coesao',
+    'acoes-reacoes': 'acao-reacao',
+};
+
+/** Ações por rodada da tabela de nível, sem incrementos. */
+export function baseAcoesPorNivel(nivel = getNivelAtual()) {
+    return {
+        'acao-prot': nivel >= 19 ? 2 : 1,
+        'acao-coesao': nivel >= 13 ? 2 : 1,
+        'acao-reacao': nivel >= 8 ? 2 : 1,
+    };
+}
+
 export function atualizarAcoesPorNivel() {
-    const nivel = getNivelAtual();
-
-    // Mostra/esconde a seção "Ações por Rodada" (visível apenas a partir do nível 8)
-    const acoesSection = document.getElementById('acoes-por-rodada-section');
-    if (acoesSection) {
-        acoesSection.style.display = nivel >= 8 ? '' : 'none';
-    }
-
     if (isHydrating()) return;
 
-    // Define valores padrão baseados no nível
-    let protagonistas = 1;
-    let coesao = 1;
-    let reacoes = 1;
-
-    if (nivel >= 19) protagonistas = 2;
-    if (nivel >= 13) coesao = 2;
-    if (nivel >= 8) reacoes = 2;
-
-    // A tabela só escreve se o jogador não tiver fixado o valor à mão.
-    const porCampo = [
-        ['acoes-protagonistas', protagonistas],
-        ['acoes-coesao', coesao],
-        ['acoes-reacoes', reacoes],
-    ];
-    porCampo.forEach(([field, value]) => {
+    // Tabela de nível + incrementos; não escreve se o jogador fixou o valor à mão.
+    const base = baseAcoesPorNivel();
+    Object.entries(CAMPO_ACAO).forEach(([field, campo]) => {
         if (!shouldWriteLevelAction(field)) return;
         const el = document.querySelector(`[data-field="${field}"]`);
-        if (el) el.value = value;
+        if (el) el.value = incrementar(campo, base[campo]);
     });
 }
 

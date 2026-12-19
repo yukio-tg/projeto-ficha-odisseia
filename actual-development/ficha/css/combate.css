@@ -1012,71 +1012,108 @@ body.theme-dark-paper .combat-card__excluir:hover {
     flex-direction: column;
 }
 
-/* ── AÇÕES POR RODADA tiles ── */
-.acoes-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
+/* ── AÇÕES POR RODADA: três estandartes iguais no corte, cada um com cor e emblema ── */
+.acoes-bandeiras {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+    padding-top: 4px;
 }
 
-.acoes-tile {
-    border: 1px solid var(--p2);
-    border-radius: 6px;
-    background: linear-gradient(155deg, var(--p1) 0%, var(--p0) 100%);
-    padding: 10px 8px 10px;
-    text-align: center;
+.bandeira {
+    --pano: #35667f;
     position: relative;
-    overflow: hidden;
-    transition: border-color 0.15s;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 128px;
+    padding: 10px 10px 26px;
+    text-align: center;
+    cursor: text;
+    transform-origin: top center;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
 }
 
-.acoes-tile::after {
+/* o pano em cauda de andorinha, com dobras suaves */
+.bandeira::after {
     content: '';
     position: absolute;
-    top: 0;
-    left: 15%;
-    right: 15%;
-    height: 2px;
-    background: var(--gold1);
-    opacity: 0.4;
-    border-radius: 0 0 2px 2px;
+    inset: 0;
+    z-index: -1;
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 24px, rgba(255, 255, 255, 0.05) 24px 26px, transparent 26px 36px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 25%, transparent 72%, rgba(0, 0, 0, 0.24)),
+        linear-gradient(180deg, var(--pano) 0%, color-mix(in oklab, var(--pano) 72%, #140c08) 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
 }
 
-.acoes-tile:hover {
-    border-color: var(--gold1);
+.bandeira[data-acao="coesao"]       { --pano: #35667f; }
+.bandeira[data-acao="protagonista"] { --pano: #9b2f2a; }
+.bandeira[data-acao="reacao"]       { --pano: #4a6f34; }
+
+/* emblema da ficha pintado em tom sobre tom, atrás do número */
+.bandeira__emblema {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.2);
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+    pointer-events: none;
 }
 
-.acoes-tile__label {
-    font-family: 'Cinzel', serif;
-    font-size: 8px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink3);
-    margin-bottom: 5px;
+/* letras pintadas à mão no próprio pano */
+.bandeira__nome,
+.bandeira__valor {
+    position: relative;
+    font-family: 'Caveat Brush', 'Cinzel', cursive;
+    color: #f1e4c8;
+    opacity: 0.92;
+    filter: url(#tinta-pincel);
 }
 
-.acoes-tile__input {
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 28px;
-    color: var(--ink0);
+/* nome com pincel agressivo e achatado */
+.bandeira__nome {
+    font-family: 'Sedgwick Ave Display', 'Caveat Brush', cursive;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transform: scaleY(0.9);
+}
+
+.bandeira__valor {
+    display: block;
+    width: 100%;
+    margin-top: 0;
+    padding: 0;
+    font-size: 46px;
+    line-height: 1;
     text-align: center;
-    width: 52px;
     background: none;
     border: none;
     -moz-appearance: textfield;
-    line-height: 1;
-    transition: color 0.15s;
 }
 
-.acoes-tile__input::-webkit-inner-spin-button,
-.acoes-tile__input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
+.bandeira__valor::-webkit-inner-spin-button,
+.bandeira__valor::-webkit-outer-spin-button { -webkit-appearance: none; }
+.bandeira__valor:focus { outline: none; color: #ffe9a8; }
+.bandeira:has(.bandeira__valor[readonly]) { cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .bandeira:hover { animation: bandeira-balanca 1.8s ease-in-out infinite; }
 }
 
-.acoes-tile__input:focus {
-    outline: none;
-    color: var(--gold1);
+@media (max-width: 600px) {
+    .acoes-bandeiras { gap: 12px; }
+    .bandeira { width: 100px; }
+    .bandeira__valor { font-size: 42px; }
+    .bandeira__nome { font-size: 16px; }
 }
 
 /* ── REAÇÕES aviso ── */
@@ -1376,11 +1413,6 @@ textarea[data-brecha-notes]:focus {
 
 /* ── Responsive tweaks ── */
 @media (max-width: 600px) {
-    .acoes-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-    }
-
     .ataque-fields-grid {
         grid-template-columns: 1fr 1fr;
     }

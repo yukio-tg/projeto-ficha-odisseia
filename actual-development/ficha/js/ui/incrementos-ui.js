@@ -40,7 +40,7 @@ import { CAMPOS_BESTA } from '../core/besta-regras.js';
 import { atualizarContadorProficiencia, atualizarPericias } from './skills.js';
 import { refreshAllBars } from './vitals.js';
 import { listarBestasIncrementos, atualizarIncrementosBesta } from './besta.js';
-import { atualizarAtaquesAuto, checkMorrendoCondition } from './combat.js';
+import { atualizarAtaquesAuto, checkMorrendoCondition, atualizarAcoesPorNivel, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
 import { getRdPorTipo } from '../core/incrementos.js';
 
 // Campos da ficha que a fórmula de cada incremento escreve.
@@ -58,7 +58,11 @@ const ALVOS = {
     attr: [],
     skill: [],
     tamanho: ['inertidao-base'],
+    'acao-prot':   ['acoes-protagonistas'],
+    'acao-coesao': ['acoes-coesao'],
+    'acao-reacao': ['acoes-reacoes'],
 };
+const ACOES = new Set(Object.values(CAMPO_ACAO));
 const VIA_CALCSTATS = new Set(['pv', 'pm', 'fe', 'pt', 'la', 'inv']);
 const VIA_PROTECAO = new Set(['def', 'desl', 'rd']);
 
@@ -72,6 +76,7 @@ const CAMPO_DO_INPUT = {
     'inv-total': 'inv',
     'defesa': 'def',
     'deslocamento': 'desl',
+    ...CAMPO_ACAO,
 };
 
 const ANCORAS_FICHA = [
@@ -85,6 +90,9 @@ const ANCORAS_FICHA = [
     ['#tab-geral .cstat-desl .cstat-main-value', 'desl'],
     ['#secao-radar .total-row', 'attr'],
     ['#tab-pericias .proficiencia-counter', 'skill'],
+    ['.bandeira[data-acao="coesao"]', 'acao-coesao'],
+    ['.bandeira[data-acao="protagonista"]', 'acao-prot'],
+    ['.bandeira[data-acao="reacao"]', 'acao-reacao'],
 ];
 
 const ANCORAS_BESTA = [
@@ -217,6 +225,7 @@ function recalcularCamposBase(campos, restauracao) {
         if (lista.some(c => VIA_CALCSTATS.has(c))) calcStats();
         if (lista.some(c => VIA_PROTECAO.has(c))) reaplicarBonusProtecao();
         if (lista.includes('dt')) atualizarDtSab();
+        if (lista.some(c => ACOES.has(c))) atualizarAcoesPorNivel();
     } finally {
         endScopedRecalc();
     }
@@ -296,6 +305,7 @@ function baseDoLivro(campo) {
         return v ? v.base[campo] : null;
     }
     if (VIA_PROTECAO.has(campo)) return getBasesProtecaoLivro()[campo];
+    if (ACOES.has(campo)) return baseAcoesPorNivel()[campo];
     return null;
 }
 
