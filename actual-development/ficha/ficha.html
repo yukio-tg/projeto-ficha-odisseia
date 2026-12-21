@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Caveat+Brush&family=Sedgwick+Ave+Display&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Grenze+Gotisch:wght@300..700&display=swap"
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Habibi&family=Jost:ital,wght@0,100..900;1,100..900&family=UnifrakturCook:wght@700&display=swap"
@@ -738,32 +738,69 @@
      ════════════════════════════════════════════════════════════ -->
                 <div class="page" id="tab-combate">
 
-                    <!-- ══ AÇÕES POR RODADA — bandeiras no topo; só se digita no modo Livre (trava de CAMPOS_DERIVADOS) ══ -->
-                    <!-- tinta de pincel: borda seca e irregular nas letras pintadas -->
+                    <!-- ══ AÇÕES POR RODADA — molduras presas numa haste; só se digita no modo Livre (trava de CAMPOS_DERIVADOS) ══ -->
                     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-                        <filter id="tinta-pincel" x="-5%" y="-5%" width="110%" height="110%">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.5" numOctaves="2" seed="7" result="fibras"/>
-                            <feDisplacementMap in="SourceGraphic" in2="fibras" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
-                        </filter>
+                        <!-- moldura com pontas no meio de cada lado -->
+                        <symbol id="moldura-pontas" viewBox="0 0 100 100">
+                            <path class="moldura-fundo" d="M12 12H42L50 3L58 12H88V42L97 50L88 58V88H58L50 97L42 88H12V58L3 50L12 42Z"/>
+                            <path class="moldura-traco" d="M12 12H42L50 3L58 12H88V42L97 50L88 58V88H58L50 97L42 88H12V58L3 50L12 42Z"/>
+                            <path class="moldura-fio" d="M17 17H44L50 10.5L56 17H83V44L89.5 50L83 56V83H56L50 89.5L44 83H17V56L10.5 50L17 44Z"/>
+                            <path class="moldura-fio" d="M12 12L7 7M88 12L93 7M88 88L93 93M12 88L7 93"/>
+                        </symbol>
+                        <!-- moldura de cantos côncavos -->
+                        <symbol id="moldura-arcos" viewBox="0 0 100 100">
+                            <path class="moldura-fundo" d="M24 8H76A16 16 0 0 0 92 24V76A16 16 0 0 0 76 92H24A16 16 0 0 0 8 76V24A16 16 0 0 0 24 8Z"/>
+                            <path class="moldura-traco" d="M24 8H76A16 16 0 0 0 92 24V76A16 16 0 0 0 76 92H24A16 16 0 0 0 8 76V24A16 16 0 0 0 24 8Z"/>
+                            <path class="moldura-fio" d="M26 13H74A13 13 0 0 0 87 26V74A13 13 0 0 0 74 87H26A13 13 0 0 0 13 74V26A13 13 0 0 0 26 13Z"/>
+                            <path class="moldura-joia" d="M8 3.5L12.5 8L8 12.5L3.5 8ZM92 3.5L96.5 8L92 12.5L87.5 8ZM92 87.5L96.5 92L92 96.5L87.5 92ZM8 87.5L12.5 92L8 96.5L3.5 92Z"/>
+                            <path class="moldura-joia" d="M50 5L53 8L50 11L47 8ZM50 89L53 92L50 95L47 92ZM5 50L8 47L11 50L8 53ZM89 50L92 47L95 50L92 53Z"/>
+                        </symbol>
+                        <!-- moldura dupla de linhas cruzadas -->
+                        <symbol id="moldura-cruzada" viewBox="0 0 100 100">
+                            <path class="moldura-fundo" d="M50 1L99 50L50 99L1 50Z" opacity=".35"/>
+                            <path class="moldura-fio" d="M50 1L99 50L50 99L1 50Z" opacity=".5"/>
+                            <path class="moldura-fundo" d="M14 14H86V86H14Z"/>
+                            <path class="moldura-traco" d="M5 14H95M5 86H95M14 5V95M86 5V95"/>
+                            <path class="moldura-fio" d="M19 19H81V81H19Z"/>
+                            <path class="moldura-joia" d="M14 10L18 14L14 18L10 14ZM86 10L90 14L86 18L82 14ZM86 82L90 86L86 90L82 86ZM14 82L18 86L14 90L10 86Z"/>
+                        </symbol>
+                        <!-- voluta da ponta da haste; a linha segue pela direita -->
+                        <symbol id="haste-ponta" viewBox="0 0 64 28">
+                            <path class="haste-traco" d="M64 14H28M64 18.5H34"/>
+                            <path class="haste-curva" d="M34 14C25 14 19 11 19 6.5C19 2.5 24 1.5 26 4.5C27.5 7 24.5 9 22.5 7.5"/>
+                            <path class="haste-curva" d="M36 18.5C26 18.5 15 19 13 23C11.5 26 16 27.5 18 25C19.5 23 17 21.5 15.5 22.5"/>
+                            <path class="haste-folha" d="M28 14C20 11.5 10 11 2 14C10 17 20 16.5 28 14Z"/>
+                        </symbol>
                     </svg>
-                    <div class="acoes-bandeiras" id="acoes-por-rodada-section">
-                        <label class="bandeira" data-acao="coesao">
-                            <span class="bandeira__emblema" style="--ico: url(/image/velocidade.svg)" aria-hidden="true"></span>
-                            <span class="bandeira__nome">Coesão</span>
-                            <input type="number" class="bandeira__valor" data-field="acoes-coesao" value="1" min="0"
-                                aria-label="Ações de coesão por rodada">
+                    <div class="acoes-molduras" id="acoes-por-rodada-section">
+                        <div class="acoes-haste" aria-hidden="true">
+                            <svg class="acoes-haste__ponta"><use href="#haste-ponta"/></svg>
+                            <span class="acoes-haste__linha"></span>
+                            <svg class="acoes-haste__ponta acoes-haste__ponta--dir"><use href="#haste-ponta"/></svg>
+                        </div>
+                        <label class="moldura-acao" data-acao="coesao">
+                            <span class="moldura-acao__quadro">
+                                <svg class="moldura-acao__arte" aria-hidden="true"><use href="#moldura-pontas"/></svg>
+                                <input type="number" class="moldura-acao__valor" data-field="acoes-coesao" value="1" min="0"
+                                    aria-label="Ações de coesão por rodada">
+                            </span>
+                            <span class="moldura-acao__nome">Coesão</span>
                         </label>
-                        <label class="bandeira" data-acao="protagonista">
-                            <span class="bandeira__emblema" style="--ico: url(/image/terrivel.svg)" aria-hidden="true"></span>
-                            <span class="bandeira__nome">Protagonista</span>
-                            <input type="number" class="bandeira__valor" data-field="acoes-protagonistas" value="1"
-                                min="0" aria-label="Ações protagonistas por rodada">
+                        <label class="moldura-acao" data-acao="protagonista">
+                            <span class="moldura-acao__quadro">
+                                <svg class="moldura-acao__arte" aria-hidden="true"><use href="#moldura-arcos"/></svg>
+                                <input type="number" class="moldura-acao__valor" data-field="acoes-protagonistas" value="1"
+                                    min="0" aria-label="Ações protagonistas por rodada">
+                            </span>
+                            <span class="moldura-acao__nome">Protagonista</span>
                         </label>
-                        <label class="bandeira" data-acao="reacao">
-                            <span class="bandeira__emblema" style="--ico: url(/image/escudo.svg)" aria-hidden="true"></span>
-                            <span class="bandeira__nome">Reação</span>
-                            <input type="number" class="bandeira__valor" data-field="acoes-reacoes" value="1" min="0"
-                                aria-label="Reações complexas por rodada">
+                        <label class="moldura-acao" data-acao="reacao">
+                            <span class="moldura-acao__quadro">
+                                <svg class="moldura-acao__arte" aria-hidden="true"><use href="#moldura-cruzada"/></svg>
+                                <input type="number" class="moldura-acao__valor" data-field="acoes-reacoes" value="1" min="0"
+                                    aria-label="Reações complexas por rodada">
+                            </span>
+                            <span class="moldura-acao__nome">Reação</span>
                         </label>
                     </div>
 

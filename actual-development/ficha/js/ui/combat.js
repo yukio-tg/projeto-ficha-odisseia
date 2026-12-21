@@ -1687,6 +1687,18 @@ export function initCombat() {
         el.closest('.combat-card--ataque')?._atualizarSummary?.();
     }, true);
 
+    // O Chrome reaproveita o desenho de "d1"/"d2" ao digitar o próximo dígito e não forma a ligadura
+    // de d10/d12/d20; regravar o valor obriga a redesenhar o texto inteiro.
+    document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!el?.classList?.contains('campo-rolagem') || e.isComposing) return;
+        if (!/d\d\d/i.test(el.value)) return;
+        const { value, selectionStart: ini, selectionEnd: fim, selectionDirection: dir } = el;
+        el.value = '';
+        el.value = value;
+        el.setSelectionRange(ini, fim, dir);
+    });
+
     function popularDatalistCondicoes() {
         const datalist = document.getElementById('condicoes-sugestoes');
         if (!datalist) return;

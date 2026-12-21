@@ -90,9 +90,9 @@ const ANCORAS_FICHA = [
     ['#tab-geral .cstat-desl .cstat-main-value', 'desl'],
     ['#secao-radar .total-row', 'attr'],
     ['#tab-pericias .proficiencia-counter', 'skill'],
-    ['.bandeira[data-acao="coesao"]', 'acao-coesao'],
-    ['.bandeira[data-acao="protagonista"]', 'acao-prot'],
-    ['.bandeira[data-acao="reacao"]', 'acao-reacao'],
+    ['.moldura-acao[data-acao="coesao"]', 'acao-coesao'],
+    ['.moldura-acao[data-acao="protagonista"]', 'acao-prot'],
+    ['.moldura-acao[data-acao="reacao"]', 'acao-reacao'],
 ];
 
 const ANCORAS_BESTA = [

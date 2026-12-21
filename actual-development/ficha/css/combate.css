@@ -1043,108 +1043,113 @@ body.theme-dark-paper .combat-card__excluir:hover {
     flex-direction: column;
 }
 
-/* ── AÇÕES POR RODADA: três estandartes iguais no corte, cada um com cor e emblema ── */
-.acoes-bandeiras {
+/* ── AÇÕES POR RODADA: três molduras douradas presas numa haste que corre a página toda ── */
+.acoes-molduras {
+    --moldura: 108px;
+    --ouro: var(--gold2);
+    position: relative;
     display: flex;
     justify-content: space-evenly;
-    align-items: flex-start;
-    gap: 24px;
-    margin-bottom: 24px;
-    padding-top: 4px;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding-top: 6px;
 }
 
-.bandeira {
-    --pano: #35667f;
+/* haste: linha dupla com volutas nas pontas, na altura do centro das molduras */
+.acoes-haste {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(6px + var(--moldura) / 2 - 14px);
+    display: flex;
+    height: 28px;
+    color: var(--ouro);
+    pointer-events: none;
+}
+.acoes-haste__ponta { flex: none; width: 64px; height: 28px; overflow: visible; }
+.acoes-haste__ponta--dir { scale: -1 1; }
+.acoes-haste__linha {
+    flex: 1;
+    background:
+        linear-gradient(currentColor, currentColor) 0 12.75px / 100% 2.5px no-repeat,
+        linear-gradient(currentColor, currentColor) 0 17.75px / 100% 1px no-repeat;
+}
+.haste-traco { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.haste-curva { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.haste-folha { fill: currentColor; }
+
+.moldura-acao {
+    --acao: #35667f;
     position: relative;
-    isolation: isolate;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 128px;
-    padding: 10px 10px 26px;
-    text-align: center;
+    gap: 2px;
     cursor: text;
-    transform-origin: top center;
-    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
 }
+.moldura-acao[data-acao="coesao"]       { --acao: #4f8fb0; }
+.moldura-acao[data-acao="protagonista"] { --acao: #c2443c; }
+.moldura-acao[data-acao="reacao"]       { --acao: #6f9a4c; }
 
-/* o pano em cauda de andorinha, com dobras suaves */
-.bandeira::after {
-    content: '';
+.moldura-acao__quadro {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--moldura);
+    height: var(--moldura);
+}
+.moldura-acao__arte {
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background:
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 24px, rgba(255, 255, 255, 0.05) 24px 26px, transparent 26px 36px),
-        linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 25%, transparent 72%, rgba(0, 0, 0, 0.24)),
-        linear-gradient(180deg, var(--pano) 0%, color-mix(in oklab, var(--pano) 72%, #140c08) 100%);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-}
-
-.bandeira[data-acao="coesao"]       { --pano: #35667f; }
-.bandeira[data-acao="protagonista"] { --pano: #9b2f2a; }
-.bandeira[data-acao="reacao"]       { --pano: #4a6f34; }
-
-/* emblema da ficha pintado em tom sobre tom, atrás do número */
-.bandeira__emblema {
-    position: absolute;
-    top: 42%;
-    left: 50%;
-    translate: -50% -50%;
-    width: 60px;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.2);
-    -webkit-mask: var(--ico) center / contain no-repeat;
-    mask: var(--ico) center / contain no-repeat;
-    pointer-events: none;
-}
-
-/* letras pintadas à mão no próprio pano */
-.bandeira__nome,
-.bandeira__valor {
-    position: relative;
-    font-family: 'Caveat Brush', 'Cinzel', cursive;
-    color: #f1e4c8;
-    opacity: 0.92;
-    filter: url(#tinta-pincel);
-}
-
-/* nome com pincel agressivo e achatado */
-.bandeira__nome {
-    font-family: 'Sedgwick Ave Display', 'Caveat Brush', cursive;
-    font-size: 20px;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    transform: scaleY(0.9);
-}
-
-.bandeira__valor {
-    display: block;
     width: 100%;
-    margin-top: 0;
+    height: 100%;
+    overflow: visible;
+    color: var(--ouro);
+}
+/* o fundo tapa a haste; um véu da cor da ação ao centro */
+.moldura-fundo { fill: color-mix(in oklab, var(--acao) 16%, #110c07); }
+.moldura-traco { fill: none; stroke: currentColor; stroke-width: 1.7; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.moldura-fio   { fill: none; stroke: currentColor; stroke-width: 0.8; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.moldura-joia  { fill: currentColor; }
+
+.moldura-acao__valor,
+.moldura-acao__nome {
+    font-family: 'Grenze Gotisch', 'UnifrakturCook', serif;
+    color: color-mix(in oklab, var(--acao) 30%, #f3e6c8);
+}
+
+.moldura-acao__valor {
+    position: relative;
+    width: 70%;
     padding: 0;
     font-size: 46px;
+    font-weight: 400;
     line-height: 1;
     text-align: center;
     background: none;
     border: none;
     -moz-appearance: textfield;
+    /* a Grenze tem descida maior que a subida: os algarismos ficam 0.09em abaixo do centro da caixa */
+    translate: 0 -0.09em;
+}
+.moldura-acao__valor::-webkit-inner-spin-button,
+.moldura-acao__valor::-webkit-outer-spin-button { -webkit-appearance: none; }
+.moldura-acao__valor:focus { outline: none; color: #fff3d0; }
+
+.moldura-acao__nome {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    color: var(--ouro);
 }
 
-.bandeira__valor::-webkit-inner-spin-button,
-.bandeira__valor::-webkit-outer-spin-button { -webkit-appearance: none; }
-.bandeira__valor:focus { outline: none; color: #ffe9a8; }
-.bandeira:has(.bandeira__valor[readonly]) { cursor: default; }
-
-@media (prefers-reduced-motion: no-preference) {
-    .bandeira:hover { animation: bandeira-balanca 1.8s ease-in-out infinite; }
-}
+.moldura-acao:has(.moldura-acao__valor[readonly]) { cursor: default; }
 
 @media (max-width: 600px) {
-    .acoes-bandeiras { gap: 12px; }
-    .bandeira { width: 100px; }
-    .bandeira__valor { font-size: 42px; }
-    .bandeira__nome { font-size: 16px; }
+    .acoes-molduras { --moldura: 84px; gap: 8px; }
+    .moldura-acao__valor { font-size: 38px; }
+    .moldura-acao__nome { font-size: 17px; }
 }
 
 /* ── REAÇÕES aviso ── */
@@ -1731,7 +1736,7 @@ textarea[data-brecha-notes]:focus {
 
 .ataque-rotulo {
     flex: none;
-    width: 84px;
+    width: 6.25em; /* o mais largo ("Crítico" com ícone) cabe justo: os campos ficam alinhados sem vão */
     font-family: 'Cinzel', serif;
     font-size: 12px;
     font-weight: 700;
