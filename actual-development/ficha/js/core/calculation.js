@@ -1,7 +1,7 @@
 import { getNivel, getAtributoTotal } from './radar-service.js';
 import { autoCalcEnabled, isHydrating, isExplicitRecalc, isScopedRecalc, isModoRegras, podeSobrescrever } from './state.js';
 import { refreshAllBars } from '../ui/vitals.js';
-import { getEfeitoAtivo, incrementar } from './incrementos.js';
+import { aplicarIncremento, getBonusMod, getEfeitoAtivo, getIncrementos, incrementar, somarIncrementos } from './incrementos.js';
 import { getGrauPericia } from '../ui/skills.js';
 
 export const INERTIDAO_TAMANHO = {
@@ -206,7 +206,8 @@ export function calcularVitais() {
 
     const nivel = getNivel();
     const con = getAtributoTotal(getEfeitoAtivo('formula-pv:SAB') ? 'SAB' : 'CON');
-    const car = getAtributoTotal('CAR');
+    // O MOD automático (Macabro) vale só nos testes: não baixa PM nem Fé.
+    const car = getAtributoTotal('CAR') - getBonusMod('CAR');
     const int = getAtributoTotal('INT');
     const sab = getAtributoTotal('SAB');
     const forca = getAtributoTotal('FOR');
@@ -241,15 +242,12 @@ export function calcularVitais() {
 
     let feLivro;
     if (isMonstro) {
-        // Novo PM = PV_normal + floor(pmBase / 2)
-        // Se feAtivo, subtrai feMax (calculado normalmente) do resultado
-        if (feAtivo) {
-            feLivro = pmBase - Math.floor(pmBase / 2);
-            base.pm = final.pv + Math.floor(pmBase / 2) - feLivro;
-        } else {
-            base.pm = final.pv + Math.floor(pmBase / 2);
-            feLivro = 0;
-        }
+        // Novo PM = PV do livro + floor(pmBase / 2), menos a Fé se ela estiver ativa.
+        // O PM é a vida do Monstro: os incrementos de PV entram aqui, e a % (Malformado) pega o PM inteiro.
+        const metadePm = Math.floor(pmBase / 2);
+        feLivro = feAtivo ? pmBase - metadePm : 0;
+        const vida = somarIncrementos(getIncrementos(), 'pv');
+        base.pm = aplicarIncremento(base.pv + metadePm - feLivro, vida.flat, vida.pct);
     } else if (feAtivo) {
         base.pm = Math.floor(pmBase / 2);
         feLivro = pmBase - base.pm;

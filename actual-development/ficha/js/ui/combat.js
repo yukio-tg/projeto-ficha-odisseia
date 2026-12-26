@@ -1296,6 +1296,42 @@ function adicionarCondicao() {
     onCondicaoChange()
 }
 
+// ── Condições permanentes de ônus (Impedido de Sentidos, Sem Membros) ─────────
+
+const idCondicaoAuto = nome => 'auto-' + nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Deixa um cartão por condição pedida. Eles saem pelo ônus ou pelo painel de Incrementos, não pela lixeira. */
+export function sincronizarCondicoesAuto(nomes) {
+    const container = document.getElementById('condicoes-container');
+    if (!container) return;
+    const pedidas = new Map(nomes.map(nome => [idCondicaoAuto(nome), nome]));
+    let mudou = false;
+    container.querySelectorAll('[data-condicao-id^="auto-"]').forEach(card => {
+        if (pedidas.has(card.dataset.condicaoId)) return;
+        card.remove();
+        mudou = true;
+    });
+    pedidas.forEach((nome, id) => {
+        let card = container.querySelector(`[data-condicao-id="${id}"]`);
+        if (!card) {
+            card = criarCardCondicao(id);
+            card.querySelector('.condicao-nome').value = nome;
+            card.querySelector('.condicao-desc').value = getCondicaoDesc(nome);
+            container.appendChild(card);
+            mudou = true;
+        }
+        const nomeInput = card.querySelector('.condicao-nome');
+        nomeInput.readOnly = true;
+        nomeInput.title = 'Condição permanente de um ônus. Para tirar, mude o ônus ou desligue em Incrementos.';
+        const tipo = card.querySelector('.condicao-duracao-tipo');
+        tipo.value = 'indefinido';
+        tipo.disabled = true;
+        tipo.dispatchEvent(new Event('change'));
+        card.querySelectorAll('.combat-card__acoes, .condicao-tick-btn').forEach(el => el.remove());
+    });
+    if (mudou) atualizarEfeitoGlobal();
+}
+
 // ── Auto-Morrendo (sistema de condição de morte automática) ──────────────────
 
 // Flag para suprimir re-entrada durante a própria adição/remoção automática
@@ -1392,6 +1428,8 @@ function getCondicoesAtivas() {
     const cards = document.querySelectorAll('#condicoes-container .combat-card--condicao');
     const nomes = [];
     cards.forEach(card => {
+        // Caído permanente (Sem pernas) não mexe no visual da ficha.
+        if (card.dataset.condicaoId === 'auto-caido') return;
         const nomeInput = card.querySelector('.condicao-nome');
         if (nomeInput && nomeInput.value.trim()) {
             nomes.push(nomeInput.value.trim());
@@ -1552,6 +1590,15 @@ function criarCardBonus(id, { open } = {}) {
             </span>
             <span class="combat-card__chevron ataque-minimizar material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
+        <label class="bonus-escolha-linha" hidden>Escolha
+            <select class="bonus-escolha combat-select combat-select--sm" data-field="bonus-escolha-${id}">
+                <option value="">— escolha —</option>
+                <option>Cego</option>
+                <option>Surdo</option>
+                <option>Sem braços</option>
+                <option>Sem pernas</option>
+            </select>
+        </label>
         <div class="combat-card__body" hidden>
             <div class="ataque-notas__linha">
                 <textarea

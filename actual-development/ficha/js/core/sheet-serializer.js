@@ -15,7 +15,7 @@ import { getInventarioState, setInventarioState, syncMirroredFields } from '../u
 import { getItemEffectsState, setItemEffectsState } from './item-effects.js';
 import { getAnotacoesState, setAnotacoesState, adoptLegacyNotes } from '../ui/anotacoes.js';
 import { getBestasState, setBestasState } from '../ui/besta.js';
-import { getRadarAttrWrap, adoptRadarInputs, setRadarMaxPoints, getNivel } from './radar-service.js';
+import { getRadarAttrWrap, getModDigitado, sincronizarModsAuto, adoptRadarInputs, setRadarMaxPoints, getNivel } from './radar-service.js';
 import { getIncrementos, setIncrementos, migrarIncrementosLegados, incrementar } from './incrementos.js';
 import { refreshAllBars } from '../ui/vitals.js';
 import { sincronizarTamanhoPassivo } from './calculation.js';
@@ -87,7 +87,7 @@ function serializeRadar() {
         const wrap = getRadarAttrWrap(attr);
         if (!wrap) return;
         radar.attrs[attr] = wrap.querySelector('.attr-input')?.value ?? '0';
-        radar.mods[attr] = wrap.querySelector('.mod-input')?.value ?? '+0';
+        radar.mods[attr] = getModDigitado(wrap.querySelector('.mod-input')) ?? '+0';
     });
     return radar;
 }
@@ -104,8 +104,12 @@ function deserializeRadar(radar) {
         const attrInput = wrap.querySelector('.attr-input');
         const modInput = wrap.querySelector('.mod-input');
         if (attrInput && radar.attrs?.[attr] !== undefined) attrInput.value = radar.attrs[attr];
-        if (modInput && radar.mods?.[attr] !== undefined) modInput.value = radar.mods[attr];
+        if (modInput && radar.mods?.[attr] !== undefined) {
+            modInput.value = radar.mods[attr];
+            delete modInput.dataset.modAuto;
+        }
     });
+    sincronizarModsAuto();
     // Não dispara input/change: isso reexecuta o autocalc e reescreve o save.
     // O modelo interno do radar é alinhado aos inputs, com o teto de herança já restaurado.
     const bonusTeto = Object.values(herancaAttrBonusAplicado).reduce((a, b) => a + (Number(b) || 0), 0);

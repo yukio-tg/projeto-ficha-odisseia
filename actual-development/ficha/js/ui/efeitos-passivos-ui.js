@@ -5,11 +5,11 @@
 import {
     reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas,
 } from '../core/efeitos-passivos.js';
-import { getIncrementos, setIncrementos, TIPO_NOTA } from '../core/incrementos.js';
+import { getIncrementos, setIncrementos } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
 import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
-import { atualizarAtaquesAuto } from './combat.js';
+import { atualizarAtaquesAuto, sincronizarCondicoesAuto } from './combat.js';
 import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao } from './powers.js';
 
 const ROTULO_ESCOLHA = {
@@ -25,7 +25,8 @@ function cartoesDePoder() {
 
 function atualizarMarcacaoPoderes() {
     const ativas = getIncrementos().filter(linha => ehLinhaDePoder(linha) && linha.ativo !== false && !linha.oculto);
-    const idsAtivos = new Set(ativas.filter(linha => linha.tipo !== TIPO_NOTA).map(linha => linha.id));
+    const idsAtivos = new Set(ativas.map(linha => linha.id));
+    sincronizarCondicoesAuto(ativas.filter(l => l.campo.startsWith('condicao:')).map(l => l.campo.slice('condicao:'.length)));
 
     cartoesDePoder().forEach(card => {
         const selo = card.querySelector('.power-auto-badge');
@@ -33,11 +34,9 @@ function atualizarMarcacaoPoderes() {
         selo.hidden = !linhasDesejadas([fonteDoPoderNoCartao(card)]).some(linha => idsAtivos.has(linha.id));
     });
 
-    // Ônus: o selo aparece também quando o efeito é só um aviso (nota), que fica no bloco de incrementos
-    const idsComNota = new Set(ativas.map(linha => linha.id));
     cartoesDeBonus().forEach(card => {
         const selo = card.querySelector('.bonus-auto');
-        if (selo) selo.hidden = !linhasDesejadas([fonteDoOnus(card)]).some(linha => idsComNota.has(linha.id));
+        if (selo) selo.hidden = !linhasDesejadas([fonteDoOnus(card)]).some(linha => idsAtivos.has(linha.id));
     });
 }
 
@@ -49,6 +48,7 @@ function fonteDoOnus(card) {
     return {
         id: `onus_${card.dataset.bonusId}`,
         nome: card.querySelector('.bonus-tipo-select')?.value === 'onus' ? card.querySelector('.bonus-nome-input')?.value || '' : '',
+        escolha: card.querySelector('.bonus-escolha')?.value || '',
         tipoFonte: 'onus',
     };
 }
@@ -193,6 +193,19 @@ function garantirSeletores() {
     });
 }
 
+/** Ônus que pede escolha mostra o seletor no cabeçalho, só com as opções dele. */
+function garantirSeletoresOnus() {
+    cartoesDeBonus().forEach(card => {
+        const sel = card.querySelector('.bonus-escolha');
+        if (!sel) return;
+        const opcoes = opcoesEscolha(escolhaDoPoder(fonteDoOnus(card).nome, 'onus'));
+        sel.closest('.bonus-escolha-linha').hidden = !opcoes.length;
+        sel.disabled = document.body.classList.contains('mode-readonly');
+        [...sel.options].forEach(o => { o.hidden = o.disabled = Boolean(o.value) && !opcoes.includes(o.value); });
+        if (sel.value && !opcoes.includes(sel.value)) sel.value = '';
+    });
+}
+
 let restaurandoEfeitos = false;
 
 export function isRestaurandoEfeitosPassivos() {
@@ -204,6 +217,7 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
     restaurandoEfeitos = restauracao;
     try {
         garantirSeletores();
+        garantirSeletoresOnus();
         garantirControlesItens();
         const atual = getIncrementos();
         const idsAtuais = new Set(atual.map(linha => linha.id));
@@ -275,7 +289,7 @@ export function initEfeitosPassivosUi() {
     if (onus) {
         new MutationObserver(agendar).observe(onus, { childList: true });
         onus.addEventListener('change', (e) => {
-            if (e.target?.matches?.('.bonus-nome-input, .bonus-tipo-select')) agendar();
+            if (e.target?.matches?.('.bonus-nome-input, .bonus-tipo-select, .bonus-escolha')) agendar();
         });
     }
     document.addEventListener('input', (e) => {

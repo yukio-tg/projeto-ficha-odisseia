@@ -10,7 +10,6 @@ import {
     TIPO_FLAT,
     TIPO_PCT,
     TIPO_DADO,
-    TIPO_NOTA,
     campoValido,
     ehManual,
     normalizarLog,
@@ -32,7 +31,7 @@ import {
     endScopedRecalc,
 } from '../core/state.js';
 import { ehLinhaDePoder, PREFIXO_ORIGEM_PODER } from '../core/efeitos-passivos.js';
-import { getNivel, setRadarMaxPoints } from '../core/radar-service.js';
+import { getNivel, setRadarMaxPoints, sincronizarModsAuto } from '../core/radar-service.js';
 import { herancaAttrBonusAplicado } from '../core/heranca-logic.js';
 import { calcStats, calcularVitais, atualizarDtSab, atualizarInertidao, sincronizarTamanhoPassivo } from '../core/calculation.js';
 import { reaplicarBonusProtecao, getBasesProtecaoLivro, storeBaseDeslocamento } from '../core/item-effects.js';
@@ -179,6 +178,9 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
         const prefixo = partesCampo(c).prefixo;
         if (prefixo === 'atributo') {
             campos.push('pv', 'pm', 'fe', 'pt', 'la', 'inv', 'def');
+            pericias = true;
+        } else if (prefixo === 'mod') {
+            sincronizarModsAuto();
             pericias = true;
         } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau'].includes(prefixo)) {
             pericias = true;
@@ -599,15 +601,6 @@ function criarLinha(l, besta, nomeBesta) {
     del.setAttribute('aria-label', `Excluir incremento ${nome.textContent} ${formatarValor(l.tipo, l.valor)}`);
     del.appendChild(criarIcone('delete'));
 
-    if (l.tipo === TIPO_NOTA) {
-        // Aviso: só texto. Sem número para editar.
-        const texto = document.createElement('span');
-        texto.className = 'incr-row__texto';
-        texto.textContent = l.texto || '';
-        li.classList.add('incr-row--nota');
-        li.append(ativo, rotulo, texto, del);
-        return li;
-    }
     if (ehEfeitoEstrutural(l.campo)) {
         li.append(ativo, rotulo, del);
     } else {

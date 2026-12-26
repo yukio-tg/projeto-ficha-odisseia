@@ -9,7 +9,6 @@
 export const TIPO_FLAT = 'flat';
 export const TIPO_PCT = 'pct';
 export const TIPO_DADO = 'dado';   // +Nd de dano (valor = quantidade de dados, pode ser negativo)
-export const TIPO_NOTA = 'nota';   // só texto no painel; não entra em conta
 export const ORIGEM_MANUAL = 'manual';
 
 // Chaves iguais às dos antigos inputs `incr-<campo>-flat` / `incr-<campo>-pct`.
@@ -39,6 +38,7 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 
 // Campos "compostos": levam um argumento depois dos dois pontos.
 //   atributo:FOR      bônus no valor do atributo
+//   mod:CAR           soma dentro do campo MOD do atributo
 //   pericia:Lutar     bônus nos testes de uma perícia
 //   pericias:todas    bônus em todas as perícias; pericias:CAR, nas perícias de um atributo
 //   grau:Lutar        grau de proficiência grátis (não gasta o teto de pontos)
@@ -49,18 +49,20 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 //   alcance:distancia passos de alcance a mais
 //   rd:mundano        redução de dano de um tipo (mundano, magico, Vento...)
 //   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo ou `todas`
-//   nota:texto        só aviso, sem número
 // Só o valor fixo vale para a maioria; porcentagem é ignorada.
 const EFEITOS_ESTRUTURAIS = {
     'tamanho:grande': { rotulo: 'Tamanho', nome: 'Tamanho Grande' },
     'la-pericia:Magia': { rotulo: 'LA por Magia', nome: 'Limite Arcano pelo grau de Magia' },
     'vinculo-grau:Lutar-Atirar': { rotulo: 'Lutar e Atirar', nome: 'Iguala os graus de Lutar e Atirar' },
+    'condicao:Cego': { rotulo: 'Condição Cego', nome: 'Condição permanente: Cego' },
+    'condicao:Surdo': { rotulo: 'Condição Surdo', nome: 'Condição permanente: Surdo' },
+    'condicao:Caído': { rotulo: 'Condição Caído', nome: 'Condição permanente: Caído' },
     'formula-pv:SAB': { rotulo: 'PV por SAB', nome: 'Usa SAB em vez de CON no cálculo de PV' },
 };
 const PREFIXOS_COMPOSTOS = [
-    'atributo', 'pericia', 'pericias', 'grau',
-    'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem', 'nota',
-    'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv',
+    'atributo', 'mod', 'pericia', 'pericias', 'grau',
+    'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem',
+    'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao',
 ];
 const PREFIXOS_DE_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
 
@@ -83,8 +85,8 @@ export function campoValido(campo) {
     if (ehEfeitoEstrutural(campo)) return true;
     const p = partesCampo(campo);
     if (!p) return false;
-    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv'].includes(p.prefixo)) return false;
-    if (p.prefixo === 'atributo') return ATRIBUTOS.includes(p.arg);
+    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao'].includes(p.prefixo)) return false;
+    if (p.prefixo === 'atributo' || p.prefixo === 'mod') return ATRIBUTOS.includes(p.arg);
     if (p.prefixo === 'pericias') return p.arg === 'todas' || ATRIBUTOS.includes(p.arg);
     if (PREFIXOS_DE_ATAQUE.includes(p.prefixo)) return CATEGORIAS_ATAQUE.includes(p.arg);
     return true;
@@ -99,6 +101,7 @@ export function rotuloCampo(campo) {
     const p = partesCampo(campo);
     if (!p) return { rotulo: String(campo), nome: '' };
     if (p.prefixo === 'atributo') return { rotulo: p.arg, nome: `Atributo ${p.arg}` };
+    if (p.prefixo === 'mod') return { rotulo: `MOD ${p.arg}`, nome: `Modificador de ${p.arg}` };
     if (p.prefixo === 'pericia') return { rotulo: p.arg, nome: `Testes de ${p.arg}` };
     if (p.prefixo === 'grau') return { rotulo: `Grau ${p.arg}`, nome: `Grau de proficiência em ${p.arg} (grátis)` };
     const cat = NOME_CATEGORIA[p.arg] || p.arg;
@@ -109,7 +112,6 @@ export function rotuloCampo(campo) {
     if (p.prefixo === 'alcance') return { rotulo: `Alcance ${p.arg}`, nome: `Alcance de ${cat} (em passos)` };
     if (p.prefixo === 'rd') return { rotulo: `RD ${p.arg}`, nome: `Redução de dano ${p.arg}` };
     if (p.prefixo === 'vantagem') return { rotulo: `Vantagem ${p.arg === 'todas' ? 'geral' : p.arg}`, nome: `Vantagem (+1) ou desvantagem (-1) em testes: ${p.arg}` };
-    if (p.prefixo === 'nota') return { rotulo: 'Aviso', nome: p.arg };
     return p.arg === 'todas'
         ? { rotulo: 'Perícias', nome: 'Testes de todas as perícias' }
         : { rotulo: `Perícias ${p.arg}`, nome: `Testes das perícias de ${p.arg}` };
@@ -133,7 +135,7 @@ export function ehEfeitoEstrutural(campo) {
 function somaFlat(log, campo) {
     let total = 0;
     (log || []).forEach(l => {
-        if (conta(l) && l.campo === campo && l.tipo !== TIPO_PCT && l.tipo !== TIPO_DADO && l.tipo !== TIPO_NOTA) total += Number(l.valor) || 0;
+        if (conta(l) && l.campo === campo && l.tipo !== TIPO_PCT && l.tipo !== TIPO_DADO) total += Number(l.valor) || 0;
     });
     return total;
 }
@@ -191,7 +193,7 @@ export function rdPorTipoEm(log) {
     const out = {};
     (log || []).forEach(l => {
         const p = partesCampo(l.campo);
-        if (conta(l) && p?.prefixo === 'rd' && l.tipo !== TIPO_PCT && l.tipo !== TIPO_NOTA) out[p.arg] = (out[p.arg] || 0) + (Number(l.valor) || 0);
+        if (conta(l) && p?.prefixo === 'rd' && l.tipo !== TIPO_PCT) out[p.arg] = (out[p.arg] || 0) + (Number(l.valor) || 0);
     });
     return out;
 }
@@ -232,9 +234,8 @@ function normalizarLinha(linha) {
     if (!linha || typeof linha !== 'object') return null;
     const campo = String(linha.campo || '');
     if (!campoValido(campo)) return null;
-    const tipo = [TIPO_PCT, TIPO_DADO, TIPO_NOTA].includes(linha.tipo) ? linha.tipo : TIPO_FLAT;
-    // Nota não tem número: o valor é só um marcador.
-    const valor = tipo === TIPO_NOTA ? 1 : Number(linha.valor);
+    const tipo = [TIPO_PCT, TIPO_DADO].includes(linha.tipo) ? linha.tipo : TIPO_FLAT;
+    const valor = Number(linha.valor);
     if (!Number.isFinite(valor) || valor === 0) return null;
     const id = linha.id ? String(linha.id) : novoId();
     const out = { id, campo, tipo, valor };
@@ -249,7 +250,6 @@ function normalizarLinha(linha) {
         if (linha.oculto === true) out.oculto = true;
     }
     if (linha.ativo === false || out.oculto) out.ativo = false;
-    if (typeof linha.texto === 'string' && linha.texto) out.texto = linha.texto.slice(0, 200);
     return out;
 }
 
@@ -287,7 +287,7 @@ export function somarIncrementos(log, campo) {
     let flat = 0;
     let pct = 0;
     (log || []).forEach(l => {
-        if (!conta(l) || l.campo !== campo || l.tipo === TIPO_DADO || l.tipo === TIPO_NOTA) return;
+        if (!conta(l) || l.campo !== campo || l.tipo === TIPO_DADO) return;
         if (l.tipo === TIPO_PCT) pct += Number(l.valor) || 0;
         else flat += Number(l.valor) || 0;
     });
@@ -396,6 +396,7 @@ export function incrementar(campo, base) {
 }
 
 export function getBonusAtributo(attr) { return bonusAtributoEm(_log, attr); }
+export function getBonusMod(attr) { return somaFlat(_log, `mod:${attr}`); }
 export function getBonusPericia(nome, attr) { return bonusPericiaEm(_log, nome, attr); }
 export function getBonusProdutoCaos() { return somaFlat(_log, 'pericia:Produto-Caos'); }
 export function getGrauExtra(nome) { return grauExtraEm(_log, nome); }
@@ -403,9 +404,6 @@ export function getBonusAtaque(categoria) { return bonusAtaqueEm(_log, categoria
 export function getVantagem(nome, attr) { return vantagemEm(_log, nome, attr); }
 export function getRdPorTipo() { return rdPorTipoEm(_log); }
 export function getEfeitoAtivo(campo) { return _log.some(l => l.campo === campo && conta(l)); }
-
-/** Linhas de aviso (tipo nota) ativas, para mostrar onde couber. */
-export function getNotas() { return _log.filter(l => conta(l) && l.tipo === TIPO_NOTA); }
 
 export function adicionarIncremento(campo, tipo, valor) {
     const linha = normalizarLinha({ campo, tipo, valor });
