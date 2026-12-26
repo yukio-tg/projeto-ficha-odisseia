@@ -8,7 +8,7 @@ import {
 import { getIncrementos, setIncrementos, getEfeitoAtivo, ehEfeitoEstrutural, partesCampo, rotuloCampo, TIPO_PCT } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
-import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
+import { recalcularCampos, atualizarSelosAuto } from './incrementos-ui.js';
 import { atualizarAtaquesAuto, atualizarAtaquesAcerto, sincronizarCondicoesAuto } from './combat.js';
 import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao } from './powers.js';
 
@@ -276,7 +276,7 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
             // Efeito que entrou ou saiu agora: a rolagem salva no ataque ainda é a de antes.
             if (campos.length) atualizarAtaquesAcerto(false);
             atualizarAtaquesAuto();
-            atualizarSeloRd();
+            atualizarSelosAuto();
         }
         if (restauracao || campos.length || restauradas.length) {
             document.dispatchEvent(new CustomEvent('incrementos:mudou'));

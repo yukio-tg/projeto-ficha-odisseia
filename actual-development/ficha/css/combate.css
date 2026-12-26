@@ -1218,30 +1218,29 @@ body.theme-dark-paper .combat-card__excluir:hover {
 /* ── Botão de toggle de efeitos visuais de condição ── */
 .condition-effects-toggle {
     background: none;
-    border: 1px solid color-mix(in srgb, var(--gold1) 35%, transparent);
+    border: 1px solid var(--gold1);
     border-radius: 5px;
-    color: var(--ink3);
+    color: var(--gold1);
     padding: 4px 10px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 5px;
-    opacity: 0.6;
-    transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+    transition: background 0.15s, color 0.15s;
     flex-shrink: 0;
 }
 
+/* alavanca: cheio = efeitos na tela; só contorno = desligados */
 .condition-effects-toggle.active {
-    color: var(--gold1);
-    border-color: color-mix(in srgb, var(--gold1) 55%, transparent);
-    opacity: 0.9;
+    /* mesmo gradiente do .quadro-ico */
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gold1) 72%, white), var(--gold1) 55%, color-mix(in srgb, var(--gold1) 70%, black)) border-box;
+    color: var(--p0);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
-.condition-effects-toggle:hover {
-    opacity: 1;
-    border-color: var(--gold1);
-    color: var(--gold2);
-}
+.condition-effects-toggle:not(.active):hover { background: color-mix(in srgb, var(--gold1) 16%, transparent); }
+.condition-effects-toggle.active:hover { filter: brightness(1.1); }
+.condition-effects-toggle:focus-visible { outline: 2px solid var(--gold1); outline-offset: 2px; }
 
 .condition-effects-toggle__texto {
     font-family: 'Cinzel', serif;
@@ -1251,7 +1250,7 @@ body.theme-dark-paper .combat-card__excluir:hover {
     text-transform: uppercase;
 }
 
-/* ── CONDITION cards ── */
+/* ── Condições da aba Besta (as do Combate ficam no quadro, no fim do arquivo) ── */
 .combat-card--condicao {
     padding: 10px 12px;
     display: flex;
@@ -1387,11 +1386,60 @@ textarea[data-brecha-notes]:focus {
     will-change: background, backdrop-filter;
 }
 
+/* alertas de condição: um por condição, empilhados no canto direito, em cima do efeito visual (1001) */
 #popup-condicao {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1002;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    max-height: 60vh;
+    overflow-y: auto;
+    pointer-events: none;
 }
+/* sobra no fim da página, para rolar o conteúdo até acima da pilha */
+.page-wrap::after { content: ''; display: block; height: var(--alertas-altura, 0px); }
+/* o painel de Incrementos (306px) mora no mesmo canto até ser arrastado */
+body:has(.incr-panel:not([hidden]):not([style*="left"])) #popup-condicao { right: 338px; }
+.condicao-alerta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: rgba(107, 22, 22, 0.88);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    color: #ffdede;
+    font-family: 'IM Fell English', serif;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
+    pointer-events: auto;
+}
+.condicao-alerta__ico {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+.condicao-alerta__texto { display: grid; }
+.condicao-alerta .condicao-menos { border-color: #ffdede; background: #ffdede; color: #6b1616; }
+body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
+@media (max-width: 600px) {
+    /* acima da barra de abas e abaixo do "Desfazer" (80) e do painel de Incrementos (90) */
+    #popup-condicao { right: 8px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 79; max-height: 40vh; }
+    body:has(.incr-panel:not([hidden]):not([style*="left"])) #popup-condicao { right: 8px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
+    .condicao-alerta { padding: 3px 6px; font-size: 12px; }
+    .condicao-alerta .condicao-menos { width: 40px; height: 34px; }
+}
+@media print { #popup-condicao { display: none; } }
 
 /* ══════════════════════════════════════
            SIDEBAR — MOBILE IMPROVEMENTS
@@ -1827,7 +1875,21 @@ textarea[data-brecha-notes]:focus {
 }
 .ataque-critico-parte:hover::after,
 .ataque-critico-parte:focus-within::after { opacity: 1; translate: -50% 0; rotate: 0deg; }
-.ataque-x { font-family: 'Cinzel', serif; font-size: 13px; color: var(--ink3); }
+/* o × fica dentro da caixa, colado no número: só o número é editável */
+.ataque-multi { display: flex; justify-content: center; align-items: center; width: 52px; cursor: text; }
+.ataque-multi:focus-within { outline: none; border-color: var(--gold1); background: rgba(255, 255, 255, 0.65); }
+.ataque-multi input {
+    width: auto;
+    min-width: 1ch;
+    max-width: 34px;
+    field-sizing: content;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+}
 
 .ataque-setas { display: flex; flex-direction: column; }
 .ataque-setas button {
@@ -2092,7 +2154,7 @@ textarea[data-brecha-notes]:focus {
     border-left-color: color-mix(in srgb, var(--reacao-cor) 70%, transparent);
 }
 /* o tipo é um nó do trilho, escolhido ali mesmo */
-.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn) {
+.combate-quadro .reacao-trilho .bonus-tipo-chip {
     padding: 1px 7px;
     font-family: 'Cinzel', serif;
     font-size: 11px;
@@ -2103,8 +2165,8 @@ textarea[data-brecha-notes]:focus {
     cursor: pointer;
     transition: background 0.15s;
 }
-.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn):hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
-.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn):focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
+.combate-quadro .reacao-trilho .bonus-tipo-chip:hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
+.combate-quadro .reacao-trilho .bonus-tipo-chip:focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
 .combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc) {
     field-sizing: content;
     height: auto !important;
@@ -2119,11 +2181,63 @@ textarea[data-brecha-notes]:focus {
 }
 .combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc):focus { outline: none; box-shadow: none; background: none; }
 
-/* condição: roxo; o ícone de cada uma (image/condicoes) vem do JS e a inventada usa o do quadro; o chip da duração tira 1 ao clicar */
+/* condição: roxo; o ícone de cada uma (image/condicoes) vem do JS e a inventada usa o do quadro */
 .combate-quadro .combat-card--condicao { --reacao-cor: var(--tunic1); display: block; padding: 0; }
-.combate-quadro .reacao-trilho .condicao-tick-btn:disabled { cursor: default; background: color-mix(in srgb, var(--reacao-cor) 8%, transparent); }
-.combate-quadro .condicao-duracao-row { margin-top: 8px; gap: 6px; }
+/* duração no cabeçalho: o − em destaque dentro da etiqueta; a etiqueta inteira é o botão */
+.condicao-tempo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 22px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--reacao-cor);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--reacao-cor) 8%, transparent);
+    font: 700 11px 'Cinzel', serif;
+    color: var(--reacao-cor);
+    cursor: pointer;
+}
+.condicao-tempo__menos { display: grid; place-items: center; width: 24px; height: 100%; background: var(--reacao-cor); color: var(--p0); font-size: 17px; }
+.condicao-tempo__texto { min-width: 42px; padding: 0 6px; text-align: center; white-space: nowrap; }
+.condicao-tempo:disabled { cursor: default; border-style: dashed; }
+.condicao-tempo:disabled .condicao-tempo__menos { display: none; }
+/* controles do cartão aberto */
+.condicao-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .condicao-duracao-rotulo { font: 700 11px 'Cinzel', serif; color: var(--reacao-cor); }
+.condicao-passos:not([hidden]) { display: flex; align-items: center; gap: 4px; }
+.condicao-passos .condicao-duracao-qtd { width: 40px; text-align: center; -moz-appearance: textfield; }
+.condicao-passos .condicao-duracao-qtd::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.condicao-menos, .condicao-mais, .condicao-efeito-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--reacao-cor);
+    border-radius: 6px;
+    cursor: pointer;
+}
+.condicao-menos { width: 34px; font-size: 20px; }
+.condicao-mais { width: 26px; background: none; border-color: color-mix(in srgb, var(--reacao-cor) 45%, transparent); color: var(--reacao-cor); font-size: 16px; }
+.condicao-efeito-btn { width: 30px; margin-left: auto; background: color-mix(in srgb, var(--reacao-cor) 14%, transparent); color: var(--reacao-cor); }
+.condicao-efeito-btn .material-symbols-outlined { font-size: 17px; }
+.condicao-efeito-btn[aria-pressed="false"] { background: linear-gradient(to top right, transparent 47%, var(--reacao-cor) 47% 53%, transparent 53%); border-style: dashed; opacity: 0.6; }
+.condicao-efeito-btn[hidden], .condicao-tipo-dano[hidden] { display: none; }
+:is(.condicao-tempo:enabled, .condicao-menos, .condicao-mais, .condicao-efeito-btn):hover { filter: brightness(1.15); }
+:is(.condicao-tempo, .condicao-menos, .condicao-mais, .condicao-efeito-btn):focus-visible { outline: 2px solid var(--reacao-cor, #ffdede); outline-offset: 2px; }
+/* efeitos desligados no quadro inteiro: o botão de cada cartão não muda nada agora */
+#quadro-condicoes:has(#btn-toggle-condition-effects[aria-pressed="false"]) .condicao-efeito-btn { opacity: 0.35; }
+@media (max-width: 600px) {
+    /* mesma linha de altura; a área de toque cresce para fora da etiqueta */
+    .condicao-tempo { position: relative; height: 26px; overflow: visible; }
+    .condicao-tempo::before { content: ''; position: absolute; inset: -9px 0; }
+    .condicao-tempo__menos { width: 30px; }
+    .condicao-mais, .condicao-efeito-btn { width: 40px; height: 40px; }
+    /* o nome fica com o espaço do trilho; o que é automático aparece ao abrir */
+    .combate-quadro .combat-card--condicao .reacao-trilho { display: none; }
+    .combate-quadro .combat-card--condicao .combat-card__header-left { flex: 1; }
+}
 .condicao-auto-linha { margin: 6px 0; padding: 4px 8px; font-size: 12px; border-left: 3px solid var(--reacao-cor); }
 .combate-quadro__cabeca .condition-effects-toggle { margin: 0 10px 0 auto; }
 /* Alquebrado: cada gasto de PM custa 1 a mais */

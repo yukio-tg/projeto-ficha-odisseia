@@ -48,6 +48,7 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 //   multi:corpo       soma ao multiplicador de crítico
 //   alcance:distancia passos de alcance a mais
 //   rd:mundano        redução de dano de um tipo (mundano, magico, Vento...)
+//   def:distância     Defesa só contra um tipo de ataque; não entra na DEF total
 //   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo, `todas` ou `ataque`
 // Só o valor fixo vale para a maioria; porcentagem é ignorada.
 const EFEITOS_ESTRUTURAIS = {
@@ -58,6 +59,9 @@ const EFEITOS_ESTRUTURAIS = {
     'desl-limite:caido': { rotulo: 'Desloc. 1,5m', nome: 'Deslocamento reduzido para 1,5m' },
     'desl-limite:zero': { rotulo: 'Desloc. 0m', nome: 'Deslocamento reduzido a 0m' },
     'custo-pm:mais1': { rotulo: 'Custo de PM +1', nome: 'Todo gasto de PM aumenta em 1' },
+    'aviso:reflexos-falha': { rotulo: 'Reflexos: falha', nome: 'falha automática em Reflexos', pericia: 'Reflexos', aviso: 'falha automática' },
+    'aviso:nao-observa': { rotulo: 'Não observa', nome: 'não faz testes de Perspicácia para observar', pericia: 'Perspicácia', aviso: 'não observa' },
+    'aviso:nao-ouve': { rotulo: 'Não ouve', nome: 'não faz testes de Perspicácia para ouvir', pericia: 'Perspicácia', aviso: 'não ouve' },
     'condicao:Cego': { rotulo: 'Condição Cego', nome: 'Condição permanente: Cego' },
     'condicao:Surdo': { rotulo: 'Condição Surdo', nome: 'Condição permanente: Surdo' },
     'condicao:Caído': { rotulo: 'Condição Caído', nome: 'Condição permanente: Caído' },
@@ -67,7 +71,7 @@ const PREFIXOS_COMPOSTOS = [
     'atributo', 'mod', 'pericia', 'pericias', 'grau',
     'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem',
     'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao',
-    'desl-limite', 'custo-pm',
+    'desl-limite', 'custo-pm', 'aviso', 'def',
 ];
 const PREFIXOS_DE_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
 
@@ -90,7 +94,7 @@ export function campoValido(campo) {
     if (ehEfeitoEstrutural(campo)) return true;
     const p = partesCampo(campo);
     if (!p) return false;
-    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao', 'desl-limite', 'custo-pm'].includes(p.prefixo)) return false;
+    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao', 'desl-limite', 'custo-pm', 'aviso'].includes(p.prefixo)) return false;
     if (p.prefixo === 'atributo' || p.prefixo === 'mod') return ATRIBUTOS.includes(p.arg);
     if (p.prefixo === 'pericias') return p.arg === 'todas' || ATRIBUTOS.includes(p.arg);
     if (PREFIXOS_DE_ATAQUE.includes(p.prefixo)) return CATEGORIAS_ATAQUE.includes(p.arg);
@@ -115,6 +119,7 @@ export function rotuloCampo(campo) {
     if (p.prefixo === 'margem') return { rotulo: `Margem ${p.arg}`, nome: `Margem de ameaça de ${cat}` };
     if (p.prefixo === 'multi') return { rotulo: `Crítico ${p.arg}`, nome: `Multiplicador de crítico de ${cat}` };
     if (p.prefixo === 'alcance') return { rotulo: `Alcance ${p.arg}`, nome: `Alcance de ${cat} (em passos)` };
+    if (p.prefixo === 'def') return { rotulo: `DEF vs. ${p.arg}`, nome: `Defesa contra ataques à ${p.arg}` };
     if (p.prefixo === 'rd') return { rotulo: `RD ${p.arg}`, nome: `Redução de dano ${p.arg}` };
     if (p.prefixo === 'vantagem') return { rotulo: `Vantagem ${p.arg === 'todas' ? 'geral' : p.arg}`, nome: `Vantagem (+1) ou desvantagem (-1) em testes: ${p.arg}` };
     return p.arg === 'todas'
@@ -409,6 +414,11 @@ export function getGrauExtra(nome) { return grauExtraEm(_log, nome); }
 export function getBonusAtaque(categoria) { return bonusAtaqueEm(_log, categoria); }
 export function getVantagem(nome, attr) { return vantagemEm(_log, nome, attr); }
 export function getRdPorTipo() { return rdPorTipoEm(_log); }
+export function getDefDistancia() { return somaFlat(_log, 'def:distância'); }
+/** Limites de uma perícia que não são número ("falha automática", "não ouve"). */
+export function getAvisosPericia(nome) {
+    return Object.entries(EFEITOS_ESTRUTURAIS).filter(([campo, e]) => e.pericia === nome && getEfeitoAtivo(campo)).map(([, e]) => e.aviso);
+}
 /** Aplica Imóvel, Lento e Caído ao deslocamento já somado. */
 export function limitarDeslocamento(valor) {
     if (getEfeitoAtivo('desl-limite:zero')) return 0;

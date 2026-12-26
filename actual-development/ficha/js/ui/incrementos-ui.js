@@ -39,8 +39,8 @@ import { CAMPOS_BESTA } from '../core/besta-regras.js';
 import { atualizarContadorProficiencia, atualizarPericias } from './skills.js';
 import { refreshAllBars } from './vitals.js';
 import { listarBestasIncrementos, atualizarIncrementosBesta } from './besta.js';
-import { atualizarAtaquesAuto, checkMorrendoCondition, atualizarAcoesPorNivel, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
-import { getRdPorTipo } from '../core/incrementos.js';
+import { atualizarAtaquesAuto, checkCondicoesDeVida, atualizarAcoesPorNivel, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
+import { getRdPorTipo, getDefDistancia } from '../core/incrementos.js';
 
 // Campos da ficha que a fórmula de cada incremento escreve.
 const ALVOS = {
@@ -182,7 +182,7 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
         } else if (prefixo === 'mod') {
             sincronizarModsAuto();
             pericias = true;
-        } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau'].includes(prefixo)) {
+        } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau', 'aviso'].includes(prefixo)) {
             pericias = true;
             if (c === 'grau:Magia' && getEfeitoAtivo('la-pericia:Magia')) campos.push('la');
         } else if (prefixo === 'formula-pv') {
@@ -202,7 +202,7 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
     recalcularCamposBase(campos, restauracao);
     if (pericias) atualizarPericias(true, { somenteTabela: restauracao });
     if (ataques || pericias) atualizarAtaquesAuto();
-    atualizarSeloRd();
+    atualizarSelosAuto();
 }
 
 function recalcularCamposBase(campos, restauracao) {
@@ -235,26 +235,31 @@ function recalcularCamposBase(campos, restauracao) {
     }
     if (lista.includes('attr')) sincronizarTetoAtributos();
     if (lista.includes('skill')) atualizarContadorProficiencia();
-    if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkMorrendoCondition();
+    if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkCondicoesDeVida();
     refreshAllBars();
 }
 
-/** RD por tipo (Cascudo, Capa Anti-queda...) não tem campo próprio: aparece como selo ao lado da RD. */
-export function atualizarSeloRd() {
-    const campo = document.querySelector('[data-field="rd"]');
+function mostrarSelo(nomeCampo, id, texto, titulo) {
+    const campo = document.querySelector(`[data-field="${nomeCampo}"]`);
     if (!campo) return;
-    const tipos = getRdPorTipo();
-    const texto = Object.entries(tipos).filter(([, v]) => v).map(([t, v]) => `${t} ${v > 0 ? '+' : ''}${v}`).join(' · ');
-    let selo = document.getElementById('rd-auto');
+    let selo = document.getElementById(id);
     if (!texto) { selo?.remove(); return; }
     if (!selo) {
         selo = document.createElement('div');
-        selo.id = 'rd-auto';
-        selo.style.cssText = 'font-size:11px;opacity:.8;margin-top:2px;';
-        selo.title = 'RD por tipo, somada pelos poderes e itens. Veja o painel de incrementos.';
-        campo.parentElement.appendChild(selo);
+        selo.id = id;
+        selo.style.cssText = 'font-size:11px;color:#f7ecd4;text-align:center;';
+        selo.title = titulo;
+        campo.parentElement.after(selo);
     }
-    selo.textContent = `RD auto: ${texto}`;
+    selo.textContent = texto;
+}
+
+/** RD por tipo (Cascudo, Capa Anti-queda...) e Defesa contra distância (Caído) não têm campo próprio: viram selo ao lado do total. */
+export function atualizarSelosAuto() {
+    const rd = Object.entries(getRdPorTipo()).filter(([, v]) => v).map(([t, v]) => `${t} ${v > 0 ? '+' : ''}${v}`).join(' · ');
+    mostrarSelo('rd', 'rd-auto', rd && `RD auto: ${rd}`, 'RD por tipo, somada pelos poderes e itens. Veja o painel de incrementos.');
+    const def = getDefDistancia();
+    mostrarSelo('defesa', 'def-auto', def && `${def > 0 ? '+' : ''}${def} vs. distância`, 'Só contra ataques à distância; não está somado no total. Veja o painel de incrementos.');
 }
 
 export function camposDoLog() {

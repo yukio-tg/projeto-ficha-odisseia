@@ -754,8 +754,10 @@ export function criarCardAtaque(id, { open } = {}) {
                         </div>
                         <div class="ataque-critico-parte" data-dica="Multiplicador de crítico">
                         <div class="ataque-passo">
-                            <span class="ataque-x" aria-hidden="true">×</span>
-                            <input type="number" step="0.5" class="combat-input" data-field="ataque-multi-${id}" value="1.5" min="1" aria-label="Multiplicador de crítico">
+                            <label class="combat-input ataque-multi">
+                                <span aria-hidden="true">×</span>
+                                <input type="number" step="0.5" data-field="ataque-multi-${id}" value="1.5" min="1" aria-label="Multiplicador de crítico">
+                            </label>
                             <div class="ataque-setas">
                                 <button type="button" data-action="inc-multi" aria-label="Aumentar multiplicador"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_up</span></button>
                                 <button type="button" data-action="dec-multi" aria-label="Diminuir multiplicador"><span class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</span></button>
@@ -1200,10 +1202,15 @@ export function setConditionEffectsEnabled(enabled) {
 
 const CONDICOES_DATA = CONDICOES_LISTA;
 
-function getCondicaoDesc(nome) {
-    const c = CONDICOES_DATA.find(c => c.nome.toLowerCase() === nome.trim().toLowerCase());
-    return c ? c.desc : '';
-}
+const acharCondicao = nome => CONDICOES_DATA.find(c => normalizar(c.nome) === normalizar(nome));
+const getCondicaoDesc = nome => acharCondicao(nome)?.desc || '';
+
+// Cartões com o efeito visual desligado, por id. Fica à parte do cartão porque os automáticos
+// (ônus: `auto-`, vida: `pv-`) saem e voltam sozinhos e devem voltar como o jogador deixou.
+const _semEfeitoVisual = new Set();
+
+// Vulnerável à dano: os tipos das armas e os que só aparecem em magias e efeitos.
+const TIPOS_VULNERAVEL = [...TIPOS_DANO.map(t => t.nome), 'Mágico', 'Mental', 'Veneno', 'Todos'];
 
 /** Condição no quadro, como o bônus/ônus: alça, ícone, nome, trilho com a duração e minimizar. */
 function criarCardCondicao(id, { open } = {}) {
@@ -1224,9 +1231,12 @@ function criarCardCondicao(id, { open } = {}) {
                     aria-label="Nome da condição">
             </div>
             <span class="reacao-trilho">
-                <button type="button" class="reacao-stat-chip condicao-tick-btn"></button>
                 <span class="reacao-stat-chip reacao-stat-chip--sub bonus-auto condicao-auto" title="Aplica efeitos no bloco de incrementos" hidden>Automático</span>
             </span>
+            <button type="button" class="condicao-tempo">
+                <span class="condicao-tempo__menos material-symbols-outlined" aria-hidden="true">remove</span>
+                <span class="condicao-tempo__texto"></span>
+            </button>
             <span class="combat-card__chevron ataque-minimizar material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
         <div class="combat-card__body" hidden>
@@ -1239,13 +1249,16 @@ function criarCardCondicao(id, { open } = {}) {
                     aria-label="Descrição da condição"></textarea>
             </div>
             <div class="condicao-auto-linha" hidden></div>
-            <div class="condicao-duracao-row" role="group" aria-label="Duração da condição">
-                <span class="condicao-duracao-rotulo" aria-hidden="true">Duração</span>
-                <input type="number"
-                    class="condicao-duracao-qtd combat-input combat-input--sm"
-                    data-field="condicao-duracao-qtd-${id}"
-                    value="1" min="1"
-                    aria-label="Quantidade de duração">
+            <div class="condicao-controles">
+                <span class="condicao-passos" role="group" aria-label="Duração da condição">
+                    <span class="condicao-duracao-rotulo" aria-hidden="true">Duração</span>
+                    <input type="number"
+                        class="condicao-duracao-qtd combat-input combat-input--sm"
+                        data-field="condicao-duracao-qtd-${id}"
+                        value="1" min="1"
+                        aria-label="Quantidade de duração">
+                    <button type="button" class="condicao-mais material-symbols-outlined" title="+1 na duração" aria-label="Aumentar a duração em 1">add</button>
+                </span>
                 <select class="condicao-duracao-tipo combat-select combat-select--sm"
                     data-field="condicao-duracao-tipo-${id}"
                     aria-label="Tipo de duração">
@@ -1254,6 +1267,15 @@ function criarCardCondicao(id, { open } = {}) {
                     <option value="descanso">Descanso</option>
                     <option value="indefinido">Indefinido</option>
                 </select>
+                <select class="condicao-tipo-dano combat-select combat-select--sm"
+                    data-field="condicao-tipo-dano-${id}"
+                    aria-label="Tipo de dano da vulnerabilidade" hidden>
+                    <option value="">— tipo de dano —</option>
+                    ${TIPOS_VULNERAVEL.map(t => `<option>${t}</option>`).join('')}
+                </select>
+                <button type="button" class="condicao-efeito-btn">
+                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                </button>
             </div>
         </div>`;
 
@@ -1261,69 +1283,125 @@ function criarCardCondicao(id, { open } = {}) {
     const descTA = card.querySelector('.condicao-desc');
     const qtdInput = card.querySelector('.condicao-duracao-qtd');
     const tipoSelect = card.querySelector('.condicao-duracao-tipo');
-    const tickBtn = card.querySelector('.condicao-tick-btn');
+    const danoSelect = card.querySelector('.condicao-tipo-dano');
+    const efeitoBtn = card.querySelector('.condicao-efeito-btn');
+    const chave = 'condicao:' + id;
 
     // Como no bônus/ônus: a descrição do livro acompanha o nome; o texto escrito pelo jogador fica.
     function preencherDescricao() {
         const atual = descTA.value.trim();
         if (!atual || CONDICOES_DATA.some(c => c.desc.trim() === atual)) descTA.value = getCondicaoDesc(nomeInput.value);
     }
+
+    // Recebida de novo, a condição piora (Fatigado vira Exausto): o cartão novo assume a pior e o antigo sai.
+    function agravarSeRepetida() {
+        const nomeOriginal = nomeInput.value;
+        const saiu = [];
+        for (let c = acharCondicao(nomeOriginal); c?.agrava; c = acharCondicao(c.agrava)) {
+            const outro = [...document.querySelectorAll('#condicoes-container .combat-card--condicao')]
+                .find(o => o !== card && normalizar(o.querySelector('.condicao-nome').value) === normalizar(c.nome));
+            if (!outro) break;
+            saiu.push(outro);
+            outro.remove();
+            nomeInput.value = c.agrava;
+        }
+        if (!saiu.length) return;
+        offerUndo(`${saiu[0].querySelector('.condicao-nome').value} de novo: virou ${nomeInput.value}`, () => {
+            if (!card.isConnected) return;
+            nomeInput.value = nomeOriginal;
+            preencherDescricao();
+            card.before(...saiu);
+            onCondicaoChange();
+            document.dispatchEvent(new Event('ficha:changed'));
+        });
+    }
+
     nomeInput.addEventListener('change', () => {
+        agravarSeRepetida();
         preencherDescricao();
+        const padrao = acharCondicao(nomeInput.value)?.duracao;
+        if (padrao && tipoSelect.value === 'rodadas' && qtdInput.value === '1') tipoSelect.value = padrao;
+        card._sincronizarDuracao();
         onCondicaoChange();
         document.dispatchEvent(new Event('ficha:changed'));
     });
-    nomeInput.addEventListener('input', onCondicaoChange);
 
-    // O nome também muda por código (Morrendo, ônus, restauração): o setter troca o ícone junto.
-    const mostrarIcone = () => {
-        const c = CONDICOES_DATA.find(c => c.nome.toLowerCase() === nomeInput.value.trim().toLowerCase());
+    // O nome também muda por código (Morrendo, ônus, restauração): o setter atualiza ícone e controles junto.
+    const aoMudarNome = () => {
+        const c = acharCondicao(nomeInput.value);
         const arquivo = c && normalizar(c.nome).replace(/[^a-z0-9]+/g, '-');
         card.querySelector('.reacao-ico').style.setProperty('--ico', `url(/image/${arquivo ? `condicoes/${arquivo}` : 'quadros/condicoes'}.svg)`);
+        danoSelect.hidden = c?.nome !== 'Vulnerável à dano';
+        efeitoBtn.hidden = !temEfeitoVisual(card);
     };
     const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-    Object.defineProperty(nomeInput, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); mostrarIcone(); } });
-    nomeInput.addEventListener('input', mostrarIcone);
-    mostrarIcone();
+    Object.defineProperty(nomeInput, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); aoMudarNome(); } });
+    nomeInput.addEventListener('input', () => { aoMudarNome(); onCondicaoChange(); });
+    aoMudarNome();
+    danoSelect.addEventListener('change', atualizarPopupCondicao);
 
-    // O chip mostra a duração; contada em rodadas ou cenas, clicar nele tira 1.
+    const mostrarEfeito = () => {
+        const ligado = !_semEfeitoVisual.has(id);
+        efeitoBtn.setAttribute('aria-pressed', String(ligado));
+        efeitoBtn.title = ligado ? 'Efeito na tela: ligado. Clique para tirar só o desta condição' : 'Efeito na tela: desligado. Clique para ligar';
+        efeitoBtn.setAttribute('aria-label', 'Efeito desta condição na tela');
+    };
+    efeitoBtn.addEventListener('click', () => {
+        if (!_semEfeitoVisual.delete(id)) _semEfeitoVisual.add(id);
+        mostrarEfeito();
+        atualizarEfeitoGlobal();
+        document.dispatchEvent(new Event('ficha:changed'));
+    });
+    mostrarEfeito();
+
+    // No cabeçalho, "− 1 rod." reduz sem abrir o cartão; "até o descanso" e "indefinido" só mostram o texto.
+    const tempoBtn = card.querySelector('.condicao-tempo');
     card._sincronizarDuracao = () => {
-        const conta = tipoSelect.value === 'rodadas' || tipoSelect.value === 'cenas';
-        const qtd = parseInt(qtdInput.value, 10) || 1;
-        qtdInput.hidden = qtdInput.disabled = !conta;
-        tickBtn.disabled = !conta;
-        const texto = {
-            rodadas: `${qtd} rod.`, cenas: `${qtd} cena${qtd > 1 ? 's' : ''}`, descanso: 'Descanso', indefinido: 'Indefinido',
-        }[tipoSelect.value];
-        tickBtn.textContent = conta ? `${texto} −` : texto;
-        tickBtn.title = conta ? '−1 na duração' : 'Duração';
-        tickBtn.setAttribute('aria-label', conta ? `Duração: ${texto} Reduzir em 1` : `Duração: ${texto}`);
+        const conta = duracaoContada(card);
+        card.querySelector('.condicao-passos').hidden = !conta;
+        qtdInput.disabled = tempoBtn.disabled = !conta;
+        const texto = textoDuracao(card);
+        tempoBtn.querySelector('.condicao-tempo__texto').textContent = conta ? texto.replace(/rodadas?/, 'rod.') : { descanso: 'Descanso', indefinido: 'Indef.' }[tipoSelect.value];
+        tempoBtn.title = conta ? `Falta ${texto}. Clique para reduzir 1` : `Duração: ${texto}`;
+        tempoBtn.setAttribute('aria-label', conta ? `Reduzir a duração em 1 (falta ${texto})` : `Duração: ${texto}`);
     };
     qtdInput.addEventListener('input', () => { card._sincronizarDuracao(); atualizarPopupCondicao(); });
     tipoSelect.addEventListener('change', () => { card._sincronizarDuracao(); atualizarPopupCondicao(); });
     card._sincronizarDuracao();
 
-    const chave = 'condicao:' + id;
-    // Na última rodada, clicar tira o cartão.
-    tickBtn.addEventListener('click', () => {
-        const val = parseInt(qtdInput.value, 10) || 1;
-        if (val <= 1) {
-            card.classList.add('combat-card--expiring');
-            setTimeout(() => {
-                card.remove();
-                esquecerCartao(chave);
-                atualizarEfeitoGlobal();
-                document.dispatchEvent(new Event('ficha:changed'));
-            }, 350);
-        } else {
-            qtdInput.value = val - 1;
+    // Reduzir na última rodada tira o cartão. O alerta da tela usa a mesma função.
+    card._mudarDuracao = (passo) => {
+        const nova = (parseInt(qtdInput.value, 10) || 1) + passo;
+        if (nova >= 1) {
+            qtdInput.value = nova;
             card._sincronizarDuracao();
-            atualizarEfeitoGlobal();
+            atualizarPopupCondicao();
             document.dispatchEvent(new Event('ficha:changed'));
+            return;
         }
-    });
-    // o chip e a alça não abrem nem fecham o cartão
-    for (const el of [tickBtn, card.querySelector('.ataque-alca')]) {
+        if (card.classList.contains('combat-card--expiring')) return;
+        card.classList.add('combat-card--expiring');
+        setTimeout(() => {
+            const pai = card.parentNode;
+            const proximo = card.nextSibling;
+            card.remove();
+            card.classList.remove('combat-card--expiring');
+            esquecerCartao(chave);
+            onCondicaoChange();
+            document.dispatchEvent(new Event('ficha:changed'));
+            offerUndo(`${nomeInput.value || 'Condição'}: acabou`, () => {
+                if (!pai?.isConnected) return;
+                pai.insertBefore(card, proximo?.parentNode === pai ? proximo : null);
+                onCondicaoChange();
+                document.dispatchEvent(new Event('ficha:changed'));
+            });
+        }, 350);
+    };
+    tempoBtn.addEventListener('click', () => card._mudarDuracao(-1));
+    card.querySelector('.condicao-mais').addEventListener('click', () => card._mudarDuracao(1));
+
+    // a alça e a duração não abrem nem fecham o cartão
+    for (const el of [tempoBtn, card.querySelector('.ataque-alca')]) {
         el.addEventListener('click', e => e.stopPropagation());
         el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
     }
@@ -1378,76 +1456,41 @@ export function sincronizarCondicoesAuto(nomes) {
     if (mudou) atualizarEfeitoGlobal();
 }
 
-// ── Auto-Morrendo (sistema de condição de morte automática) ──────────────────
+// ── Condições de vida: entram e saem sozinhas conforme PV (PM, no Monstro) ────
 
-// Flag para suprimir re-entrada durante a própria adição/remoção automática
-let _morrendoSuppressed = false;
+const CONDICOES_DE_VIDA = [
+    { nome: 'Morrendo', id: 'pv-morrendo', vale: atual => atual < 1 },
+    { nome: 'Machucado', id: 'pv-machucado', vale: (atual, total) => atual < total / 2 },
+];
 
-/**
- * Verifica os valores de pv-atual / mana-atual e adiciona ou remove
- * automaticamente a condição "Morrendo":
- *  - personagem normal: baseado em pv-atual
- *  - monstro (checkbox monstro=true): baseado em mana-atual
- * Deve ser chamada sempre que pv-atual, mana-atual ou monstro mudar.
- */
-export function checkMorrendoCondition() {
-    if (_morrendoSuppressed) return;
-
-    const pvAtual   = parseInt(document.querySelector('[data-field="pv-atual"]')?.value,   10);
-    const manaAtual = parseInt(document.querySelector('[data-field="mana-atual"]')?.value, 10);
-    const isMonstro = document.querySelector('[data-field="monstro"]')?.checked ?? false;
-    const classeEscolhida = document.querySelector('[data-field="classe-nome"]')?.value.trim() || '';
-
-    // Valor relevante de acordo com o tipo de personagem
-    const triggerVal     = isMonstro ? manaAtual : pvAtual;
-    const shouldMorrendo = Number.isFinite(triggerVal) && triggerVal < 1 && Boolean(classeEscolhida);
-
+/** Deve ser chamada sempre que PV, PM, classe ou monstro mudar. */
+export function checkCondicoesDeVida() {
     const container = document.getElementById('condicoes-container');
     if (!container) return;
+    const campo = nome => document.querySelector(`[data-field="${nome}"]`);
+    const vital = campo('monstro')?.checked ? 'mana' : 'pv';
+    const atual = parseInt(campo(`${vital}-atual`)?.value, 10);
+    const total = parseInt(campo(`${vital}-total`)?.value, 10) || 0;
+    // sem classe a ficha ainda está em branco: 0 de PV não é estar morrendo
+    const vale = Number.isFinite(atual) && Boolean(campo('classe-nome')?.value.trim());
 
-    // Procura condição "Morrendo" existente (qualquer origem)
-    const existingCard = Array.from(container.querySelectorAll('.combat-card--condicao'))
-        .find(card => card.querySelector('.condicao-nome')?.value.trim().toLowerCase() === 'morrendo');
-
-    if (shouldMorrendo && !existingCard) {
-        // Adiciona a condição Morrendo com duração indefinida
-        _morrendoSuppressed = true;
-        try {
-            const id = uid();
-            const card = criarCardCondicao(id);
-            card.dataset.autoMorrendo = 'true';
-
-            const nomeInput = card.querySelector('.condicao-nome');
-            if (nomeInput) nomeInput.value = 'Morrendo';
-
-            const descTA = card.querySelector('.condicao-desc');
-            if (descTA) {
-                const desc = getCondicaoDesc('Morrendo');
-                if (desc) descTA.value = desc;
-            }
-
-            const tipoSelect = card.querySelector('.condicao-duracao-tipo');
-            if (tipoSelect) {
-                tipoSelect.value = 'indefinido';
-                // bubbles:false so this internal setup doesn't reach document-level listeners
-                tipoSelect.dispatchEvent(new Event('change', { bubbles: false }));
-            }
-
-            container.appendChild(card);
-            atualizarEfeitoGlobal();
-        } finally {
-            _morrendoSuppressed = false;
-        }
-    } else if (!shouldMorrendo && existingCard) {
-        // Remove a condição Morrendo
-        _morrendoSuppressed = true;
-        try {
-            existingCard.remove();
-            atualizarEfeitoGlobal();
-        } finally {
-            _morrendoSuppressed = false;
-        }
-    }
+    let mudou = false;
+    CONDICOES_DE_VIDA.forEach(c => {
+        const deve = vale && c.vale(atual, total);
+        // procura pelo nome: vale também a que o jogador pôs ou a de ficha antiga
+        const existente = [...container.querySelectorAll('.combat-card--condicao')]
+            .find(card => normalizar(card.querySelector('.condicao-nome').value) === normalizar(c.nome));
+        if (deve === Boolean(existente)) return;
+        mudou = true;
+        if (existente) { existente.remove(); return; }
+        const card = criarCardCondicao(c.id);
+        card.querySelector('.condicao-nome').value = c.nome;
+        card.querySelector('.condicao-desc').value = getCondicaoDesc(c.nome);
+        card.querySelector('.condicao-duracao-tipo').value = 'indefinido';
+        card._sincronizarDuracao();
+        container.appendChild(card);
+    });
+    if (mudou) atualizarEfeitoGlobal();
 }
 
 // Cria ou retorna o overlay global
@@ -1469,20 +1512,14 @@ function getGlobalOverlay() {
     return overlay;
 }
 
-// Coleta as condições ativas a partir dos cards
-function getCondicoesAtivas() {
-    const cards = document.querySelectorAll('#condicoes-container .combat-card--condicao');
-    const nomes = [];
-    cards.forEach(card => {
-        // Caído permanente (Sem pernas) não mexe no visual da ficha.
-        if (card.dataset.condicaoId === 'auto-caido') return;
-        const nomeInput = card.querySelector('.condicao-nome');
-        if (nomeInput && nomeInput.value.trim()) {
-            nomes.push(nomeInput.value.trim());
-        }
-    });
-    return nomes;
+/** Cartões com nome. O Caído permanente (Sem pernas) fica fora: ele não aparece na tela. */
+function cartoesDeCondicaoAtivos() {
+    return [...document.querySelectorAll('#condicoes-container .combat-card--condicao')]
+        .filter(card => card.dataset.condicaoId !== 'auto-caido' && card.querySelector('.condicao-nome').value.trim());
 }
+
+const temEfeitoVisual = card => card.dataset.condicaoId !== 'auto-caido'
+    && Object.hasOwn(EFEITOS_CONDICOES, card.querySelector('.condicao-nome').value.trim());
 
 // Aplica o efeito combinado ao overlay
 function atualizarEfeitoGlobal() {
@@ -1496,10 +1533,9 @@ function atualizarEfeitoGlobal() {
         return;
     }
 
-    const condicoesAtivas = getCondicoesAtivas();
-    const efeitos = condicoesAtivas
-        .map(nome => EFEITOS_CONDICOES[nome])
-        .filter(e => e !== undefined);
+    const efeitos = cartoesDeCondicaoAtivos()
+        .filter(card => temEfeitoVisual(card) && !_semEfeitoVisual.has(card.dataset.condicaoId))
+        .map(card => EFEITOS_CONDICOES[card.querySelector('.condicao-nome').value.trim()]);
 
     const { background, filter } = combinarEfeitos(efeitos);
     overlay.style.background = background;
@@ -1512,99 +1548,54 @@ function onCondicaoChange() {
     atualizarEfeitoGlobal();
 }
 
-// Mapa de cores para cada condição (usado no pop-up)
-const COR_PADRAO = '#6b1616';
+// ── Alertas no canto da tela: um por condição ativa ───────────────────────────
 
-// Cria ou retorna o pop-up de condição ativa
-function getPopupCondicao() {
-    let popup = document.getElementById('popup-condicao');
-    if (!popup) {
-        popup = document.createElement('div');
-        popup.id = 'popup-condicao';
-        // Posicionado em relação ao .page-wrap (área de conteúdo) usando sticky/fixed com offset correto
-        popup.style.position = 'fixed';
-        popup.style.bottom = '16px';
-        popup.style.left = '50%';
-        popup.style.transform = 'translateX(-50%)';
-        popup.style.maxWidth = 'min(320px, 90vw)';
-        popup.style.zIndex = '1002';
-        popup.style.backgroundColor = 'rgba(0,0,0,0.80)';
-        popup.style.color = '#ffdede';
-        popup.style.padding = '8px 16px';
-        popup.style.borderRadius = '8px';
-        popup.style.fontFamily = 'IM Fell English, serif';
-        popup.style.fontSize = '13px';
-        popup.style.backdropFilter = 'blur(4px)';
-        popup.style.transition = 'opacity 0.2s';
-        popup.style.opacity = '0.85';
-        popup.style.pointerEvents = 'auto';
-        popup.style.border = '1px solid rgba(255, 255, 255, 0.2)';
-        popup.style.cursor = 'default';
-        popup.style.textAlign = 'center';
-        // Hover: fica mais transparente para não obstruir conteúdo
-        popup.addEventListener('mouseenter', () => { popup.style.opacity = '0.2'; });
-        popup.addEventListener('mouseleave', () => { popup.style.opacity = '0.85'; });
-        document.body.appendChild(popup);
+const duracaoContada = card => ['rodadas', 'cenas'].includes(card.querySelector('.condicao-duracao-tipo').value);
+
+function textoDuracao(card) {
+    const tipo = card.querySelector('.condicao-duracao-tipo').value;
+    if (tipo === 'descanso') return 'até descanso';
+    if (tipo === 'indefinido') return 'indefinido';
+    const qtd = parseInt(card.querySelector('.condicao-duracao-qtd').value, 10) || 1;
+    return `${qtd} ${tipo === 'cenas' ? 'cena' : 'rodada'}${qtd !== 1 ? 's' : ''}`;
+}
+
+function criarAlerta(card) {
+    const nome = card.querySelector('.condicao-nome').value.trim();
+    const dano = card.querySelector('.condicao-tipo-dano');
+    const alerta = document.createElement('div');
+    alerta.className = 'condicao-alerta';
+    alerta.dataset.alertaId = card.dataset.condicaoId;
+    alerta.innerHTML = `<span class="condicao-alerta__ico" aria-hidden="true"></span>
+        <span class="condicao-alerta__texto"><strong>${escapeHtml(nome)}${!dano.hidden && dano.value ? ` (${escapeHtml(dano.value)})` : ''}</strong><small>${textoDuracao(card)}</small></span>`;
+    alerta.querySelector('.condicao-alerta__ico').style.setProperty('--ico', card.querySelector('.reacao-ico').style.getPropertyValue('--ico'));
+    if (duracaoContada(card)) {
+        const menos = document.createElement('button');
+        menos.type = 'button';
+        menos.className = 'condicao-menos material-symbols-outlined';
+        menos.textContent = 'remove';
+        menos.title = '−1 na duração';
+        menos.setAttribute('aria-label', `Reduzir a duração de ${nome} em 1`);
+        menos.addEventListener('click', () => card._mudarDuracao(-1));
+        alerta.append(menos);
     }
-    return popup;
+    return alerta;
 }
 
-// Extrai a duração restante de um card de condição (em rodadas, como número)
-function getDuracaoRestante(card) {
-    const qtdInput = card.querySelector('.condicao-duracao-qtd');
-    const tipoSelect = card.querySelector('.condicao-duracao-tipo');
-    if (!qtdInput || !tipoSelect) return Infinity;
-    const tipo = tipoSelect.value;
-    if (tipo === 'indefinido' || tipo === 'descanso') return Infinity;
-    let qtd = parseInt(qtdInput.value, 10);
-    if (isNaN(qtd)) return Infinity;
-    if (tipo === 'cenas') return qtd * 10; // cena ≈ 10 rodadas (aproximação)
-    if (tipo === 'rodadas') return qtd;
-    return Infinity;
-}
-
-// Obtém a condição ativa com menor duração restante
-function getCondicaoMaisCurta() {
-    const cards = document.querySelectorAll('#condicoes-container .combat-card--condicao');
-    let melhorCard = null;
-    let melhorDuracao = Infinity;
-    cards.forEach(card => {
-        const nomeInput = card.querySelector('.condicao-nome');
-        if (!nomeInput || !nomeInput.value.trim()) return;
-        const duracao = getDuracaoRestante(card);
-        if (duracao < melhorDuracao) {
-            melhorDuracao = duracao;
-            melhorCard = card;
-        }
-    });
-    if (!melhorCard) return null;
-    const nome = melhorCard.querySelector('.condicao-nome').value.trim();
-    const tipoSelect = melhorCard.querySelector('.condicao-duracao-tipo');
-    const qtdInput = melhorCard.querySelector('.condicao-duracao-qtd');
-    let textoDuracao = '';
-    if (tipoSelect && qtdInput) {
-        const tipo = tipoSelect.value;
-        const qtd = qtdInput.value;
-        if (tipo === 'rodadas') textoDuracao = `${qtd} rodada${qtd != 1 ? 's' : ''}`;
-        else if (tipo === 'cenas') textoDuracao = `${qtd} cena${qtd != 1 ? 's' : ''}`;
-        else if (tipo === 'descanso') textoDuracao = 'até descanso';
-        else textoDuracao = 'indefinido';
-    }
-    return { nome, duracaoTexto: textoDuracao };
-}
-
-// Atualiza o pop-up (texto e cor de fundo)
 function atualizarPopupCondicao() {
-    const popup = getPopupCondicao();
-    const cond = getCondicaoMaisCurta();
-    if (!cond) {
-        popup.style.display = 'none';
-        return;
+    let pilha = document.getElementById('popup-condicao');
+    if (!pilha) {
+        pilha = document.createElement('div');
+        pilha.id = 'popup-condicao';
+        pilha.setAttribute('role', 'group');
+        pilha.setAttribute('aria-label', 'Condições ativas');
+        document.body.appendChild(pilha);
     }
-    popup.style.display = 'block';
-    const cor = COR_PADRAO;
-    popup.style.backgroundColor = cor + 'cc'; // adiciona transparência
-    popup.innerHTML = `<strong><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 12px;">earthquake</span> ${escapeHtml(cond.nome)}</strong><br><small>${cond.duracaoTexto}</small>`;
+    // a pilha é refeita a cada mudança: devolve o foco para quem está clicando no − pelo teclado
+    const focado = pilha.contains(document.activeElement) && document.activeElement.closest('.condicao-alerta').dataset.alertaId;
+    pilha.replaceChildren(...cartoesDeCondicaoAtivos().map(criarAlerta));
+    document.body.style.setProperty('--alertas-altura', `${pilha.offsetHeight}px`);
+    if (focado) [...pilha.children].find(a => a.dataset.alertaId === focado)?.querySelector('button')?.focus();
 }
 
 // ============================================================
@@ -1917,7 +1908,9 @@ export function getCombatState() {
     }));
     // Aberto/fechado não vai aqui: é guardado por pessoa em core/card-state.js.
     const ordemQuadros = [...document.querySelectorAll('.combate-quadros > .combate-quadro')].map(q => q.id);
-    return { ataques, reacoes, posicaoOportunidade, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled };
+    const idsCondicao = new Set(condicoes.map(cd => cd.id));
+    const condicoesSemEfeito = [..._semEfeitoVisual].filter(id => idsCondicao.has(id) || /^(auto|pv)-/.test(id));
+    return { ataques, reacoes, posicaoOportunidade, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled, condicoesSemEfeito };
 }
 
 // Ao abrir a ficha, ataque salvo só com o bônus ("+6", formato antigo) ganha o d20.
@@ -1991,6 +1984,8 @@ export function setCombatState(data) {
         const c = document.getElementById('condicoes-container');
         if (c) {
             c.innerHTML = '';
+            _semEfeitoVisual.clear();
+            (data.condicoesSemEfeito || []).forEach(id => _semEfeitoVisual.add(id));
             data.condicoes.forEach(cd => {
                 const card = criarCardCondicao(cd.id, { open: abertoSalvo('condicao:' + cd.id, cd) });
                 restoreFields(card, cd.fields);

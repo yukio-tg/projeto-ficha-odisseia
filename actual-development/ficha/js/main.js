@@ -11,7 +11,7 @@ import { initSkills, atualizarPericias, setAfterSkillsUpdate } from './ui/skills
 import { initTabs } from './ui/tabs.js';
 import { initHeaderSync, refreshHeader, updateAuthHeader, updateOwnerHeader, syncModoUi } from './ui/header.js';
 import { ligarAlturasTexto } from './core/alturas-texto.js';
-import { initCombat, atualizarAcoesPorNivel, atualizarAvisoReacoes, atualizarAtaquesAcerto, popularReacoesPreset, checkMorrendoCondition } from './ui/combat.js';
+import { initCombat, atualizarAcoesPorNivel, atualizarAvisoReacoes, atualizarAtaquesAcerto, popularReacoesPreset, checkCondicoesDeVida } from './ui/combat.js';
 import { initHerancaToggle } from './ui/heranca-toggle.js';
 import { atualizarHeranca } from './core/heranca-logic.js';
 import { autoCalcEnabled, setSheetMode, isModoRegras, MODO_LIVRE, MODO_REGRAS, addManualOverride, isHydrating, consumeSheetRestored, beginExplicitRecalc, endExplicitRecalc, liberarDerivadosParaRecalculo } from './core/state.js';
@@ -307,7 +307,7 @@ function setupRealtimeSync(sheetId) {
             refreshHeader();
             applyPortraitUrl(remoteData?.fields?.['retrato-url'] || '');
             refreshCrest(); // atualiza crest com a classe recebida remotamente
-            checkMorrendoCondition(); // re-check after remote sync
+            checkCondicoesDeVida(); // re-check after remote sync
             if (currentPermission !== 'read') showSaved();
         },
         (err) => {
@@ -482,7 +482,7 @@ function wireCalculations() {
 
         document.querySelector('[data-field="monstro"]')?.addEventListener('change', () => {
             if (autoCalcEnabled) calcStats();
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         });
 
         document.querySelector('[data-field="tamanho"]')?.addEventListener('change', () => {
@@ -493,11 +493,11 @@ function wireCalculations() {
         if (classeInput) {
             classeInput.addEventListener('input', () => {
                 if (autoCalcEnabled) { atualizarHerancaETeto(); calcStats(); atualizarAcoesPorNivel(); atualizarAvisoReacoes(); }
-                checkMorrendoCondition();
+                checkCondicoesDeVida();
             });
             classeInput.addEventListener('change', () => {
                 if (autoCalcEnabled) calcStats();
-                checkMorrendoCondition();
+                checkCondicoesDeVida();
             });
         }
 
@@ -519,11 +519,13 @@ function wireCalculations() {
             });
         });
 
-        // Auto-Morrendo: listen for pv-atual / mana-atual changes
-        ['pv-atual', 'mana-atual'].forEach(field => {
+        // O máximo também muda sozinho (nível, CON).
+        document.addEventListener('vitais:recalculados', () => { if (!isHydrating()) checkCondicoesDeVida(); });
+        // Morrendo e Machucado entram e saem conforme PV (ou PM, no Monstro)
+        ['pv-atual', 'pv-total', 'mana-atual', 'mana-total'].forEach(field => {
             document.querySelectorAll(`[data-field="${field}"]`).forEach(el => {
-                el.addEventListener('input',  checkMorrendoCondition);
-                el.addEventListener('change', checkMorrendoCondition);
+                el.addEventListener('input',  checkCondicoesDeVida);
+                el.addEventListener('change', checkCondicoesDeVida);
             });
         });
 
@@ -539,14 +541,14 @@ function wireCalculations() {
             atualizarAcoesPorNivel();
             atualizarAvisoReacoes();
             atualizarAtaquesAcerto(false);
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         } else {
             updateVisibilityByLevel();
             const alinhamento = document.querySelector('[data-field="alinhamento-nome"]')?.value.trim().toLowerCase() || 'nenhum';
             const feCard = document.querySelector('.vital-card-fe');
             if (feCard) feCard.style.display = alinhamento === 'nenhum' ? 'none' : '';
             atualizarAvisoReacoes();
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         }
         marcarEtapa('calculos'); // rodada final feita: a ficha pode aparecer
     }, 600);

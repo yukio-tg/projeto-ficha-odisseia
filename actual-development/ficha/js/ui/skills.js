@@ -2,7 +2,7 @@ import { getNivel, getRadarAttrWrap } from '../core/radar-service.js';
 import { ligarArrasteCards } from './arraste-cards.js';
 import { autoCalcEnabled, manualOverrides, isHydrating } from '../core/state.js';
 import { atualizarInertidao, calcStats } from '../core/calculation.js';
-import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo } from '../core/incrementos.js';
+import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo, getAvisosPericia } from '../core/incrementos.js';
 let afterSkillsUpdate = null;
 
 const D20_TEXT = 'd20';
@@ -361,7 +361,7 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
         }
 
         const bonusCell = row.querySelector('.pericia-bonus')?.parentElement;
-        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr));
+        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr), getAvisosPericia(pericia.nome));
 
         // Opacidade para não treinadas
         if (grauEf === 0) {
@@ -402,9 +402,9 @@ export function getGrauPericia(nome) {
 }
 
 /** Marca ao lado do campo de bônus: o que vem do log, separado do que o jogador digitou. */
-function atualizarChipAuto(td, bonus, grau, vantagem = 0) {
+function atualizarChipAuto(td, bonus, grau, vantagem = 0, avisos = []) {
     let chip = td.querySelector('.pericia-auto');
-    if (!bonus && !grau && !vantagem) { chip?.remove(); return; }
+    if (!bonus && !grau && !vantagem && !avisos.length) { chip?.remove(); return; }
     if (!chip) {
         chip = document.createElement('span');
         chip.className = 'pericia-auto';
@@ -415,8 +415,9 @@ function atualizarChipAuto(td, bonus, grau, vantagem = 0) {
     if (bonus) partes.push(`${bonus > 0 ? '+' : ''}${bonus}`);
     if (grau) partes.push(`grau ${grau > 0 ? '+' : ''}${grau}`);
     if (vantagem) partes.push(vantagem > 0 ? 'vantagem' : 'desvantagem');
+    partes.push(...avisos);
     chip.textContent = partes.join(' · ');
-    chip.title = 'Bônus automático (poderes e itens). Veja o painel de incrementos.';
+    chip.title = 'Automático (poderes, itens e condições). Veja o painel de incrementos.';
 }
 
 export function getTotalPericia(nomePericia, attrOverride = null) {

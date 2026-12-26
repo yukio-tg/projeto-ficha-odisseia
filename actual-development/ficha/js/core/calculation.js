@@ -346,6 +346,7 @@ export function calcStats() {
     // Reaplica classe de overflow (caso pt-total tenha mudado)
     verificarPtOverflow();
     refreshAllBars();
+    document.dispatchEvent(new Event('vitais:recalculados'));
 
     // DT SAB
     atualizarDtSab();

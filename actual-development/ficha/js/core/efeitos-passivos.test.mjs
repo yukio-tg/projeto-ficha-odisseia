@@ -582,3 +582,34 @@ test('deslocamento: Caído limita a 1,5m e Imóvel zera', () => {
     assert.equal(incrementar('def', 12), 2);
     reset();
 });
+
+import { getAvisosPericia, getDefDistancia } from './incrementos.js';
+
+test('Caído: a Defesa contra distância fica separada da total', () => {
+    reset();
+    setIncrementos(reconciliar([], fontesDaCondicao('Caído')).log);
+    assert.equal(getDefDistancia(), 5);
+    assert.equal(incrementar('def', 10), 10);
+    reset();
+});
+
+test('avisos de perícia: Paralisado falha em Reflexos; Cego e Surdo limitam Perspicácia', () => {
+    reset();
+    setIncrementos(reconciliar([], ['Paralisado', 'Cego', 'Surdo'].flatMap(fontesDaCondicao)).log);
+    assert.deepEqual(getAvisosPericia('Reflexos'), ['falha automática']);
+    assert.deepEqual(getAvisosPericia('Perspicácia'), ['não observa', 'não ouve']);
+    reset();
+    assert.deepEqual(getAvisosPericia('Reflexos'), []);
+});
+
+test('`agrava` aponta para condições que existem e não anda em círculo', () => {
+    const achar = nome => CONDICOES_LISTA.find(c => c.nome === nome);
+    CONDICOES_LISTA.filter(c => c.agrava).forEach(c => {
+        const vistas = new Set();
+        for (let atual = c; atual.agrava; atual = achar(atual.agrava)) {
+            assert.ok(!vistas.has(atual.nome), c.nome);
+            vistas.add(atual.nome);
+            assert.ok(achar(atual.agrava), atual.agrava);
+        }
+    });
+});

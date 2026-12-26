@@ -1,6 +1,7 @@
 // js/config/condicoes.js
 // `efeitos` são as linhas que a condição escreve nos Incrementos (mesmos campos de core/incrementos.js);
-// `inclui` são as condições que vêm junto. O que depende da mesa (dano por rodada, alvo, tipo de dano) fica só no texto.
+// `inclui` são as condições que vêm junto; `agrava`, a que ela vira ao ser recebida de novo; `duracao`, o tipo padrão.
+// O que depende da mesa (dano por rodada, alvo, tipo de dano) fica só no texto.
 const SEM_ACOES = [
   { campo: 'acao-coesao', tipo: 'pct', valor: -100 },
   { campo: 'acao-prot', tipo: 'pct', valor: -100 },
@@ -18,11 +19,13 @@ export const CONDICOES_LISTA = [
     efeitos: [
       { campo: 'pericia:Lutar', valor: -5 },
       { campo: 'desl-limite:caido', valor: 1 },
+      { campo: 'def:distância', valor: 5 },
     ]
   },
   {
     nome: "Debilitado",
     desc: "Sofre -10 em testes de Destreza, Força e Constituição. Se ficar Debilitado novamente, fica Inconsciente.",
+    agrava: "Inconsciente",
     efeitos: [
       { campo: 'pericias:DES', valor: -10 },
       { campo: 'pericias:FOR', valor: -10 },
@@ -54,7 +57,8 @@ export const CONDICOES_LISTA = [
   },
   {
     nome: "Envenenado",
-    desc: "O efeito da condição varia de acordo com o veneno. Venenos podem se acumular. Quando não há especificação da duração, adote “cena”. Quando não há especificação do dano, adote “perde 1d4 pontos de vida todo começo de turno”."
+    desc: "O efeito da condição varia de acordo com o veneno. Venenos podem se acumular. Quando não há especificação da duração, adote “cena”. Quando não há especificação do dano, adote “perde 1d4 pontos de vida todo começo de turno”.",
+    duracao: "cenas"
   },
   {
     nome: "Fraco",
@@ -76,6 +80,7 @@ export const CONDICOES_LISTA = [
     inclui: ["Desprevenido"],
     efeitos: [
       { campo: 'def', valor: -10 },
+      { campo: 'aviso:reflexos-falha', valor: 1 },
     ]
   },
   {
@@ -114,6 +119,7 @@ export const CONDICOES_LISTA = [
     nome: "Exausto",
     desc: "O personagem fica Debilitado, lento e com -5 de Defesa. Se ficar Exausto novamente, fica Inconsciente.",
     inclui: ["Debilitado", "Lento"],
+    agrava: "Inconsciente",
     efeitos: [
       { campo: 'def', valor: -5 },
     ]
@@ -122,6 +128,7 @@ export const CONDICOES_LISTA = [
     nome: "Fatigado",
     desc: "O personagem fica Fraco e com -2 na Defesa. Se o personagem ficar fatigado novamente, fica Exausto.",
     inclui: ["Fraco"],
+    agrava: "Exausto",
     efeitos: [
       { campo: 'def', valor: -2 },
     ]
@@ -172,6 +179,7 @@ export const CONDICOES_LISTA = [
       { campo: 'pericias:DES', valor: -5 },
       { campo: 'pericias:FOR', valor: -5 },
       { campo: 'acerto:magia', valor: -5 },
+      { campo: 'aviso:nao-observa', valor: 1 },
     ]
   },
   {
@@ -186,6 +194,7 @@ export const CONDICOES_LISTA = [
     nome: "Surdo",
     desc: "O personagem não pode fazer testes de Perspicácia para ouvir e sofre -5 em testes de Reflexos.",
     efeitos: [
+      { campo: 'aviso:nao-ouve', valor: 1 },
       { campo: 'pericia:Reflexos', valor: -5 },
     ]
   },
@@ -193,6 +202,7 @@ export const CONDICOES_LISTA = [
   {
     nome: "Abalado",
     desc: "O personagem sofre desvantagem em testes. Se ficar Abalado novamente, fica Apavorado.",
+    agrava: "Apavorado",
     efeitos: [
       { campo: 'vantagem:todas', valor: -1 },
     ]
