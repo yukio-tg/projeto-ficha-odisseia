@@ -1044,14 +1044,14 @@ body.theme-dark-paper .combat-card__excluir:hover {
 }
 
 /* ── AÇÕES POR RODADA: três molduras iguais ligadas por trechos de haste (image/acoes/ornamentos.svg).
-      Tudo na cor da tinta, que inverte sozinha entre pergaminho e fichas escuras. ── */
+      Tudo na cor de Fundo do tema, com contraste garantido sobre o pergaminho (js/ui/theme.js). ── */
 .acoes-molduras {
     container-type: inline-size;
     display: flex;
     align-items: center;
     margin-bottom: 14px;
     padding-block: 19px;
-    color: var(--ink1);
+    color: var(--cor-moldura, var(--leath2)); /* sem tema escolhido, o Fundo padrão já contrasta */
 }
 
 /* trecho de haste: no meio, um remate em cada moldura; nas pontas, a lança fecha na borda da página */

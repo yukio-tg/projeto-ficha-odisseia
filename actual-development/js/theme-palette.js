@@ -226,6 +226,29 @@ export function rgbToHsl([r, g, b]) {
     return { h, s: s * 100, l: l * 100 };
 }
 
+export function hslToRgb({ h, s, l }) {
+    s /= 100; l /= 100;
+    const f = n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    return [f(0), f(8), f(4)];
+}
+
+/** Contraste WCAG entre duas cores (1 a 21). */
+export function contrasteRGB(a, b) {
+    const [x, y] = [luminanciaRGB(a), luminanciaRGB(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+}
+
+/** A própria cor, se já contrasta com o papel; senão o mesmo matiz, escurecido (papel claro) ou clareado (papel escuro). */
+export function corLegivel(rgb, papel, minimo = 4.5) {
+    const cor = rgbToHsl(rgb);
+    const fim = luminanciaRGB(papel) < 0.18 ? 100 : 0;
+    while (contrasteRGB(rgb, papel) < minimo && cor.l !== fim) {
+        cor.l = clamp(cor.l + (fim ? 1 : -1), 0, 100);
+        rgb = hslToRgb(cor);
+    }
+    return rgb;
+}
+
 /**
  * Converte uma cor livre (RGB) na entrada dos geradores (inverso de swatchColor).
  * O resultado é um tom DERIVADO pelas regras da ficha, não a cor exata escolhida.
