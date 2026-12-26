@@ -319,101 +319,118 @@ body.theme-dark-paper .vital-splash input {
 #tab-geral .radar-column { padding: 10px 8px 4px; }
 #tab-geral .radar-rpg { margin-inline: 0; }
 
-/* ── Defesa / RD / Deslocamento como estandartes ────────────────────────────
-   Tecido pendurado numa haste dourada (.cstat-accent), com dobras e ponta em
-   rabo de andorinha. A cor nasce do fundo + pergaminho da página, puxada para
-   azul (Defesa), vermelho (RD) ou verde (Deslocamento). */
-.combat-stats-row { gap: 12px; }
-.cstat-block {
+/* ── Cor das bandeiras (Defesa/RD/Deslocamento e atributos) ─────────────────
+   A cor nasce do fundo + pergaminho da página, puxada para o tom de cada uma
+   (--bn-tom). Os limites de claridade seguram o contraste em qualquer tema:
+   pano sempre escuro, metal sempre claro. */
+.cstat-block,
+.atributo-card {
     --bn-base: color-mix(in oklab, var(--leath3) 55%, var(--p4));
     --bn: color-mix(in oklab, var(--bn-base) 62%, var(--bn-tom));
+    --pano: color-mix(in oklab, var(--bn) 72%, #1f120c);
+    --metal: #f3dfa6;
+    --adamascado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40' fill='%23000' fill-opacity='.1'%3E%3Cpath d='M15 3q8 7 5 13q-2 4-5 5q-3-1-5-5q-3-6 5-13M14 22h2v5q4-4 7-2q-1 5-8 6q-7-1-8-6q3-2 7 2z'/%3E%3Cpath d='M0 23q8 7 5 13q-2 4-5 5zM30 23q-8 7-5 13q2 4 5 5zM0 2h1v5q4-4 7-2q-1 5-8 6zM30 2h-1v5q-4-4-7-2q1 5 8 6z'/%3E%3C/svg%3E");
+}
+
+/* navegador antigo fica com os valores fixos acima */
+@supports (color: oklch(from red min(l, .5) c h)) {
+    .cstat-block,
+    .atributo-card {
+        --pano: oklch(from var(--bn) min(l, .44) c h);
+        --metal: oklch(from var(--gold3) max(l, .9) min(c, .08) h);
+    }
+}
+
+/* ── Defesa / RD / Deslocamento como estandartes ────────────────────────────
+   Mesmo pano chapado das bandeiras de atributo (pericias.css), pendurado numa
+   haste (.cstat-accent). A ponta em rabo de andorinha fica inteira: há campos
+   de preencher sobre o tecido. */
+.combat-stats-row { gap: 12px; }
+.cstat-block {
     isolation: isolate;
     overflow: visible;
     border: 0;
     border-radius: 0;
     background: none;
-    padding: 0 6px 22px;
-    filter: drop-shadow(0 3px 3px rgb(0 0 0 / .22));
+    padding: 0 6px 32px;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / .18));
 }
 .cstat-defesa { --bn-tom: #1f55e0; }
 .cstat-rd     { --bn-tom: #b52f2a; }
 .cstat-desl   { --bn-tom: #2f8f4a; }
 .cstat-block:hover { border: 0; box-shadow: none; }
-.cstat-block::before {
+.cstat-block::before,
+.cstat-block::after {
     content: '';
     position: absolute;
-    inset: 3px 3px 0;
     z-index: -1;
-    background: linear-gradient(to bottom,
-        color-mix(in oklab, var(--bn) 80%, #000),
-        var(--bn) 30%,
-        color-mix(in oklab, var(--bn) 85%, #000));
+}
+.cstat-block::before {
+    inset: 3px 3px 0;
+    background: var(--adamascado) 50% 0, var(--pano);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%);
 }
-/* A haste: mais larga que o tecido, com pontas em losango. */
+/* filete: contorno vazado que acompanha a ponta */
+.cstat-block::after {
+    inset: 10px 8px 7px;
+    background: var(--metal);
+    clip-path: polygon(evenodd,
+        0 0, 100% 0, 100% 100%, 50% calc(100% - 15px), 0 100%, 0 0,
+        1.5px 1.5px, 1.5px calc(100% - 2px), 50% calc(100% - 16.6px), calc(100% - 1.5px) calc(100% - 2px), calc(100% - 1.5px) 1.5px, 1.5px 1.5px);
+}
+/* A haste: mais larga que o tecido. */
 .cstat-block .cstat-accent {
-    position: relative;
     width: calc(100% + 12px);
     height: 6px;
-    margin: 0 0 8px;
-    background: linear-gradient(to bottom, var(--gold2), var(--gold0));
+    margin: 0 0 11px;
+    border-radius: 3px;
+    background: var(--gold1);
 }
-.cstat-block .cstat-accent::before,
-.cstat-block .cstat-accent::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    background: linear-gradient(135deg, var(--gold2), var(--gold0));
-    translate: 0 -50%;
-    rotate: 45deg;
-}
-.cstat-block .cstat-accent::before { left: -5px; }
-.cstat-block .cstat-accent::after { right: -5px; }
 
-/* Texto claro sobre o tecido. */
+/* Letras: gótica, num só metal. */
 .cstat-block .cstat-label,
 .cstat-block .cstat-unit,
 .cstat-block .cstat-divider-text,
-.cstat-block .desl-mode-unit {
-    color: color-mix(in srgb, #fff 82%, var(--bn));
+.cstat-block .cstat-main-input {
+    font-family: 'UnifrakturCook', 'Uncial Antiqua', serif;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: none;
+    color: var(--metal);
     opacity: 1;
 }
-.cstat-block .cstat-label { font-size: 9px; font-weight: 700; }
-.cstat-block .cstat-main-input {
-    color: #fff;
-    text-shadow: 0 1px 3px rgb(0 0 0 / .45);
-}
-.cstat-block .cstat-main-input:focus { color: var(--gold3); }
+.cstat-block .cstat-label { font-size: 16px; letter-spacing: 0; line-height: 1; white-space: nowrap; padding-inline: 5px; }
+.cstat-block .cstat-unit { font-size: 15px; }
+.cstat-block .cstat-divider-text { font-size: 13px; }
+.cstat-block .cstat-divider-text::first-letter { text-transform: uppercase; }
+.cstat-block .cstat-main-input { font-size: 38px; }
+.cstat-block .cstat-main-input:focus { color: #fff; }
+.cstat-block .desl-mode-unit { color: var(--metal); }
 .cstat-block .cstat-divider::before,
 .cstat-block .cstat-divider::after {
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35));
-}
-.cstat-block .cstat-divider::after {
-    background: linear-gradient(270deg, transparent, rgb(255 255 255 / .35));
+    background: color-mix(in srgb, var(--metal) 45%, transparent);
 }
 body .cstat-block .cstat-type-input,
 body .cstat-block .cstat-val-input,
 body .cstat-block .desl-mode-label-input,
 body .cstat-block .desl-mode-val {
-    background: rgb(0 0 0 / .18);
-    border-color: rgb(255 255 255 / .18);
-    color: #fff;
+    background: none;
+    border-color: color-mix(in srgb, var(--metal) 45%, transparent);
+    color: var(--metal);
 }
 body .cstat-block .cstat-type-input:focus,
 body .cstat-block .cstat-val-input:focus,
 body .cstat-block .desl-mode-label-input:focus,
 body .cstat-block .desl-mode-val:focus {
-    background: rgb(0 0 0 / .3);
-    border-color: var(--gold2);
+    background: rgb(0 0 0 / .2);
+    border-color: var(--metal);
 }
 .cstat-block .cstat-type-input::placeholder,
 .cstat-block .cstat-val-input::placeholder,
 .cstat-block .desl-mode-label-input::placeholder,
-.cstat-block .desl-mode-val::placeholder { color: rgb(255 255 255 / .5); }
-.cstat-block .cstat-row-remove-btn { color: #fff; }
+.cstat-block .desl-mode-val::placeholder { color: color-mix(in srgb, var(--metal) 70%, transparent); }
+.cstat-block .cstat-row-remove-btn { color: var(--metal); }
 .cstat-block .cstat-add-btn {
-    color: #fff;
-    border-color: rgb(255 255 255 / .35);
+    color: var(--metal);
+    border-color: color-mix(in srgb, var(--metal) 55%, transparent);
 }
