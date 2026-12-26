@@ -98,7 +98,7 @@ export async function saveSheetFundo(sheetId, fundo) {
 /**
  * Salva as imagens do overlay de live (campo separado, fora de `data`: o save da ficha
  * regrava `data` inteiro a partir da tela e apagaria o que não tem campo lá).
- * @param {{ retrato?: string, machucado?: string, desconcentrado?: string, alquebrado?: string, inconsciente?: string }} live
+ * @param {{ moldura?: string, retrato?: string, machucado?: string, desconcentrado?: string, alquebrado?: string, inconsciente?: string }} live
  */
 export async function saveSheetLive(sheetId, live) {
     await updateDoc(doc(db, 'sheets', sheetId), { live });

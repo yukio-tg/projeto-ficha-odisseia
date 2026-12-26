@@ -23,6 +23,9 @@
         .ov-moldura { position: relative; z-index: 2; flex: none; width: 120px; height: 120px; }
         .ov-moldura::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: #0e0e10;
             filter: url(#rasgo) drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
+        /* Moldura por link (aceita GIF): o anel em volta do retrato, sem o rasgo, que distorceria a imagem. */
+        .ov-moldura.tem-moldura::before { inset: -14px; background: var(--moldura) center / cover no-repeat;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
         .ov-retrato { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #2a2b2f;
             background: radial-gradient(circle, #3a3a3a, #161616) center / cover no-repeat; }
         .ov-retrato.tem-img { background-color: #161616; background-size: cover; background-position: center; }
@@ -101,7 +104,8 @@
     <dialog class="ov-config" id="ov-config" aria-labelledby="ov-config-titulo">
         <form method="dialog" id="ov-config-form">
             <h2 id="ov-config-titulo">Imagens da live</h2>
-            <p>Links de imagem. Só o overlay usa; o retrato da ficha não muda. Vários casos ao mesmo tempo: vence o de baixo. Campo vazio: vale o caso seguinte. Sem barra de Vida, a Mana conta como Vida.</p>
+            <p>Links de imagem (aceita GIF animado). Só o overlay usa; o retrato da ficha não muda. Vários casos ao mesmo tempo: vence o de baixo. Campo vazio: vale o caso seguinte. Sem barra de Vida, a Mana conta como Vida.</p>
+            <label><img alt=""><span><b>Moldura</b> <small>Anel em volta do retrato</small></span><input name="moldura" placeholder="https://…"></label>
             <label><img alt=""><b>Retrato da live</b><input name="retrato" placeholder="https://…"></label>
             <label><img alt=""><span><b>Desconcentrado</b> <small>Mana na metade ou menos</small></span><input name="desconcentrado" placeholder="https://…"></label>
             <label><img alt=""><span><b>Alquebrado</b> <small>Mana 0 ou menos</small></span><input name="alquebrado" placeholder="https://…"></label>
@@ -153,7 +157,7 @@
             $(`ov-${nome}-barra`).hidden = total <= 0; // a ficha não usa esse recurso: sem barra
         }
 
-        const CAMPOS_LIVE = ['retrato', 'desconcentrado', 'alquebrado', 'machucado', 'inconsciente'];
+        const CAMPOS_LIVE = ['moldura', 'retrato', 'desconcentrado', 'alquebrado', 'machucado', 'inconsciente'];
         let fichaAtual = {};
         let liveAtual = {};
 
@@ -195,6 +199,9 @@
             $('ov-retrato').style.backgroundImage = url || crest ? `url(${JSON.stringify(url || crest)})` : '';
             $('ov-retrato').classList.toggle('tem-img', !!url);
             $('ov-retrato').classList.toggle('tem-crest', !!crest);
+            const moldura = liveAtual.moldura?.trim();
+            $('ov-moldura').style.setProperty('--moldura', moldura ? `url(${JSON.stringify(moldura)})` : '');
+            $('ov-moldura').classList.toggle('tem-moldura', !!moldura);
             const v = vitais(f);
             barra('pv', v.pv, v.pvT);
             barra('mana', v.pm, v.pmT);

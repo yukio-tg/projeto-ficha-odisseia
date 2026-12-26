@@ -111,6 +111,27 @@ test('overlay mock: imagens da live trocam o retrato conforme Vida e Mana', asyn
   await expect(retrato).toHaveCSS('background-image', /\/machucado\.png/);
 });
 
+test('overlay mock: moldura por link troca o anel; vazia volta à rasgada', async ({ page }) => {
+  await page.goto('/ficha/overlay.html?mock=1');
+  await page.evaluate(() => new BroadcastChannel('odisseia-overlay').postMessage({ 'personagem-nome': 'Vésper' }));
+  const anel = () => page.locator('#ov-moldura').evaluate(el => {
+    const s = getComputedStyle(el, '::before');
+    return s.backgroundImage + ' ' + s.filter;
+  });
+  const popup = page.getByRole('dialog', { name: 'Imagens da live' });
+  const trocar = async (link) => {
+    await page.getByRole('button', { name: 'Imagens da live' }).click();
+    await popup.locator('input[name="moldura"]').fill(link);
+    await popup.getByRole('button', { name: 'Salvar' }).click();
+    await expect(popup).toBeHidden();
+  };
+  await trocar('/moldura.gif');
+  expect(await anel()).toContain('/moldura.gif');
+  expect(await anel()).not.toContain('#rasgo');
+  await trocar('');
+  expect(await anel()).toMatch(/^none .*#rasgo/);
+});
+
 test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {
   await criarConta(page, novoEmail());
   await criarFicha(page, 'Joe');
