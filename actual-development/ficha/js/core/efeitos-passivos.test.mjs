@@ -501,3 +501,11 @@ test('edição de bônus por nível sobrevive à reconciliação e ao round-trip
     assert.equal(reconciliar(log, [a], 4).log[0].valor, 7);
     assert.equal(reconciliar([linha], [a], 4).log[0].valor, 8);
 });
+
+test('Burro tira 2 do teto de perícias; Faminto (condicional) não entra', () => {
+    const { log } = reconciliar([], [
+        { id: 'onus_a', nome: 'Burro', tipoFonte: 'onus' },
+        { id: 'onus_b', nome: 'Faminto', tipoFonte: 'onus' },
+    ]);
+    assert.deepEqual(log.map(l => [l.campo, l.valor, l.origem]), [['skill', -2, 'poder:Burro']]);
+});

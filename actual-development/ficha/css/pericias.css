@@ -256,11 +256,12 @@
 
 .counter-label {
     font-family: 'Cinzel', serif;
-    font-size: 9px;
-    color: var(--gold1);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold2);
     text-transform: uppercase;
-    letter-spacing: 0.16em;
-    opacity: 0.85;
+    letter-spacing: 0.14em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .counter-fraction {
@@ -302,23 +303,25 @@
 
 .counter-pips-preview {
     display: flex;
-    gap: 2px;
+    gap: 5px;
     align-items: center;
-    margin-left: 4px;
+    margin-left: 6px;
 }
 
+/* losangos: combinam com as pontas dos dados lá embaixo */
 .counter-pip-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--leath4);
-    opacity: 0.4;
-    transition: background 0.2s, opacity 0.2s;
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+    border: 1px solid color-mix(in srgb, var(--gold1) 45%, transparent);
+    background: color-mix(in srgb, var(--leath4) 35%, transparent);
+    transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .counter-pip-dot.used {
-    background: var(--gold2);
-    opacity: 1;
+    border-color: var(--gold3);
+    background: linear-gradient(135deg, var(--gold3) 0%, var(--gold2) 55%, var(--gold1) 100%);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--gold3) 55%, transparent);
 }
 
 /* ── Arrow info button ── */
@@ -351,10 +354,14 @@
 /* ── Pericia row attr color accent ── */
 /* ── Cards de perícias por atributo ── */
 .pericias-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-    gap: 14px;
-    align-items: start;
+    /* colunas empilhadas: cada card encosta no de cima, sem buraco entre alturas diferentes */
+    columns: 380px;
+    column-gap: 14px;
+}
+
+.pericias-cards > * {
+    break-inside: avoid;
+    margin-bottom: 14px;
 }
 
 .pericia-card {
@@ -567,7 +574,7 @@ body.arrastando-card * {
 .pericia-card-tbl .prof-label { display: none; }
 
 @media (max-width: 600px) {
-    .pericias-cards { grid-template-columns: 1fr; }
+    .pericias-cards { columns: 1; }
     .pericia-card-tbl th:nth-child(2) { width: 84px; }
     .pericia-card-tbl th:nth-child(3) { width: 44px; }
     .pericia-card-tbl th:nth-child(4) { width: 76px; }

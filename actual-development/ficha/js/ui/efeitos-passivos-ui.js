@@ -24,26 +24,40 @@ function cartoesDePoder() {
 }
 
 function atualizarMarcacaoPoderes() {
-    const idsAtivos = new Set(getIncrementos()
-        .filter(linha => ehLinhaDePoder(linha) && linha.tipo !== TIPO_NOTA && linha.ativo !== false && !linha.oculto)
-        .map(linha => linha.id));
+    const ativas = getIncrementos().filter(linha => ehLinhaDePoder(linha) && linha.ativo !== false && !linha.oculto);
+    const idsAtivos = new Set(ativas.filter(linha => linha.tipo !== TIPO_NOTA).map(linha => linha.id));
 
     cartoesDePoder().forEach(card => {
         const selo = card.querySelector('.power-auto-badge');
         if (!selo) return;
         selo.hidden = !linhasDesejadas([fonteDoPoderNoCartao(card)]).some(linha => idsAtivos.has(linha.id));
     });
+
+    // Ônus: o selo aparece também quando o efeito é só um aviso (nota), que fica no bloco de incrementos
+    const idsComNota = new Set(ativas.map(linha => linha.id));
+    cartoesDeBonus().forEach(card => {
+        const selo = card.querySelector('.bonus-auto');
+        if (selo) selo.hidden = !linhasDesejadas([fonteDoOnus(card)]).some(linha => idsComNota.has(linha.id));
+    });
+}
+
+function cartoesDeBonus() {
+    return Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'));
+}
+
+function fonteDoOnus(card) {
+    return {
+        id: `onus_${card.dataset.bonusId}`,
+        nome: card.querySelector('.bonus-tipo-select')?.value === 'onus' ? card.querySelector('.bonus-nome-input')?.value || '' : '',
+        tipoFonte: 'onus',
+    };
 }
 
 function lerFontes() {
     const poderes = cartoesDePoder().map(fonteDoPoderNoCartao);
-    const onus = Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'))
+    const onus = cartoesDeBonus()
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
-        .map(card => ({
-            id: `onus_${card.dataset.bonusId}`,
-            nome: card.querySelector('.bonus-nome-input')?.value || '',
-            tipoFonte: 'onus',
-        }));
+        .map(fonteDoOnus);
     return [...poderes, ...onus, ...lerItensEquipados()];
 }
 

@@ -1438,11 +1438,14 @@ textarea[data-brecha-notes]:focus {
 
 /* ══ QUADROS DO COMBATE: cada seção é um quadro com rolagem própria ══ */
 .combate-quadros {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-    gap: 18px;
-    align-items: start;
+    /* colunas empilhadas, como em Perícias: cada quadro encosta no de cima, sem buraco entre alturas diferentes */
+    columns: 360px;
+    column-gap: 18px;
     margin-bottom: 22px;
+}
+.combate-quadros > * {
+    break-inside: avoid;
+    margin-bottom: 18px;
 }
 
 .combate-quadro {
@@ -1758,7 +1761,7 @@ textarea[data-brecha-notes]:focus {
     height: 1.25em;
     margin-right: 0.4em;
     vertical-align: -0.28em;
-    background: var(--gold1);
+    background: var(--detalhe-legivel, var(--gold1));
     -webkit-mask: var(--ico) center / contain no-repeat;
     mask: var(--ico) center / contain no-repeat;
 }
@@ -2085,3 +2088,85 @@ textarea[data-brecha-notes]:focus {
     overflow: hidden;
 }
 .combate-quadro .combat-card--reacao textarea.reacao-notas:focus { outline: none; background: none; border-bottom-style: solid; }
+
+/* ── Bônus & Ônus no quadro: mesmo desenho da reação; o tipo dá o ícone (image/bonus-onus) e a cor ── */
+.combate-quadro .combat-card--bonus {
+    --reacao-cor: var(--gold1);
+    --reacao-brilho: linear-gradient(180deg,
+        color-mix(in srgb, var(--reacao-cor) 72%, white),
+        var(--reacao-cor) 55%,
+        color-mix(in srgb, var(--reacao-cor) 82%, black));
+    background: none;
+}
+.combate-quadro .combat-card--bonus[data-bonus-tipo="onus"] { --reacao-cor: var(--blood1); }
+.combate-quadro .combat-card--bonus .reacao-ico { width: 24px; height: 24px; }
+.combate-quadro .combat-card--bonus .combat-card__header-left { flex: 0 1 auto; }
+.combate-quadro .combat-card--bonus .combat-card__name-input {
+    max-width: 100%;
+    color: var(--reacao-cor);
+    background: var(--reacao-brilho);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    caret-color: var(--reacao-cor);
+}
+.combate-quadro .combat-card--bonus .combat-card__name-input::placeholder { -webkit-text-fill-color: var(--ink3); }
+.combate-quadro .combat-card--bonus .combat-card__body {
+    border-left-color: color-mix(in srgb, var(--reacao-cor) 70%, transparent);
+}
+/* o tipo é um nó do trilho, escolhido ali mesmo */
+.combate-quadro .reacao-trilho .bonus-tipo-chip {
+    padding: 1px 7px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--reacao-cor);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.combate-quadro .reacao-trilho .bonus-tipo-chip:hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
+.combate-quadro .reacao-trilho .bonus-tipo-chip:focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
+.combate-quadro .combat-card--bonus textarea[data-field^="bonus-desc-"] {
+    field-sizing: content;
+    height: auto !important;
+    min-height: 2lh;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    resize: none;
+    overflow: hidden;
+}
+.combate-quadro .combat-card--bonus textarea[data-field^="bonus-desc-"]:focus { outline: none; box-shadow: none; background: none; }
+
+/* ícone de cada quadro, antes do título (image/quadros, com a mesma sujeira dos ícones de bônus/ônus) */
+.quadro-ico {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-left: 2px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gold1) 72%, white), var(--gold1) 55%, color-mix(in srgb, var(--gold1) 70%, black));
+    -webkit-mask: var(--quadro-ico) center / contain no-repeat;
+    mask: var(--quadro-ico) center / contain no-repeat;
+}
+#quadro-ataques    { --quadro-ico: url(/image/quadros/ataques.svg); }
+#quadro-reacoes    { --quadro-ico: url(/image/quadros/reacoes.svg); }
+#quadro-bonus-onus { --quadro-ico: url(/image/quadros/bonus-onus.svg); }
+
+/* dados nas descrições (formatarDescricao): ícone da fonte Odisseia Dados, o d20 na cor do cartão */
+.reacao-desc-vista .dado-fonte { font-size: 1.4em; line-height: 0; vertical-align: -0.1em; margin: 0 -0.02em; }
+.reacao-desc-vista .dado-fonte:not([data-level]) { color: var(--reacao-cor, var(--gold1)); }
+.dado-mult { font: 700 0.72em 'Cinzel', serif; vertical-align: 0.12em; margin-right: 0.04em; }
+.reacao-desc-vista strong { color: var(--reacao-cor, var(--ink0)); }
+/* selo "Automático": o ônus escreve no bloco de incrementos (efeitos-passivos-ui.js) */
+.combate-quadro .reacao-trilho .bonus-auto {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--reacao-cor);
+}

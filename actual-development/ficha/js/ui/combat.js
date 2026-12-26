@@ -365,10 +365,10 @@ function redefinirReacao(card, novo, antigo) {
  * Lendo, a descrição aparece formatada (formatarDescricao); ao clicar ou focar, volta a ser o campo de texto.
  * O valor continua no textarea, que é o que se salva.
  */
-function ligarVistaDescricao(desc) {
+function ligarVistaDescricao(desc, rotulo = 'Descrição da reação (editar)') {
     const vista = Object.assign(document.createElement('div'), { className: 'reacao-desc-vista', tabIndex: 0 });
     vista.setAttribute('role', 'button');
-    vista.setAttribute('aria-label', 'Descrição da reação (editar)');
+    vista.setAttribute('aria-label', rotulo);
     const mostrar = () => {
         vista.innerHTML = formatarDescricao(desc.value) || `<p class="reacao-desc-vazia">${escapeHtml(desc.placeholder || '')}</p>`;
     };
@@ -1527,6 +1527,7 @@ function atualizarPopupCondicao() {
 // BONUS / ÔNUS CARDS — dedicated class, not .ac
 // ============================================================
 
+/** Bônus/Ônus no quadro, como a reação: alça, ícone, nome, trilho com o tipo e minimizar; a lixeira vai ao lado da descrição. */
 function criarCardBonus(id, { open } = {}) {
     const card = document.createElement('div');
     card.className = 'combat-card combat-card--bonus';
@@ -1534,13 +1535,9 @@ function criarCardBonus(id, { open } = {}) {
 
     card.innerHTML = `
         <div class="combat-card__header" data-action="toggle-accordion" role="button" tabindex="0" aria-expanded="false">
+            <button type="button" class="ataque-alca material-symbols-outlined" title="Arraste para mover" aria-label="Mover bônus ou ônus (setas)">drag_indicator</button>
             <div class="combat-card__header-left">
-                <select class="bonus-tipo-select combat-select combat-select--tipo"
-                    data-field="bonus-tipo-${id}"
-                    aria-label="Tipo: Bônus ou Ônus">
-                    <option value="bonus">Bônus</option>
-                    <option value="onus">Ônus</option>
-                </select>
+                <span class="reacao-ico" aria-hidden="true"></span>
                 <input type="text"
                     class="combat-card__name-input bonus-nome-input"
                     data-field="bonus-nome-${id}"
@@ -1548,38 +1545,71 @@ function criarCardBonus(id, { open } = {}) {
                     placeholder="Nome do bônus / ônus"
                     aria-label="Nome do bônus ou ônus">
             </div>
-            <span class="combat-card__chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+            <span class="reacao-trilho">
+                <button type="button" class="reacao-stat-chip bonus-tipo-chip"></button>
+                <input type="hidden" class="bonus-tipo-select" data-field="bonus-tipo-${id}" value="bonus">
+                <span class="reacao-stat-chip reacao-stat-chip--sub bonus-auto" title="Aplica efeitos no bloco de incrementos" hidden>Automático</span>
+            </span>
+            <span class="combat-card__chevron ataque-minimizar material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
         <div class="combat-card__body" hidden>
-            <label class="combat-label">Descrição</label>
-            <textarea
-                class="combat-textarea"
-                data-field="bonus-desc-${id}"
-                placeholder="Efeito do bônus ou ônus…"
-                rows="2"
-                aria-label="Descrição do bônus ou ônus"></textarea>
+            <div class="ataque-notas__linha">
+                <textarea
+                    class="combat-textarea"
+                    data-field="bonus-desc-${id}"
+                    placeholder="Efeito do bônus ou ônus…"
+                    rows="2"
+                    aria-label="Descrição do bônus ou ônus"></textarea>
+            </div>
         </div>`;
 
     const tipoSel = card.querySelector('.bonus-tipo-select');
     const nomeInp = card.querySelector('.bonus-nome-input');
     const descTA  = card.querySelector(`[data-field="bonus-desc-${id}"]`);
 
-    // Auto-fill description when an ônus is selected from datalist
+    // Renomear troca a descrição, como na reação: a do livro (ou vazia) vira a do novo nome;
+    // o texto escrito pelo jogador fica. Escolher um ônus do livro também marca o tipo.
     nomeInp.addEventListener('change', () => {
-        if (tipoSel.value !== 'onus') return;
         const found = ONUS_LISTA.find(o => o.nome.toLowerCase() === nomeInp.value.trim().toLowerCase());
-        if (found && descTA && !descTA.value.trim()) {
-            descTA.value = found.desc;
-            document.dispatchEvent(new Event('ficha:changed'));
-        }
+        const atual = descTA.value.trim();
+        const doLivro = !atual || ONUS_LISTA.some(o => o.desc.trim() === atual);
+        if (found && tipoSel.value !== 'onus') tipoSel.value = 'onus';
+        if (doLivro) descTA.value = found ? found.desc : '';
+        document.dispatchEvent(new Event('ficha:changed'));
     });
 
-    tipoSel.addEventListener('change', () => { card.dataset.bonusTipo = tipoSel.value; });
-    card.dataset.bonusTipo = tipoSel.value;
+    // o tipo dá o ícone, a cor (combate.css, [data-bonus-tipo]) e o texto do chip; a restauração muda o valor sem evento
+    const chip = card.querySelector('.bonus-tipo-chip');
+    function mostrarTipo() {
+        const onus = tipoSel.value === 'onus';
+        card.dataset.bonusTipo = onus ? 'onus' : 'bonus';
+        card.querySelector('.reacao-ico').style.setProperty('--ico', `url(/image/bonus-onus/${card.dataset.bonusTipo}.svg)`);
+        chip.textContent = onus ? 'Ônus' : 'Bônus';
+        chip.title = `Trocar para ${onus ? 'Bônus' : 'Ônus'}`;
+        chip.setAttribute('aria-label', `Tipo: ${chip.textContent}. ${chip.title}`);
+    }
+    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(tipoSel, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); mostrarTipo(); } });
+    // só dois tipos: o chip alterna, e o "change" avisa os efeitos passivos e o salvamento
+    chip.addEventListener('click', () => {
+        tipoSel.value = tipoSel.value === 'onus' ? 'bonus' : 'onus';
+        tipoSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    // o chip e a alça não abrem nem fecham o cartão
+    for (const el of [chip, card.querySelector('.ataque-alca')]) {
+        el.addEventListener('click', e => e.stopPropagation());
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+    }
+    mostrarTipo();
 
     const chave = 'bonus:' + id;
     setupAccordion(card, { open: open ?? cartaoAberto(chave, false), onUserToggle: aoAbrirFechar(chave) });
     ligarExcluir(card, { chave, rotulo: 'bônus ou ônus', aviso: 'Bônus/Ônus excluído', depois: atualizarEfeitoGlobal });
+    const excluir = card.querySelector('.combat-card__acoes');
+    excluir.classList.add('combat-card__acoes--ataque');
+    [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
+    card.querySelector('.ataque-notas__linha').append(excluir);
+    ligarVistaDescricao(descTA, 'Descrição do bônus ou ônus (editar)');
 
     return card;
 }
@@ -1654,14 +1684,15 @@ export function initCombat() {
         });
     }
 
-    const reacoes = document.getElementById('reacoes-container');
-    if (reacoes) {
-        ligarArrasteCards(reacoes, {
-            card: '.combat-card--reacao',
+    for (const [id, card] of [['reacoes-container', '.combat-card--reacao'], ['bonus-onus-container', '.combat-card--bonus']]) {
+        const lista = document.getElementById(id);
+        if (!lista) continue;
+        ligarArrasteCards(lista, {
+            card,
             alca: '.ataque-alca',
             criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
             aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
-            rolagem: reacoes.closest('.combate-quadro__rolagem'),
+            rolagem: lista.closest('.combate-quadro__rolagem'),
         });
     }
 

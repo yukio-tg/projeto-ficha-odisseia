@@ -771,6 +771,7 @@
                         <section class="combate-quadro" id="quadro-ataques" aria-labelledby="quadro-ataques-titulo">
                             <div class="combate-quadro__cabeca">
                                 <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Ataques (setas)" title="Arraste para mover o quadro">drag_indicator</button>
+                                <span class="quadro-ico" aria-hidden="true"></span>
                                 <h2 class="combate-quadro__titulo" id="quadro-ataques-titulo">Ataques</h2>
                             </div>
                             <div class="combate-quadro__rolagem">
@@ -785,6 +786,7 @@
                         <section class="combate-quadro" id="quadro-reacoes" aria-labelledby="quadro-reacoes-titulo">
                             <div class="combate-quadro__cabeca">
                                 <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Reações Complexas (setas)" title="Arraste para mover o quadro">drag_indicator</button>
+                                <span class="quadro-ico" aria-hidden="true"></span>
                                 <h2 class="combate-quadro__titulo" id="quadro-reacoes-titulo">Reações Complexas</h2>
                             </div>
                             <div class="combate-quadro__rolagem">
@@ -796,15 +798,22 @@
                                 </button>
                             </div>
                         </section>
-                    </div>
 
-                    <!-- ══ BÔNUS E ÔNUS ══ -->
-                    <div class="sh">Bônus &amp; Ônus</div>
-                    <div class="combat-cards-list" id="bonus-onus-container" aria-label="Bônus e ônus ativos"></div>
-                    <button type="button" id="add-bonus-onus-btn" class="combat-adicionar">
-                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                        Adicionar Bônus / Ônus
-                    </button>
+                        <section class="combate-quadro" id="quadro-bonus-onus" aria-labelledby="quadro-bonus-onus-titulo">
+                            <div class="combate-quadro__cabeca">
+                                <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Bônus e Ônus (setas)" title="Arraste para mover o quadro">drag_indicator</button>
+                                <span class="quadro-ico" aria-hidden="true"></span>
+                                <h2 class="combate-quadro__titulo" id="quadro-bonus-onus-titulo">Bônus &amp; Ônus</h2>
+                            </div>
+                            <div class="combate-quadro__rolagem">
+                                <div class="combat-cards-list" id="bonus-onus-container" aria-label="Bônus e ônus ativos"></div>
+                                <button type="button" id="add-bonus-onus-btn" class="combat-adicionar">
+                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                    Adicionar Bônus / Ônus
+                                </button>
+                            </div>
+                        </section>
+                    </div>
 
                     <!-- ══ CONDIÇÕES ══ -->
                     <div class="sh-row">

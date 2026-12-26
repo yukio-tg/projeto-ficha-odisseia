@@ -116,12 +116,14 @@ function marcarCouroClaro(root) {
     root.dataset.couroClaro = '';
 }
 
-// Molduras do Combate: cor de Fundo do tema, clareada ou escurecida até contrastar com o pergaminho.
-function definirCorMoldura(root) {
+// Cores do tema clareadas ou escurecidas até contrastar com o pergaminho: molduras do Combate (Fundo)
+// e ícones dos campos (Detalhes, que em temas como o Nixya some no papel).
+function definirCoresLegiveis(root) {
     const css = getComputedStyle(root);
     const cor = v => hexToRgb(corParaHex(css.getPropertyValue(v).trim()));
     // --p2 é o tom do papel mais próximo da tinta: cobre também as manchas da textura
     root.style.setProperty('--cor-moldura', rgbToHex(corLegivel(cor('--leath2'), cor('--p2'))));
+    root.style.setProperty('--detalhe-legivel', rgbToHex(corLegivel(cor('--gold1'), cor('--p0'), 3)));
 }
 
 function aplicar() {
@@ -131,7 +133,7 @@ function aplicar() {
     else THEME_CSS_PROPS.forEach(p => root.style.removeProperty(p)); // volta aos valores do :root do CSS
     document.body.classList.toggle('theme-dark-paper', dark);
     marcarCouroClaro(root);
-    definirCorMoldura(root);
+    definirCoresLegiveis(root);
     // Notifica quem precisa redesenhar (radar) e quem decide claro/escuro sozinho (Grimório)
     if (_onThemeUpdate) _onThemeUpdate();
     document.dispatchEvent(new CustomEvent('ficha:tema-mudou'));
@@ -307,6 +309,7 @@ export function initThemePanel(sheetId, saveFn = null) {
     // Aplica o cache local já (sem flash antes do Firestore responder)
     const cached = cacheRead();
     if (cached) { state = parseTheme(cached); aplicar(); }
+    else definirCoresLegiveis(document.documentElement);
 
     const panel     = document.getElementById('theme-panel');
     const toggleBtn = document.getElementById('theme-btn');

@@ -40,6 +40,7 @@ export const EFEITOS_PODERES = {
     'Vigor da Alma': [{ campo: 'formula-pv:SAB', valor: 1 }],
 
     // Ônus (cartões de Bônus/Ônus da aba Combate).
+    'Burro': [{ campo: 'skill', valor: -2 }],
     'Macabro': [{ campo: 'pericias:CAR', valor: -5 }],
     'Malformado': [{ campo: 'pv', tipo: 'pct', valor: -20 }],
     'Frágil': [{ campo: 'nota:Frágil', tipo: 'nota', texto: 'Ao cair em Morrendo, morre na hora.' }],
@@ -77,7 +78,7 @@ export const EFEITOS_PODERES = {
 
 /** Nomes de item com efeito fixo. O cartão mostra o botão "Equipado" só para eles. */
 export const ITENS_COM_EFEITO = ['Mochilão', 'Calçado de Marcha', 'Escudo de Pulso', 'Utensílio', 'Vestimenta'];
-const ONUS_COM_EFEITO = ['Macabro', 'Malformado', 'Frágil', 'Impedido de Sentidos', 'Instável', 'Sem Membros'];
+const ONUS_COM_EFEITO = ['Burro', 'Macabro', 'Malformado', 'Frágil', 'Impedido de Sentidos', 'Instável', 'Sem Membros'];
 export const LIMITE_EQUIPADO = { 'Vestimenta': 2 };
 const ESCUDOS_QUE_ANULAM_PULSO = ['Escudo Leve', 'Escudo Pesado'];
 
