@@ -42,11 +42,19 @@ def florao():
         p+=v(6,-.8,4,38,-.01,.62,1.2,pot=4,bol=1.4)
     p+='M0-22C-1-17-4.2-13-4.2-9.5C-4.2-6-1.5-4-1.2 0H1.2C1.5-4 4.2-6 4.2-9.5C4.2-13 1-17 0-22Z'
     return p
+# centro do divisor da Geral: losango concavo (cantos da moldura) entre pares de volutas; a haste sai em x=+-80
+# partes em paths separados: juntas, os cruzamentos virariam furos
+divisor=''.join(f'<path d="{d}"/>' for d in (
+    par(20,.8,12,46,-.015,.42,1.6),
+    par(76,.6,170,34,-.02,-.46,1.4,bol=1.6),
+    'M18-1H80V1H18Z',
+    'M43 0Q48-4.6 53 0Q48 4.6 43 0Z'))
+losango='M0-19Q4-4 19 0Q4 4 0 19Q-4 4-19 0Q-4-4 0-19Z'
 W,H=148,116
 fora=f'M18 1H{W-18}V5A14 14 0 0 0 {W-4} 19H{W-1}V{H-19}H{W-4}A14 14 0 0 0 {W-18} {H-5}V{H-1}H18V{H-5}A14 14 0 0 0 4 {H-19}H1V19H4A14 14 0 0 0 18 5Z'
 dentro=f'M23 6.5H{W-23}A19 19 0 0 0 {W-6.5} 23V{H-23}A19 19 0 0 0 {W-23} {H-6.5}H23A19 19 0 0 0 6.5 {H-23}V23A19 19 0 0 0 23 6.5Z'
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg">
-<!-- Ornamentos das ações por rodada (Combate). Tudo em currentColor; usados com <use href="...#id">. -->
+<!-- Ornamentos das ações por rodada (Combate) e do divisor da Geral. Tudo em currentColor; usados com <use href="...#id">. -->
 <symbol id="moldura" viewBox="0 0 {W} {H}">
 <path fill="none" stroke="currentColor" stroke-width="2" d="{fora}"/>
 <path fill="none" stroke="currentColor" stroke-width=".8" d="{dentro}"/>
@@ -54,6 +62,7 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg">
 </symbol>
 <symbol id="remate" viewBox="0 -24 54 48"><path fill="currentColor" d="{remate}"/></symbol>
 <symbol id="florao" viewBox="-44 -24 88 24"><path fill="currentColor" d="{florao()}"/></symbol>
+<symbol id="divisor" viewBox="-80 -26 160 52"><g fill="currentColor">{divisor}<g transform="scale(-1 1)">{divisor}</g><path d="M0-8Q2-2 8 0Q2 2 0 8Q-2 2-8 0Q-2-2 0-8Z{bola(0,-23,1.8)}{bola(0,23,1.8)}"/></g><path fill="none" stroke="currentColor" stroke-width="1.8" d="{losango}"/></symbol>
 </svg>
 '''
 (Path(__file__).parent / 'ornamentos.svg').write_text(svg, encoding='utf-8', newline='\n')
