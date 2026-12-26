@@ -4,6 +4,7 @@ import { reconciliar, reconciliarLinhas, linhasDesejadas, linhasAspectosBesta, c
 import {
     setIncrementos, getIncrementos, incrementar, registrarAjusteManual, normalizarLog,
 } from './incrementos.js';
+import { somarNoTextoMod } from './radar-service.js';
 import { setSheetMode, MODO_REGRAS, MODO_LIVRE } from './state.js';
 
 const reset = () => { setIncrementos([]); setSheetMode(MODO_REGRAS); };
@@ -147,7 +148,7 @@ test('Volátil na besta: muda com o nível, sai ao remover, linha manual fica', 
 
 // ── Perícias, atributos e graus ─────────────────────────────────────────────
 import {
-    getBonusAtributo, getBonusPericia, getGrauExtra, bonusPericiaEm, grauExtraEm, bonusAtributoEm,
+    getBonusAtributo, getBonusMod, getBonusPericia, getGrauExtra, bonusPericiaEm, grauExtraEm, bonusAtributoEm,
     campoValido, rotuloCampo,
 } from './incrementos.js';
 import { escolhaDoPoder, opcoesEscolha } from './efeitos-passivos.js';
@@ -174,10 +175,11 @@ test('Sorte da Deusa: +1 em todas as perícias e -20% PM', () => {
     reset();
 });
 
-test('Ler Aura soma só nas perícias de Carisma; Macabro tira 5', () => {
+test('Ler Aura soma nas perícias de Carisma; Macabro tira 5 do MOD, não das perícias', () => {
     reset();
     setIncrementos(reconciliar([], [cartao('a', 'Ler Aura'), cartao('b', 'Macabro')]).log);
-    assert.equal(getBonusPericia('Mentir', 'CAR'), -3);
+    assert.equal(getBonusPericia('Mentir', 'CAR'), 2);
+    assert.equal(getBonusMod('CAR'), -5);
     assert.equal(getBonusPericia('Lutar', 'FOR'), 0);
     reset();
 });
@@ -308,7 +310,7 @@ test('desequipar tira o bônus e deixa as outras linhas', () => {
 
 // ── Ataque, RD por tipo, avisos, desligar linha ─────────────────────────────
 import {
-    getBonusAtaque, getRdPorTipo, getNotas, getVantagem, vantagemEm, aplicarEdicao,
+    getBonusAtaque, getRdPorTipo, getVantagem, vantagemEm, aplicarEdicao,
 } from './incrementos.js';
 
 test('Mira Boa: +2 de dano só nos ataques à distância', () => {
@@ -352,16 +354,13 @@ test('Casca Grossa: RD mundano +2 a cada 3 níveis, desde o nível 1', () => {
     reset();
 });
 
-test('RD por tipo, DT e aviso de ônus entram no Log', () => {
+test('RD por tipo e DT entram no Log', () => {
     reset();
     setIncrementos(reconciliar([], [
         cartao('a', 'Cuidado Onde Pisa!'), cartao('b', 'Potência Mágica'),
-        { id: 'c', nome: 'Frágil', tipoFonte: 'onus' },
     ]).log);
     assert.equal(getRdPorTipo().queda, 2);
     assert.equal(incrementar('dt', 14), 16);
-    assert.equal(getNotas().length, 1);
-    assert.match(getNotas()[0].texto, /Morrendo/);
     reset();
 });
 
@@ -380,6 +379,38 @@ test('poderes que apenas avisavam deixam o Log, inclusive em fichas antigas', ()
     assert.deepEqual(reconciliar([notaAntiga, manual], cartoes), { log: [manual], campos: ['nota:Fé'] });
     assert.ok(cartoes.every(cartao => cartao.descricao === 'Descrição da ficha'));
     assert.ok(poderes.every(nome => chaveRepeticaoPoder(nome)));
+});
+
+test('ônus sem número não gera incremento; o aviso salvo em ficha antiga sai', () => {
+    const cartoes = ['Frágil', 'Instável']
+        .map((nome, i) => ({ id: `onus_${i}`, nome, tipoFonte: 'onus' }));
+    assert.deepEqual(linhasDesejadas(cartoes), []);
+    const aviso = {
+        id: 'poder_onus_0_fragil_nota:Frágil', origem: 'poder:Frágil',
+        campo: 'nota:Frágil', tipo: 'nota', valor: 1, texto: 'Ao cair em Morrendo, morre na hora.',
+    };
+    setIncrementos([aviso]);
+    assert.deepEqual(getIncrementos(), []);
+    reset();
+});
+
+test('Impedido de Sentidos e Sem Membros viram condição conforme a escolha', () => {
+    const campos = (nome, escolha) =>
+        normalizarLog(linhasDesejadas([{ id: 'onus_a', nome, escolha, tipoFonte: 'onus' }])).map(l => l.campo);
+    assert.deepEqual(campos('Impedido de Sentidos', 'Cego'), ['condicao:Cego']);
+    assert.deepEqual(campos('Impedido de Sentidos', 'Surdo'), ['condicao:Surdo']);
+    assert.deepEqual(campos('Impedido de Sentidos', 'Sem pernas'), []);
+    assert.deepEqual(campos('Impedido de Sentidos', ''), []);
+    assert.deepEqual(campos('Sem Membros', 'Sem pernas'), ['condicao:Caído']);
+    assert.deepEqual(campos('Sem Membros', 'Sem braços'), []);
+    assert.equal(campoValido('condicao:Lento'), false);
+});
+
+test('texto do MOD: soma e desfaz sem perder o que o jogador digitou', () => {
+    for (const [digitado, mostrado] of [['', '-5'], ['+2', '-3'], ['+5', '+0'], ['+2 (anel)', '-3 (anel)']]) {
+        assert.equal(somarNoTextoMod(digitado, -5, true), mostrado);
+        assert.equal(somarNoTextoMod(mostrado, 5), digitado);
+    }
 });
 
 test('desligar uma linha tira o efeito, mas guarda a linha; a conferência não a recria', () => {
@@ -453,13 +484,13 @@ test('cada fonte só ativa efeitos da sua própria família', () => {
     const cartoes = [
         { id: 'p', nome: 'Mochilão', tipoFonte: 'poder' },
         { id: 'o', nome: 'Mira Boa', tipoFonte: 'onus' },
-        { id: 'a', nome: 'Frágil', tipoFonte: 'poder' },
+        { id: 'a', nome: 'Burro', tipoFonte: 'poder' },
         { id: 't', nome: 'Calejado', tipoFonte: 'item' },
         { id: 'i', nome: 'Mochilão', tipoFonte: 'item' },
         { id: 'g', nome: 'Mira Boa', tipoFonte: 'poder' },
-        { id: 'f', nome: 'Frágil', tipoFonte: 'onus' },
+        { id: 'f', nome: 'Burro', tipoFonte: 'onus' },
     ];
-    assert.deepEqual(linhasDesejadas(cartoes).map(l => l.campo), ['inv', 'dano:distancia', 'nota:Frágil']);
+    assert.deepEqual(linhasDesejadas(cartoes).map(l => l.campo), ['inv', 'dano:distancia', 'skill']);
 });
 
 test('Acrescento só conta uma vez por perícia, Treinamento é repetível e outros poderes são únicos', () => {
@@ -500,4 +531,85 @@ test('edição de bônus por nível sobrevive à reconciliação e ao round-trip
     assert.equal(reconciliar(log, [a, cartao('b', 'Mira Boa')], 1).log[0].valor, 7);
     assert.equal(reconciliar(log, [a], 4).log[0].valor, 7);
     assert.equal(reconciliar([linha], [a], 4).log[0].valor, 8);
+});
+
+test('Burro tira 2 do teto de perícias; Faminto (condicional) não entra', () => {
+    const { log } = reconciliar([], [
+        { id: 'onus_a', nome: 'Burro', tipoFonte: 'onus' },
+        { id: 'onus_b', nome: 'Faminto', tipoFonte: 'onus' },
+    ]);
+    assert.deepEqual(log.map(l => [l.campo, l.valor, l.origem]), [['skill', -2, 'poder:Burro']]);
+});
+
+// ── Condições ───────────────────────────────────────────────────────────────
+import { fontesDaCondicao } from './efeitos-passivos.js';
+import { limitarDeslocamento } from './incrementos.js';
+import { CONDICOES_LISTA } from '../config/condicoes.js';
+
+test('todas as condições: cada efeito tem campo válido e cada `inclui` existe', () => {
+    const nomes = CONDICOES_LISTA.map(c => c.nome);
+    CONDICOES_LISTA.forEach(c => {
+        (c.efeitos || []).forEach(e => assert.ok(campoValido(e.campo), `${c.nome}: ${e.campo}`));
+        (c.inclui || []).forEach(n => assert.ok(nomes.includes(n), `${c.nome} inclui ${n}`));
+    });
+});
+
+test('Cego traz Desprevenido e Lento; a mesma condição por dois caminhos conta uma vez', () => {
+    reset();
+    const fontes = nomes => nomes.flatMap(fontesDaCondicao);
+    setIncrementos(reconciliar([], fontes(['cego', 'Desprevenido', 'Lento'])).log);
+    assert.equal(getBonusPericia('Reflexos', 'DES'), -10); // -5 do Cego (DES) e -5 do Desprevenido
+    assert.equal(getBonusPericia('Lutar', 'FOR'), -5);
+    assert.equal(getBonusAtaque('corpo').acerto, 0); // a perícia já leva o -5 para o ataque
+    assert.equal(limitarDeslocamento(9), 4.5);
+    // tirar o Cego deixa o que as outras ainda pedem
+    setIncrementos(reconciliar(getIncrementos(), fontes(['Desprevenido', 'Lento'])).log);
+    assert.equal(getBonusPericia('Reflexos', 'DES'), -5);
+    assert.equal(limitarDeslocamento(9), 4.5);
+    setIncrementos(reconciliar(getIncrementos(), []).log);
+    assert.deepEqual(getIncrementos(), []);
+    assert.equal(limitarDeslocamento(9), 9);
+    assert.deepEqual(fontesDaCondicao('Maldição caseira'), []);
+    reset();
+});
+
+test('deslocamento: Caído limita a 1,5m e Imóvel zera', () => {
+    reset();
+    setIncrementos(reconciliar([], fontesDaCondicao('Caído')).log);
+    assert.equal(limitarDeslocamento(9), 1.5);
+    setIncrementos(reconciliar([], fontesDaCondicao('Paralisado')).log);
+    assert.equal(limitarDeslocamento(9), 0);
+    assert.equal(incrementar('def', 12), 2);
+    reset();
+});
+
+import { getAvisosPericia, getDefDistancia } from './incrementos.js';
+
+test('Caído: a Defesa contra distância fica separada da total', () => {
+    reset();
+    setIncrementos(reconciliar([], fontesDaCondicao('Caído')).log);
+    assert.equal(getDefDistancia(), 5);
+    assert.equal(incrementar('def', 10), 10);
+    reset();
+});
+
+test('avisos de perícia: Paralisado falha em Reflexos; Cego e Surdo limitam Perspicácia', () => {
+    reset();
+    setIncrementos(reconciliar([], ['Paralisado', 'Cego', 'Surdo'].flatMap(fontesDaCondicao)).log);
+    assert.deepEqual(getAvisosPericia('Reflexos'), ['falha automática']);
+    assert.deepEqual(getAvisosPericia('Perspicácia'), ['não observa', 'não ouve']);
+    reset();
+    assert.deepEqual(getAvisosPericia('Reflexos'), []);
+});
+
+test('`agrava` aponta para condições que existem e não anda em círculo', () => {
+    const achar = nome => CONDICOES_LISTA.find(c => c.nome === nome);
+    CONDICOES_LISTA.filter(c => c.agrava).forEach(c => {
+        const vistas = new Set();
+        for (let atual = c; atual.agrava; atual = achar(atual.agrava)) {
+            assert.ok(!vistas.has(atual.nome), c.nome);
+            vistas.add(atual.nome);
+            assert.ok(achar(atual.agrava), atual.agrava);
+        }
+    });
 });

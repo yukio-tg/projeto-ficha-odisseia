@@ -10,7 +10,8 @@ import { initRetratoViewer } from './ui/retrato-viewer.js';
 import { initSkills, atualizarPericias, setAfterSkillsUpdate } from './ui/skills.js';
 import { initTabs } from './ui/tabs.js';
 import { initHeaderSync, refreshHeader, updateAuthHeader, updateOwnerHeader, syncModoUi } from './ui/header.js';
-import { initCombat, atualizarAcoesPorNivel, atualizarAvisoReacoes, atualizarAtaquesAcerto, popularReacoesPreset, checkMorrendoCondition } from './ui/combat.js';
+import { ligarAlturasTexto } from './core/alturas-texto.js';
+import { initCombat, atualizarAcoesPorNivel, atualizarAvisoReacoes, atualizarAtaquesAcerto, popularReacoesPreset, checkCondicoesDeVida } from './ui/combat.js';
 import { initHerancaToggle } from './ui/heranca-toggle.js';
 import { atualizarHeranca } from './core/heranca-logic.js';
 import { autoCalcEnabled, setSheetMode, isModoRegras, MODO_LIVRE, MODO_REGRAS, addManualOverride, isHydrating, consumeSheetRestored, beginExplicitRecalc, endExplicitRecalc, liberarDerivadosParaRecalculo } from './core/state.js';
@@ -140,6 +141,8 @@ function rememberSent(data) {
 }
 
 async function writeSheetOnce() {
+    // baixa antes da foto: o que mudar durante o envio volta a acender "não salvo"
+    _hasUnsavedChanges = false;
     const rawData = serializeSheet();
     const data = sanitizeForFirestore(rawData); // defensive: removes any remaining nested arrays
     rememberSent(data);
@@ -150,8 +153,7 @@ async function writeSheetOnce() {
     } else {
         await saveSheetDataOnly(currentSheetId, name, data);
     }
-    showSaved();
-    _hasUnsavedChanges = false;
+    if (!_hasUnsavedChanges) showSaved();
 }
 
 function performSave() {
@@ -165,6 +167,7 @@ function performSave() {
     }, (e) => {
         pendingSaves -= 1;
         if (pendingSaves === 0) saveInFlight = false;
+        _hasUnsavedChanges = true;
         console.error('[Save] Erro ao salvar:', e);
         if (e?.code === 'permission-denied') {
             showError('Seu acesso a esta ficha foi revogado.');
@@ -178,9 +181,10 @@ function performSave() {
 let saveRapido = false;
 
 function triggerAutoSave(e) {
-    if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos() || !autoSaveEnabled) return;
+    if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos()) return;
     _hasUnsavedChanges = true;
     showNonSaved();
+    if (!autoSaveEnabled) return;
     // Um save rápido já agendado continua rápido, mesmo se outro campo mudar depois.
     if (CAMPOS_OVERLAY.has(e?.target?.dataset?.field)) saveRapido = true;
     agendarSave();
@@ -306,7 +310,7 @@ function setupRealtimeSync(sheetId) {
             refreshHeader();
             applyPortraitUrl(remoteData?.fields?.['retrato-url'] || '');
             refreshCrest(); // atualiza crest com a classe recebida remotamente
-            checkMorrendoCondition(); // re-check after remote sync
+            checkCondicoesDeVida(); // re-check after remote sync
             if (currentPermission !== 'read') showSaved();
         },
         (err) => {
@@ -398,6 +402,7 @@ async function initAllModules() {
     initTabs();
     initHeaderSync();
     initCombat();
+    ligarAlturasTexto();
     popularReacoesPreset();
     initHerancaToggle();
     initItemEffects();
@@ -480,7 +485,7 @@ function wireCalculations() {
 
         document.querySelector('[data-field="monstro"]')?.addEventListener('change', () => {
             if (autoCalcEnabled) calcStats();
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         });
 
         document.querySelector('[data-field="tamanho"]')?.addEventListener('change', () => {
@@ -491,11 +496,11 @@ function wireCalculations() {
         if (classeInput) {
             classeInput.addEventListener('input', () => {
                 if (autoCalcEnabled) { atualizarHerancaETeto(); calcStats(); atualizarAcoesPorNivel(); atualizarAvisoReacoes(); }
-                checkMorrendoCondition();
+                checkCondicoesDeVida();
             });
             classeInput.addEventListener('change', () => {
                 if (autoCalcEnabled) calcStats();
-                checkMorrendoCondition();
+                checkCondicoesDeVida();
             });
         }
 
@@ -517,11 +522,13 @@ function wireCalculations() {
             });
         });
 
-        // Auto-Morrendo: listen for pv-atual / mana-atual changes
-        ['pv-atual', 'mana-atual'].forEach(field => {
+        // O máximo também muda sozinho (nível, CON).
+        document.addEventListener('vitais:recalculados', () => { if (!isHydrating()) checkCondicoesDeVida(); });
+        // Morrendo e Machucado entram e saem conforme PV (ou PM, no Monstro)
+        ['pv-atual', 'pv-total', 'mana-atual', 'mana-total'].forEach(field => {
             document.querySelectorAll(`[data-field="${field}"]`).forEach(el => {
-                el.addEventListener('input',  checkMorrendoCondition);
-                el.addEventListener('change', checkMorrendoCondition);
+                el.addEventListener('input',  checkCondicoesDeVida);
+                el.addEventListener('change', checkCondicoesDeVida);
             });
         });
 
@@ -537,14 +544,14 @@ function wireCalculations() {
             atualizarAcoesPorNivel();
             atualizarAvisoReacoes();
             atualizarAtaquesAcerto(false);
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         } else {
             updateVisibilityByLevel();
             const alinhamento = document.querySelector('[data-field="alinhamento-nome"]')?.value.trim().toLowerCase() || 'nenhum';
             const feCard = document.querySelector('.vital-card-fe');
             if (feCard) feCard.style.display = alinhamento === 'nenhum' ? 'none' : '';
             atualizarAvisoReacoes();
-            checkMorrendoCondition();
+            checkCondicoesDeVida();
         }
         marcarEtapa('calculos'); // rodada final feita: a ficha pode aparecer
     }, 600);
@@ -863,7 +870,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ── Aviso antes de fechar aba com alterações não salvas ─────────────────
     window.addEventListener('beforeunload', (e) => {
         if (_suppressBeforeUnload) return; // navegação programática, não avisa
-        if (_hasUnsavedChanges || saveTimer !== null) {
+        if (_hasUnsavedChanges || saveInFlight || saveTimer !== null) {
             e.preventDefault();
             e.returnValue = 'Há alterações não salvas. Deseja sair sem salvar?';
         }
@@ -873,7 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('a[href="/index.html"], a[href="index.html"]').forEach(link => {
         link.addEventListener('click', async (e) => {
             // Só intercepta se houver alterações pendentes
-            if (!_hasUnsavedChanges && saveTimer === null) return;
+            if (!_hasUnsavedChanges && !saveInFlight && saveTimer === null) return;
             e.preventDefault();
             clearTimeout(saveTimer);
             saveTimer = null;

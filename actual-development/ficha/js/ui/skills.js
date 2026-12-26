@@ -1,7 +1,8 @@
 import { getNivel, getRadarAttrWrap } from '../core/radar-service.js';
+import { ligarArrasteCards } from './arraste-cards.js';
 import { autoCalcEnabled, manualOverrides, isHydrating } from '../core/state.js';
 import { atualizarInertidao, calcStats } from '../core/calculation.js';
-import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo } from '../core/incrementos.js';
+import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo, getAvisosPericia } from '../core/incrementos.js';
 let afterSkillsUpdate = null;
 
 const D20_TEXT = 'd20';
@@ -360,7 +361,7 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
         }
 
         const bonusCell = row.querySelector('.pericia-bonus')?.parentElement;
-        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr));
+        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr), getAvisosPericia(pericia.nome));
 
         // Opacidade para não treinadas
         if (grauEf === 0) {
@@ -401,9 +402,9 @@ export function getGrauPericia(nome) {
 }
 
 /** Marca ao lado do campo de bônus: o que vem do log, separado do que o jogador digitou. */
-function atualizarChipAuto(td, bonus, grau, vantagem = 0) {
+function atualizarChipAuto(td, bonus, grau, vantagem = 0, avisos = []) {
     let chip = td.querySelector('.pericia-auto');
-    if (!bonus && !grau && !vantagem) { chip?.remove(); return; }
+    if (!bonus && !grau && !vantagem && !avisos.length) { chip?.remove(); return; }
     if (!chip) {
         chip = document.createElement('span');
         chip.className = 'pericia-auto';
@@ -414,8 +415,9 @@ function atualizarChipAuto(td, bonus, grau, vantagem = 0) {
     if (bonus) partes.push(`${bonus > 0 ? '+' : ''}${bonus}`);
     if (grau) partes.push(`grau ${grau > 0 ? '+' : ''}${grau}`);
     if (vantagem) partes.push(vantagem > 0 ? 'vantagem' : 'desvantagem');
+    partes.push(...avisos);
     chip.textContent = partes.join(' · ');
-    chip.title = 'Bônus automático (poderes e itens). Veja o painel de incrementos.';
+    chip.title = 'Automático (poderes, itens e condições). Veja o painel de incrementos.';
 }
 
 export function getTotalPericia(nomePericia, attrOverride = null) {
@@ -465,109 +467,27 @@ export function setSkillsState(data) {
     if (autoCalcEnabled) atualizarPericias(true);
 }
 
-const DURACAO_FLIP = 220;
-
-/** Roda `mudar` (que mexe na ordem do DOM) e desliza cada filho da posição antiga até a nova. */
-function reordenarSuave(container, mudar) {
-    const filhos = [...container.children];
-    const antes = new Map(filhos.map(el => [el, el.getBoundingClientRect()]));
-    mudar();
-    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const el of container.children) {
-        const r0 = antes.get(el);
-        if (!r0 || reduzir || getComputedStyle(el).position === 'fixed') continue;
-        const r1 = el.getBoundingClientRect();
-        const dx = r0.left - r1.left, dy = r0.top - r1.top;
-        if (!dx && !dy) continue;
-        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-            { duration: DURACAO_FLIP, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    }
-}
-
-/**
- * Arrasta o card pela alça (canto superior esquerdo): o card flutua sob o cursor e uma
- * sombra marca no grid onde ele vai cair; os outros cards deslizam para abrir espaço.
- */
-function ligarArrasteCards(container) {
-    const gravarOrdem = () => {
-        ordemCards = [...container.querySelectorAll(':scope > .pericia-card')].map(c => c.dataset.attr);
-        // mesmo evento de um campo editado: dispara o autosave da ficha
-        container.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-
-    container.addEventListener('pointerdown', e => {
-        const alca = e.target.closest('.pericia-card-alca');
-        if (!alca || e.button !== 0) return;
-        e.preventDefault();
-        const card = alca.closest('.pericia-card');
-        const r = card.getBoundingClientRect();
-        const dx = e.clientX - r.left, dy = e.clientY - r.top;
-
-        const sombra = document.createElement('div');
-        sombra.className = 'pericia-card-sombra';
-        sombra.dataset.attr = card.dataset.attr;
-        sombra.style.height = `${r.height}px`;
-        container.insertBefore(sombra, card);
-
-        // tira o card do grid: ele passa a seguir o cursor
-        Object.assign(card.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
-        card.classList.add('arrastando');
-        document.body.classList.add('arrastando-card');
-
-        const mover = ev => {
-            card.style.left = `${ev.clientX - dx}px`;
-            card.style.top = `${ev.clientY - dy}px`;
-            const alvo = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.pericia-card');
-            // enquanto o alvo ainda desliza, esperar: evita o vai-e-volta
-            if (!alvo || alvo === card || alvo.parentElement !== container || alvo.getAnimations().length) return;
-            const filhos = [...container.children];
-            const depois = filhos.indexOf(sombra) < filhos.indexOf(alvo);
-            reordenarSuave(container, () => container.insertBefore(sombra, depois ? alvo.nextSibling : alvo));
-        };
-        const soltar = () => {
-            document.removeEventListener('pointermove', mover);
-            document.removeEventListener('pointerup', soltar);
-            document.removeEventListener('pointercancel', soltar);
-            const solto = card.getBoundingClientRect();
-            container.replaceChild(card, sombra);
-            card.style.cssText = '';
-            card.classList.remove('arrastando');
-            document.body.classList.remove('arrastando-card');
-            // pousa: desliza de onde foi solto até a vaga
-            const fim = card.getBoundingClientRect();
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                card.animate([{ transform: `translate(${solto.left - fim.left}px, ${solto.top - fim.top}px)` }, { transform: 'none' }],
-                    { duration: DURACAO_FLIP, easing: 'cubic-bezier(.2,.7,.3,1)' });
-            }
-            gravarOrdem();
-        };
-        // no document, não na alça: mover o card no DOM solta o pointer capture
-        document.addEventListener('pointermove', mover);
-        document.addEventListener('pointerup', soltar);
-        document.addEventListener('pointercancel', soltar);
-    });
-
-    // Teclado: setas movem o card uma posição.
-    container.addEventListener('keydown', e => {
-        const alca = e.target.closest('.pericia-card-alca');
-        if (!alca) return;
-        const card = alca.closest('.pericia-card');
-        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-            if (!card.previousElementSibling) return;
-            reordenarSuave(container, () => container.insertBefore(card, card.previousElementSibling));
-        } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-            if (!card.nextElementSibling) return;
-            reordenarSuave(container, () => container.insertBefore(card.nextElementSibling, card));
-        } else return;
-        e.preventDefault();
-        alca.focus();
-        gravarOrdem();
+function ligarArrasteCardsPericias(container) {
+    ligarArrasteCards(container, {
+        card: '.pericia-card',
+        alca: '.pericia-card-alca',
+        criarSombra: (card) => {
+            const sombra = document.createElement('div');
+            sombra.className = 'pericia-card-sombra';
+            sombra.dataset.attr = card.dataset.attr;
+            return sombra;
+        },
+        aoMudar: () => {
+            ordemCards = [...container.querySelectorAll(':scope > .pericia-card')].map(c => c.dataset.attr);
+            // mesmo evento de um campo editado: dispara o autosave da ficha
+            container.dispatchEvent(new Event('input', { bubbles: true }));
+        },
     });
 }
 
 export function initSkills() {
     renderizarTabelaPericias();
-    ligarArrasteCards(document.getElementById('pericias-cards'));
+    ligarArrasteCardsPericias(document.getElementById('pericias-cards'));
     const radarDiv = document.getElementById('secao-radar');
     if (radarDiv) {
         radarDiv.querySelectorAll('.attr-input, .mod-input, .level-input').forEach(input => {

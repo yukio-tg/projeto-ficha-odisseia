@@ -1,0 +1,121 @@
+// O que o jogador muda no Combate volta igual depois de Salvar e recarregar, e o que ele apaga sai do banco.
+import { test, expect } from './fixtures.mjs';
+import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+
+async function abrirFichaNova(page) {
+  await criarConta(page, novoEmail());
+  await criarFicha(page, 'Salvar');
+  await page.getByRole('button', { name: 'Abrir' }).click();
+  await page.waitForURL(/\/ficha\?sheetId=/);
+  await esperarFicha(page);
+}
+
+async function camposGravados(page) {
+  const id = new URL(page.url()).searchParams.get('sheetId');
+  const r = await fetch(`http://127.0.0.1:8080/v1/projects/demo-odisseia/databases/(default)/documents/sheets/${id}`,
+    { headers: { Authorization: 'Bearer owner' } });
+  return JSON.stringify((await r.json()).fields.data);
+}
+
+async function esperarFicha(page) {
+  await expect(page.locator('#ataques-container .combat-card--ataque').first()).toBeAttached({ timeout: 15_000 });
+  await page.waitForTimeout(1200); // cálculos da abertura (600 ms)
+}
+
+const irPara = (page, aba) => page.evaluate((a) => document.querySelector(`#tabs li[data-tab="${a}"]`).click(), aba);
+
+async function salvar(page) {
+  await page.evaluate(() => document.getElementById('manual-save').click());
+  await expect(page.locator('#saved')).toBeVisible();
+  await page.waitForTimeout(300);
+}
+
+test('caso especial, Ataque de Oportunidade e Porrada editados voltam iguais; ataque excluído sai do banco', async ({ page }) => {
+  await abrirFichaNova(page);
+
+  await irPara(page, 'geral');
+  await page.click('[data-target="defesa-specials"]');
+  const linha = page.locator('#defesa-specials .cstat-special-row').last();
+  await linha.locator('.cstat-type-input').fill('contra magia');
+  await linha.locator('.cstat-val-input').fill('14');
+
+  await irPara(page, 'combate');
+  const oportunidade = page.locator('.combat-card--oportunidade');
+  await oportunidade.locator('.combat-card__chevron').click();
+  await oportunidade.locator('.reacao-desc-vista').click();
+  await oportunidade.locator('textarea').fill('Texto do jogador');
+
+  const porrada = page.locator('[data-is-porrada]');
+  await porrada.locator('.combat-card__chevron').click();
+  await porrada.locator('.ataque-dano').fill('2d6+9');
+  await porrada.locator('.ataque-attr').selectOption('CON');
+
+  await page.click('#add-ataque-btn');
+  const extra = page.locator('#ataques-container .combat-card--ataque').last();
+  await extra.locator('.combat-card__chevron').click();
+  await extra.locator('.combat-card__name-input').fill('Descartado');
+  await salvar(page);
+  expect(await camposGravados(page)).toContain('Descartado');
+
+  await page.locator('#ataques-container .combat-card--ataque').last().locator('.combat-card__excluir').click();
+  await page.locator('#ataques-container .combat-card--ataque').last().locator('.combat-card__excluir').click();
+  await expect(page.locator('#non-saved')).toBeVisible();
+  await salvar(page);
+  const gravado = await camposGravados(page);
+  expect(gravado).not.toContain('Descartado');
+  expect(gravado).not.toContain('"nova"');
+
+  await page.reload();
+  await esperarFicha(page);
+  await expect(linha.locator('.cstat-type-input')).toHaveValue('contra magia');
+  await expect(linha.locator('.cstat-val-input')).toHaveValue('14');
+  await expect(oportunidade.locator('textarea')).toHaveValue('Texto do jogador');
+  await expect(porrada.locator('.ataque-dano')).toHaveValue('2d6 + 9');
+  await expect(porrada.locator('.ataque-attr')).toHaveValue('CON');
+});
+
+test('com o auto-save desligado, mudar a ficha ainda avisa "não salvo"', async ({ page }) => {
+  await abrirFichaNova(page);
+  await page.evaluate(() => document.getElementById('autosave-switch').click());
+  await irPara(page, 'combate');
+  await page.click('#add-ataque-btn');
+  await expect(page.locator('#non-saved')).toBeVisible();
+});
+
+test('quadros empilham todos em uma coluna, abrir cartão não os move, e a escolha volta ao recarregar', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await abrirFichaNova(page);
+  await irPara(page, 'combate');
+  const colunas = () => page.evaluate(() => [...document.querySelectorAll('.combate-coluna')].map((c) => [...c.children].map((q) => q.id)));
+  const arrastar = async (quadro, x, y) => {
+    const alca = page.locator(`#${quadro} .quadro-alca`);
+    await alca.scrollIntoViewIfNeeded();
+    const a = await alca.boundingBox();
+    const area = await page.locator('.combate-quadros').boundingBox();
+    await page.mouse.move(a.x + 5, a.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(area.x + area.width * x, y ?? a.y + 5, { steps: 10 });
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+  };
+
+  await page.locator('#quadro-bonus-onus .quadro-alca').press('ArrowLeft');
+  await arrastar('quadro-condicoes', 0.25, 860);
+  const empilhados = await colunas();
+  expect(empilhados[0]).toHaveLength(4);
+  expect(empilhados[1]).toEqual([]);
+
+  await page.locator('.combat-card--oportunidade .combat-card__chevron').click();
+  for (let i = 0; i < 6; i++) await page.click('#add-ataque-btn');
+  expect(await colunas()).toEqual(empilhados);
+
+  await salvar(page);
+  await page.reload();
+  await esperarFicha(page);
+  await irPara(page, 'combate');
+  expect(await colunas()).toEqual(empilhados);
+
+  await arrastar('quadro-ataques', 0.75);
+  expect((await colunas())[1]).toEqual(['quadro-ataques']);
+});

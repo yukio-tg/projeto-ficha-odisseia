@@ -1135,6 +1135,28 @@ option:hover {
     color: var(--p0);
 }
 
+/* A caixa que abre fica no top layer e não herda o tema: texto preto em papel escuro.
+   Pinta com o pergaminho e a tinta do tema, em claro e escuro. */
+::picker(select) {
+    background-color: var(--p0);
+    color: var(--ink1);
+    border: 1px solid color-mix(in srgb, var(--gold1) 60%, transparent);
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+option {
+    color: var(--ink1);
+}
+
+option:checked {
+    background-color: color-mix(in srgb, var(--gold1) 22%, var(--p0));
+}
+
+option::checkmark {
+    color: var(--gold1);
+}
+
 /* ══ VITALS & ATTRS ══ */
 .vitals-attrs-grid {
     display: grid;

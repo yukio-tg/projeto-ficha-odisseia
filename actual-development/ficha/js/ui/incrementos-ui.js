@@ -10,7 +10,6 @@ import {
     TIPO_FLAT,
     TIPO_PCT,
     TIPO_DADO,
-    TIPO_NOTA,
     campoValido,
     ehManual,
     normalizarLog,
@@ -32,7 +31,7 @@ import {
     endScopedRecalc,
 } from '../core/state.js';
 import { ehLinhaDePoder, PREFIXO_ORIGEM_PODER } from '../core/efeitos-passivos.js';
-import { getNivel, setRadarMaxPoints } from '../core/radar-service.js';
+import { getNivel, setRadarMaxPoints, sincronizarModsAuto } from '../core/radar-service.js';
 import { herancaAttrBonusAplicado } from '../core/heranca-logic.js';
 import { calcStats, calcularVitais, atualizarDtSab, atualizarInertidao, sincronizarTamanhoPassivo } from '../core/calculation.js';
 import { reaplicarBonusProtecao, getBasesProtecaoLivro, storeBaseDeslocamento } from '../core/item-effects.js';
@@ -40,8 +39,8 @@ import { CAMPOS_BESTA } from '../core/besta-regras.js';
 import { atualizarContadorProficiencia, atualizarPericias } from './skills.js';
 import { refreshAllBars } from './vitals.js';
 import { listarBestasIncrementos, atualizarIncrementosBesta } from './besta.js';
-import { atualizarAtaquesAuto, checkMorrendoCondition } from './combat.js';
-import { getRdPorTipo } from '../core/incrementos.js';
+import { atualizarAtaquesAuto, checkCondicoesDeVida, atualizarAcoesPorNivel, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
+import { getRdPorTipo, getDefDistancia } from '../core/incrementos.js';
 
 // Campos da ficha que a fórmula de cada incremento escreve.
 const ALVOS = {
@@ -58,7 +57,11 @@ const ALVOS = {
     attr: [],
     skill: [],
     tamanho: ['inertidao-base'],
+    'acao-prot':   ['acoes-protagonistas'],
+    'acao-coesao': ['acoes-coesao'],
+    'acao-reacao': ['acoes-reacoes'],
 };
+const ACOES = new Set(Object.values(CAMPO_ACAO));
 const VIA_CALCSTATS = new Set(['pv', 'pm', 'fe', 'pt', 'la', 'inv']);
 const VIA_PROTECAO = new Set(['def', 'desl', 'rd']);
 
@@ -72,6 +75,7 @@ const CAMPO_DO_INPUT = {
     'inv-total': 'inv',
     'defesa': 'def',
     'deslocamento': 'desl',
+    ...CAMPO_ACAO,
 };
 
 const ANCORAS_FICHA = [
@@ -85,6 +89,9 @@ const ANCORAS_FICHA = [
     ['#tab-geral .cstat-desl .cstat-main-value', 'desl'],
     ['#secao-radar .total-row', 'attr'],
     ['#tab-pericias .proficiencia-counter', 'skill'],
+    ['.moldura-acao[data-acao="coesao"]', 'acao-coesao'],
+    ['.moldura-acao[data-acao="protagonista"]', 'acao-prot'],
+    ['.moldura-acao[data-acao="reacao"]', 'acao-reacao'],
 ];
 
 const ANCORAS_BESTA = [
@@ -172,7 +179,10 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
         if (prefixo === 'atributo') {
             campos.push('pv', 'pm', 'fe', 'pt', 'la', 'inv', 'def');
             pericias = true;
-        } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau'].includes(prefixo)) {
+        } else if (prefixo === 'mod') {
+            sincronizarModsAuto();
+            pericias = true;
+        } else if (['pericia', 'pericias', 'grau', 'vantagem', 'vinculo-grau', 'aviso'].includes(prefixo)) {
             pericias = true;
             if (c === 'grau:Magia' && getEfeitoAtivo('la-pericia:Magia')) campos.push('la');
         } else if (prefixo === 'formula-pv') {
@@ -183,6 +193,8 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
             campos.push('tamanho');
         } else if (PREFIXOS_ATAQUE.includes(prefixo)) {
             ataques = true;
+        } else if (prefixo === 'desl-limite') {
+            campos.push('desl');
         } else if (prefixo === 'rd') {
             campos.push('rd');
         }
@@ -190,7 +202,7 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
     recalcularCamposBase(campos, restauracao);
     if (pericias) atualizarPericias(true, { somenteTabela: restauracao });
     if (ataques || pericias) atualizarAtaquesAuto();
-    atualizarSeloRd();
+    atualizarSelosAuto();
 }
 
 function recalcularCamposBase(campos, restauracao) {
@@ -217,31 +229,37 @@ function recalcularCamposBase(campos, restauracao) {
         if (lista.some(c => VIA_CALCSTATS.has(c))) calcStats();
         if (lista.some(c => VIA_PROTECAO.has(c))) reaplicarBonusProtecao();
         if (lista.includes('dt')) atualizarDtSab();
+        if (lista.some(c => ACOES.has(c))) atualizarAcoesPorNivel();
     } finally {
         endScopedRecalc();
     }
     if (lista.includes('attr')) sincronizarTetoAtributos();
     if (lista.includes('skill')) atualizarContadorProficiencia();
-    if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkMorrendoCondition();
+    if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkCondicoesDeVida();
     refreshAllBars();
 }
 
-/** RD por tipo (Cascudo, Capa Anti-queda...) não tem campo próprio: aparece como selo ao lado da RD. */
-export function atualizarSeloRd() {
-    const campo = document.querySelector('[data-field="rd"]');
+function mostrarSelo(nomeCampo, id, texto, titulo) {
+    const campo = document.querySelector(`[data-field="${nomeCampo}"]`);
     if (!campo) return;
-    const tipos = getRdPorTipo();
-    const texto = Object.entries(tipos).filter(([, v]) => v).map(([t, v]) => `${t} ${v > 0 ? '+' : ''}${v}`).join(' · ');
-    let selo = document.getElementById('rd-auto');
+    let selo = document.getElementById(id);
     if (!texto) { selo?.remove(); return; }
     if (!selo) {
         selo = document.createElement('div');
-        selo.id = 'rd-auto';
-        selo.style.cssText = 'font-size:11px;opacity:.8;margin-top:2px;';
-        selo.title = 'RD por tipo, somada pelos poderes e itens. Veja o painel de incrementos.';
-        campo.parentElement.appendChild(selo);
+        selo.id = id;
+        selo.style.cssText = 'font-size:11px;color:#f7ecd4;text-align:center;';
+        selo.title = titulo;
+        campo.parentElement.after(selo);
     }
-    selo.textContent = `RD auto: ${texto}`;
+    selo.textContent = texto;
+}
+
+/** RD por tipo (Cascudo, Capa Anti-queda...) e Defesa contra distância (Caído) não têm campo próprio: viram selo ao lado do total. */
+export function atualizarSelosAuto() {
+    const rd = Object.entries(getRdPorTipo()).filter(([, v]) => v).map(([t, v]) => `${t} ${v > 0 ? '+' : ''}${v}`).join(' · ');
+    mostrarSelo('rd', 'rd-auto', rd && `RD auto: ${rd}`, 'RD por tipo, somada pelos poderes e itens. Veja o painel de incrementos.');
+    const def = getDefDistancia();
+    mostrarSelo('defesa', 'def-auto', def && `${def > 0 ? '+' : ''}${def} vs. distância`, 'Só contra ataques à distância; não está somado no total. Veja o painel de incrementos.');
 }
 
 export function camposDoLog() {
@@ -296,6 +314,7 @@ function baseDoLivro(campo) {
         return v ? v.base[campo] : null;
     }
     if (VIA_PROTECAO.has(campo)) return getBasesProtecaoLivro()[campo];
+    if (ACOES.has(campo)) return baseAcoesPorNivel()[campo];
     return null;
 }
 
@@ -542,17 +561,21 @@ function criarLinha(l, besta, nomeBesta) {
     nome.textContent = besta ? `${nomeBesta} · ${meta?.rotulo || l.campo}` : (meta?.rotulo || l.campo);
     nome.title = besta ? `${nomeBesta} — ${meta?.nome || ''}` : (meta?.nome || '');
     rotulo.appendChild(nome);
-    if (ehManual(l)) {
+    // Automático: a ficha pôs (poder, item, ônus, condição, aspecto). Manual: o jogador adicionou ou digitou o total.
+    const automatico = ehLinhaDePoder(l);
+    const origem = document.createElement('span');
+    origem.className = 'incr-row__origem';
+    const selo = document.createElement('span');
+    selo.className = `incr-row__selo incr-row__selo--${automatico ? 'auto' : 'manual'}`;
+    selo.textContent = automatico ? 'Automático' : 'Manual';
+    origem.appendChild(selo);
+    if (automatico || ehManual(l)) {
         const tag = document.createElement('span');
         tag.className = 'incr-row__tag';
-        tag.textContent = 'ajuste manual';
-        rotulo.appendChild(tag);
-    } else if (ehLinhaDePoder(l)) {
-        const tag = document.createElement('span');
-        tag.className = 'incr-row__tag';
-        tag.textContent = l.origem.slice(PREFIXO_ORIGEM_PODER.length);
-        rotulo.appendChild(tag);
+        tag.textContent = automatico ? l.origem.slice(PREFIXO_ORIGEM_PODER.length) : 'ajuste manual';
+        origem.appendChild(tag);
     }
+    rotulo.appendChild(origem);
 
     const tipo = document.createElement('select');
     tipo.className = 'incr-row__tipo';
@@ -589,15 +612,6 @@ function criarLinha(l, besta, nomeBesta) {
     del.setAttribute('aria-label', `Excluir incremento ${nome.textContent} ${formatarValor(l.tipo, l.valor)}`);
     del.appendChild(criarIcone('delete'));
 
-    if (l.tipo === TIPO_NOTA) {
-        // Aviso: só texto. Sem número para editar.
-        const texto = document.createElement('span');
-        texto.className = 'incr-row__texto';
-        texto.textContent = l.texto || '';
-        li.classList.add('incr-row--nota');
-        li.append(ativo, rotulo, texto, del);
-        return li;
-    }
     if (ehEfeitoEstrutural(l.campo)) {
         li.append(ativo, rotulo, del);
     } else {

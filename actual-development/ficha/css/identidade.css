@@ -275,38 +275,19 @@ body.theme-dark-paper .vital-splash input {
     color: color-mix(in srgb, var(--sp-cor) 60%, #fff);
 }
 
-/* ── Ornamento vitoriano sob Defesa/RD/Deslocamento ─────────────────────────
-   Divisor caligráfico (image/ornamentos/) que ocupa a sobra até o fim do radar.
-   Quando o card de Fé aparece e aperta o espaço, troca pela faixa só com a haste. */
-.vitals-attrs-grid:has(.ornamento-vitais) { align-items: stretch; }
-.ornamento-vitais {
+/* ── Divisor sob Defesa/RD/Deslocamento ─────────────────────────────────────
+   Haste e remates das ações por rodada (combate.css) com centro próprio (image/acoes/ornamentos.svg).
+   Ocupa a sobra da coluna até o fim do radar; o card de Fé o espreme até a altura mínima. */
+.vitals-attrs-grid:has(.divisor-vitais) { align-items: stretch; }
+.divisor-vitais {
     flex: 1 1 auto;
-    min-height: 0; /* nunca empurra a coluna além do radar */
-    container-type: size;
-    position: relative;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    color: var(--cor-moldura, var(--leath2));
 }
-.ornamento-vitais::before {
-    content: '';
-    position: absolute;
-    inset: 6px 0;
-    pointer-events: none;
-    /* pergaminho claro: ouro velho escurecido, para ler como tinta e não sumir no papel */
-    background: linear-gradient(180deg, var(--gold1), var(--gold0) 55%, color-mix(in srgb, var(--gold0) 65%, var(--ink0)));
-    -webkit-mask: url(/image/ornamentos/vitoriano.svg) center / contain no-repeat;
-    mask: url(/image/ornamentos/vitoriano.svg) center / contain no-repeat;
-}
-body.theme-dark-paper .ornamento-vitais::before {
-    background: linear-gradient(180deg, var(--gold3), var(--gold1) 50%, var(--gold0));
-}
-@container (max-height: 64px) {
-    .ornamento-vitais::before {
-        -webkit-mask-image: url(/image/ornamentos/vitoriano-faixa.svg);
-        mask-image: url(/image/ornamentos/vitoriano-faixa.svg);
-    }
-}
-@container (max-height: 22px) {
-    .ornamento-vitais::before { display: none; }
-}
+.divisor-vitais i { flex: 1; height: 2px; background: currentColor; }
+.divisor-vitais__centro { flex: none; width: 160px; height: 52px; margin-block: -8px; }
 
 /* ── Linha da herança, botão Monstro e retrato redimensionável (js/ui/retrato-largura.js) ── */
 .geral-top-grid { margin-bottom: 24px; }

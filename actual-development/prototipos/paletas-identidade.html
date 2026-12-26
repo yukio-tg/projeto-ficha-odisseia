@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Paletas com identidade — comparativo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { margin:0; padding:24px; background:#222; color:#eee; font:14px system-ui,sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.sub { margin:0 0 20px; color:#aaa; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .card { border-radius:10px; overflow:hidden; background:var(--sheet-bg); color:var(--ink1); box-shadow:0 4px 14px #0008; }
+  .top { background:linear-gradient(var(--leath2),var(--leath0)); padding:12px 14px; color:var(--gold3); border-bottom:2px solid var(--gold1); }
+  .top b { display:block; font-size:16px; letter-spacing:.5px; }
+  .top small { color:var(--gold2); opacity:.85; }
+  .body { padding:12px 14px; background:var(--p1); }
+  .body h4 { margin:0 0 6px; color:var(--ink0); }
+  .body p { margin:0 0 10px; color:var(--ink2); font-size:13px; }
+  .bar { height:10px; border-radius:5px; background:var(--p3); overflow:hidden; margin-bottom:10px; }
+  .bar i { display:block; width:65%; height:100%; background:linear-gradient(90deg,var(--gold0),var(--gold2)); }
+  .box { background:var(--p2); border:1px solid var(--p4); border-radius:6px; padding:6px 8px; margin-bottom:10px; color:var(--ink1); }
+  .btn { display:inline-block; padding:5px 12px; border-radius:6px; background:var(--leath2); color:var(--gold3); border:1px solid var(--gold1); font-size:12px; }
+  .sw { display:flex; height:22px; }
+  .sw span { flex:1; }
+  .in { display:flex; font-size:11px; background:#111; color:#aaa; }
+  .in span { flex:1; padding:3px 6px; display:flex; align-items:center; gap:4px; }
+  .in label { cursor:pointer; } .in input { width:38px; height:38px; padding:0; border:0; background:none; cursor:pointer; } .in code { font-size:11px; }
+  .out { margin-top:24px; } .out textarea { width:100%; height:260px; background:#111; color:#ddd; border:1px solid #444; border-radius:6px; padding:8px; font:12px monospace; box-sizing:border-box; } .out button { padding:6px 14px; margin-right:8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Paletas com identidade</h1>
+<p class="sub">Cada cartão usa os mesmos geradores da ficha (fundo · detalhes · pergaminho). Os três quadradinhos de baixo são os hex de entrada; as faixas, o que a ficha deriva deles.</p>
+<div class="grid" id="g"></div>
+<div class="out"><button id="copiar">Copiar JSON</button><button id="reset">Voltar aos originais</button><span id="ok"></span><p class="sub">Ajuste as cores nos quadrados de cada cartão e cole este JSON de volta na conversa.</p><textarea id="json" readonly></textarea></div>
+<script>
+// Paleta e geradores de tema compartilhados pela ficha, pela wiki e pelo dashboard.
+// Sem DOM: quem aplica no documento é o cliente (theme.js / wiki-theme.js).
+
+const PALETTE = [
+    { id: 'vermelho-saturado', h: 0,   s: 90, bias:  0, darkPaper: false, label: 'Vermelho Saturado' },
+    { id: 'vermelho-escuro',   h: 355, s: 72, bias: -4, darkPaper: true,  label: 'Vermelho Escuro'   },
+    { id: 'vermelho-claro',    h: 5,   s: 55, bias: +5, darkPaper: false, label: 'Vermelho Claro'    },
+    { id: 'laranja',           h: 25,  s: 88, bias:  0, darkPaper: false, label: 'Laranja'           },
+    { id: 'marrom',            h: 22,  s: 70, bias:  0, darkPaper: false, label: 'Marrom'            },
+    { id: 'bege',              h: 38,  s: 46, bias: +4, darkPaper: false, label: 'Bege'              },
+    { id: 'amarelo-banana',    h: 57,  s: 78, bias: +9, darkPaper: false, label: 'Amarelo Banana'    },
+    { id: 'amarelo-escuro',    h: 45,  s: 75, bias:  0, darkPaper: false, label: 'Amarelo Escuro'    },
+    { id: 'amarelo-saturado',  h: 50,  s: 97, bias: +3, darkPaper: false, label: 'Amarelo Saturado'  },
+    { id: 'verde-escuro',      h: 120, s: 72, bias: -4, darkPaper: true,  label: 'Verde Escuro'      },
+    { id: 'verde-saturado',    h: 125, s: 88, bias:  0, darkPaper: false, label: 'Verde Saturado'    },
+    { id: 'verde-claro',       h: 140, s: 55, bias: +5, darkPaper: false, label: 'Verde Claro'       },
+    { id: 'ciano-escuro',      h: 185, s: 72, bias: -4, darkPaper: true,  label: 'Ciano Escuro'      },
+    { id: 'ciano-saturado',    h: 180, s: 90, bias:  0, darkPaper: false, label: 'Ciano Saturado'    },
+    { id: 'ciano-claro',       h: 175, s: 55, bias: +5, darkPaper: false, label: 'Ciano Claro'       },
+    { id: 'azul-claro',        h: 210, s: 58, bias: +5, darkPaper: false, label: 'Azul Claro'        },
+    { id: 'azul-saturado',     h: 220, s: 90, bias:  0, darkPaper: false, label: 'Azul Saturado'     },
+    { id: 'azul-escuro',       h: 230, s: 72, bias: -4, darkPaper: true,  label: 'Azul Escuro'       },
+    { id: 'roxo-escuro',       h: 265, s: 72, bias: -4, darkPaper: true,  label: 'Roxo Escuro'       },
+    { id: 'roxo-claro',        h: 280, s: 50, bias: +5, darkPaper: false, label: 'Roxo Claro'        },
+    { id: 'roxo-saturado',     h: 270, s: 90, bias:  0, darkPaper: false, label: 'Roxo Saturado'     },
+    { id: 'rosa-escuro',       h: 330, s: 65, bias: -4, darkPaper: true,  label: 'Rosa Escuro'       },
+    { id: 'rosa-claro',        h: 340, s: 50, bias: +5, darkPaper: false, label: 'Rosa Claro'        },
+    { id: 'rosa-saturado',     h: 335, s: 88, bias:  0, darkPaper: false, label: 'Rosa Saturado'     },
+    { id: 'cinza-escuro',      h: 20,  s:  8, bias: -8, darkPaper: true,  label: 'Cinza Escuro'      },
+    { id: 'cinza',             h: 20,  s:  5, bias:  0, darkPaper: false, label: 'Cinza'             },
+    { id: 'cinza-claro',       h: 20,  s:  5, bias: +12, darkPaper: false, label: 'Cinza Claro'     },
+    { id: 'preto',             h: 0,   s:  0, bias: -10, darkPaper: true,  label: 'Preto'            },
+    { id: 'branco',            h: 38,  s: 18, bias: +22, darkPaper: false, label: 'Branco'           },
+];
+
+/** Cores escuras extras da wiki. A ficha não as oferece no seletor. */
+const WIKI_EXTRA_COLORS = [
+    { id: 'marrom-escuro', h: 22, s: 55, bias: -2, darkPaper: true, label: 'Marrom Escuro' },
+    { id: 'ocre-escuro',   h: 30, s: 60, bias: -3, darkPaper: true, label: 'Ocre Escuro'   },
+    { id: 'areia-escura',  h: 38, s: 45, bias: -2, darkPaper: true, label: 'Areia Escura'  },
+];
+
+const SHEET_DEFAULTS = { fundo: 'marrom', metalico: 'amarelo-escuro', pergaminho: 'bege' };
+
+const THEME_CSS_PROPS = [
+    '--leath0', '--leath1', '--leath2', '--leath3', '--leath4',
+    '--gold0', '--gold1', '--gold2', '--gold3',
+    '--p0', '--p1', '--p2', '--p3', '--p4', '--sheet-bg',
+    '--ink0', '--ink1', '--ink2', '--ink3',
+];
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function hsl(h, s, l) {
+    return `hsl(${h},${clamp(s, 0, 100).toFixed(1)}%,${clamp(l, 0, 100).toFixed(1)}%)`;
+}
+
+function genFundo(h, s, b) {
+    const sat = Math.min(s * 0.93, 88);
+    return {
+        // sem teto baixo: um couro claro troca a cor do texto por cima (ficha/js/ui/theme.js, data-couro-claro)
+        '--leath0': hsl(h, sat, clamp( 5 + b,  0, 88)),
+        '--leath1': hsl(h, sat, clamp( 9 + b,  0, 92)),
+        '--leath2': hsl(h, sat, clamp(17 + b,  2, 95)),
+        '--leath3': hsl(h, sat, clamp(28 + b,  5, 97)),
+        '--leath4': hsl(h, sat, clamp(40 + b,  8, 98)),
+    };
+}
+
+function genMetalico(h, s, b) {
+    const sat = Math.min(s, 92);
+    const bh  = b * 0.5;
+    return {
+        '--gold0': hsl(h, sat, clamp(28 + bh, 14, 56)),
+        '--gold1': hsl(h, sat, clamp(44 + bh, 26, 68)),
+        '--gold2': hsl(h, sat, clamp(60 + bh, 40, 80)),
+        '--gold3': hsl(h, sat, clamp(75 + bh, 56, 90)),
+    };
+}
+
+function genPergaminhoClaro(h, s, b) {
+    const sat = Math.min(s * 1.6, 84);
+    const bh  = b * 0.4;
+    return {
+        '--p0':       hsl(h, sat,                       clamp(96 + bh, 78, 100)),
+        '--p1':       hsl(h, sat * 0.97,                clamp(91 + bh, 72,  98)),
+        '--p2':       hsl(h, sat * 0.91,                clamp(84 + bh, 65,  95)),
+        '--p3':       hsl(h, sat * 0.84,                clamp(74 + bh, 55,  88)),
+        '--p4':       hsl(h, sat * 0.77,                clamp(63 + bh, 45,  80)),
+        '--sheet-bg': hsl(h, Math.min(sat * 0.91, 78), clamp(90 + bh, 72,  98)),
+    };
+}
+
+function genPergaminhoEscuro(h, s, b) {
+    const sat = Math.min(s * 0.85, 78);
+    const bh  = b * 0.3;
+    return {
+        '--p0':       hsl(h, sat,                       clamp(12 + bh,  4, 28)),
+        '--p1':       hsl(h, sat * 0.95,                clamp(18 + bh,  7, 36)),
+        '--p2':       hsl(h, sat * 0.88,                clamp(28 + bh, 12, 48)),
+        '--p3':       hsl(h, sat * 0.80,                clamp(42 + bh, 20, 60)),
+        '--p4':       hsl(h, sat * 0.72,                clamp(56 + bh, 30, 70)),
+        '--sheet-bg': hsl(h, Math.min(sat * 0.90, 72), clamp(10 + bh,  3, 24)),
+    };
+}
+
+function genInk(h, s, isDark) {
+    if (isDark) {
+        const sat = Math.min(s * 0.35, 38);
+        return {
+            '--ink0': hsl(h, sat, 92),
+            '--ink1': hsl(h, sat, 84),
+            '--ink2': hsl(h, sat, 73),
+            '--ink3': hsl(h, sat, 58),
+        };
+    }
+    const sat = Math.min(s * 0.75, 70);
+    return {
+        '--ink0': hsl(h, sat,  3),
+        '--ink1': hsl(h, sat,  7),
+        '--ink2': hsl(h, sat, 16),
+        '--ink3': hsl(h, sat, 26),
+    };
+}
+
+/** Mapa de variáveis CSS para um trio de cores já resolvido. Sem `darkPaper` no mapa. */
+function buildThemeVars(fundo, metalico, pergaminho) {
+    return {
+        ...genFundo(fundo.h, fundo.s, fundo.bias),
+        ...genMetalico(metalico.h, metalico.s, metalico.bias),
+        ...(pergaminho.darkPaper
+            ? genPergaminhoEscuro(pergaminho.h, pergaminho.s, pergaminho.bias)
+            : genPergaminhoClaro(pergaminho.h, pergaminho.s, pergaminho.bias)),
+        ...genInk(pergaminho.h, pergaminho.s, pergaminho.darkPaper),
+    };
+}
+
+function swatchColor(color, group) {
+    const { h, s, bias: b, darkPaper } = color;
+    if (group === 'fundo')      return hsl(h, Math.min(s * 0.93, 88), clamp(20 + b, 3, 95));
+    if (group === 'metalico')   return hsl(h, Math.min(s, 92),        clamp(52 + b * 0.5, 22, 80));
+    if (group === 'pergaminho') return darkPaper
+        ? hsl(h, Math.min(s * 0.85, 78), clamp(18 + b * 0.3,  4, 38))
+        : hsl(h, Math.min(s * 1.6,  84), clamp(88 + b * 0.4, 70, 100));
+    return '#888';
+}
+
+/** Tom gold3 do grupo Detalhes. O dashboard pinta o ícone de classe com isto. */
+function gold3For(metalicoId) {
+    const m = PALETTE.find(c => c.id === metalicoId)
+        ?? PALETTE.find(c => c.id === SHEET_DEFAULTS.metalico);
+    return genMetalico(m.h, m.s, m.bias)['--gold3'];
+}
+
+// ── Temas prontos e cor livre (só acréscimos; usado pela ficha) ──────────────
+
+/**
+ * Temas prontos da ficha. `slug` é o que vai para o Firestore ({ preset: slug }).
+ * Cada tema é um trio de ids da PALETTE (f, m, p) ou três hex (fundo, detalhes, pergaminho).
+ * `claro` diz em qual grupo do painel o tema aparece.
+ */
+const SHEET_THEME_PRESETS = [
+    // Pergaminho claro
+    { slug: 'classico',           name: 'Pergaminho clássico', claro: true,  f: 'marrom',       m: 'amarelo-escuro', p: 'bege' },
+    { slug: 'everforest',         name: 'Everforest',          claro: true,  hex: ['#2d3a35', '#a7c080', '#f2efdf'] },
+    { slug: 'gruvbox',            name: 'Gruvbox',             claro: true,  hex: ['#3c3836', '#d79921', '#fbf1c7'] },
+    { slug: 'nord',               name: 'Nord',                claro: true,  hex: ['#3b4252', '#88c0d0', '#eceff4'] },
+    { slug: 'solarized',          name: 'Solarized',           claro: true,  hex: ['#073642', '#2aa198', '#fdf6e3'] },
+    { slug: 'carmim',             name: 'Carmim',              claro: true,  hex: ['#4a1f26', '#cf6b5f', '#f8ebe6'] },
+    { slug: 'tokyo-dia',          name: 'Tokyo Dia',           claro: true,  hex: ['#343b58', '#2e7de9', '#e6e7ed'] },
+    { slug: 'cinza',              name: 'Cinza',               claro: true,  f: 'cinza-escuro', m: 'cinza-claro',    p: 'cinza-claro' },
+    { slug: 'ambar',              name: 'Âmbar',               claro: true,  hex: ['#3b2a1a', '#e8872f', '#fdf3e1'] },
+    { slug: 'lavanda',            name: 'Lavanda',             claro: true,  hex: ['#3a3350', '#8f7bd1', '#f4f0fb'] },
+    // Pergaminho escuro
+    { slug: 'noite',              name: 'Noite',               claro: false, f: 'azul-escuro',  m: 'azul-claro',     p: 'azul-escuro' },
+    { slug: 'cripta',             name: 'Cripta',              claro: false, f: 'preto',        m: 'amarelo-escuro', p: 'preto' },
+    { slug: 'rose-pine',          name: 'Rosé Pine',           claro: false, hex: ['#403d52', '#ebbcba', '#26233a'] },
+    { slug: 'tokyo-night',        name: 'Tokyo Night',         claro: false, hex: ['#24283b', '#7aa2f7', '#1a1b26'] },
+    { slug: 'rubi',               name: 'Rubi',                claro: false, hex: ['#4a1c26', '#e06c75', '#1f1216'] },
+    { slug: 'ametista',           name: 'Ametista',            claro: false, hex: ['#2a1f3d', '#c084fc', '#120a1c'] },
+    { slug: 'everforest-noturno', name: 'Everforest Noturno',  claro: false, hex: ['#374145', '#a7c080', '#2d353b'] },
+    { slug: 'gruvbox-noturno',    name: 'Gruvbox Noturno',     claro: false, hex: ['#3c3836', '#fabd2f', '#282828'] },
+    { slug: 'solarized-noturno',  name: 'Solarized Noturno',   claro: false, hex: ['#073642', '#b58900', '#002b36'] },
+    { slug: 'one-dark',           name: 'One Dark',            claro: false, hex: ['#3e4451', '#56b6c2', '#21252b'] },
+];
+
+function hexToRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function rgbToHex(a) { return '#' + a.map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join(''); }
+function isHex6(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
+
+/** Luminância relativa (WCAG), de 0 (preto) a 1 (branco). */
+function luminanciaRGB([r, g, b]) {
+    const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function rgbToHsl([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) {
+        s = d / (1 - Math.abs(2 * l - 1));
+        h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        h = (h * 60 + 360) % 360;
+    }
+    return { h, s: s * 100, l: l * 100 };
+}
+
+/**
+ * Converte uma cor livre (RGB) na entrada dos geradores (inverso de swatchColor).
+ * O resultado é um tom DERIVADO pelas regras da ficha, não a cor exata escolhida.
+ * Pergaminho: escuro ou claro conforme a luminância da cor (limite 0,18).
+ */
+function colorFromRGB(group, rgb) {
+    const { h, s, l } = rgbToHsl(rgb);
+    if (group === 'fundo')    return { h, s: s / 0.93, bias: l - 20 };
+    if (group === 'metalico') return { h, s, bias: (l - 52) * 2 };
+    return luminanciaRGB(rgb) < 0.18
+        ? { h, s: s / 0.85, bias: (l - 18) / 0.3, darkPaper: true }
+        : { h, s: s / 1.6,  bias: (l - 88) / 0.4, darkPaper: false };
+}
+
+/** Cores (fundo, detalhes, pergaminho) já resolvidas para buildThemeVars, a partir de 3 hex. */
+function colorsFromHex({ fundo, metalico, pergaminho }) {
+    return [
+        colorFromRGB('fundo', hexToRgb(fundo)),
+        colorFromRGB('metalico', hexToRgb(metalico)),
+        colorFromRGB('pergaminho', hexToRgb(pergaminho)),
+    ];
+}
+
+const T = [
+ ['Copas Vermelhas','Rubi com escuro',['#3a0d14','#d6455a','#1f1216']],
+ ['Alvorada','Rubi, dourado e branco',['#5a1520','#d4a64a','#fbf5ec']],
+ ['Escudeiro','Azul royal, dourado e branco',['#1b2f6b','#d4a64a','#f6f4ee']],
+ ['Terras Altas','Beige, marrom e dourado',['#5b4030','#c9a24d','#efe0c4']],
+ ['Deserto Vermelho','Vermelho fosco, areia e preto',['#7a2e26','#d8bf8f','#17120f']],
+ ['Trupe do Leste','Rubi, rosa e fundo escuro',['#4a1426','#f48fb1','#170a10']],
+ ['Thalasya','Solarized',['#073642','#2aa198','#fdf6e3']],
+ ['Agni','Preto com laranja',['#161210','#ff7a1a','#0e0b09']],
+ ['Gaya','Verde com preto',['#10281a','#3fbf6a','#0a0f0b']],
+ ['Zephyra','Branco com dourado',['#d9d2c0','#c9a227','#fffdf7']],
+ ['Aurorya','Branco com subtom amarelo',['#d8cf9a','#b8982e','#fff9dc']],
+ ['Nixya','All black',['#0a0a0a','#8a8a8a','#050505']],
+ ['Tormenta','Preto com ciano',['#0d1417','#22d3ee','#070b0d']],
+ ['Filho das Cinzas','Preto, cinza escuro e roxo vibrante',['#26232b','#a855f7','#0f0d12']],
+ ['Sangue','Vermelho forte, sangue e preto',['#7a0c0c','#e01b1b','#120505']],
+ ['Meca','Marrom escuro, roxo vibrante e verde',['#2e1d14','#a855f7','#0f1f14']],
+ ['Solabranco','Branco, vermelho e cinza escuro',['#3a3a3e','#d12b2b','#f7f5f2']],
+ ['Pesadelo','Âmbar, preto e vermelho',['#4a0e0e','#ffa21a','#0d0808']],
+ ['Dórtcha','Nord',['#3b4252','#88c0d0','#2e3440']],
+ ['Floresta Encantada','Rosa, magenta claro e branco',['#6b2a55','#e879c8','#fff5fa']],
+];
+const KEY = 'paletas-identidade-v1';
+const ls = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: v => { try { localStorage.setItem(KEY, v); } catch {} }, del: () => { try { ls.del(); } catch {} } };
+const saved = JSON.parse(ls.get() || 'null');
+if (saved) T.forEach(t => { if (saved[t[0]]) t[2] = saved[t[0]]; });
+const g = document.getElementById('g');
+const json = document.getElementById('json');
+function exporta() {
+  const o = Object.fromEntries(T.map(t => [t[0], t[2]]));
+  ls.set(JSON.stringify(o));
+  json.value = JSON.stringify(o, null, 1).replace(/\n\s+("#|\])/g, (m, c) => c === '"#' ? ' "#' : ' ]');
+}
+for (const t of T) {
+  const [nome, desc] = t;
+  const el = document.createElement('div');
+  el.className = 'card';
+  const aplica = () => {
+    const [f, m, p] = t[2];
+    const v = buildThemeVars(...colorsFromHex({ fundo:f, metalico:m, pergaminho:p }));
+    for (const k in v) el.style.setProperty(k, v[k]);
+  };
+  aplica();
+  const faixa = ks => `<div class="sw">${ks.map(k=>`<span style="background:var(${k})"></span>`).join('')}</div>`;
+  el.innerHTML = `
+    <div class="top"><b>${nome}</b><small>${desc}</small></div>
+    <div class="body">
+      <h4>Título da seção</h4>
+      <p>Texto corrido de exemplo sobre o pergaminho, para testar a leitura.</p>
+      <div class="bar"><i></i></div>
+      <div class="box">Caixa interna · 12 / 20</div>
+      <span class="btn">Botão</span>
+    </div>
+    ${faixa(['--leath0','--leath1','--leath2','--leath3','--leath4','--gold0','--gold1','--gold2','--gold3'])}
+    ${faixa(['--p0','--p1','--p2','--p3','--p4','--ink3','--ink2','--ink1','--ink0'])}
+    <div class="in">${['fundo','detalhes','pergaminho'].map((n,i)=>`<label><span><input type="color" data-i="${i}" value="${t[2][i]}"><span><small>${n}</small><br><code>${t[2][i]}</code></span></span></label>`).join('')}</div>`;
+  el.querySelectorAll('input').forEach(inp => inp.oninput = () => {
+    t[2][+inp.dataset.i] = inp.value;
+    inp.parentElement.querySelector('code').textContent = inp.value;
+    aplica(); exporta();
+  });
+  g.appendChild(el);
+}
+exporta();
+document.getElementById('copiar').onclick = () => { navigator.clipboard.writeText(json.value); document.getElementById('ok').textContent = ' copiado!'; };
+document.getElementById('reset').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+</script>
+</body>
+</html>

@@ -3,13 +3,13 @@
 // A conferência é idempotente (ids fixos), então carregar uma ficha salva não soma em dobro.
 
 import {
-    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas,
+    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas, fontesDaCondicao,
 } from '../core/efeitos-passivos.js';
-import { getIncrementos, setIncrementos, TIPO_NOTA } from '../core/incrementos.js';
+import { getIncrementos, setIncrementos, getEfeitoAtivo, ehEfeitoEstrutural, partesCampo, rotuloCampo, TIPO_PCT } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
-import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
-import { atualizarAtaquesAuto } from './combat.js';
+import { recalcularCampos, atualizarSelosAuto } from './incrementos-ui.js';
+import { atualizarAtaquesAuto, atualizarAtaquesAcerto, sincronizarCondicoesAuto } from './combat.js';
 import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao } from './powers.js';
 
 const ROTULO_ESCOLHA = {
@@ -24,27 +24,77 @@ function cartoesDePoder() {
 }
 
 function atualizarMarcacaoPoderes() {
-    const idsAtivos = new Set(getIncrementos()
-        .filter(linha => ehLinhaDePoder(linha) && linha.tipo !== TIPO_NOTA && linha.ativo !== false && !linha.oculto)
-        .map(linha => linha.id));
+    const ativas = getIncrementos().filter(linha => ehLinhaDePoder(linha) && linha.ativo !== false && !linha.oculto);
+    const idsAtivos = new Set(ativas.map(linha => linha.id));
+    sincronizarCondicoesAuto(ativas.filter(l => l.campo.startsWith('condicao:')).map(l => l.campo.slice('condicao:'.length)));
+
+    atualizarMarcacaoCondicoes(ativas);
 
     cartoesDePoder().forEach(card => {
         const selo = card.querySelector('.power-auto-badge');
         if (!selo) return;
         selo.hidden = !linhasDesejadas([fonteDoPoderNoCartao(card)]).some(linha => idsAtivos.has(linha.id));
     });
+
+    cartoesDeBonus().forEach(card => {
+        const selo = card.querySelector('.bonus-auto');
+        if (selo) selo.hidden = !linhasDesejadas([fonteDoOnus(card)]).some(linha => idsAtivos.has(linha.id));
+    });
+}
+
+function cartoesDeCondicao() {
+    return Array.from(document.querySelectorAll('#condicoes-container .combat-card--condicao'));
+}
+
+function fontesDoCartaoDeCondicao(card) {
+    return fontesDaCondicao(card.querySelector('.condicao-nome')?.value);
+}
+
+/** Efeito em palavras, para a linha "Automático" do cartão de condição. */
+function descreverEfeito({ campo, tipo, valor }) {
+    const { rotulo, nome } = rotuloCampo(campo);
+    if (ehEfeitoEstrutural(campo)) return nome;
+    if (tipo === TIPO_PCT && valor === -100) return `sem ações de ${rotulo}`;
+    const partes = partesCampo(campo);
+    if (partes?.prefixo === 'vantagem') {
+        const alvo = { todas: 'todos os testes', ataque: 'testes de ataque' }[partes.arg] || `testes de ${partes.arg}`;
+        return `${valor < 0 ? 'desvantagem' : 'vantagem'} em ${alvo}`;
+    }
+    if (partes?.prefixo === 'acerto') return `testes de ataque${partes.arg === 'magia' ? ' de magia' : ''} ${valor}`;
+    return `${rotulo} ${valor > 0 ? '+' : ''}${valor}${tipo === TIPO_PCT ? '%' : ''}`;
+}
+
+function atualizarMarcacaoCondicoes(ativas) {
+    const porId = new Map(ativas.map(linha => [linha.id, linha]));
+    cartoesDeCondicao().forEach(card => {
+        const linhas = linhasDesejadas(fontesDoCartaoDeCondicao(card)).map(l => porId.get(l.id)).filter(Boolean);
+        card.querySelector('.condicao-auto').hidden = !linhas.length;
+        const texto = card.querySelector('.condicao-auto-linha');
+        texto.hidden = !linhas.length;
+        texto.textContent = `Automático: ${[...new Set(linhas.map(descreverEfeito))].join(' · ')}`;
+    });
+    document.body.classList.toggle('custo-pm-mais1', getEfeitoAtivo('custo-pm:mais1'));
+}
+
+function cartoesDeBonus() {
+    return Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'));
+}
+
+function fonteDoOnus(card) {
+    return {
+        id: `onus_${card.dataset.bonusId}`,
+        nome: card.querySelector('.bonus-tipo-select')?.value === 'onus' ? card.querySelector('.bonus-nome-input')?.value || '' : '',
+        escolha: card.querySelector('.bonus-escolha')?.value || '',
+        tipoFonte: 'onus',
+    };
 }
 
 function lerFontes() {
     const poderes = cartoesDePoder().map(fonteDoPoderNoCartao);
-    const onus = Array.from(document.querySelectorAll('#bonus-onus-container .combat-card--bonus'))
+    const onus = cartoesDeBonus()
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
-        .map(card => ({
-            id: `onus_${card.dataset.bonusId}`,
-            nome: card.querySelector('.bonus-nome-input')?.value || '',
-            tipoFonte: 'onus',
-        }));
-    return [...poderes, ...onus, ...lerItensEquipados()];
+        .map(fonteDoOnus);
+    return [...poderes, ...onus, ...lerItensEquipados(), ...cartoesDeCondicao().flatMap(fontesDoCartaoDeCondicao)];
 }
 
 function cartoesDeItens() {
@@ -179,6 +229,19 @@ function garantirSeletores() {
     });
 }
 
+/** Ônus que pede escolha mostra o seletor no cabeçalho, só com as opções dele. */
+function garantirSeletoresOnus() {
+    cartoesDeBonus().forEach(card => {
+        const sel = card.querySelector('.bonus-escolha');
+        if (!sel) return;
+        const opcoes = opcoesEscolha(escolhaDoPoder(fonteDoOnus(card).nome, 'onus'));
+        sel.closest('.bonus-escolha-linha').hidden = !opcoes.length;
+        sel.disabled = document.body.classList.contains('mode-readonly');
+        [...sel.options].forEach(o => { o.hidden = o.disabled = Boolean(o.value) && !opcoes.includes(o.value); });
+        if (sel.value && !opcoes.includes(sel.value)) sel.value = '';
+    });
+}
+
 let restaurandoEfeitos = false;
 
 export function isRestaurandoEfeitosPassivos() {
@@ -190,6 +253,7 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
     restaurandoEfeitos = restauracao;
     try {
         garantirSeletores();
+        garantirSeletoresOnus();
         garantirControlesItens();
         const atual = getIncrementos();
         const idsAtuais = new Set(atual.map(linha => linha.id));
@@ -209,8 +273,10 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
         }
         if (restauracao) {
             atualizarTotalPt({ notificar: false, apenasDuplicatas: true });
+            // Efeito que entrou ou saiu agora: a rolagem salva no ataque ainda é a de antes.
+            if (campos.length) atualizarAtaquesAcerto(false);
             atualizarAtaquesAuto();
-            atualizarSeloRd();
+            atualizarSelosAuto();
         }
         if (restauracao || campos.length || restauradas.length) {
             document.dispatchEvent(new CustomEvent('incrementos:mudou'));
@@ -258,10 +324,17 @@ export function initEfeitosPassivosUi() {
             agendar();
         }
     });
+    const condicoes = document.getElementById('condicoes-container');
+    if (condicoes) {
+        new MutationObserver(agendar).observe(condicoes, { childList: true });
+        condicoes.addEventListener('change', (e) => {
+            if (e.target?.matches?.('.condicao-nome')) agendar();
+        });
+    }
     if (onus) {
         new MutationObserver(agendar).observe(onus, { childList: true });
         onus.addEventListener('change', (e) => {
-            if (e.target?.matches?.('.bonus-nome-input, .bonus-tipo-select')) agendar();
+            if (e.target?.matches?.('.bonus-nome-input, .bonus-tipo-select, .bonus-escolha')) agendar();
         });
     }
     document.addEventListener('input', (e) => {

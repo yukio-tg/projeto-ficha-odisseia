@@ -3,10 +3,11 @@
 
 import { uid } from './utils.js';
 import { getAtributoBase, getAtributoComBonus } from './radar-service.js';
-import { criarCardAtaque } from '../ui/combat.js';
+import { criarCardAtaque, definirAlcance } from '../ui/combat.js';
 import { isHydrating, isExplicitRecalc, isModoLivre, podeSobrescrever } from './state.js';
 import { devePularRecalcProtecao, temBaseRestaurada, aplicarBonusSobreBase } from './bonus-guard.js';
-import { incrementar } from './incrementos.js';
+import { incrementar, limitarDeslocamento } from './incrementos.js';
+import { formatarRolagem } from './rolagem.js';
 
 // ════════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -109,7 +110,7 @@ export function onWeaponAdded(cardId, itemData) {
     const danoRaw = itemData.valor2 || itemData.dano || '';
     const dano = resolveDanoTokens(danoRaw, attr);
     const danoInput = card.querySelector('.ataque-dano');
-    if (danoInput && dano) danoInput.value = dano;
+    if (danoInput && dano) danoInput.value = formatarRolagem(dano);
 
     // Margem de ameaça
     const ameaca = itemData.ameaca || itemData.margem || '';
@@ -134,7 +135,7 @@ export function onWeaponAdded(cardId, itemData) {
 
     // Alcance field
     const alcanceInput = card.querySelector(`[data-field="ataque-alcance-${ataqueId}"]`);
-    if (alcanceInput && alcance) alcanceInput.value = alcance;
+    if (alcanceInput && alcance) definirAlcance(alcanceInput, alcance);
 
     // Trigger summary update
     if (typeof card._sincronizarAcerto === 'function') card._sincronizarAcerto();
@@ -273,7 +274,7 @@ function recalcProtectionBonuses() {
     if (deslInput && podeSobrescrever('deslocamento')) {
         const baseDesl = getBaseDeslocamento();
         const reducedDesl = baseDesl * (1 - totalDeslocReduction);
-        const finalDesl = incrementar('desl', reducedDesl);
+        const finalDesl = limitarDeslocamento(incrementar('desl', reducedDesl));
         deslInput.value = Math.round(finalDesl * 10) / 10;
         deslInput.dataset.protReduction = totalDeslocReduction;
         deslInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -631,6 +632,8 @@ export function getItemEffectsState() {
 
 export function setItemEffectsState(state) {
     if (!state) return;
+    // a ficha recebida manda: o que outra pessoa tirou não pode sobrar aqui
+    [activeWeapons, activeProtections, activeFontes].forEach(m => m.clear());
     try {
         if (state.weapons) {
             // Support both legacy array format [[k,v],...] and new object format {k:v,...}

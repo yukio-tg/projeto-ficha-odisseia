@@ -176,11 +176,11 @@ Armas são perfis de ataque (dado, atributo, crítico, alcance). Não entram com
 |---|---|---|
 | Burro | Primeira evolução de perícia só no nível 3 (-2 perícias) | fixo |
 | Frágil | Morte imediata ao cair em Morrendo | regra sem número |
-| Impedido de Sentidos | Cego ou Surdo permanente (escolha) | condição permanente |
+| Impedido de Sentidos | Cego ou Surdo permanente (escolha): entra como condição | condição permanente |
 | Instável | Perde 2 PM ao fim de cada cena (não letal) | regeneração negativa por cena |
-| Macabro | CAR -5 em testes | fixo |
-| Malformado | PV máximo -20% | %, fixo |
-| Sem Membros | Pernas: Caído permanente. Braços: não empunha itens | regra sem número |
+| Macabro | -5 no MOD de Carisma | fixo |
+| Malformado | PV máximo -20% (Monstro: PM máximo inteiro -20%) | %, fixo |
+| Sem Membros | Sem pernas: Caído permanente, sem efeito visual. Sem braços: não empunha itens (só regra) | condição permanente |
 | Evolução Consagrada (poder) | Fraco ou Frustrado permanente. Fraco: desvantagem em DES, FOR e CON. Frustrado: desvantagem em INT, CAR e SAB | condição permanente |
 
 ## 5. Notas
@@ -602,16 +602,16 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | Poção Mística | básico | Fora |
 | Poção Cronos | básico | Fora |
 
-### 6.3 Ônus de onus.js (10 entradas, 7 dentro)
+### 6.3 Ônus de onus.js (10 entradas, 5 dentro)
 
 | Ônus | Status |
 |---|---|
 | Burro | Dentro |
 | Descontrolado | Fora |
 | Faminto | Fora |
-| Frágil | Dentro |
+| Frágil | Fora |
 | Impedido de Sentidos | Dentro |
-| Instável | Dentro |
+| Instável | Fora |
 | Macabro | Dentro |
 | Malformado | Dentro |
 | Nichado | Fora |

@@ -3,6 +3,7 @@
 // A fonte da lista é reference/glossario-passivas.md e o catálogo de poderes.
 
 import { campoValido, TIPO_FLAT } from './incrementos.js';
+import { CONDICOES_LISTA } from '../config/condicoes.js';
 
 export const PREFIXO_ORIGEM_PODER = 'poder:';
 
@@ -40,12 +41,12 @@ export const EFEITOS_PODERES = {
     'Vigor da Alma': [{ campo: 'formula-pv:SAB', valor: 1 }],
 
     // Ônus (cartões de Bônus/Ônus da aba Combate).
-    'Macabro': [{ campo: 'pericias:CAR', valor: -5 }],
+    'Burro': [{ campo: 'skill', valor: -2 }],
+    'Macabro': [{ campo: 'mod:CAR', valor: -5 }],
     'Malformado': [{ campo: 'pv', tipo: 'pct', valor: -20 }],
-    'Frágil': [{ campo: 'nota:Frágil', tipo: 'nota', texto: 'Ao cair em Morrendo, morre na hora.' }],
-    'Impedido de Sentidos': [{ campo: 'nota:Sentidos', tipo: 'nota', texto: 'Cego ou Surdo permanente (a sua escolha).' }],
-    'Instável': [{ campo: 'nota:Instável', tipo: 'nota', texto: 'Perde 2 PM ao fim de cada cena (dano não letal).' }],
-    'Sem Membros': [{ campo: 'nota:Sem Membros', tipo: 'nota', texto: 'Sem pernas: Caído permanente. Sem braços: não empunha itens.' }],
+    'Impedido de Sentidos': [{ escolha: 'sentido', prefixo: 'condicao', valor: 1 }],
+    // Sem braços é só regra: não gera linha.
+    'Sem Membros': [{ escolha: 'membros', porEscolha: { 'Sem pernas': 'condicao:Caído' }, valor: 1 }],
 
     // Ataque: dano, acerto, crítico e alcance. O cartão de ataque lê estas linhas.
     'Mira Boa': [{ campo: 'dano:distancia', valor: 2 }],
@@ -77,7 +78,7 @@ export const EFEITOS_PODERES = {
 
 /** Nomes de item com efeito fixo. O cartão mostra o botão "Equipado" só para eles. */
 export const ITENS_COM_EFEITO = ['Mochilão', 'Calçado de Marcha', 'Escudo de Pulso', 'Utensílio', 'Vestimenta'];
-const ONUS_COM_EFEITO = ['Macabro', 'Malformado', 'Frágil', 'Impedido de Sentidos', 'Instável', 'Sem Membros'];
+const ONUS_COM_EFEITO = ['Burro', 'Macabro', 'Malformado', 'Impedido de Sentidos', 'Sem Membros'];
 export const LIMITE_EQUIPADO = { 'Vestimenta': 2 };
 const ESCUDOS_QUE_ANULAM_PULSO = ['Escudo Leve', 'Escudo Pesado'];
 
@@ -94,6 +95,8 @@ export function opcoesEscolha(tipo) {
     if (tipo === 'atributo') return ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
     if (tipo === 'pericia') return PERICIAS.map(([n]) => n);
     if (tipo === 'pericia-sem-fisico') return PERICIAS.filter(([, a]) => a !== 'FOR' && a !== 'CON').map(([n]) => n);
+    if (tipo === 'sentido') return ['Cego', 'Surdo'];
+    if (tipo === 'membros') return ['Sem braços', 'Sem pernas'];
     if (tipo === 'pericia-social') return ['Convencer', 'Mentir', 'Ameaçar'];
     if (tipo === 'pericia-item') return PERICIAS.map(([n]) => n).filter(n => n !== 'Lutar' && n !== 'Atirar');
     return [];
@@ -150,6 +153,25 @@ const POR_NOME = new Map(Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) =
     const fonte = ITENS_COM_EFEITO.includes(nome) ? 'item' : ONUS_COM_EFEITO.includes(nome) ? 'onus' : 'poder';
     return [normalizarNomePoder(nome), { nome, efeitos, fonte }];
 }));
+const CONDICAO_POR_NOME = new Map(CONDICOES_LISTA.map(c => [normalizarNomePoder(c.nome), c]));
+CONDICAO_POR_NOME.forEach((c, chave) => POR_NOME.set(chave, { nome: c.nome, efeitos: c.efeitos || [], fonte: 'condicao' }));
+
+/**
+ * A condição e as que vêm junto (Cego traz Desprevenido e Lento), como fontes de efeito.
+ * O id não depende do cartão: a mesma condição, vinda de onde vier, conta uma vez.
+ */
+export function fontesDaCondicao(nome) {
+    const vistas = new Map();
+    const juntar = n => {
+        const chave = normalizarNomePoder(n);
+        const c = CONDICAO_POR_NOME.get(chave);
+        if (!c || vistas.has(chave)) return;
+        vistas.set(chave, { id: 'cond', nome: c.nome, tipoFonte: 'condicao' });
+        (c.inclui || []).forEach(juntar);
+    };
+    juntar(nome);
+    return [...vistas.values()];
+}
 
 // Mesmo sem linhas no Log, estes poderes continuam limitados a uma aquisição.
 const PODERES_NAO_REPETIVEIS_SEM_EFEITO = new Set([
@@ -210,19 +232,18 @@ export function linhasDesejadas(cartoes, nivel = 1, logAnterior = []) {
             let campo = e.campo;
             if (e.escolha) {
                 if (!escolha || !opcoesEscolha(e.escolha).includes(escolha)) return;
-                campo = `${e.prefixo}:${escolha}`;
+                campo = e.porEscolha ? e.porEscolha[escolha] : `${e.prefixo}:${escolha}`;
             }
             if (!campoValido(campo)) return;
             const linha = {
                 id: `poder_${id}_${chave.replace(/ /g, '-')}_${campo}`,
                 campo,
                 tipo: e.tipo || TIPO_FLAT,
-                valor: e.tipo === 'nota' ? 1 : valorDoEfeito(e, nivel),
+                valor: valorDoEfeito(e, nivel),
                 origem: `${PREFIXO_ORIGEM_PODER}${achado.nome}`,
             };
             if (e.porNivel) linha.porNivel = e.porNivel;
             if (e.aCada) linha.porNivel = e.valor;
-            if (e.texto) linha.texto = e.texto;
             linhas.push(linha);
         });
         if (!linhas.length) return;

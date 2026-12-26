@@ -1,4 +1,4 @@
-import { getBonusAtributo } from './incrementos.js';
+import { getBonusAtributo, getBonusMod } from './incrementos.js';
 
 export let radarInstance = null;
 
@@ -122,6 +122,39 @@ export function getAtributoTotal(attr) {
     const match = modStr.trim().match(/^[-+]?\d+/);
     if (match) mod = parseInt(match[0], 10);
     return base + mod + getBonusAtributo(attr);
+}
+
+/** Texto do MOD com `delta` somado ao número da frente; o que vem depois do número fica. */
+export function somarNoTextoMod(texto, delta, manterZero = false) {
+    const t = String(texto ?? '').trim();
+    const num = t.match(/^[-+]?\d+/)?.[0] || '';
+    const n = (parseInt(num, 10) || 0) + delta;
+    const resto = t.slice(num.length);
+    return n || manterZero ? `${n < 0 ? '' : '+'}${n}${resto}` : resto;
+}
+
+/**
+ * O campo MOD mostra o que o jogador digitou somado às linhas `mod:` do log.
+ * `data-mod-auto` guarda quanto já foi somado, para trocar só a diferença.
+ */
+export function sincronizarModsAuto() {
+    document.querySelectorAll('#secao-radar .attr-wrap').forEach(wrap => {
+        const input = wrap.querySelector('.mod-input');
+        const attr = wrap.querySelector('.attr-label')?.textContent.trim();
+        if (!input || !attr) return;
+        const aplicado = Number(input.dataset.modAuto) || 0;
+        const novo = getBonusMod(attr);
+        if (novo === aplicado) return;
+        input.value = somarNoTextoMod(input.value, novo - aplicado, novo !== 0);
+        if (novo) input.dataset.modAuto = novo; else delete input.dataset.modAuto;
+        input.title = novo ? `Modificador (inclui ${novo > 0 ? '+' : ''}${novo} automático, veja Incrementos)` : 'Modificador (livre)';
+    });
+}
+
+/** MOD só com a parte do jogador: é o que vai para o save. */
+export function getModDigitado(input) {
+    const auto = Number(input?.dataset.modAuto) || 0;
+    return auto ? somarNoTextoMod(input.value, -auto) : input?.value;
 }
 
 /** Base digitada mais o bônus automático do log (sem o modificador). Usado na Defesa. */

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- escudo heráldico com a borda e a cruz recortadas, no estilo silhueta das outras figuras -->
+  <path fill="#000" fill-rule="evenodd" d="M50 3 L91 15 C92 52 79 79 50 97 C21 79 8 52 9 15 Z
+    M50 12 L82 21.5 C82 52 72 73 50 88 C28 73 18 52 18 21.5 Z
+    M46 22 L54 22 L54 44 L76 44 L75 52 L54 52 L54 80 C52 81.5 48 81.5 46 80 L46 52 L25 52 L24 44 L46 44 Z"/>
+  <path fill="#000" d="M28 27 L46 22 L46 44 L24 44 C24 37 25 31 28 27 Z M72 27 L54 22 L54 44 L76 44 C76 37 75 31 72 27 Z"/>
+</svg>
