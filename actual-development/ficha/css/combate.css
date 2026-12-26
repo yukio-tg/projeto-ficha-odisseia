@@ -1043,113 +1043,91 @@ body.theme-dark-paper .combat-card__excluir:hover {
     flex-direction: column;
 }
 
-/* ── AÇÕES POR RODADA: três molduras douradas presas numa haste que corre a página toda ── */
+/* ── AÇÕES POR RODADA: três molduras iguais ligadas por trechos de haste (image/acoes/ornamentos.svg).
+      Tudo na cor da tinta, que inverte sozinha entre pergaminho e fichas escuras. ── */
 .acoes-molduras {
-    --moldura: 108px;
-    --ouro: var(--gold2);
-    position: relative;
+    container-type: inline-size;
     display: flex;
-    justify-content: space-evenly;
-    gap: 16px;
-    margin-bottom: 26px;
-    padding-top: 6px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-block: 19px;
+    color: var(--ink1);
 }
 
-/* haste: linha dupla com volutas nas pontas, na altura do centro das molduras */
+/* trecho de haste: no meio, um remate em cada moldura; nas pontas, a lança fecha na borda da página */
 .acoes-haste {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(6px + var(--moldura) / 2 - 14px);
+    flex: 2 1 0;
+    min-width: 0;
     display: flex;
-    height: 28px;
-    color: var(--ouro);
-    pointer-events: none;
+    align-items: center;
 }
-.acoes-haste__ponta { flex: none; width: 64px; height: 28px; overflow: visible; }
-.acoes-haste__ponta--dir { scale: -1 1; }
-.acoes-haste__linha {
-    flex: 1;
-    background:
-        linear-gradient(currentColor, currentColor) 0 12.75px / 100% 2.5px no-repeat,
-        linear-gradient(currentColor, currentColor) 0 17.75px / 100% 1px no-repeat;
-}
-.haste-traco { fill: none; stroke: currentColor; stroke-width: 2.5; }
-.haste-curva { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-.haste-folha { fill: currentColor; }
+.acoes-haste--ponta { flex-grow: 1; }
+.acoes-haste i { flex: 1; height: 2px; background: currentColor; }
+.acoes-remate { flex: none; width: 40px; height: 36px; }
+.acoes-remate--esq { scale: -1 1; }
 
 .moldura-acao {
-    --acao: #35667f;
     position: relative;
-    z-index: 1;
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    gap: 3px;
+    width: 116px;
+    height: 91px;
+    font-family: 'UnifrakturCook', 'Cinzel', serif;
     cursor: text;
-}
-.moldura-acao[data-acao="coesao"]       { --acao: #4f8fb0; }
-.moldura-acao[data-acao="protagonista"] { --acao: #c2443c; }
-.moldura-acao[data-acao="reacao"]       { --acao: #6f9a4c; }
-
-.moldura-acao__quadro {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: var(--moldura);
-    height: var(--moldura);
 }
 .moldura-acao__arte {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    overflow: visible;
-    color: var(--ouro);
+    pointer-events: none;
 }
-/* o fundo tapa a haste; um véu da cor da ação ao centro */
-.moldura-fundo { fill: color-mix(in oklab, var(--acao) 16%, #110c07); }
-.moldura-traco { fill: none; stroke: currentColor; stroke-width: 1.7; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
-.moldura-fio   { fill: none; stroke: currentColor; stroke-width: 0.8; vector-effect: non-scaling-stroke; opacity: 0.8; }
-.moldura-joia  { fill: currentColor; }
-
-.moldura-acao__valor,
-.moldura-acao__nome {
-    font-family: 'Grenze Gotisch', 'UnifrakturCook', serif;
-    color: color-mix(in oklab, var(--acao) 30%, #f3e6c8);
+.moldura-acao__florao {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 70px;
+    height: 19px;
+    translate: -50% 1px;
+    pointer-events: none;
 }
+.moldura-acao__florao--base { bottom: auto; top: 100%; translate: -50% -1px; scale: 1 -1; }
 
 .moldura-acao__valor {
     position: relative;
-    width: 70%;
+    width: 60%;
+    height: 36px;
     padding: 0;
-    font-size: 46px;
-    font-weight: 400;
-    line-height: 1;
+    font: inherit;
+    font-size: 42px;
+    line-height: 36px;
     text-align: center;
+    color: inherit;
     background: none;
     border: none;
     -moz-appearance: textfield;
-    /* a Grenze tem descida maior que a subida: os algarismos ficam 0.09em abaixo do centro da caixa */
-    translate: 0 -0.09em;
 }
 .moldura-acao__valor::-webkit-inner-spin-button,
 .moldura-acao__valor::-webkit-outer-spin-button { -webkit-appearance: none; }
-.moldura-acao__valor:focus { outline: none; color: #fff3d0; }
+.moldura-acao__valor:focus { outline: none; }
+.moldura-acao:has(.moldura-acao__valor:focus-visible:not([readonly])) .moldura-acao__nome { text-decoration: underline; text-underline-offset: 3px; }
 
-.moldura-acao__nome {
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: 0.03em;
-    color: var(--ouro);
-}
-
+.moldura-acao__nome { position: relative; font-size: 16px; line-height: 1; }
 .moldura-acao:has(.moldura-acao__valor[readonly]) { cursor: default; }
 
-@media (max-width: 600px) {
-    .acoes-molduras { --moldura: 84px; gap: 8px; }
-    .moldura-acao__valor { font-size: 38px; }
-    .moldura-acao__nome { font-size: 17px; }
+/* celular: o conjunto encolhe junto e os trechos do meio ficam só com a linha */
+@container (max-width: 590px) {
+    .moldura-acao { width: 92px; height: 72px; gap: 2px; }
+    .moldura-acao__valor { height: 28px; font-size: 32px; line-height: 28px; }
+    .moldura-acao__nome { font-size: 13px; }
+    .moldura-acao__florao { width: 55px; height: 15px; }
+    .acoes-remate { width: 18px; height: 16px; }
+    .acoes-haste--ponta { flex: none; }
+    .acoes-haste:not(.acoes-haste--ponta) .acoes-remate { display: none; }
 }
 
 /* ── REAÇÕES aviso ── */
