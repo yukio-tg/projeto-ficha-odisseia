@@ -3,6 +3,7 @@
 // A fonte da lista é reference/glossario-passivas.md e o catálogo de poderes.
 
 import { campoValido, TIPO_FLAT } from './incrementos.js';
+import { CONDICOES_LISTA } from '../config/condicoes.js';
 
 export const PREFIXO_ORIGEM_PODER = 'poder:';
 
@@ -152,6 +153,25 @@ const POR_NOME = new Map(Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) =
     const fonte = ITENS_COM_EFEITO.includes(nome) ? 'item' : ONUS_COM_EFEITO.includes(nome) ? 'onus' : 'poder';
     return [normalizarNomePoder(nome), { nome, efeitos, fonte }];
 }));
+const CONDICAO_POR_NOME = new Map(CONDICOES_LISTA.map(c => [normalizarNomePoder(c.nome), c]));
+CONDICAO_POR_NOME.forEach((c, chave) => POR_NOME.set(chave, { nome: c.nome, efeitos: c.efeitos || [], fonte: 'condicao' }));
+
+/**
+ * A condição e as que vêm junto (Cego traz Desprevenido e Lento), como fontes de efeito.
+ * O id não depende do cartão: a mesma condição, vinda de onde vier, conta uma vez.
+ */
+export function fontesDaCondicao(nome) {
+    const vistas = new Map();
+    const juntar = n => {
+        const chave = normalizarNomePoder(n);
+        const c = CONDICAO_POR_NOME.get(chave);
+        if (!c || vistas.has(chave)) return;
+        vistas.set(chave, { id: 'cond', nome: c.nome, tipoFonte: 'condicao' });
+        (c.inclui || []).forEach(juntar);
+    };
+    juntar(nome);
+    return [...vistas.values()];
+}
 
 // Mesmo sem linhas no Log, estes poderes continuam limitados a uma aquisição.
 const PODERES_NAO_REPETIVEIS_SEM_EFEITO = new Set([

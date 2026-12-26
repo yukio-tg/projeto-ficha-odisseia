@@ -48,12 +48,16 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 //   multi:corpo       soma ao multiplicador de crítico
 //   alcance:distancia passos de alcance a mais
 //   rd:mundano        redução de dano de um tipo (mundano, magico, Vento...)
-//   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo ou `todas`
+//   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo, `todas` ou `ataque`
 // Só o valor fixo vale para a maioria; porcentagem é ignorada.
 const EFEITOS_ESTRUTURAIS = {
     'tamanho:grande': { rotulo: 'Tamanho', nome: 'Tamanho Grande' },
     'la-pericia:Magia': { rotulo: 'LA por Magia', nome: 'Limite Arcano pelo grau de Magia' },
     'vinculo-grau:Lutar-Atirar': { rotulo: 'Lutar e Atirar', nome: 'Iguala os graus de Lutar e Atirar' },
+    'desl-limite:metade': { rotulo: 'Desloc. pela metade', nome: 'Deslocamento reduzido à metade' },
+    'desl-limite:caido': { rotulo: 'Desloc. 1,5m', nome: 'Deslocamento reduzido para 1,5m' },
+    'desl-limite:zero': { rotulo: 'Desloc. 0m', nome: 'Deslocamento reduzido a 0m' },
+    'custo-pm:mais1': { rotulo: 'Custo de PM +1', nome: 'Todo gasto de PM aumenta em 1' },
     'condicao:Cego': { rotulo: 'Condição Cego', nome: 'Condição permanente: Cego' },
     'condicao:Surdo': { rotulo: 'Condição Surdo', nome: 'Condição permanente: Surdo' },
     'condicao:Caído': { rotulo: 'Condição Caído', nome: 'Condição permanente: Caído' },
@@ -63,6 +67,7 @@ const PREFIXOS_COMPOSTOS = [
     'atributo', 'mod', 'pericia', 'pericias', 'grau',
     'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem',
     'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao',
+    'desl-limite', 'custo-pm',
 ];
 const PREFIXOS_DE_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
 
@@ -85,7 +90,7 @@ export function campoValido(campo) {
     if (ehEfeitoEstrutural(campo)) return true;
     const p = partesCampo(campo);
     if (!p) return false;
-    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao'].includes(p.prefixo)) return false;
+    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao', 'desl-limite', 'custo-pm'].includes(p.prefixo)) return false;
     if (p.prefixo === 'atributo' || p.prefixo === 'mod') return ATRIBUTOS.includes(p.arg);
     if (p.prefixo === 'pericias') return p.arg === 'todas' || ATRIBUTOS.includes(p.arg);
     if (PREFIXOS_DE_ATAQUE.includes(p.prefixo)) return CATEGORIAS_ATAQUE.includes(p.arg);
@@ -174,6 +179,7 @@ export function bonusAtaqueEm(log, categoria) {
         margem: soma('margem'),
         multi: soma('multi'),
         alcance: soma('alcance'),
+        vantagem: somaFlat(log, 'vantagem:ataque'),
     };
 }
 
@@ -403,6 +409,12 @@ export function getGrauExtra(nome) { return grauExtraEm(_log, nome); }
 export function getBonusAtaque(categoria) { return bonusAtaqueEm(_log, categoria); }
 export function getVantagem(nome, attr) { return vantagemEm(_log, nome, attr); }
 export function getRdPorTipo() { return rdPorTipoEm(_log); }
+/** Aplica Imóvel, Lento e Caído ao deslocamento já somado. */
+export function limitarDeslocamento(valor) {
+    if (getEfeitoAtivo('desl-limite:zero')) return 0;
+    const v = getEfeitoAtivo('desl-limite:metade') ? valor / 2 : valor;
+    return getEfeitoAtivo('desl-limite:caido') ? Math.min(v, 1.5) : v;
+}
 export function getEfeitoAtivo(campo) { return _log.some(l => l.campo === campo && conta(l)); }
 
 export function adicionarIncremento(campo, tipo, valor) {

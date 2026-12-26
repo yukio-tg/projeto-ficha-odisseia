@@ -1215,18 +1215,6 @@ body.theme-dark-paper .combat-card__excluir:hover {
 }
 
 /* ── Cabeçalho de seção com botão inline ── */
-.sh-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 22px 0 14px;
-}
-
-.sh-row .sh {
-    flex: 1;
-    margin: 0; /* margem controlada pelo .sh-row */
-}
-
 /* ── Botão de toggle de efeitos visuais de condição ── */
 .condition-effects-toggle {
     background: none;
@@ -1264,13 +1252,6 @@ body.theme-dark-paper .combat-card__excluir:hover {
 }
 
 /* ── CONDITION cards ── */
-.condicoes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 8px;
-    margin-bottom: 2px;
-}
-
 .combat-card--condicao {
     padding: 10px 12px;
     display: flex;
@@ -1390,10 +1371,6 @@ textarea[data-brecha-notes]:focus {
 @media (max-width: 600px) {
     .ataque-fields-grid {
         grid-template-columns: 1fr 1fr;
-    }
-
-    .condicoes-grid {
-        grid-template-columns: 1fr;
     }
 }
 
@@ -2089,8 +2066,8 @@ textarea[data-brecha-notes]:focus {
 }
 .combate-quadro .combat-card--reacao textarea.reacao-notas:focus { outline: none; background: none; border-bottom-style: solid; }
 
-/* ── Bônus & Ônus no quadro: mesmo desenho da reação; o tipo dá o ícone (image/bonus-onus) e a cor ── */
-.combate-quadro .combat-card--bonus {
+/* ── Bônus & Ônus e Condições no quadro: mesmo desenho da reação; o tipo dá o ícone (image/bonus-onus) e a cor ── */
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) {
     --reacao-cor: var(--gold1);
     --reacao-brilho: linear-gradient(180deg,
         color-mix(in srgb, var(--reacao-cor) 72%, white),
@@ -2099,9 +2076,9 @@ textarea[data-brecha-notes]:focus {
     background: none;
 }
 .combate-quadro .combat-card--bonus[data-bonus-tipo="onus"] { --reacao-cor: var(--blood1); }
-.combate-quadro .combat-card--bonus .reacao-ico { width: 24px; height: 24px; }
-.combate-quadro .combat-card--bonus .combat-card__header-left { flex: 0 1 auto; }
-.combate-quadro .combat-card--bonus .combat-card__name-input {
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .reacao-ico { width: 24px; height: 24px; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__header-left { flex: 0 1 auto; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__name-input {
     max-width: 100%;
     color: var(--reacao-cor);
     background: var(--reacao-brilho);
@@ -2110,12 +2087,12 @@ textarea[data-brecha-notes]:focus {
     -webkit-text-fill-color: transparent;
     caret-color: var(--reacao-cor);
 }
-.combate-quadro .combat-card--bonus .combat-card__name-input::placeholder { -webkit-text-fill-color: var(--ink3); }
-.combate-quadro .combat-card--bonus .combat-card__body {
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__name-input::placeholder { -webkit-text-fill-color: var(--ink3); }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__body {
     border-left-color: color-mix(in srgb, var(--reacao-cor) 70%, transparent);
 }
 /* o tipo é um nó do trilho, escolhido ali mesmo */
-.combate-quadro .reacao-trilho .bonus-tipo-chip {
+.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn) {
     padding: 1px 7px;
     font-family: 'Cinzel', serif;
     font-size: 11px;
@@ -2126,9 +2103,9 @@ textarea[data-brecha-notes]:focus {
     cursor: pointer;
     transition: background 0.15s;
 }
-.combate-quadro .reacao-trilho .bonus-tipo-chip:hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
-.combate-quadro .reacao-trilho .bonus-tipo-chip:focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
-.combate-quadro .combat-card--bonus textarea[data-field^="bonus-desc-"] {
+.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn):hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
+.combate-quadro .reacao-trilho :is(.bonus-tipo-chip, .condicao-tick-btn):focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc) {
     field-sizing: content;
     height: auto !important;
     min-height: 2lh;
@@ -2140,7 +2117,17 @@ textarea[data-brecha-notes]:focus {
     resize: none;
     overflow: hidden;
 }
-.combate-quadro .combat-card--bonus textarea[data-field^="bonus-desc-"]:focus { outline: none; box-shadow: none; background: none; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc):focus { outline: none; box-shadow: none; background: none; }
+
+/* condição: roxo; o ícone de cada uma (image/condicoes) vem do JS e a inventada usa o do quadro; o chip da duração tira 1 ao clicar */
+.combate-quadro .combat-card--condicao { --reacao-cor: var(--tunic1); display: block; padding: 0; }
+.combate-quadro .reacao-trilho .condicao-tick-btn:disabled { cursor: default; background: color-mix(in srgb, var(--reacao-cor) 8%, transparent); }
+.combate-quadro .condicao-duracao-row { margin-top: 8px; gap: 6px; }
+.condicao-duracao-rotulo { font: 700 11px 'Cinzel', serif; color: var(--reacao-cor); }
+.condicao-auto-linha { margin: 6px 0; padding: 4px 8px; font-size: 12px; border-left: 3px solid var(--reacao-cor); }
+.combate-quadro__cabeca .condition-effects-toggle { margin: 0 10px 0 auto; }
+/* Alquebrado: cada gasto de PM custa 1 a mais */
+.custo-pm-mais1 .magic-custo:not(:empty)::after { content: ' (+1)'; color: var(--tunic1); }
 
 /* ícone de cada quadro, antes do título (image/quadros, com a mesma sujeira dos ícones de bônus/ônus) */
 .quadro-ico {
@@ -2155,6 +2142,7 @@ textarea[data-brecha-notes]:focus {
 #quadro-ataques    { --quadro-ico: url(/image/quadros/ataques.svg); }
 #quadro-reacoes    { --quadro-ico: url(/image/quadros/reacoes.svg); }
 #quadro-bonus-onus { --quadro-ico: url(/image/quadros/bonus-onus.svg); }
+#quadro-condicoes  { --quadro-ico: url(/image/quadros/condicoes.svg); }
 
 /* dados nas descrições (formatarDescricao): ícone da fonte Odisseia Dados, o d20 na cor do cartão */
 .reacao-desc-vista .dado-fonte { font-size: 1.4em; line-height: 0; vertical-align: -0.1em; margin: 0 -0.02em; }

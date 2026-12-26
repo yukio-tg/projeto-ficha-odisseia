@@ -540,3 +540,45 @@ test('Burro tira 2 do teto de perícias; Faminto (condicional) não entra', () =
     ]);
     assert.deepEqual(log.map(l => [l.campo, l.valor, l.origem]), [['skill', -2, 'poder:Burro']]);
 });
+
+// ── Condições ───────────────────────────────────────────────────────────────
+import { fontesDaCondicao } from './efeitos-passivos.js';
+import { limitarDeslocamento } from './incrementos.js';
+import { CONDICOES_LISTA } from '../config/condicoes.js';
+
+test('todas as condições: cada efeito tem campo válido e cada `inclui` existe', () => {
+    const nomes = CONDICOES_LISTA.map(c => c.nome);
+    CONDICOES_LISTA.forEach(c => {
+        (c.efeitos || []).forEach(e => assert.ok(campoValido(e.campo), `${c.nome}: ${e.campo}`));
+        (c.inclui || []).forEach(n => assert.ok(nomes.includes(n), `${c.nome} inclui ${n}`));
+    });
+});
+
+test('Cego traz Desprevenido e Lento; a mesma condição por dois caminhos conta uma vez', () => {
+    reset();
+    const fontes = nomes => nomes.flatMap(fontesDaCondicao);
+    setIncrementos(reconciliar([], fontes(['cego', 'Desprevenido', 'Lento'])).log);
+    assert.equal(getBonusPericia('Reflexos', 'DES'), -10); // -5 do Cego (DES) e -5 do Desprevenido
+    assert.equal(getBonusPericia('Lutar', 'FOR'), -5);
+    assert.equal(getBonusAtaque('corpo').acerto, 0); // a perícia já leva o -5 para o ataque
+    assert.equal(limitarDeslocamento(9), 4.5);
+    // tirar o Cego deixa o que as outras ainda pedem
+    setIncrementos(reconciliar(getIncrementos(), fontes(['Desprevenido', 'Lento'])).log);
+    assert.equal(getBonusPericia('Reflexos', 'DES'), -5);
+    assert.equal(limitarDeslocamento(9), 4.5);
+    setIncrementos(reconciliar(getIncrementos(), []).log);
+    assert.deepEqual(getIncrementos(), []);
+    assert.equal(limitarDeslocamento(9), 9);
+    assert.deepEqual(fontesDaCondicao('Maldição caseira'), []);
+    reset();
+});
+
+test('deslocamento: Caído limita a 1,5m e Imóvel zera', () => {
+    reset();
+    setIncrementos(reconciliar([], fontesDaCondicao('Caído')).log);
+    assert.equal(limitarDeslocamento(9), 1.5);
+    setIncrementos(reconciliar([], fontesDaCondicao('Paralisado')).log);
+    assert.equal(limitarDeslocamento(9), 0);
+    assert.equal(incrementar('def', 12), 2);
+    reset();
+});

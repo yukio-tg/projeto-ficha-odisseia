@@ -1,2 +1,3 @@
 Icones de game-icons.net, licenca CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 ataques.svg ("battered-axe"), reacoes.svg ("shield-bounces") e bonus-onus.svg ("scales"): Lorc. Alterados: respingos, riscos e borda aspera.
+condicoes.svg ("despair"): Lorc. Alterado do mesmo jeito.

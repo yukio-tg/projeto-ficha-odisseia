@@ -193,6 +193,8 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
             campos.push('tamanho');
         } else if (PREFIXOS_ATAQUE.includes(prefixo)) {
             ataques = true;
+        } else if (prefixo === 'desl-limite') {
+            campos.push('desl');
         } else if (prefixo === 'rd') {
             campos.push('rd');
         }
@@ -554,17 +556,21 @@ function criarLinha(l, besta, nomeBesta) {
     nome.textContent = besta ? `${nomeBesta} · ${meta?.rotulo || l.campo}` : (meta?.rotulo || l.campo);
     nome.title = besta ? `${nomeBesta} — ${meta?.nome || ''}` : (meta?.nome || '');
     rotulo.appendChild(nome);
-    if (ehManual(l)) {
+    // Automático: a ficha pôs (poder, item, ônus, condição, aspecto). Manual: o jogador adicionou ou digitou o total.
+    const automatico = ehLinhaDePoder(l);
+    const origem = document.createElement('span');
+    origem.className = 'incr-row__origem';
+    const selo = document.createElement('span');
+    selo.className = `incr-row__selo incr-row__selo--${automatico ? 'auto' : 'manual'}`;
+    selo.textContent = automatico ? 'Automático' : 'Manual';
+    origem.appendChild(selo);
+    if (automatico || ehManual(l)) {
         const tag = document.createElement('span');
         tag.className = 'incr-row__tag';
-        tag.textContent = 'ajuste manual';
-        rotulo.appendChild(tag);
-    } else if (ehLinhaDePoder(l)) {
-        const tag = document.createElement('span');
-        tag.className = 'incr-row__tag';
-        tag.textContent = l.origem.slice(PREFIXO_ORIGEM_PODER.length);
-        rotulo.appendChild(tag);
+        tag.textContent = automatico ? l.origem.slice(PREFIXO_ORIGEM_PODER.length) : 'ajuste manual';
+        origem.appendChild(tag);
     }
+    rotulo.appendChild(origem);
 
     const tipo = document.createElement('select');
     tipo.className = 'incr-row__tipo';

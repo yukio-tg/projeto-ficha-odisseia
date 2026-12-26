@@ -116,15 +116,15 @@ test.describe('Aba Combate', () => {
     await abrirFichaNova(page, 'Combate3');
     await criarCartoesDeCombate(page);
     const casos = [
-      ['#reacoes-container .combat-card--reacao:not([data-oportunidade])', /Excluir reação/, 'Reação excluída', true],
-      ['#bonus-onus-container .combat-card--bonus', /Excluir bônus ou ônus/, 'Bônus/Ônus excluído', true],
-      ['#condicoes-container .combat-card--condicao', /Excluir condição/, 'Condição excluída', false],
+      ['#reacoes-container .combat-card--reacao:not([data-oportunidade])', /Excluir reação/, 'Reação excluída'],
+      ['#bonus-onus-container .combat-card--bonus', /Excluir bônus ou ônus/, 'Bônus/Ônus excluído'],
+      ['#condicoes-container .combat-card--condicao', /Excluir condição/, 'Condição excluída'],
     ];
-    for (const [seletor, nome, aviso, abre] of casos) {
+    for (const [seletor, nome, aviso] of casos) {
       const cartoes = page.locator(seletor);
       await expect(cartoes).toHaveCount(1);
       const c = cartoes.first();
-      if (abre) await c.locator('.combat-card__chevron').click();
+      await c.locator('.combat-card__chevron').click();
       await c.getByRole('button', { name: nome }).click();
       await expect(cartoes).toHaveCount(0);
       await expect(page.locator('.card-undo-toast')).toContainText(aviso);

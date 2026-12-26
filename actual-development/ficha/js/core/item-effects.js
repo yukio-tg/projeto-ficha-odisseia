@@ -6,7 +6,7 @@ import { getAtributoBase, getAtributoComBonus } from './radar-service.js';
 import { criarCardAtaque, definirAlcance } from '../ui/combat.js';
 import { isHydrating, isExplicitRecalc, isModoLivre, podeSobrescrever } from './state.js';
 import { devePularRecalcProtecao, temBaseRestaurada, aplicarBonusSobreBase } from './bonus-guard.js';
-import { incrementar } from './incrementos.js';
+import { incrementar, limitarDeslocamento } from './incrementos.js';
 import { formatarRolagem } from './rolagem.js';
 
 // ════════════════════════════════════════════════════════════════
@@ -274,7 +274,7 @@ function recalcProtectionBonuses() {
     if (deslInput && podeSobrescrever('deslocamento')) {
         const baseDesl = getBaseDeslocamento();
         const reducedDesl = baseDesl * (1 - totalDeslocReduction);
-        const finalDesl = incrementar('desl', reducedDesl);
+        const finalDesl = limitarDeslocamento(incrementar('desl', reducedDesl));
         deslInput.value = Math.round(finalDesl * 10) / 10;
         deslInput.dataset.protReduction = totalDeslocReduction;
         deslInput.dispatchEvent(new Event('input', { bubbles: true }));

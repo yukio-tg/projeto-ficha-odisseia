@@ -124,7 +124,7 @@ body.modo-livre .incr-anchor--open {
 
 .incr-row {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr) 52px 64px 30px;
+    grid-template-columns: 18px minmax(0, 1fr) 52px 52px 30px;
     align-items: center;
     gap: 6px;
     padding: 4px 4px 4px 8px;
@@ -154,6 +154,26 @@ body.modo-livre .incr-anchor--open {
     color: color-mix(in srgb, var(--incr-fg) 70%, transparent);
     font-style: italic;
 }
+
+.incr-row__origem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    margin-top: 2px;
+}
+
+.incr-row__selo {
+    padding: 0 4px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font: 700 9px/1.5 'Cinzel', serif;
+    text-transform: uppercase;
+}
+/* efeito sem número (deslocamento pela metade): o nome usa o lugar do tipo e do valor */
+.incr-row:not(:has(.incr-row__tipo)) .incr-row__campo { grid-column: span 3; }
+.incr-row__selo--auto { color: var(--gold3); background: color-mix(in srgb, var(--gold1) 25%, transparent); }
+.incr-row__selo--manual { color: var(--incr-fg); border-style: dashed; }
 
 .incr-row__tipo,
 .incr-row__valor {
@@ -404,7 +424,7 @@ body.mode-readonly .incr-picker {
     }
 
     .incr-row {
-        grid-template-columns: 24px minmax(0, 1fr) 66px 56px 44px;
+        grid-template-columns: 18px minmax(0, 1fr) 62px 48px 44px;
         gap: 4px;
     }
 

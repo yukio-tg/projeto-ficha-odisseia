@@ -816,24 +816,29 @@
                                 </button>
                             </div>
                         </section>
-                    </div>
 
-                    <!-- ══ CONDIÇÕES ══ -->
-                    <div class="sh-row">
-                        <div class="sh">Sob Condições</div>
-                        <button type="button" id="btn-toggle-condition-effects" class="condition-effects-toggle active"
-                            title="Efeitos visuais de condição: ligado"
-                            aria-label="Efeitos visuais de condição" aria-pressed="true">
-                            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">auto_awesome</span>
-                            <span class="condition-effects-toggle__texto">Efeitos</span>
-                        </button>
+                        <section class="combate-quadro" id="quadro-condicoes" aria-labelledby="quadro-condicoes-titulo">
+                            <div class="combate-quadro__cabeca">
+                                <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Condições (setas)" title="Arraste para mover o quadro">drag_indicator</button>
+                                <span class="quadro-ico" aria-hidden="true"></span>
+                                <h2 class="combate-quadro__titulo" id="quadro-condicoes-titulo">Condições</h2>
+                                <button type="button" id="btn-toggle-condition-effects" class="condition-effects-toggle active"
+                                    title="Efeitos visuais de condição: ligado"
+                                    aria-label="Efeitos visuais de condição" aria-pressed="true">
+                                    <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">auto_awesome</span>
+                                    <span class="condition-effects-toggle__texto">Efeitos</span>
+                                </button>
+                            </div>
+                            <div class="combate-quadro__rolagem">
+                                <datalist id="condicoes-sugestoes"></datalist>
+                                <div class="combat-cards-list" id="condicoes-container" aria-label="Condições ativas"></div>
+                                <button type="button" id="add-condicao-btn" class="combat-adicionar">
+                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                    Adicionar Condição
+                                </button>
+                            </div>
+                        </section>
                     </div>
-                    <datalist id="condicoes-sugestoes"></datalist>
-                    <div class="condicoes-grid" id="condicoes-container" aria-label="Condições ativas"></div>
-                    <button type="button" id="add-condicao-btn" class="combat-adicionar">
-                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                        Adicionar Condição
-                    </button>
 
                 </div>
 

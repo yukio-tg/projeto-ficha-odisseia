@@ -1,6 +1,6 @@
 import { getRadarAttrWrap, getAtributoBase } from '../core/radar-service.js';
 import { periciasEstado, getTotalPericia, grauEfetivo } from './skills.js';
-import { getBonusAtaque, somarDadosNaExpressao, incrementar } from '../core/incrementos.js';
+import { getBonusAtaque, getVantagem, somarDadosNaExpressao, incrementar } from '../core/incrementos.js';
 import { CONDICOES_LISTA } from '../config/condicoes.js';
 import { EFEITOS_CONDICOES, combinarEfeitos } from '../config/efeitos-condicoes.js';
 import { uid, normalizar, escapeHtml } from '../core/utils.js';
@@ -90,6 +90,14 @@ function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
             document.dispatchEvent(new Event('ficha:changed'));
         });
     });
+}
+
+/** Bônus/Ônus e Condição: a lixeira, só com o ícone, vai ao lado da descrição. */
+function lixeiraAoLadoDaDescricao(card) {
+    const excluir = card.querySelector('.combat-card__acoes');
+    excluir.classList.add('combat-card__acoes--ataque');
+    [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
+    card.querySelector('.ataque-notas__linha').append(excluir);
 }
 
 // --- Presets de Reações Complexas ---
@@ -531,7 +539,7 @@ export function atualizarAcoesPorNivel() {
     Object.entries(CAMPO_ACAO).forEach(([field, campo]) => {
         if (!shouldWriteLevelAction(field)) return;
         const el = document.querySelector(`[data-field="${field}"]`);
-        if (el) el.value = incrementar(campo, base[campo]);
+        if (el) el.value = Math.max(0, incrementar(campo, base[campo])); // duas condições que zeram dariam negativo
     });
 }
 
@@ -654,6 +662,7 @@ function atualizarLinhaAuto(card, auto) {
     if (auto.margem) partes.push(`margem de ameaça ${auto.margem > 0 ? '-' : '+'}${Math.abs(auto.margem)}`);
     if (auto.multi) partes.push(`multiplicador ${s(auto.multi)}`);
     if (auto.alcance) partes.push(`alcance ${s(auto.alcance)} passo${Math.abs(auto.alcance) > 1 ? 's' : ''}`);
+    if (auto.vantagem) partes.push(auto.vantagem > 0 ? 'vantagem' : 'desvantagem');
     if (!partes.length) { linha?.remove(); return; }
     if (!linha) {
         linha = document.createElement('div');
@@ -662,7 +671,7 @@ function atualizarLinhaAuto(card, auto) {
         corpo.querySelector('.ataque-corpo')?.after(linha);
     }
     linha.textContent = `Automático: ${partes.join(' · ')}`;
-    linha.title = 'Vem do painel de incrementos (poderes, itens e aspectos). Os campos acima não mudam.';
+    linha.title = 'Vem do painel de incrementos (poderes, itens, aspectos e condições). Os campos acima não mudam.';
 }
 
 /** Refaz o resumo de todos os ataques. Chamado quando o log muda. */
@@ -828,6 +837,8 @@ export function criarCardAtaque(id, { open } = {}) {
 
         // Bônus automáticos do log de incrementos (poderes, itens, aspectos). Os campos do jogador não mudam.
         const auto = getBonusAtaque(categoriaAtaque(card));
+        const pericia = periciasEstado.find(p => p.nome === card.querySelector('.ataque-pericia').value);
+        auto.vantagem = Math.sign(auto.vantagem + getVantagem(pericia?.nome, pericia?.attr));
         const acertoFinal = acerto === '—' ? acerto : somarNaExpressao(acerto, auto.acerto);
         let danoFinal = dano === '—' ? dano : somarNaExpressao(dano, auto.dano);
         if (dano !== '—' && auto.dados) danoFinal = somarDadosNaExpressao(danoFinal, auto.dados);
@@ -1194,20 +1205,42 @@ function getCondicaoDesc(nome) {
     return c ? c.desc : '';
 }
 
-function criarCardCondicao(id) {
+/** Condição no quadro, como o bônus/ônus: alça, ícone, nome, trilho com a duração e minimizar. */
+function criarCardCondicao(id, { open } = {}) {
     const card = document.createElement('div');
     card.className = 'combat-card combat-card--condicao';
     card.dataset.condicaoId = id;
 
     card.innerHTML = `
-        <div class="condicao-header-row">
-            <input type="text"
-                class="combat-card__name-input condicao-nome"
-                data-field="condicao-nome-${id}"
-                list="condicoes-sugestoes"
-                placeholder="Nome da Condição"
-                aria-label="Nome da condição">
+        <div class="combat-card__header" data-action="toggle-accordion" role="button" tabindex="0" aria-expanded="false">
+            <button type="button" class="ataque-alca material-symbols-outlined" title="Arraste para mover" aria-label="Mover condição (setas)">drag_indicator</button>
+            <div class="combat-card__header-left">
+                <span class="reacao-ico" aria-hidden="true"></span>
+                <input type="text"
+                    class="combat-card__name-input condicao-nome"
+                    data-field="condicao-nome-${id}"
+                    list="condicoes-sugestoes"
+                    placeholder="Nome da condição"
+                    aria-label="Nome da condição">
+            </div>
+            <span class="reacao-trilho">
+                <button type="button" class="reacao-stat-chip condicao-tick-btn"></button>
+                <span class="reacao-stat-chip reacao-stat-chip--sub bonus-auto condicao-auto" title="Aplica efeitos no bloco de incrementos" hidden>Automático</span>
+            </span>
+            <span class="combat-card__chevron ataque-minimizar material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </div>
+        <div class="combat-card__body" hidden>
+            <div class="ataque-notas__linha">
+                <textarea
+                    class="combat-textarea condicao-desc"
+                    data-field="condicao-desc-${id}"
+                    placeholder="Efeito da condição…"
+                    rows="2"
+                    aria-label="Descrição da condição"></textarea>
+            </div>
+            <div class="condicao-auto-linha" hidden></div>
             <div class="condicao-duracao-row" role="group" aria-label="Duração da condição">
+                <span class="condicao-duracao-rotulo" aria-hidden="true">Duração</span>
                 <input type="number"
                     class="condicao-duracao-qtd combat-input combat-input--sm"
                     data-field="condicao-duracao-qtd-${id}"
@@ -1216,22 +1249,13 @@ function criarCardCondicao(id) {
                 <select class="condicao-duracao-tipo combat-select combat-select--sm"
                     data-field="condicao-duracao-tipo-${id}"
                     aria-label="Tipo de duração">
-                    <option value="rodadas">Rod.</option>
+                    <option value="rodadas">Rodada(s)</option>
                     <option value="cenas">Cena(s)</option>
                     <option value="descanso">Descanso</option>
                     <option value="indefinido">Indefinido</option>
                 </select>
-                <button type="button" class="condicao-tick-btn" title="−1 na duração" aria-label="Reduzir duração em 1">
-                    <span class="material-symbols-outlined" style="font-size:14px;">remove</span>
-                </button>
             </div>
-        </div>
-        <textarea
-            class="condicao-desc combat-textarea combat-textarea--sm"
-            data-field="condicao-desc-${id}"
-            placeholder="Efeito da condição…"
-            rows="2"
-            aria-label="Descrição da condição"></textarea>`;
+        </div>`;
 
     const nomeInput = card.querySelector('.condicao-nome');
     const descTA = card.querySelector('.condicao-desc');
@@ -1239,53 +1263,75 @@ function criarCardCondicao(id) {
     const tipoSelect = card.querySelector('.condicao-duracao-tipo');
     const tickBtn = card.querySelector('.condicao-tick-btn');
 
-    // Auto-fill description from known conditions
-    function tryFillDesc() {
-        const desc = getCondicaoDesc(nomeInput.value);
-        if (desc && !descTA.value.trim()) descTA.value = desc;
+    // Como no bônus/ônus: a descrição do livro acompanha o nome; o texto escrito pelo jogador fica.
+    function preencherDescricao() {
+        const atual = descTA.value.trim();
+        if (!atual || CONDICOES_DATA.some(c => c.desc.trim() === atual)) descTA.value = getCondicaoDesc(nomeInput.value);
     }
     nomeInput.addEventListener('change', () => {
-        tryFillDesc();
-        onCondicaoChange(); // <-- atualiza quando nome muda
-    });
-    nomeInput.addEventListener('input', () => {
-        tryFillDesc();
+        preencherDescricao();
         onCondicaoChange();
+        document.dispatchEvent(new Event('ficha:changed'));
     });
+    nomeInput.addEventListener('input', onCondicaoChange);
 
-    // Show/hide quantity based on duration type
-    function syncDuracaoVis() {
-        const hide = tipoSelect.value === 'indefinido' || tipoSelect.value === 'descanso';
-        qtdInput.hidden = hide;
-        tickBtn.hidden = hide;
-        qtdInput.disabled = hide;
-    }
-    tipoSelect.addEventListener('change', syncDuracaoVis);
-    syncDuracaoVis();
+    // O nome também muda por código (Morrendo, ônus, restauração): o setter troca o ícone junto.
+    const mostrarIcone = () => {
+        const c = CONDICOES_DATA.find(c => c.nome.toLowerCase() === nomeInput.value.trim().toLowerCase());
+        const arquivo = c && normalizar(c.nome).replace(/[^a-z0-9]+/g, '-');
+        card.querySelector('.reacao-ico').style.setProperty('--ico', `url(/image/${arquivo ? `condicoes/${arquivo}` : 'quadros/condicoes'}.svg)`);
+    };
+    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(nomeInput, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); mostrarIcone(); } });
+    nomeInput.addEventListener('input', mostrarIcone);
+    mostrarIcone();
 
-    // Tick button: decrement duration, remove card at 0
+    // O chip mostra a duração; contada em rodadas ou cenas, clicar nele tira 1.
+    card._sincronizarDuracao = () => {
+        const conta = tipoSelect.value === 'rodadas' || tipoSelect.value === 'cenas';
+        const qtd = parseInt(qtdInput.value, 10) || 1;
+        qtdInput.hidden = qtdInput.disabled = !conta;
+        tickBtn.disabled = !conta;
+        const texto = {
+            rodadas: `${qtd} rod.`, cenas: `${qtd} cena${qtd > 1 ? 's' : ''}`, descanso: 'Descanso', indefinido: 'Indefinido',
+        }[tipoSelect.value];
+        tickBtn.textContent = conta ? `${texto} −` : texto;
+        tickBtn.title = conta ? '−1 na duração' : 'Duração';
+        tickBtn.setAttribute('aria-label', conta ? `Duração: ${texto} Reduzir em 1` : `Duração: ${texto}`);
+    };
+    qtdInput.addEventListener('input', () => { card._sincronizarDuracao(); atualizarPopupCondicao(); });
+    tipoSelect.addEventListener('change', () => { card._sincronizarDuracao(); atualizarPopupCondicao(); });
+    card._sincronizarDuracao();
+
+    const chave = 'condicao:' + id;
+    // Na última rodada, clicar tira o cartão.
     tickBtn.addEventListener('click', () => {
         const val = parseInt(qtdInput.value, 10) || 1;
         if (val <= 1) {
             card.classList.add('combat-card--expiring');
             setTimeout(() => {
                 card.remove();
+                esquecerCartao(chave);
                 atualizarEfeitoGlobal();
                 document.dispatchEvent(new Event('ficha:changed'));
             }, 350);
         } else {
             qtdInput.value = val - 1;
-            qtdInput.classList.add('combat-input--flash');
-            setTimeout(() => qtdInput.classList.remove('combat-input--flash'), 300);
+            card._sincronizarDuracao();
             atualizarEfeitoGlobal();
+            document.dispatchEvent(new Event('ficha:changed'));
         }
     });
-    // A condição não abre nem fecha (já mostra tudo): o "Excluir" fica no fim, longe do botão de duração.
-    ligarExcluir(card, {
-        rotulo: 'condição',
-        aviso: 'Condição excluída',
-        depois: () => { atualizarEfeitoGlobal(); onCondicaoChange(); },
-    });
+    // o chip e a alça não abrem nem fecham o cartão
+    for (const el of [tickBtn, card.querySelector('.ataque-alca')]) {
+        el.addEventListener('click', e => e.stopPropagation());
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+    }
+
+    setupAccordion(card, { open: open ?? cartaoAberto(chave, false), onUserToggle: aoAbrirFechar(chave) });
+    ligarExcluir(card, { chave, rotulo: 'condição', aviso: 'Condição excluída', depois: onCondicaoChange });
+    lixeiraAoLadoDaDescricao(card);
+    ligarVistaDescricao(descTA, 'Descrição da condição (editar)');
 
     return card;
 }
@@ -1327,7 +1373,7 @@ export function sincronizarCondicoesAuto(nomes) {
         tipo.value = 'indefinido';
         tipo.disabled = true;
         tipo.dispatchEvent(new Event('change'));
-        card.querySelectorAll('.combat-card__acoes, .condicao-tick-btn').forEach(el => el.remove());
+        card.querySelector('.combat-card__acoes')?.remove();
     });
     if (mudou) atualizarEfeitoGlobal();
 }
@@ -1652,10 +1698,7 @@ function criarCardBonus(id, { open } = {}) {
     const chave = 'bonus:' + id;
     setupAccordion(card, { open: open ?? cartaoAberto(chave, false), onUserToggle: aoAbrirFechar(chave) });
     ligarExcluir(card, { chave, rotulo: 'bônus ou ônus', aviso: 'Bônus/Ônus excluído', depois: atualizarEfeitoGlobal });
-    const excluir = card.querySelector('.combat-card__acoes');
-    excluir.classList.add('combat-card__acoes--ataque');
-    [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
-    card.querySelector('.ataque-notas__linha').append(excluir);
+    lixeiraAoLadoDaDescricao(card);
     ligarVistaDescricao(descTA, 'Descrição do bônus ou ônus (editar)');
 
     return card;
@@ -1731,7 +1774,7 @@ export function initCombat() {
         });
     }
 
-    for (const [id, card] of [['reacoes-container', '.combat-card--reacao'], ['bonus-onus-container', '.combat-card--bonus']]) {
+    for (const [id, card] of [['reacoes-container', '.combat-card--reacao'], ['bonus-onus-container', '.combat-card--bonus'], ['condicoes-container', '.combat-card--condicao']]) {
         const lista = document.getElementById(id);
         if (!lista) continue;
         ligarArrasteCards(lista, {
@@ -1894,7 +1937,10 @@ export function setCombatState(data) {
     if (!data) return;
     const quadros = document.querySelector('.combate-quadros');
     // quadro que não está na ordem salva (novo) fica no fim
-    data.ordemQuadros?.forEach(id => { const q = document.getElementById(id); if (q?.parentElement === quadros) quadros.appendChild(q); });
+    if (data.ordemQuadros && quadros) {
+        const lugar = id => (data.ordemQuadros.indexOf(id) + 1) || Infinity;
+        [...quadros.children].sort((a, b) => (lugar(a.id) === lugar(b.id) ? 0 : lugar(a.id) - lugar(b.id))).forEach(q => quadros.appendChild(q));
+    }
     if (data.ataques) {
         const c = document.getElementById('ataques-container');
         if (c) {
@@ -1946,8 +1992,9 @@ export function setCombatState(data) {
         if (c) {
             c.innerHTML = '';
             data.condicoes.forEach(cd => {
-                const card = criarCardCondicao(cd.id);
+                const card = criarCardCondicao(cd.id, { open: abertoSalvo('condicao:' + cd.id, cd) });
                 restoreFields(card, cd.fields);
+                card._sincronizarDuracao();
                 c.appendChild(card);
             });
         }

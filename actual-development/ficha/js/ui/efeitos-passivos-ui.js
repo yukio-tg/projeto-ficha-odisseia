@@ -3,13 +3,13 @@
 // A conferência é idempotente (ids fixos), então carregar uma ficha salva não soma em dobro.
 
 import {
-    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas,
+    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas, fontesDaCondicao,
 } from '../core/efeitos-passivos.js';
-import { getIncrementos, setIncrementos } from '../core/incrementos.js';
+import { getIncrementos, setIncrementos, getEfeitoAtivo, ehEfeitoEstrutural, partesCampo, rotuloCampo, TIPO_PCT } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
 import { getNivel } from '../core/radar-service.js';
 import { recalcularCampos, atualizarSeloRd } from './incrementos-ui.js';
-import { atualizarAtaquesAuto, sincronizarCondicoesAuto } from './combat.js';
+import { atualizarAtaquesAuto, atualizarAtaquesAcerto, sincronizarCondicoesAuto } from './combat.js';
 import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao } from './powers.js';
 
 const ROTULO_ESCOLHA = {
@@ -28,6 +28,8 @@ function atualizarMarcacaoPoderes() {
     const idsAtivos = new Set(ativas.map(linha => linha.id));
     sincronizarCondicoesAuto(ativas.filter(l => l.campo.startsWith('condicao:')).map(l => l.campo.slice('condicao:'.length)));
 
+    atualizarMarcacaoCondicoes(ativas);
+
     cartoesDePoder().forEach(card => {
         const selo = card.querySelector('.power-auto-badge');
         if (!selo) return;
@@ -38,6 +40,40 @@ function atualizarMarcacaoPoderes() {
         const selo = card.querySelector('.bonus-auto');
         if (selo) selo.hidden = !linhasDesejadas([fonteDoOnus(card)]).some(linha => idsAtivos.has(linha.id));
     });
+}
+
+function cartoesDeCondicao() {
+    return Array.from(document.querySelectorAll('#condicoes-container .combat-card--condicao'));
+}
+
+function fontesDoCartaoDeCondicao(card) {
+    return fontesDaCondicao(card.querySelector('.condicao-nome')?.value);
+}
+
+/** Efeito em palavras, para a linha "Automático" do cartão de condição. */
+function descreverEfeito({ campo, tipo, valor }) {
+    const { rotulo, nome } = rotuloCampo(campo);
+    if (ehEfeitoEstrutural(campo)) return nome;
+    if (tipo === TIPO_PCT && valor === -100) return `sem ações de ${rotulo}`;
+    const partes = partesCampo(campo);
+    if (partes?.prefixo === 'vantagem') {
+        const alvo = { todas: 'todos os testes', ataque: 'testes de ataque' }[partes.arg] || `testes de ${partes.arg}`;
+        return `${valor < 0 ? 'desvantagem' : 'vantagem'} em ${alvo}`;
+    }
+    if (partes?.prefixo === 'acerto') return `testes de ataque${partes.arg === 'magia' ? ' de magia' : ''} ${valor}`;
+    return `${rotulo} ${valor > 0 ? '+' : ''}${valor}${tipo === TIPO_PCT ? '%' : ''}`;
+}
+
+function atualizarMarcacaoCondicoes(ativas) {
+    const porId = new Map(ativas.map(linha => [linha.id, linha]));
+    cartoesDeCondicao().forEach(card => {
+        const linhas = linhasDesejadas(fontesDoCartaoDeCondicao(card)).map(l => porId.get(l.id)).filter(Boolean);
+        card.querySelector('.condicao-auto').hidden = !linhas.length;
+        const texto = card.querySelector('.condicao-auto-linha');
+        texto.hidden = !linhas.length;
+        texto.textContent = `Automático: ${[...new Set(linhas.map(descreverEfeito))].join(' · ')}`;
+    });
+    document.body.classList.toggle('custo-pm-mais1', getEfeitoAtivo('custo-pm:mais1'));
 }
 
 function cartoesDeBonus() {
@@ -58,7 +94,7 @@ function lerFontes() {
     const onus = cartoesDeBonus()
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
         .map(fonteDoOnus);
-    return [...poderes, ...onus, ...lerItensEquipados()];
+    return [...poderes, ...onus, ...lerItensEquipados(), ...cartoesDeCondicao().flatMap(fontesDoCartaoDeCondicao)];
 }
 
 function cartoesDeItens() {
@@ -237,6 +273,8 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
         }
         if (restauracao) {
             atualizarTotalPt({ notificar: false, apenasDuplicatas: true });
+            // Efeito que entrou ou saiu agora: a rolagem salva no ataque ainda é a de antes.
+            if (campos.length) atualizarAtaquesAcerto(false);
             atualizarAtaquesAuto();
             atualizarSeloRd();
         }
@@ -286,6 +324,13 @@ export function initEfeitosPassivosUi() {
             agendar();
         }
     });
+    const condicoes = document.getElementById('condicoes-container');
+    if (condicoes) {
+        new MutationObserver(agendar).observe(condicoes, { childList: true });
+        condicoes.addEventListener('change', (e) => {
+            if (e.target?.matches?.('.condicao-nome')) agendar();
+        });
+    }
     if (onus) {
         new MutationObserver(agendar).observe(onus, { childList: true });
         onus.addEventListener('change', (e) => {
