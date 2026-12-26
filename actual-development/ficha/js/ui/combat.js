@@ -353,6 +353,9 @@ function vestirReacao(card) {
 
 /** Troca o cartão por um da nova definição, no mesmo lugar e com o mesmo id. */
 function redefinirReacao(card, novo, antigo) {
+    // tirar o cartão com o nome em foco dispara outro "change": a troca só acontece uma vez
+    if (card.dataset.trocado) return;
+    card.dataset.trocado = 'true';
     const id = card.dataset.reacaoId;
     const open = isAccordionOpen(card);
     let novoCard;
@@ -490,15 +493,15 @@ function initDelegatedEvents() {
         if (btn) {
             const listId = btn.dataset.target;
             addSpecialRow(listId);
+            document.dispatchEvent(new Event('ficha:changed'));
         }
     });
 }
 
-function addSpecialRow(listId) {
+function addSpecialRow(listId, id = uid()) {
     const list = document.getElementById(listId);
     if (!list) return;
     const prefix = listId === 'defesa-specials' ? 'defesa' : 'rd';
-    const id = uid();
     const row = document.createElement('div');
     row.className = 'cstat-special-row';
     row.innerHTML = `
@@ -507,8 +510,21 @@ function addSpecialRow(listId) {
         <button class="cstat-row-remove-btn" title="Remover" aria-label="Remover linha">
             <span class="material-symbols-outlined" style="font-size:14px;">remove</span>
         </button>`;
-    row.querySelector('.cstat-row-remove-btn').addEventListener('click', () => row.remove());
+    row.querySelector('.cstat-row-remove-btn').addEventListener('click', () => {
+        row.remove();
+        document.dispatchEvent(new Event('ficha:changed'));
+    });
     list.appendChild(row);
+}
+
+/** Recria as linhas de caso especial que o jogador adicionou; os valores entram depois, com os outros campos. */
+export function restaurarCasosEspeciais(fields) {
+    document.querySelectorAll('.cstat-special-row:has(.cstat-row-remove-btn)').forEach(row => row.remove());
+    Object.keys(fields).forEach(key => {
+        const [, prefixo, id] = key.match(/^(defesa|rd)-tipo-(\w+)$/) || [];
+        if (!id || document.querySelector(`[data-field="${key}"]`)) return;
+        if (fields[key] || fields[`${prefixo}-val-${id}`]) addSpecialRow(`${prefixo}-specials`, id);
+    });
 }
 
 // ============================================================
@@ -916,6 +932,9 @@ export function criarCardAtaque(id, { open } = {}) {
         atualizarSummary();
     });
 
+    // as setas mudam o valor por código, sem "input"
+    card.querySelectorAll('.ataque-setas').forEach(s => s.addEventListener('click', () => document.dispatchEvent(new Event('ficha:changed'))));
+
     // — Pericia → auto-fill attr + acerto
     const periciaSelect = card.querySelector('.ataque-pericia');
     const attrSelect = card.querySelector('.ataque-attr');
@@ -993,25 +1012,29 @@ export function criarCardPorrada(id, opts = {}) {
     const danoInput = card.querySelector('.ataque-dano');
     const attrSelect = card.querySelector('.ataque-attr');
 
+    // O que o jogador escreveu fica: só o atributo e o dano que ainda são os da ficha acompanham FOR e DES.
+    let attrFicha = attrSelect.value;
+    let danoFicha = danoInput.value;
+
     card._sincronizarAcerto = function syncPorrada() {
         const forVal = getAtributoBase('FOR');
         const desVal = getAtributoBase('DES');
         const melhorAttr = forVal >= desVal ? 'FOR' : 'DES';
         const melhorVal = Math.max(forVal, desVal);
 
-        // Atualiza o atributo selecionado
-        if (attrSelect) attrSelect.value = melhorAttr;
+        if (attrSelect.value === attrFicha) attrSelect.value = melhorAttr;
+        attrFicha = melhorAttr;
 
-        // Acerto: Lutar + melhor atributo, enquanto o jogador não reescrever a rolagem
+        // Acerto: perícia (Lutar) + atributo, enquanto o jogador não reescrever a rolagem
         if (acertoInput && periciaSelect?.value) {
-            const total = getTotalPericia('Lutar', melhorAttr);
+            const total = getTotalPericia(periciaSelect.value, attrSelect.value);
             acertoInput.value = total != null ? formatarRolagemAtaque(String(total)) : '';
         }
 
         // Dano base do ataque desarmado, antes dos bônus do log.
-        if (danoInput) {
-            danoInput.value = formatarRolagem(melhorVal > 0 ? `1d4+${melhorVal}` : '1d4');
-        }
+        const dano = formatarRolagem(melhorVal > 0 ? `1d4+${melhorVal}` : '1d4');
+        if (danoInput.value === danoFicha) danoInput.value = dano;
+        danoFicha = dano;
 
         card._atualizarSummary();
     };
@@ -1168,12 +1191,8 @@ function adicionarReacao() {
 function inicializarReacoes() {
     const container = document.getElementById('reacoes-container');
     container.innerHTML = '';
-    container.appendChild(criarCardReacao(
-        uid(),
-        'Ataque de Oportunidade',
-        'Quando um inimigo se move de forma que seu caminho passe por um espaço adjacente a você (entrando, saindo ou cruzando), você pode usar uma reação complexa para atacá-lo. Você só pode usar esta reação contra inimigos que não o tenham atacado em nenhum momento durante o turno atual deles. Um inimigo que já o ataca e se move no mesmo turno, pode se mover livremente por seus espaços adjacentes sem provocar este ataque.',
-        true
-    ));
+    // id fixo: a altura da descrição e os campos continuam os mesmos entre um carregamento e outro
+    container.appendChild(criarCardReacao('oportunidade', 'Ataque de Oportunidade', gerarDescricaoLimpa('Ataque de Oportunidade'), true));
     atualizarAvisoReacoes();
 }
 
@@ -1761,7 +1780,6 @@ export function initCombat() {
             criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
             // a ordem do DOM é a ordem salva (getCombatState)
             aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
-            rolagem: ataques.closest('.combate-quadro__rolagem'),
         });
     }
 
@@ -1773,16 +1791,16 @@ export function initCombat() {
             alca: '.ataque-alca',
             criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
             aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
-            rolagem: lista.closest('.combate-quadro__rolagem'),
         });
     }
 
-    // Quadros (Ataques e os que vierem) trocam de lugar pela alça do título; a ordem vai em getCombatState.
+    // Quadros (Ataques e os que vierem) trocam de lugar e de coluna pela alça do título; a ordem e a coluna vão em getCombatState.
     const quadros = document.querySelector('.combate-quadros');
     if (quadros) {
         ligarArrasteCards(quadros, {
             card: '.combate-quadro',
             alca: '.quadro-alca',
+            coluna: '.combate-coluna',
             criarSombra: () => Object.assign(document.createElement('div'), { className: 'quadro-sombra' }),
             aoMudar: () => document.dispatchEvent(new Event('ficha:changed')),
         });
@@ -1854,6 +1872,7 @@ export function initCombat() {
     document.getElementById('add-reacao-btn')?.addEventListener('click', adicionarReacao);
     document.getElementById('add-condicao-btn')?.addEventListener('click', adicionarCondicao);
     document.getElementById('add-bonus-onus-btn')?.addEventListener('click', adicionarBonus);
+    document.querySelectorAll('.combat-adicionar').forEach(b => b.addEventListener('click', () => document.dispatchEvent(new Event('ficha:changed'))));
 
     // Wire toggle de efeitos visuais de condição
     const btnToggleEfeitos = document.getElementById('btn-toggle-condition-effects');
@@ -1891,8 +1910,10 @@ export function getCombatState() {
         isPorrada: card.dataset.isPorrada === 'true' || false,
         fields: serializeCardFields(card),
     }));
-    // o Ataque de Oportunidade não é salvo como reação, só a posição dele na lista
+    // o Ataque de Oportunidade não é salvo como reação, só a posição na lista e a descrição, se o jogador a mudou
     const posicaoOportunidade = [...document.querySelectorAll('#reacoes-container .combat-card--reacao')].findIndex(c => c.dataset.oportunidade);
+    const descAtual = document.querySelector('[data-field="reacao-desc-oportunidade"]')?.value ?? null;
+    const descricaoOportunidade = descAtual === gerarDescricaoLimpa('Ataque de Oportunidade') ? null : descAtual;
     const reacoes = Array.from(document.querySelectorAll('#reacoes-container .combat-card--reacao:not([data-oportunidade])')).map(card => ({
         id: card.dataset.reacaoId,
         preset: card.dataset.preset || null,
@@ -1907,10 +1928,11 @@ export function getCombatState() {
         fields: serializeCardFields(card),
     }));
     // Aberto/fechado não vai aqui: é guardado por pessoa em core/card-state.js.
-    const ordemQuadros = [...document.querySelectorAll('.combate-quadros > .combate-quadro')].map(q => q.id);
+    const ordemQuadros = [...document.querySelectorAll('.combate-coluna > .combate-quadro')].map(q => q.id);
+    const colunaDireita = [...document.querySelectorAll('.combate-coluna:last-child > .combate-quadro')].map(q => q.id);
     const idsCondicao = new Set(condicoes.map(cd => cd.id));
     const condicoesSemEfeito = [..._semEfeitoVisual].filter(id => idsCondicao.has(id) || /^(auto|pv)-/.test(id));
-    return { ataques, reacoes, posicaoOportunidade, condicoes, bonus, ordemQuadros, conditionEffectsEnabled: _conditionEffectsEnabled, condicoesSemEfeito };
+    return { ataques, reacoes, posicaoOportunidade, descricaoOportunidade, condicoes, bonus, ordemQuadros, colunaDireita, conditionEffectsEnabled: _conditionEffectsEnabled, condicoesSemEfeito };
 }
 
 // Ao abrir a ficha, ataque salvo só com o bônus ("+6", formato antigo) ganha o d20.
@@ -1928,11 +1950,13 @@ function restoreFields(card, fields) {
 
 export function setCombatState(data) {
     if (!data) return;
-    const quadros = document.querySelector('.combate-quadros');
+    const [esquerda, direita] = document.querySelectorAll('.combate-coluna');
     // quadro que não está na ordem salva (novo) fica no fim
-    if (data.ordemQuadros && quadros) {
+    if (data.ordemQuadros && direita) {
+        // ficha salva antes das colunas livres: metade de cada lado
+        const naDireita = data.colunaDireita ?? data.ordemQuadros.slice(Math.ceil(data.ordemQuadros.length / 2));
         const lugar = id => (data.ordemQuadros.indexOf(id) + 1) || Infinity;
-        [...quadros.children].sort((a, b) => (lugar(a.id) === lugar(b.id) ? 0 : lugar(a.id) - lugar(b.id))).forEach(q => quadros.appendChild(q));
+        [...esquerda.children, ...direita.children].sort((a, b) => (lugar(a.id) === lugar(b.id) ? 0 : lugar(a.id) - lugar(b.id))).forEach(q => (naDireita.includes(q.id) ? direita : esquerda).appendChild(q));
     }
     if (data.ataques) {
         const c = document.getElementById('ataques-container');
@@ -1977,6 +2001,8 @@ export function setCombatState(data) {
             if (oportunidadeCard && Number.isInteger(pos) && pos > 0) {
                 c.insertBefore(oportunidadeCard, c.querySelectorAll('.combat-card--reacao:not([data-oportunidade])')[pos] || null);
             }
+            const descOportunidade = oportunidadeCard?.querySelector('textarea');
+            if (descOportunidade) descOportunidade.value = data.descricaoOportunidade ?? gerarDescricaoLimpa('Ataque de Oportunidade');
             if (oportunidadeCard) setAccordionOpen(oportunidadeCard, abertoSalvo('reacao:oportunidade', data.reacaoOportunidade));
         }
     }

@@ -769,8 +769,9 @@
                         <span class="acoes-haste acoes-haste--ponta" aria-hidden="true"><i></i><svg class="acoes-remate"><use href="/image/acoes/ornamentos.svg#remate"/></svg></span>
                     </div>
 
-                    <!-- ══ QUADROS: cada seção vira um quadro com rolagem própria (Ataques, Reações) ══ -->
+                    <!-- ══ QUADROS: duas colunas; cada seção é um quadro que o jogador põe onde quiser ══ -->
                     <div class="combate-quadros">
+                        <div class="combate-coluna">
                         <section class="combate-quadro" id="quadro-ataques" aria-labelledby="quadro-ataques-titulo">
                             <div class="combate-quadro__cabeca">
                                 <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Ataques (setas)" title="Arraste para mover o quadro">drag_indicator</button>
@@ -801,7 +802,8 @@
                                 </button>
                             </div>
                         </section>
-
+                        </div>
+                        <div class="combate-coluna">
                         <section class="combate-quadro" id="quadro-bonus-onus" aria-labelledby="quadro-bonus-onus-titulo">
                             <div class="combate-quadro__cabeca">
                                 <button type="button" class="quadro-alca material-symbols-outlined" aria-label="Mover quadro de Bônus e Ônus (setas)" title="Arraste para mover o quadro">drag_indicator</button>
@@ -838,6 +840,7 @@
                                 </button>
                             </div>
                         </section>
+                        </div>
                     </div>
 
                 </div>

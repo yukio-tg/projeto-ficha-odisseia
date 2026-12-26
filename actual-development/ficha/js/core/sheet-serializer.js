@@ -10,7 +10,7 @@ import {
 import { getSkillsState, setSkillsState, getOrdemCardsPericias, setOrdemCardsPericias } from '../ui/skills.js';
 import { getPowersState, setPowersState } from '../ui/powers.js';
 import { getMagiasState, setMagiasState } from '../ui/magias.js';
-import { getCombatState, setCombatState } from '../ui/combat.js';
+import { getCombatState, setCombatState, restaurarCasosEspeciais } from '../ui/combat.js';
 import { getInventarioState, setInventarioState, syncMirroredFields } from '../ui/inventory.js';
 import { getItemEffectsState, setItemEffectsState } from './item-effects.js';
 import { getAnotacoesState, setAnotacoesState, adoptLegacyNotes } from '../ui/anotacoes.js';
@@ -59,6 +59,7 @@ function serializeFields() {
 
 function deserializeFields(fields) {
     if (!fields) return;
+    restaurarCasosEspeciais(fields);
     Object.entries(fields).forEach(([key, val]) => {
         document.querySelectorAll(`[data-field="${key}"]`).forEach(el => {
             if (el.type === 'checkbox') {

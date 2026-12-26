@@ -632,6 +632,8 @@ export function getItemEffectsState() {
 
 export function setItemEffectsState(state) {
     if (!state) return;
+    // a ficha recebida manda: o que outra pessoa tirou não pode sobrar aqui
+    [activeWeapons, activeProtections, activeFontes].forEach(m => m.clear());
     try {
         if (state.weapons) {
             // Support both legacy array format [[k,v],...] and new object format {k:v,...}

@@ -141,6 +141,8 @@ function rememberSent(data) {
 }
 
 async function writeSheetOnce() {
+    // baixa antes da foto: o que mudar durante o envio volta a acender "não salvo"
+    _hasUnsavedChanges = false;
     const rawData = serializeSheet();
     const data = sanitizeForFirestore(rawData); // defensive: removes any remaining nested arrays
     rememberSent(data);
@@ -151,8 +153,7 @@ async function writeSheetOnce() {
     } else {
         await saveSheetDataOnly(currentSheetId, name, data);
     }
-    showSaved();
-    _hasUnsavedChanges = false;
+    if (!_hasUnsavedChanges) showSaved();
 }
 
 function performSave() {
@@ -166,6 +167,7 @@ function performSave() {
     }, (e) => {
         pendingSaves -= 1;
         if (pendingSaves === 0) saveInFlight = false;
+        _hasUnsavedChanges = true;
         console.error('[Save] Erro ao salvar:', e);
         if (e?.code === 'permission-denied') {
             showError('Seu acesso a esta ficha foi revogado.');
@@ -179,9 +181,10 @@ function performSave() {
 let saveRapido = false;
 
 function triggerAutoSave(e) {
-    if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos() || !autoSaveEnabled) return;
+    if (suppressSave || isHydrating() || isRestaurandoEfeitosPassivos()) return;
     _hasUnsavedChanges = true;
     showNonSaved();
+    if (!autoSaveEnabled) return;
     // Um save rápido já agendado continua rápido, mesmo se outro campo mudar depois.
     if (CAMPOS_OVERLAY.has(e?.target?.dataset?.field)) saveRapido = true;
     agendarSave();
@@ -867,7 +870,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ── Aviso antes de fechar aba com alterações não salvas ─────────────────
     window.addEventListener('beforeunload', (e) => {
         if (_suppressBeforeUnload) return; // navegação programática, não avisa
-        if (_hasUnsavedChanges || saveTimer !== null) {
+        if (_hasUnsavedChanges || saveInFlight || saveTimer !== null) {
             e.preventDefault();
             e.returnValue = 'Há alterações não salvas. Deseja sair sem salvar?';
         }
@@ -877,7 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('a[href="/index.html"], a[href="index.html"]').forEach(link => {
         link.addEventListener('click', async (e) => {
             // Só intercepta se houver alterações pendentes
-            if (!_hasUnsavedChanges && saveTimer === null) return;
+            if (!_hasUnsavedChanges && !saveInFlight && saveTimer === null) return;
             e.preventDefault();
             clearTimeout(saveTimer);
             saveTimer = null;

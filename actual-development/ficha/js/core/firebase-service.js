@@ -57,7 +57,10 @@ export async function loadSheetData(sheetId) {
     return snap ? (snap.data || null) : null;
 }
 
-/** Salva (merge) os dados de uma ficha no Firestore. Somente para o dono. */
+/**
+ * Salva os dados de uma ficha no Firestore. Somente para o dono.
+ * mergeFields troca `data` inteiro; `merge: true` mesclaria por dentro e o que o jogador apagou voltaria ao recarregar.
+ */
 export async function saveSheetData(sheetId, uid, name, data) {
     const ref = doc(db, 'sheets', sheetId);
     await setDoc(ref, {
@@ -65,7 +68,7 @@ export async function saveSheetData(sheetId, uid, name, data) {
         name: name || 'Sem nome',
         updatedAt: serverTimestamp(),
         data
-    }, { merge: true });
+    }, { mergeFields: ['owner', 'name', 'updatedAt', 'data'] });
 }
 
 /** Salva apenas os campos de conteúdo (para editores que não são donos). */

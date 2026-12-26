@@ -1461,17 +1461,15 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 }
 
 
-/* ══ QUADROS DO COMBATE: cada seção é um quadro com rolagem própria ══ */
+/* ══ QUADROS DO COMBATE: duas colunas livres, o jogador empilha os quadros onde quiser ══ */
 .combate-quadros {
-    /* colunas empilhadas, como em Perícias: cada quadro encosta no de cima, sem buraco entre alturas diferentes */
-    columns: 360px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     column-gap: 18px;
     margin-bottom: 22px;
 }
-.combate-quadros > * {
-    break-inside: avoid;
-    margin-bottom: 18px;
-}
+.combate-coluna { min-width: 0; }
+.combate-coluna > * { margin-bottom: 18px; }
 
 .combate-quadro {
     display: flex;
@@ -1536,11 +1534,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 }
 
 .combate-quadro__rolagem {
-    max-height: 460px;
-    overflow-y: auto;
     padding: 10px 14px 14px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--p3) transparent;
 }
 
 /* ── Cartão de ataque dentro do quadro: nome, divisor e minimizar ── */
@@ -1971,6 +1965,11 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
         grid-template-rows: auto;
     }
     .ataque-lateral { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    /* celular: a linha do crítico cabe com a munição, em vez de empurrar o cartão para fora do quadro */
+    .ataque-corpo > * { min-width: 0; }
+    .ataque-linha--critico { flex-wrap: wrap; }
+    .ataque-municao { padding-left: 0; }
+    .ataque-municao__valor { width: 38px; padding-inline: 2px !important; }
 }
 
 /* ── Rolagens: a fonte Odisseia Dados troca d4…d20 pelo ícone; o resto cai na fonte do campo ── */
@@ -2140,6 +2139,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 .combate-quadro .combat-card--bonus[data-bonus-tipo="onus"] { --reacao-cor: var(--blood1); }
 .combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .reacao-ico { width: 24px; height: 24px; }
 .combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__header-left { flex: 0 1 auto; }
+.combate-quadro .combat-card--bonus .reacao-trilho { min-width: 82px; } /* nome longo não esconde o tipo */
 .combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__name-input {
     max-width: 100%;
     color: var(--reacao-cor);
@@ -2238,6 +2238,10 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     .combate-quadro .combat-card--condicao .reacao-trilho { display: none; }
     .combate-quadro .combat-card--condicao .combat-card__header-left { flex: 1; }
 }
+/* "Automático" sai inteiro quando não cabe ao lado do nome, em vez de aparecer cortado */
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .reacao-trilho { container-type: inline-size; }
+@container (max-width: 112px) { .combat-card--condicao .bonus-auto { display: none; } }
+@container (max-width: 172px) { .combat-card--bonus .bonus-auto { display: none; } }
 .condicao-auto-linha { margin: 6px 0; padding: 4px 8px; font-size: 12px; border-left: 3px solid var(--reacao-cor); }
 .combate-quadro__cabeca .condition-effects-toggle { margin: 0 10px 0 auto; }
 /* Alquebrado: cada gasto de PM custa 1 a mais */
