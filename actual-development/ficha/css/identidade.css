@@ -438,18 +438,19 @@ body .cstat-block .desl-mode-val:focus {
 /* Valor com a reação usada (Esquivar, Bloquear, Brecha, Proteção Mágica): metade do número grande, no canto
    inferior direito dele; do segundo em diante, sobem. */
 .cstat-main-value { position: relative; }
+/* da largura do que está escrito, para o valor da reação ficar sempre à mesma distância */
+.cstat-main-value:has(.cstat-reacoes) .cstat-main-input { field-sizing: content; width: auto; padding-inline: 12px; }
 .cstat-reacoes {
     position: absolute;
-    left: calc(50% + 22px);
-    bottom: 3px;
+    left: calc(100% - 9px); /* encosta no número: desconta a folga de clique dele */
+    bottom: 8px; /* mesma linha de base do número grande */
     display: flex;
     flex-direction: column-reverse;
     font: 700 19px/.95 'Cinzel', serif;
     font-variant-numeric: lining-nums;
-    cursor: help;
 }
-.cstat-reacoes:has(:nth-child(3)) { font-size: 16px; }
+.cstat-reacoes:has(:nth-child(3)) { font-size: 14px; bottom: 9px; } /* três cabem sem tocar o título */
 .cstat-reacoes [data-tema="esquivar"] { color: #4fc3ff; }
 .cstat-reacoes [data-tema="bloquear"] { color: #ffa12b; }
-.cstat-reacoes [data-tema="protecao-magica"] { color: #d9b3ff; }
+.cstat-reacoes [data-tema="protecao-magica"] { color: #7fe35a; }
 .cstat-reacoes [data-tema="brecha"] { color: var(--metal); opacity: .75; }
