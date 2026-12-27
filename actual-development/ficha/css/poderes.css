@@ -209,85 +209,101 @@
     user-select: none;
 }
 
-/* O círculo visual dentro do botão */
-.category-color-dot {
-    display: block;
+/* cor do próximo cartão */
+.power-category::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: var(--amostra, var(--detalhe-legivel));
+    transition: scale 0.15s;
+}
+.power-category:hover::before { scale: 1.2; }
+.power-category:focus-visible { outline: 2px solid var(--gold1); outline-offset: 1px; }
+
+
+/* ── Paleta de cores dos cartões (js/ui/cores-cartao.js) ─────── */
+
+.paleta-cores {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 12px;
+    width: min(236px, calc(100vw - 16px));
+    border: 1px solid var(--gold1);
+    border-radius: 8px;
+    background: var(--p0);
+    color: var(--ink1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.paleta-cores__grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+}
+.paleta-cores__grade + .paleta-cores__grade {
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--gold1) 30%, transparent);
+}
+.paleta-cor {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+.paleta-cor::before {
+    content: '';
     width: 16px;
     height: 16px;
-    border-radius: 50%;
-    background-color: var(--p3);
-    border: 1.5px solid var(--gold0);
-    opacity: 0.55;
-    transition: background-color 0.18s, opacity 0.18s, transform 0.15s;
-    pointer-events: none;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: var(--amostra);
 }
-
-.power-category:hover .category-color-dot {
-    opacity: 0.9;
-    transform: scale(1.12);
-}
-
-/* Quando uma cor está selecionada */
-.category-color-dot--active {
-    opacity: 1;
-    border-color: var(--gold2);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold1) 25%, transparent);
-}
-
-
-/* ── Color Dot Dropdown (shared) ─────────────────────────────── */
-
-.color-dot-dropdown {
+.paleta-cor[data-cor=""]::before { outline: 1px solid var(--amostra); outline-offset: 2px; }
+.paleta-cor:hover,
+.paleta-cor:focus-visible { border-color: var(--gold1); background: color-mix(in srgb, var(--gold1) 14%, transparent); outline: none; }
+.paleta-cor[aria-pressed="true"] { border-color: var(--ink2); }
+.paleta-criada { position: relative; }
+.paleta-apagar {
     position: absolute;
-    display: none;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    width: 160px;
-    background: linear-gradient(158deg, var(--p1) 0%, var(--p0) 100%);
-    border: 1px solid var(--gold0);
-    border-radius: 8px;
-    padding: 8px;
-    z-index: 1001;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.22);
-}
-
-.color-dot-dropdown--open {
-    display: flex;
-}
-
-/* Dot genérico (cores) */
-.color-dot {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(0,0,0,0.12);
-    cursor: pointer;
+    top: -3px;
+    right: -3px;
+    width: 16px;
+    height: 16px;
     padding: 0;
-    transition: transform 0.13s, box-shadow 0.13s;
-    flex-shrink: 0;
+    border: 1px solid var(--blood1);
+    border-radius: 50%;
+    background: var(--p0);
+    color: var(--blood1);
+    font: 700 11px/1 sans-serif;
+    cursor: pointer;
+    opacity: 0;
 }
-
-.color-dot:hover {
-    transform: scale(1.2);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold1) 45%, transparent);
+.paleta-criada:hover .paleta-apagar,
+.paleta-criada:focus-within .paleta-apagar { opacity: 1; }
+.paleta-nova {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 1px dashed color-mix(in srgb, var(--gold1) 55%, transparent);
+    border-radius: 6px;
+    font: 600 11px 'Cinzel', serif;
+    color: var(--ink1);
+    cursor: pointer;
 }
-
-.color-dot--active {
-    box-shadow: 0 0 0 2.5px var(--gold2);
-    transform: scale(1.15);
-}
-
-/* Dot "nenhuma" — círculo vazio/neutro */
-.color-dot--none {
-    background: linear-gradient(135deg, var(--p2), var(--p3));
-    border: 1.5px dashed var(--gold0);
-    opacity: 0.6;
-}
-
-.color-dot--none:hover {
-    opacity: 1;
-}
+.paleta-nova:hover { border-color: var(--gold1); background: color-mix(in srgb, var(--gold1) 10%, transparent); }
+.paleta-nova input { width: 26px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.paleta-dica { margin: 8px 0 0; font: italic 12px/1.35 'IM Fell English', serif; color: var(--ink2); }
+@media (hover: none) { .paleta-apagar { opacity: 1; } }
 
 
 /* ── Autocomplete dropdown ───────────────────────────────────── */
@@ -342,340 +358,90 @@
     white-space: nowrap;
 }
 
-/* Bolinha colorida dentro do autocomplete */
-.autocomplete-cor-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    border: 1px solid rgba(0,0,0,0.15);
-}
-
-
-/* ── Powers container grid ───────────────────────────────────── */
+/* ── Habilidades: duas colunas livres de cartões soltos na página. O container leva a classe
+   .combate-quadro só para os cartões herdarem o desenho do Combate (combate.css), sem a moldura dela. ── */
 
 .powers-container {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    align-items: start;
-}
-
-
-/* ── Card de poder ───────────────────────────────────────────── */
-
-.card-power {
-    --card-color: var(--blood2);
-    --card-color-faint: color-mix(in srgb, var(--card-color) 7%, var(--p1));
-    --card-color-whisper: color-mix(in srgb, var(--card-color) 4%, var(--p0));
-    border: 1px solid color-mix(in srgb, var(--card-color) 22%, var(--p2));
-    border-radius: 6px;
-    background: linear-gradient(158deg, var(--card-color-faint) 0%, var(--card-color-whisper) 100%);
-    overflow: hidden;
-    position: relative;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.10);
-}
-
-/* Stripe colorida no topo — usa a cor do card */
-.card-power::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--card-color), color-mix(in srgb, var(--card-color) 30%, transparent));
-}
-
-.card-power:hover {
-    border-color: var(--gold1);
-    box-shadow: 0 2px 12px color-mix(in srgb, var(--gold1) 12%, transparent);
-}
-
-
-/* ── Header do card ── */
-
-.header-power {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 10px 10px 7px;
-    border-bottom: 1px solid var(--gold1);
-}
-
-/* Botão summarize — seta rotacionada */
-.btn-summarize {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 12px 18px;
+    border: 0;
     background: none;
-    border: none;
-    cursor: pointer;
+    box-shadow: none;
+    overflow: visible;
+}
+.powers-container > .sheet-empty-hint { grid-column: 1 / -1; }
+.powers-coluna { min-width: 0; }
+.powers-container .powers-coluna { gap: 12px; }
+.powers-container .card-power {
+    padding: 4px 12px;
+    border: 1px solid color-mix(in srgb, var(--reacao-cor) 40%, var(--p3));
+    border-radius: 8px;
+    background: linear-gradient(158deg, color-mix(in srgb, var(--p1) 70%, transparent), color-mix(in srgb, var(--p0) 70%, transparent));
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--p0) 60%, transparent), 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+/* coluna vazia continua sendo um alvo ao arrastar */
+body.arrastando-card .powers-coluna {
+    min-height: 90px;
+    border-radius: 8px;
+    outline: 1px dashed color-mix(in srgb, var(--gold1) 30%, transparent);
+    outline-offset: 4px;
+}
+
+/* sem espaço para tudo, os custos descem para baixo do nome em vez de cortá-lo */
+.card-power .combat-card__header { flex-wrap: wrap; row-gap: 0; }
+.card-power .combat-card__header-left { max-width: calc(100% - 38px); } /* a alça fica na linha do nome */
+.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); }
+
+.power-cor {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
     padding: 0;
-    color: var(--ink3);
-    opacity: 0.5;
-    transition: opacity 0.15s, transform 0.2s;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    cursor: pointer;
 }
-
-.btn-summarize::before {
+.power-cor::before {
     content: '';
-    display: block;
-    width: 7px;
-    height: 7px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg) translateY(-2px);
-    transition: transform 0.2s;
+    width: 11px;
+    height: 11px;
+    transform: rotate(45deg);
+    background: var(--reacao-brilho);
+    outline: 1px solid color-mix(in srgb, var(--reacao-cor) 45%, transparent);
+    outline-offset: 2px;
+    transition: scale 0.15s;
 }
+.power-cor:hover::before { scale: 1.2; }
+.power-cor:focus-visible { outline: 1px dashed var(--reacao-cor); }
 
-.btn-summarize:hover {
-    opacity: 1;
+/* custos: nós do trilho, editáveis ali mesmo */
+.card-power .reacao-stat-chip {
+    font: 700 11px 'Cinzel', serif;
+    color: var(--reacao-cor);
 }
-
-/* Estado colapsado: seta aponta para a direita */
-.btn-summarize.collapsed::before {
-    transform: rotate(-45deg) translateX(-2px);
-}
-
-
-/* Badge PT */
-
-.pt-cost-input {
-    width: 2.2em;
-    flex-shrink: 0;
+.card-power .reacao-stat-chip:focus-within { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
+.card-power .reacao-stat-chip input {
+    field-sizing: content;
+    min-width: 1ch;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
     text-align: center;
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--green1);
-    background: linear-gradient(135deg, rgba(61, 138, 16, 0.08) 0%, rgba(44, 138, 16, 0.04) 100%);
-    border: 1px solid var(--green2);
-    border-top: 0;
-    border-bottom: 0;
-    border-radius: 4px;
-    padding: 2px 0;
-    text-shadow: 0 0 6px var(--green2);
-    transition: border-color 0.15s;
+    color: inherit;
     -moz-appearance: textfield;
-    appearance: textfield;
 }
-
-.pt-cost-input:focus {
-    outline: none;
-    border-color: var(--gold2);
-    color: var(--gold0);
-    text-shadow: 0 0 6px var(--gold2);
-}
-
-.pt-cost-input::-webkit-outer-spin-button,
-.pt-cost-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-
-/* Nome do poder */
-
-.power-first-container {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    min-width: 0;
-}
-
-.power-name-container {
-    display: inline-grid;
-    align-items: center;
-    min-width: 80px;
-}
-
-.power-name-container::after {
-    content: attr(data-value) " ";
-    visibility: hidden;
-    white-space: pre;
-    grid-area: 1 / 1;
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 1px 2px;
-}
-
-.power-name-input {
-    grid-area: 1 / 1;
-    width: 100%;
-    background: none;
-    border: none;
-    border-bottom: 1px solid transparent;
-    padding: 1px 2px;
-    color: var(--ink0);
-    transition: border-color 0.15s;
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.power-name-input:focus {
-    outline: none;
-    border-bottom-color: var(--gold1);
-}
-
-.power-name-input::placeholder {
-    font-style: italic;
-    font-weight: 400;
-    text-transform: none;
-    color: var(--ink3);
-    opacity: 0.55;
-    letter-spacing: 0;
-}
-
-
-/* Campo outros custos */
-
-.other-costs-input {
-    flex-shrink: 0;
-    width: 72px;
-    font-family: Georgia, serif;
-    font-size: 16px;
-    color: var(--mana2);
-    opacity: 0.8;
-    background: none;
-    border: none;
-    border-bottom: 1px solid transparent;
-    padding: 1px 2px;
-    transition: border-bottom-color 0.15s;
-}
-
-.other-costs-input:focus {
-    outline: none;
-    border-bottom-color: var(--mana1);
-}
-
-.other-costs-input::placeholder {
-    
-    color: var(--ink1);
-    opacity: 0.25;
-}
-
-
-/* ── Card color dot (header do card) ─────────────────────────── */
-
-.card-color-dot-wrapper {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.card-color-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(0,0,0,0.18);
-    cursor: pointer;
-    padding: 0;
-    flex-shrink: 0;
-    transition: transform 0.13s, box-shadow 0.13s;
-}
-
-.card-color-dot:hover {
-    transform: scale(1.25);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold1) 40%, transparent);
-}
-
-
-/* Botão remover */
-
-.btn-remove-power {
-    flex-shrink: 0;
-    background: none;
-    color: var(--blood1);
-    border: none;
-    padding: 2px 3px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    transition: opacity 0.15s, border-color 0.15s, background 0.15s;
-    line-height: 1;
-}
-
-.btn-remove-power:hover {
-    color: var(--blood2);
-    text-shadow: 0 0 3px var(--blood2);
-}
-
-
-.power-auto-badge:not([hidden]) {
-    display: block;
-    width: fit-content;
-    margin: 6px 10px 2px;
-    padding: 1px 6px;
-    border: 1px solid var(--gold1);
-    border-radius: 4px;
-    background: var(--p1);
-    color: var(--ink0);
-    font-size: 12px;
-    line-height: 1.4;
-}
-
-/* ── Body do card ── */
-
-.body-power {
-    padding: 8px 10px 10px;
-    background: transparent;
-}
-
-.power-desc-textarea {
-    width: 100%;
-    height: auto;
-    min-height: 54px;
-    max-height: none; /* auto-resize via JS */
-    resize: none; /* height managed by JS */
-    overflow: hidden;
-    font-family: 'IM Fell English', Georgia, serif;
-    font-size: 16px;
-    color: var(--ink1);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 6px 8px;
-    line-height: 1.5;
-    transition: border-color 0.15s, background 0.15s;
-    display: block;
-    box-sizing: border-box;
-}
-
-.power-desc-textarea:focus {
-    outline: none;
-    border-color: var(--gold1);
-    background: color-mix(in srgb, var(--p0) 70%, transparent);
-}
-
-.power-desc-textarea::placeholder {
-    color: var(--ink3);
-    opacity: 0.5;
-}
-
-.power-desc-textarea::-webkit-scrollbar {
-    width: 5px;
-}
-
-.power-desc-textarea::-webkit-scrollbar-track {
-    background: var(--p1);
-}
-
-.power-desc-textarea::-webkit-scrollbar-thumb {
-    background: var(--p3);
-    border-radius: 3px;
-}
+.card-power .reacao-stat-chip input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.card-power .other-costs-input { max-width: 130px; }
+.card-power .other-costs-input::placeholder { color: inherit; opacity: 0.6; }
+/* sem outro custo, o campo só aparece com o cartão aberto */
+.card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { display: none; }
+.power-auto-badge .material-symbols-outlined { font-size: 14px; }
 
 
 /* Início explícito no celular; no desktop a sidebar já tem o link. */
@@ -1442,25 +1208,13 @@
         min-height: 44px;
     }
 
-    .category-color-dot {
-        opacity: 1;
-    }
+    .card-power .ataque-alca,
+    .power-cor { width: 32px; height: 36px; }
+    .combate-quadro .card-power .combat-card__name-input { font-size: 13px; letter-spacing: 0; }
 
-    .card-color-dot,
-    .color-dot {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
-        border: none;
-        padding: 0;
-        -webkit-mask: radial-gradient(circle 8px at 50% 50%, #000 99%, transparent 100%);
-        mask: radial-gradient(circle 8px at 50% 50%, #000 99%, transparent 100%);
-    }
-
-    .color-dot-dropdown {
-        width: min(280px, calc(100vw - 24px));
-    }
+    .paleta-cores__grade { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+    .paleta-cor { height: 44px; }
+    .paleta-apagar { width: 22px; height: 22px; }
 }
 
 /* Alvos de toque de 44px sem mudar o desenho dos cards. */

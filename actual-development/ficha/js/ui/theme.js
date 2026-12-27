@@ -57,6 +57,7 @@ let state = PADRAO();
 let _saveToFirestore = null; // callback injetado por main.js
 let _onThemeUpdate   = null; // callback para redesenhar elementos canvas (ex: radar)
 let _cacheKey = STORAGE_KEY;
+let papel = null; // rgb do papel do tema aplicado (--p2)
 
 /** Lê e valida um valor vindo do Firestore ou do cache. Nunca lança; inválido = padrão. */
 export function parseTheme(theme) {
@@ -122,8 +123,14 @@ function definirCoresLegiveis(root) {
     const css = getComputedStyle(root);
     const cor = v => hexToRgb(corParaHex(css.getPropertyValue(v).trim()));
     // --p2 é o tom do papel mais próximo da tinta: cobre também as manchas da textura
-    root.style.setProperty('--cor-moldura', rgbToHex(corLegivel(cor('--leath2'), cor('--p2'))));
+    papel = cor('--p2');
+    root.style.setProperty('--cor-moldura', rgbToHex(corLegivel(cor('--leath2'), papel)));
     root.style.setProperty('--detalhe-legivel', rgbToHex(corLegivel(cor('--gold1'), cor('--p0'), 3)));
+}
+
+/** Uma cor livre ('#rrggbb') no tom mais próximo que se lê bem no papel do tema atual. */
+export function legivelNoPapel(hex) {
+    return papel ? rgbToHex(corLegivel(hexToRgb(hex), papel)) : hex;
 }
 
 function aplicar() {

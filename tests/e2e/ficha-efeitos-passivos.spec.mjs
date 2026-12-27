@@ -67,7 +67,7 @@ test('poder fixo e poder por nível mexem em PV e PM, e saem ao remover', async 
   await page.waitForTimeout(1500);
   const comPoderes = await pv(page);
   await page.locator('.powers-container .card-power', { has: page.locator('input[value="Calejado"]') })
-    .locator('.btn-remove-power').click();
+    .locator('.combat-card__excluir').dblclick();
   await expect.poll(() => pv(page)).toBe(comPoderes - 2 * (nv + 3));
 });
 
@@ -205,7 +205,7 @@ test('painel de incrementos: mostra as linhas do poder no modo Regras e o texto 
 
   // Remover o poder tira as linhas e esconde o painel no modo Regras.
   await page.locator('.sidebar [data-tab="habilidades"]').click();
-  await page.locator('.powers-container .btn-remove-power').first().click();
+  await page.locator('.powers-container .combat-card__excluir').first().dblclick();
   await expect(painel).toBeHidden();
 });
 
@@ -262,7 +262,7 @@ test('selo Automático acompanha a última linha ativa, desfazer e recarregar', 
   await adicionarPoder(page, nome);
 
   const cartao = cartaoPoder(page, nome);
-  const selo = cartao.getByText('Automático', { exact: true });
+  const selo = cartao.locator('.power-auto-badge');
   const linhas = linhasDoPoder(page, nome);
   await expect(linhas).toHaveCount(2);
   await expect(selo).toBeVisible();
@@ -276,7 +276,8 @@ test('selo Automático acompanha a última linha ativa, desfazer e recarregar', 
   await linhas.first().locator('.incr-row__ativo').check();
   await expect(selo).toBeVisible();
 
-  await cartao.locator('.btn-remove-power').click();
+  await cartao.locator('.btn-summarize').click(); // a lixeira fica no cartão aberto
+  await cartao.locator('.combat-card__excluir').dblclick();
   await expect(linhas).toHaveCount(0);
   await page.locator('.card-undo-toast').getByRole('button', { name: 'Desfazer' }).click();
   await expect(selo).toBeVisible();
@@ -301,7 +302,7 @@ test('selo Automático só aparece na cópia com uma linha ativa para sua escolh
   await adicionarPoder(page, nome);
   const cartoes = cartaoPoder(page, nome);
   const primeiro = cartoes.first();
-  const selo = (cartao) => cartao.getByText('Automático', { exact: true });
+  const selo = (cartao) => cartao.locator('.power-auto-badge');
 
   await expect(selo(primeiro)).toBeHidden();
   await primeiro.locator('.power-escolha').selectOption('Lutar');

@@ -8,6 +8,10 @@ import { getIncrementos } from '../core/incrementos.js';
 import { chaveRepeticaoPoder, linhasDesejadas, normalizarNomePoder } from '../core/efeitos-passivos.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
+import { setupAccordion, isAccordionOpen, notifyFichaChanged } from '../core/dom-helpers.js';
+import { criarBotaoExcluir, lixeiraAoLadoDaDescricao, ligarVistaDescricao } from './combat.js';
+import { ligarArrasteCards } from './arraste-cards.js';
+import { abrirPaleta, corVisivel, normalizarCor } from './cores-cartao.js';
 
 // ========== Configuração ==========
 const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', null, {
@@ -16,35 +20,12 @@ const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', nul
     },
 });
 
-const ordemCores = [
-    "Vermelho",
-    "Vermelho escuro",
-    "Laranja",
-    "Amarelo",
-    "Azul",
-    "Verde",
-    "Roxo",
-    "Rosa"
-];
-
-const corCSSMap = {
-    "Vermelho": "#c0392b",
-    "Vermelho escuro": "#7b1a10",
-    "Laranja": "#c96a12",
-    "Amarelo": "#b8920a",
-    "Azul": "#2e6e9e",
-    "Verde": "#4a7c3f",
-    "Roxo": "#6b4a8a",
-    "Rosa": "#a85070"
-};
-
 let containerCards;
 let inputBusca;
 let ptAtualInput;
 let btnAdicionar;
 let btnCategorySearch;
-let currentSelectedColor = null;
-let colorDropdownGlobal = null;
+let corDaBusca = ''; // cor do próximo cartão; '' segue o tema
 let cardCounter = 0;
 
 // ---------- Funções auxiliares ----------
@@ -87,238 +68,110 @@ export function atualizarTotalPt({ notificar = true, apenasDuplicatas = false } 
     ptAtualInput.dispatchEvent(new Event('input', { bubbles: notificar }));
 }
 
-function indiceCor(cor) {
-    const idx = ordemCores.indexOf(cor);
-    return idx !== -1 ? idx : ordemCores.length;
-}
+// ---------- Colunas ----------
 
-function reordenarCards() {
-    const cards = Array.from(containerCards.querySelectorAll('.card-power'));
-    cards.sort((a, b) => {
-        const corA = a.dataset.cor || "Vermelho";
-        const corB = b.dataset.cor || "Vermelho";
-        return indiceCor(corA) - indiceCor(corB);
-    });
-    cards.forEach(card => containerCards.appendChild(card));
-}
+const getColunas = () => [...containerCards.querySelectorAll('.powers-coluna')];
+const getCards = () => [...containerCards.querySelectorAll('.card-power')];
 
-function toggleCard(card, collapsed) {
-    const body = card.querySelector('.body-power');
-    const btn = card.querySelector('.btn-summarize');
-    if (collapsed) {
-        body.style.display = 'none';
-        btn.classList.add('collapsed');
-    } else {
-        body.style.display = '';
-        btn.classList.remove('collapsed');
-    }
-    card.dataset.collapsed = collapsed ? 'true' : 'false';
-}
-
-// ---------- Color Dot Selector (shared dropdown) ----------
-function criarColorDropdownGlobal() {
-    if (colorDropdownGlobal) return colorDropdownGlobal;
-    colorDropdownGlobal = document.createElement('div');
-    colorDropdownGlobal.className = 'color-dot-dropdown';
-
-    const noneBtn = document.createElement('button');
-    noneBtn.type = 'button';
-    noneBtn.className = 'color-dot color-dot--none';
-    noneBtn.title = 'Nenhuma';
-    colorDropdownGlobal.appendChild(noneBtn);
-
-    ordemCores.forEach(cor => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'color-dot';
-        btn.style.backgroundColor = corCSSMap[cor];
-        btn.dataset.cor = cor;
-        btn.title = cor;
-        colorDropdownGlobal.appendChild(btn);
-    });
-
-    document.body.appendChild(colorDropdownGlobal);
-    return colorDropdownGlobal;
-}
-
-function fecharColorDropdown() {
-    if (colorDropdownGlobal) colorDropdownGlobal.classList.remove('color-dot-dropdown--open');
-    colorDropdownGlobal._callback = null;
-    colorDropdownGlobal._anchor = null;
-}
-
-function abrirColorDropdown(anchorEl, corAtual, callback) {
-    const dropdown = criarColorDropdownGlobal();
-    dropdown._callback = callback;
-    dropdown._anchor = anchorEl;
-
-    dropdown.querySelectorAll('.color-dot').forEach(btn => {
-        btn.classList.toggle('color-dot--active', btn.dataset.cor === corAtual);
-    });
-
-    const rect = anchorEl.getBoundingClientRect();
-    dropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
-    dropdown.style.left = `${rect.left + window.scrollX}px`;
-    dropdown.classList.add('color-dot-dropdown--open');
-}
-
-function setupColorDropdownEvents() {
-    document.addEventListener('click', (e) => {
-        if (!colorDropdownGlobal) return;
-        if (!colorDropdownGlobal.classList.contains('color-dot-dropdown--open')) return;
-
-        const dot = e.target.closest('.color-dot');
-        if (dot && colorDropdownGlobal.contains(dot)) {
-            const cor = dot.dataset.cor || null;
-            if (colorDropdownGlobal._callback) colorDropdownGlobal._callback(cor);
-            fecharColorDropdown();
-            return;
-        }
-
-        if (!colorDropdownGlobal._anchor?.contains(e.target) && !colorDropdownGlobal.contains(e.target)) {
-            fecharColorDropdown();
-        }
-    });
-}
-
-// ---------- Category Search dot ----------
-function atualizarCategoryDot() {
-    if (!btnCategorySearch) return;
-    const dot = btnCategorySearch.querySelector('.category-color-dot');
-    if (!dot) return;
-    if (currentSelectedColor && corCSSMap[currentSelectedColor]) {
-        dot.style.backgroundColor = corCSSMap[currentSelectedColor];
-        dot.classList.add('category-color-dot--active');
-    } else {
-        dot.style.backgroundColor = '';
-        dot.classList.remove('category-color-dot--active');
-    }
+/** Cartão novo entra no fim da coluna com menos habilidades. */
+function adicionarNaColuna(card) {
+    const [esquerda, direita] = getColunas();
+    (direita.childElementCount < esquerda.childElementCount ? direita : esquerda).appendChild(card);
 }
 
 // ---------- Card ----------
+
+function pintarCard(card, cor) {
+    card.dataset.cor = cor;
+    card.style.setProperty('--reacao-cor', corVisivel(cor));
+}
+
+// Mesmo desenho dos cartões do Combate (combate.css, .combate-quadro .combat-card).
 // `idFixo`: id gravado na ficha (o poder mantém o cartão aberto/fechado ao recarregar).
 // `abertoLegado`: estado de fichas antigas, que o gravavam no próprio cartão.
-function criarCardPower(powerData, nomeForcado = '', corSobrescrita = null, idFixo = '', abertoLegado) {
+function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = '', cor = '', nomeCatalogo } = {}, idFixo = '', abertoLegado) {
     const cardId = idFixo || `power_${Date.now()}_${cardCounter++}`;
+    const chave = 'poder:' + cardId;
     const card = document.createElement('div');
-    card.className = 'card-power';
-    card.setAttribute('data-card-id', cardId);
-
-    let nome = '';
-    let ptCost = 0;
-    let otherCosts = '';
-    let descricao = '';
-    let corInicial = corSobrescrita || "Vermelho";
-
-    if (powerData) {
-        nome = powerData.nome || '';
-        ptCost = powerData.ptCost !== undefined ? powerData.ptCost : 0;
-        otherCosts = powerData.otherCosts || '';
-        descricao = powerData.descricao || '';
-        corInicial = (corSobrescrita !== null) ? corSobrescrita : (powerData.cor || "Vermelho");
-    } else if (nomeForcado && nomeForcado.trim() !== '') {
-        nome = nomeForcado.trim();
-        corInicial = corSobrescrita || "Vermelho";
-    }
-
-    card.dataset.cor = corInicial;
-    if (powerData?.nomeCatalogo) card.dataset.nomeCatalogo = powerData.nomeCatalogo;
-    card.style.setProperty('--card-color', corCSSMap[corInicial] || corCSSMap["Vermelho"]);
+    card.className = 'combat-card card-power';
+    card.dataset.cardId = cardId;
+    if (nomeCatalogo) card.dataset.nomeCatalogo = nomeCatalogo;
 
     card.innerHTML = `
-        <div class="header-power">
-            <button class="btn-summarize" type="button" title="Minimizar/Expandir"></button>
-            <div class="card-color-dot-wrapper"></div>
-            <div class="power-first-container">
-                <input type="number" class="pt-cost-input" data-field="${cardId}_pt" value="${ptCost}" min="0" step="1" placeholder="PT">
-                <div class="power-name-container">
-                    <input type="text" class="power-name-input" data-field="${cardId}_nome" value="${escapeHtml(nome)}" placeholder="Nome do Poder" oninput="this.parentNode.dataset.value = this.value">
-                </div>
-                <input type="text" class="other-costs-input" data-field="${cardId}_other" value="${escapeHtml(otherCosts)}" placeholder="0">
+        <div class="combat-card__header" role="button" tabindex="0" aria-expanded="false">
+            <button type="button" class="ataque-alca material-symbols-outlined" title="Arraste para mover" aria-label="Mover habilidade (setas)">drag_indicator</button>
+            <div class="combat-card__header-left">
+                <button type="button" class="power-cor" title="Cor do cartão" aria-label="Escolher a cor do cartão"></button>
+                <input type="text" class="combat-card__name-input power-name-input" data-field="${cardId}_nome" value="${escapeHtml(nome)}" placeholder="Nome da habilidade" aria-label="Nome da habilidade">
             </div>
-            <button class="btn-remove-power" type="button" title="Remover poder"><span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">close</span></button>
+            <span class="reacao-trilho">
+                <label class="reacao-stat-chip"><input type="number" class="pt-cost-input" data-field="${cardId}_pt" value="${Number(ptCost) || 0}" min="0" step="1" aria-label="Custo em Pontos de Treino">PT</label>
+                <label class="reacao-stat-chip power-custo"><input type="text" class="other-costs-input" data-field="${cardId}_other" value="${escapeHtml(otherCosts)}" placeholder="+ custo" aria-label="Outros custos"></label>
+                <span class="reacao-stat-chip power-auto-badge" role="img" title="Automático: aplica efeitos no Log de Incrementos" aria-label="Automático: aplica efeitos no Log de Incrementos" hidden><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
+            </span>
+            <span class="combat-card__chevron ataque-minimizar btn-summarize material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
-        <span class="power-auto-badge" title="Aplica efeitos no Log de Incrementos" hidden>Automático</span>
-        <div class="body-power">
-            <textarea class="power-desc-textarea" data-field="${cardId}_desc" placeholder="Descrição do poder...">${escapeHtml(descricao)}</textarea>
-        </div>
-    `;
+        <div class="combat-card__body body-power" hidden>
+            <div class="ataque-notas__linha">
+                <textarea class="combat-textarea power-desc-textarea" data-field="${cardId}_desc" placeholder="Descrição da habilidade…" rows="2" aria-label="Descrição da habilidade">${escapeHtml(descricao)}</textarea>
+            </div>
+        </div>`;
 
-    const dotWrapper = card.querySelector('.card-color-dot-wrapper');
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'card-color-dot';
-    dot.style.backgroundColor = corCSSMap[corInicial] || corCSSMap["Vermelho"];
-    dot.dataset.cor = corInicial;
-    dot.title = corInicial;
-    dotWrapper.appendChild(dot);
-
-    dot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        abrirColorDropdown(dot, card.dataset.cor, (novaCor) => {
-            const cor = novaCor || "Vermelho";
-            card.dataset.cor = cor;
-            card.style.setProperty('--card-color', corCSSMap[cor]);
-            dot.style.backgroundColor = corCSSMap[cor];
-            dot.dataset.cor = cor;
-            dot.title = cor;
-            reordenarCards();
-            // Notifica auto-save (cor não gera evento input/change nativo)
-            document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
-        });
-    });
+    pintarCard(card, cor);
+    const btnCor = card.querySelector('.power-cor');
+    btnCor.addEventListener('click', () => abrirPaleta(btnCor, card.dataset.cor, nova => {
+        pintarCard(card, nova);
+        notifyFichaChanged();
+    }));
 
     // Poderes novos abrem; depois vale o que esta pessoa deixou (guardado por pessoa, sem acender "não salvo")
-    toggleCard(card, !cartaoAberto('poder:' + cardId, true, abertoLegado));
-
-    // Auto-resize textarea to content
-    const textarea = card.querySelector('.power-desc-textarea');
-    const autoResize = () => {
-        textarea.style.height = 'auto';
-        textarea.style.height = textarea.scrollHeight + 'px';
-    };
-    textarea.addEventListener('input', autoResize);
-    // Run after content is set
-    requestAnimationFrame(autoResize);
-
-    card.querySelector('.pt-cost-input').addEventListener('input', atualizarTotalPt);
-
-    card.querySelector('.btn-remove-power').addEventListener('click', () => {
-        const estavaAberto = card.dataset.collapsed !== 'true';
-        const ids = new Set(linhasDesejadas([fonteDoPoderNoCartao(card)]).map(linha => linha.id));
-        const linhas = getIncrementos().filter(linha => ids.has(linha.id));
-        esquecerCartao('poder:' + cardId);
-        card.remove();
-        atualizarTotalPt();
-        reordenarCards();
-        document.dispatchEvent(new Event('ficha:changed'));
-        offerUndo('Poder removido', () => {
-            if (Array.from(containerCards.children).some(outro => outro.dataset.cardId === cardId)) return;
-            lembrarCartao('poder:' + cardId, estavaAberto);
-            if (card.dataset.herancaPower === 'true') {
-                const adquirido = document.querySelector('[data-field="habilidadeAdquirida"]');
-                if (adquirido) adquirido.checked = true;
-            }
-            containerCards.appendChild(card);
-            atualizarTotalPt();
-            reordenarCards();
-            document.dispatchEvent(new CustomEvent('poderes:desfeito', { detail: linhas }));
-            document.dispatchEvent(new Event('ficha:changed'));
-        });
+    setupAccordion(card, {
+        open: cartaoAberto(chave, true, abertoLegado),
+        ignoreSelectors: ['.ataque-alca', '.power-cor', '.power-name-input', '.reacao-stat-chip'],
+        onUserToggle: aberto => lembrarCartao(chave, aberto),
     });
-
-    card.querySelector('.btn-summarize').addEventListener('click', () => {
-        const isCollapsed = card.dataset.collapsed === 'true';
-        toggleCard(card, !isCollapsed);
-        if (isCollapsed) autoResize();
-        lembrarCartao('poder:' + cardId, isCollapsed);
-    });
+    criarBotaoExcluir(card, 'habilidade', () => removerCard(card));
+    lixeiraAoLadoDaDescricao(card);
+    ligarVistaDescricao(card.querySelector('.power-desc-textarea'), 'Descrição da habilidade (editar)');
 
     return card;
 }
 
+function removerCard(card) {
+    const cardId = card.dataset.cardId;
+    const estavaAberto = isAccordionOpen(card);
+    const coluna = card.parentElement;
+    const proximo = card.nextElementSibling;
+    const ids = new Set(linhasDesejadas([fonteDoPoderNoCartao(card)]).map(linha => linha.id));
+    const linhas = getIncrementos().filter(linha => ids.has(linha.id));
+    const adquirida = card.dataset.herancaPower === 'true' && document.querySelector('[data-field="habilidadeAdquirida"]');
+
+    esquecerCartao('poder:' + cardId);
+    card.remove();
+    atualizarTotalPt();
+    notifyFichaChanged();
+    offerUndo('Habilidade removida', () => {
+        if (getCards().some(outro => outro.dataset.cardId === cardId)) return;
+        lembrarCartao('poder:' + cardId, estavaAberto);
+        if (adquirida) adquirida.checked = true;
+        coluna.insertBefore(card, proximo?.parentElement === coluna ? proximo : null);
+        atualizarTotalPt();
+        document.dispatchEvent(new CustomEvent('poderes:desfeito', { detail: linhas }));
+        notifyFichaChanged();
+    });
+    // o poder da Herança também desmarca "Habilidade" na aba Geral
+    if (adquirida?.checked) {
+        adquirida.checked = false;
+        adquirida.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+}
+
 export function getPoderesCatalogo() {
     return poderesLoader.getData();
+}
+
+function pintarCorDaBusca() {
+    btnCategorySearch?.style.setProperty('--amostra', corVisivel(corDaBusca));
 }
 
 function atualizarStatusAdicao(mensagem = '') {
@@ -342,7 +195,7 @@ function localizarPoderCatalogo(nome) {
     return getPoderesCatalogo().find(poder => normalizarNomePoder(poder.nome) === chave);
 }
 
-export function adicionarPoderCatalogo(powerData, cor) {
+export function adicionarPoderCatalogo(powerData, cor = '') {
     if (!containerCards || !powerData) return null;
     const chave = chaveRepeticaoPoder(powerData.nome);
     if (chave && Array.from(containerCards.querySelectorAll('.card-power'))
@@ -352,44 +205,34 @@ export function adicionarPoderCatalogo(powerData, cor) {
     }
     atualizarStatusAdicao();
     const nomeCatalogo = localizarPoderCatalogo(powerData.nome)?.nome;
-    const card = criarCardPower({ ...powerData, nomeCatalogo }, '', cor || powerData.cor || 'Vermelho');
-    containerCards.appendChild(card);
+    // `cor` do catálogo separa os poderes por origem; o cartão usa só a cor que o jogador escolher
+    const card = criarCardPower({ ...powerData, nomeCatalogo, cor });
+    adicionarNaColuna(card);
     atualizarTotalPt();
-    reordenarCards();
-    document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
+    notifyFichaChanged();
     return card;
+}
+
+function limparBusca() {
+    corDaBusca = '';
+    pintarCorDaBusca();
+    inputBusca.value = '';
+    fecharAutocomplete();
+    inputBusca.focus();
 }
 
 function adicionarPoderDoBusca() {
     if (!inputBusca) return;
-    const nomeDigitado = inputBusca.value.trim();
-    const corParaCard = currentSelectedColor !== null ? currentSelectedColor : 'Vermelho';
-
-    if (nomeDigitado === '') {
-        const novoCard = criarCardPower(null, '', corParaCard);
-        containerCards.appendChild(novoCard);
-        atualizarTotalPt();
-        reordenarCards();
+    const nome = inputBusca.value.trim();
+    const doCatalogo = nome && !poderesLoader.hasError() && !poderesLoader.isLoading() && localizarPoderCatalogo(nome);
+    if (doCatalogo) {
+        adicionarPoderCatalogo(doCatalogo, corDaBusca);
     } else {
-        let poderEncontrado = null;
-        if (!poderesLoader.hasError() && !poderesLoader.isLoading()) {
-            poderEncontrado = localizarPoderCatalogo(nomeDigitado);
-        }
-        if (poderEncontrado) {
-            const cor = currentSelectedColor || poderEncontrado.cor || 'Vermelho';
-            adicionarPoderCatalogo(poderEncontrado, cor);
-        } else {
-            const novoCard = criarCardPower(null, nomeDigitado, corParaCard);
-            containerCards.appendChild(novoCard);
-            atualizarTotalPt();
-            reordenarCards();
-        }
+        adicionarNaColuna(criarCardPower({ nome, cor: corDaBusca }));
+        atualizarTotalPt();
+        notifyFichaChanged();
     }
-    currentSelectedColor = null;
-    atualizarCategoryDot();
-    inputBusca.value = '';
-    fecharAutocomplete();
-    inputBusca.focus();
+    limparBusca();
 }
 
 // ---------- Autocomplete (com suporte a erro e loading) ----------
@@ -433,17 +276,12 @@ function mostrarAutocomplete(query) {
     resultados.forEach(p => {
         const item = document.createElement('div');
         item.className = 'autocomplete-item-power';
-        const bolinha = `<span class="autocomplete-cor-dot" style="background-color:${corCSSMap[p.cor] || '#ccc'}"></span>`;
-        item.innerHTML = `${bolinha}<strong>${escapeHtml(p.nome)}</strong><span>PT: ${p.ptCost}</span>`;
+        item.innerHTML = `<strong>${escapeHtml(p.nome)}</strong><span>PT: ${p.ptCost}</span>`;
         // mousedown prevents blur; click fills the input (user presses Enter to add)
         item.addEventListener('mousedown', e => e.preventDefault());
         item.addEventListener('click', () => {
-            adicionarPoderCatalogo(p, p.cor || 'Vermelho');
-            currentSelectedColor = null;
-            atualizarCategoryDot();
-            inputBusca.value = '';
-            fecharAutocomplete();
-            inputBusca.focus();
+            adicionarPoderCatalogo(p, corDaBusca);
+            limparBusca();
         });
         dropdown.appendChild(item);
     });
@@ -525,19 +363,27 @@ export async function initPowers() {
 
     btnCategorySearch = document.querySelector('.power-container-searcher .power-category');
     if (btnCategorySearch) {
-        btnCategorySearch.innerHTML = '<span class="category-color-dot"></span>';
-        btnCategorySearch.classList.add('power-category--dot');
-        btnCategorySearch.style.cursor = 'pointer';
-        btnCategorySearch.addEventListener('click', (e) => {
-            e.stopPropagation();
-            abrirColorDropdown(btnCategorySearch, currentSelectedColor, (novaCor) => {
-                currentSelectedColor = novaCor;
-                atualizarCategoryDot();
-            });
-        });
+        btnCategorySearch.addEventListener('click', () => abrirPaleta(btnCategorySearch, corDaBusca, nova => {
+            corDaBusca = nova;
+            pintarCorDaBusca();
+        }));
+        pintarCorDaBusca();
     }
 
-    setupColorDropdownEvents();
+    ligarArrasteCards(containerCards, {
+        card: '.card-power',
+        alca: '.ataque-alca',
+        coluna: '.powers-coluna',
+        criarSombra: () => Object.assign(document.createElement('div'), { className: 'ataque-sombra' }),
+        // a coluna e a ordem no DOM são o que getPowersState grava
+        aoMudar: notifyFichaChanged,
+    });
+
+    // o tom de cada cor depende do papel do tema
+    document.addEventListener('ficha:tema-mudou', () => {
+        getCards().forEach(card => pintarCard(card, card.dataset.cor));
+        pintarCorDaBusca();
+    });
 
     inputBusca.addEventListener('input', (e) => {
         atualizarStatusAdicao();
@@ -546,9 +392,7 @@ export async function initPowers() {
     inputBusca.addEventListener('blur', () => setTimeout(fecharAutocomplete, 200));
     setupAutocompleteKeyboard();
 
-    // Remove cards estáticos de exemplo
-    document.querySelectorAll('.powers-container .card-power').forEach(card => card.remove());
-    bindEmptyHint(containerCards, '.card-power', 'Nenhum poder ainda.');
+    bindEmptyHint(containerCards, '.card-power', 'Nenhuma habilidade ainda.');
 
     document.body.addEventListener('input', (e) => {
         if (e.target.classList?.contains('pt-cost-input')) atualizarTotalPt();
@@ -569,13 +413,15 @@ export async function initPowers() {
 
 export function getPowersState() {
     if (!containerCards) return [];
-    return Array.from(containerCards.querySelectorAll('.card-power')).map(card => ({
-        id: card.getAttribute('data-card-id'),
+    const colunas = getColunas();
+    return getCards().map(card => ({
+        id: card.dataset.cardId,
+        coluna: colunas.indexOf(card.parentElement),
         ptCost: parseInt(card.querySelector('.pt-cost-input')?.value, 10) || 0,
         nome: card.querySelector('.power-name-input')?.value || '',
         otherCosts: card.querySelector('.other-costs-input')?.value || '',
         descricao: card.querySelector('.power-desc-textarea')?.value || '',
-        cor: card.dataset.cor || 'Vermelho',
+        cor: card.dataset.cor,
         herancaPower: card.dataset.herancaPower === 'true',
         escolha: card.dataset.escolha || '',
         ...(card.dataset.nomeCatalogo ? { nomeCatalogo: card.dataset.nomeCatalogo } : {}),
@@ -584,34 +430,24 @@ export function getPowersState() {
 
 export function setPowersState(data) {
     if (!containerCards || !Array.isArray(data)) return;
-    containerCards.innerHTML = '';
-    data.forEach(p => {
+    getCards().forEach(card => card.remove());
+    const colunas = getColunas();
+    // ficha salva antes das colunas: metade de cada lado
+    const semColunas = !data.some(p => Number.isInteger(p.coluna));
+    data.forEach((p, i) => {
         const card = criarCardPower({
             nome: p.nome, ptCost: p.ptCost, otherCosts: p.otherCosts,
-            descricao: p.descricao, cor: p.cor,
+            descricao: p.descricao, cor: normalizarCor(p.cor),
             nomeCatalogo: p.nomeCatalogo || localizarPoderCatalogo(p.nome)?.nome,
-        }, '', p.cor, p.id || '', typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
-        if (p.herancaPower) _marcarComoPoderHeranca(card);
+        }, p.id, typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
+        if (p.herancaPower) card.dataset.herancaPower = 'true';
         if (p.escolha) card.dataset.escolha = p.escolha;
-        containerCards.appendChild(card);
+        (colunas[semColunas ? +(i >= data.length / 2) : p.coluna] || colunas[0]).appendChild(card);
     });
     atualizarTotalPt();
-    reordenarCards();
 }
 
 // ---------- Herança power ----------
-
-function _marcarComoPoderHeranca(card) {
-    card.dataset.herancaPower = 'true';
-    // Ao remover o card manualmente, desmarca o checkbox habilidadeAdquirida
-    card.querySelector('.btn-remove-power')?.addEventListener('click', () => {
-        const cb = document.querySelector('[data-field="habilidadeAdquirida"]');
-        if (cb && cb.checked) {
-            cb.checked = false;
-            cb.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-    });
-}
 
 export function removerPoderHeranca() {
     if (!containerCards) return;
@@ -625,9 +461,8 @@ export function adicionarPoderHeranca(poderData) {
     if (atual && normalizarNomePoder(nomeDoPoderNoCartao(atual)) === normalizarNomePoder(poderData.nome)) return;
     removerPoderHeranca();
     const nomeCatalogo = localizarPoderCatalogo(poderData.nome)?.nome;
-    const card = criarCardPower({ ...poderData, nomeCatalogo }, '', poderData.cor || 'Verde');
-    _marcarComoPoderHeranca(card);
-    containerCards.appendChild(card);
+    const card = criarCardPower({ ...poderData, nomeCatalogo });
+    card.dataset.herancaPower = 'true';
+    adicionarNaColuna(card);
     atualizarTotalPt();
-    reordenarCards();
 }

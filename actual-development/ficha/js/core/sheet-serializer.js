@@ -9,6 +9,7 @@ import {
 } from './heranca-logic.js';
 import { getSkillsState, setSkillsState, getOrdemCardsPericias, setOrdemCardsPericias } from '../ui/skills.js';
 import { getPowersState, setPowersState } from '../ui/powers.js';
+import { getCoresCriadas, setCoresCriadas } from '../ui/cores-cartao.js';
 import { getMagiasState, setMagiasState } from '../ui/magias.js';
 import { getCombatState, setCombatState, restaurarCasosEspeciais } from '../ui/combat.js';
 import { getInventarioState, setInventarioState, syncMirroredFields } from '../ui/inventory.js';
@@ -173,6 +174,7 @@ export function serializeSheet() {
         pericias: getSkillsState(),
         periciasOrdem: getOrdemCardsPericias(),
         poderes: getPowersState(),
+        coresCriadas: getCoresCriadas(),
         magias: getMagiasState(),
         combate: getCombatState(),
         inventario: getInventarioState(),
@@ -250,6 +252,7 @@ export function deserializeSheet(data) {
         // sai cedo na hidratação e não soma o bônus de novo.
         deserializeProtectionBases(data.protectionBases);
         if (data.itemEffects) setItemEffectsState(data.itemEffects);
+        setCoresCriadas(data.coresCriadas);
         if (data.poderes) setPowersState(data.poderes);
         if (data.magias) setMagiasState(data.magias);
         if (data.combate) setCombatState(data.combate);

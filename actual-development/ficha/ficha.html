@@ -854,7 +854,7 @@
                         <div class="power-container-searcher">
                             <span class="material-symbols-outlined">search</span>
                             <span class="power-searchbox"><input type="text" placeholder="Buscar poderes..."></span>
-                            <span class="power-category"></span>
+                            <button type="button" class="power-category" title="Cor da próxima habilidade" aria-label="Escolher a cor da próxima habilidade"></button>
                             <button id="btn-add-power" class="btn-add-power" type="button"><span
                                     class="material-symbols-outlined" style="font-size:15px;"
                                     aria-hidden="true">add</span></button>
@@ -869,7 +869,10 @@
                             </div>
                         </div>
                     </div>
-                    <div class="powers-container">
+                    <!-- Duas colunas livres: cada habilidade fica onde o jogador a soltar -->
+                    <div class="powers-container combate-quadro">
+                        <div class="powers-coluna combat-cards-list"></div>
+                        <div class="powers-coluna combat-cards-list"></div>
                     </div>
                 </div>
 

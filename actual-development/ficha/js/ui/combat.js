@@ -42,11 +42,8 @@ function abertoSalvo(chave, entrada) {
     return cartaoAberto(chave, false, legado);
 }
 
-/**
- * Põe o botão "Excluir" (lixeira + texto) no fim do corpo do cartão aberto.
- * Excluir tira o cartão, avisa com "Desfazer" e, se desfeito, devolve o mesmo cartão (mesmos dados) à mesma posição.
- */
-function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
+/** Põe o botão "Excluir" (lixeira + texto) no fim do corpo do cartão aberto; o segundo clique chama `excluir`. */
+export function criarBotaoExcluir(card, rotulo, excluir) {
     const linha = document.createElement('div');
     linha.className = 'combat-card__acoes';
     linha.innerHTML = `<button type="button" class="combat-card__excluir" aria-label="Excluir ${rotulo}" title="Excluir ${rotulo}">
@@ -74,6 +71,13 @@ function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
     botao.addEventListener('click', () => {
         if (!botao.classList.contains('is-confirmando')) { armar(true); return; }
         armar(false);
+        excluir();
+    });
+}
+
+/** Excluir tira o cartão, avisa com "Desfazer" e, se desfeito, devolve o mesmo cartão (mesmos dados) à mesma posição. */
+function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
+    criarBotaoExcluir(card, rotulo, () => {
         const pai = card.parentNode;
         const proximo = card.nextSibling;
         const estavaAberto = chave ? cartaoAberto(chave, true) : true;
@@ -92,8 +96,8 @@ function ligarExcluir(card, { chave, rotulo, aviso, depois }) {
     });
 }
 
-/** Bônus/Ônus e Condição: a lixeira, só com o ícone, vai ao lado da descrição. */
-function lixeiraAoLadoDaDescricao(card) {
+/** Bônus/Ônus, Condição e Habilidade: a lixeira, só com o ícone, vai ao lado da descrição. */
+export function lixeiraAoLadoDaDescricao(card) {
     const excluir = card.querySelector('.combat-card__acoes');
     excluir.classList.add('combat-card__acoes--ataque');
     [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
@@ -376,7 +380,7 @@ function redefinirReacao(card, novo, antigo) {
  * Lendo, a descrição aparece formatada (formatarDescricao); ao clicar ou focar, volta a ser o campo de texto.
  * O valor continua no textarea, que é o que se salva.
  */
-function ligarVistaDescricao(desc, rotulo = 'Descrição da reação (editar)') {
+export function ligarVistaDescricao(desc, rotulo = 'Descrição da reação (editar)') {
     const vista = Object.assign(document.createElement('div'), { className: 'reacao-desc-vista', tabIndex: 0 });
     vista.setAttribute('role', 'button');
     vista.setAttribute('aria-label', rotulo);

@@ -588,11 +588,11 @@ function colocar(e) {
 function confirmarMal(e, mal) {
     pendente = '';
     const aspecto = adicionarPoderCatalogo({
-        nome: e.nome, ptCost: 2, otherCosts: '', descricao: e.descricao.join('\n\n'), cor: 'Roxo',
+        nome: e.nome, ptCost: 2, otherCosts: '', descricao: e.descricao.join('\n\n'),
     });
     if (aspecto) aspecto.dataset.grimorioGrupo = 'monstro';
     const malCard = adicionarPoderCatalogo({
-        nome: `Mal: ${mal.nome}`, ptCost: 0, otherCosts: '', descricao: mal.descricao, cor: 'Roxo',
+        nome: `Mal: ${mal.nome}`, ptCost: 0, otherCosts: '', descricao: mal.descricao,
     });
     if (malCard) malCard.dataset.grimorioGrupo = 'mal';
     pintar();

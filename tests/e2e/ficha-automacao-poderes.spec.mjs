@@ -115,7 +115,7 @@ test('renomear título do cartão sem mudar a descrição conserva efeito do pod
  const texto=await descricao.inputValue();
  expect(texto).toMatch(/\+2 de dano/);
  await p.locator('.power-name-input').fill('Mira Boa — meu arco');
- await descricao.focus();
+ await p.locator('.reacao-desc-vista').click();
  await expect(descricao).toHaveValue(texto);
  await expect(row(page,'Mira Boa')).toHaveCount(1,{timeout:1300});
 });
@@ -136,7 +136,7 @@ test('Desfazer remover poder restaura também o estado desligado da linha',async
  await open(page,'Certeiro');
  const p=await power(page,'Mira Boa');
  await row(page,'Mira Boa').locator('.incr-row__ativo').uncheck();
- await p.locator('.btn-remove-power').click();
+ await p.locator('.combat-card__excluir').dblclick();
  await expect(row(page,'Mira Boa')).toHaveCount(0);
  await page.locator('.card-undo-toast').getByRole('button',{name:'Desfazer'}).click();
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked({timeout:1300});
@@ -153,7 +153,7 @@ test('trocar ataque de Atirar para Lutar remove Mira Boa e mantém o dado global
  await expect(damage).toHaveText('2d8+4',{timeout:1600});
 });
 
-test('reordenar duplicata pela cor não muda a opção desligada do poder',async({page})=>{
+test('mudar a cor da duplicata não muda a opção desligada do poder',async({page})=>{
  await open(page,'Certeiro');
  const firstId=await (await power(page,'Mira Boa')).getAttribute('data-card-id');
  await row(page,'Mira Boa').locator('.incr-row__ativo').uncheck();
@@ -169,8 +169,8 @@ test('reordenar duplicata pela cor não muda a opção desligada do poder',async
  await tab(page,'habilidades');
  await expect(field(page,'pt-atual')).toHaveValue('3');
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked();
- await page.locator(`.card-power[data-card-id="${firstId}"] .card-color-dot`).click();
- await page.locator('.color-dot-dropdown--open [data-cor="Azul"]').click();
+ await page.locator(`.card-power[data-card-id="${firstId}"] .power-cor`).click();
+ await page.locator('.paleta-cores').getByRole('button', { name: 'Azul' }).click();
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked({timeout:1300});
 });
 
@@ -183,7 +183,7 @@ test('Fisiculturismo aplica tamanho Grande além do bônus de Carisma',async({pa
  await page.reload();
  await expect(field(page,'tamanho')).toHaveValue('tam-grande');
  await tab(page,'habilidades');
- await card(page,'Fisiculturismo').locator('.btn-remove-power').click();
+ await card(page,'Fisiculturismo').locator('.combat-card__excluir').dblclick();
  await expect(field(page,'tamanho')).toHaveValue('tam-medio');
 });
 

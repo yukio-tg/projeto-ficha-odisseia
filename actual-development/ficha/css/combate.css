@@ -2127,8 +2127,8 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 }
 .combate-quadro .combat-card--reacao textarea.reacao-notas:focus { outline: none; background: none; border-bottom-style: solid; }
 
-/* ── Bônus & Ônus e Condições no quadro: mesmo desenho da reação; o tipo dá o ícone (image/bonus-onus) e a cor ── */
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) {
+/* ── Bônus & Ônus, Condições e Habilidades (poderes.css) no quadro: mesmo desenho da reação; o tipo dá o ícone (image/bonus-onus) e a cor ── */
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) {
     --reacao-cor: var(--gold1);
     --reacao-brilho: linear-gradient(180deg,
         color-mix(in srgb, var(--reacao-cor) 72%, white),
@@ -2137,10 +2137,10 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     background: none;
 }
 .combate-quadro .combat-card--bonus[data-bonus-tipo="onus"] { --reacao-cor: var(--blood1); }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .reacao-ico { width: 24px; height: 24px; }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__header-left { flex: 0 1 auto; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) .reacao-ico { width: 24px; height: 24px; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) .combat-card__header-left { flex: 0 1 auto; }
 .combate-quadro .combat-card--bonus .reacao-trilho { min-width: 82px; } /* nome longo não esconde o tipo */
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__name-input {
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) .combat-card__name-input {
     max-width: 100%;
     color: var(--reacao-cor);
     background: var(--reacao-brilho);
@@ -2149,8 +2149,8 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     -webkit-text-fill-color: transparent;
     caret-color: var(--reacao-cor);
 }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__name-input::placeholder { -webkit-text-fill-color: var(--ink3); }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) .combat-card__body {
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) .combat-card__name-input::placeholder { -webkit-text-fill-color: var(--ink3); }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) .combat-card__body {
     border-left-color: color-mix(in srgb, var(--reacao-cor) 70%, transparent);
 }
 /* o tipo é um nó do trilho, escolhido ali mesmo */
@@ -2167,7 +2167,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 }
 .combate-quadro .reacao-trilho .bonus-tipo-chip:hover { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
 .combate-quadro .reacao-trilho .bonus-tipo-chip:focus-visible { outline: 1px dashed var(--reacao-cor); outline-offset: 2px; }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc) {
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) textarea:is([data-field^="bonus-desc-"], .condicao-desc, .power-desc-textarea) {
     field-sizing: content;
     height: auto !important;
     min-height: 2lh;
@@ -2179,7 +2179,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     resize: none;
     overflow: hidden;
 }
-.combate-quadro :is(.combat-card--bonus, .combat-card--condicao) textarea:is([data-field^="bonus-desc-"], .condicao-desc):focus { outline: none; box-shadow: none; background: none; }
+.combate-quadro :is(.combat-card--bonus, .combat-card--condicao, .card-power) textarea:is([data-field^="bonus-desc-"], .condicao-desc, .power-desc-textarea):focus { outline: none; box-shadow: none; background: none; }
 
 /* condição: roxo; o ícone de cada uma (image/condicoes) vem do JS e a inventada usa o do quadro */
 .combate-quadro .combat-card--condicao { --reacao-cor: var(--tunic1); display: block; padding: 0; }

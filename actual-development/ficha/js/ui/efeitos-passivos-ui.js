@@ -205,7 +205,7 @@ function garantirSeletores() {
         const texto = document.createElement('span');
         texto.textContent = `${ROTULO_ESCOLHA[tipo] || 'Escolha'} do poder:`;
         const sel = document.createElement('select');
-        sel.className = 'power-escolha';
+        sel.className = 'power-escolha combat-select combat-select--sm';
         sel.setAttribute('aria-label', `${ROTULO_ESCOLHA[tipo] || 'Escolha'} que este poder afeta`);
         sel.disabled = document.body.classList.contains('mode-readonly');
         const vazio = document.createElement('option');
@@ -315,7 +315,8 @@ export function initEfeitosPassivosUi() {
         });
     };
 
-    new MutationObserver(agendar).observe(poderes, { childList: true });
+    // os cartões moram nas colunas, não direto no container
+    poderes.querySelectorAll('.powers-coluna').forEach(coluna => new MutationObserver(agendar).observe(coluna, { childList: true }));
     const itens = document.querySelector('.items-container');
     if (itens) new MutationObserver(agendar).observe(itens, { childList: true });
     poderes.addEventListener('change', (e) => {
