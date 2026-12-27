@@ -434,3 +434,22 @@ body .cstat-block .desl-mode-val:focus {
     color: var(--metal);
     border-color: color-mix(in srgb, var(--metal) 55%, transparent);
 }
+
+/* Valor com a reação usada (Esquivar, Bloquear, Brecha, Proteção Mágica): metade do número grande, no canto
+   inferior direito dele; do segundo em diante, sobem. */
+.cstat-main-value { position: relative; }
+.cstat-reacoes {
+    position: absolute;
+    left: calc(50% + 22px);
+    bottom: 3px;
+    display: flex;
+    flex-direction: column-reverse;
+    font: 700 19px/.95 'Cinzel', serif;
+    font-variant-numeric: lining-nums;
+    cursor: help;
+}
+.cstat-reacoes:has(:nth-child(3)) { font-size: 16px; }
+.cstat-reacoes [data-tema="esquivar"] { color: #4fc3ff; }
+.cstat-reacoes [data-tema="bloquear"] { color: #ffa12b; }
+.cstat-reacoes [data-tema="protecao-magica"] { color: #d9b3ff; }
+.cstat-reacoes [data-tema="brecha"] { color: var(--metal); opacity: .75; }

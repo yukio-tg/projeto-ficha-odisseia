@@ -159,3 +159,26 @@ test('habilidade guarda coluna, ícone, custo, cor escolhida e a paleta criada',
   await colunas.nth(1).locator('.power-icone').last().click();
   await expect(page.locator('.paleta-criada')).toHaveCount(1);
 });
+
+test('Defesa e RD mostram o valor com esquiva, bloqueio e brecha', async ({ page }) => {
+  await abrirFichaNova(page);
+  await irPara(page, 'combate');
+  for (const nome of ['Esquivar', 'Brecha']) {
+    await page.click('#add-reacao-btn');
+    const campo = page.locator('.combat-card--reacao .combat-card__name-input').last();
+    await campo.fill(nome);
+    await campo.press('Tab');
+  }
+  await page.locator('[data-field^="brecha-pontos-"]').evaluate((el) => {
+    el.value = '5';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const brecha = page.locator('[data-reacoes="rd"] [data-tema="brecha"]');
+  await expect(brecha).toHaveText('5');
+
+  await salvar(page);
+  await page.reload();
+  await esperarFicha(page);
+  await expect(brecha).toHaveText('5');
+  await expect(brecha).toHaveAttribute('title', 'Gastando toda a Brecha (5)');
+});

@@ -1758,6 +1758,42 @@ function initCombatExtras() {
 // INITIALISATION
 // ============================================================
 
+/** Nome do livro da reação: de data-preset (cards preset) ou do campo de nome (cards comuns). */
+function nomeReacao(card) {
+    return card.dataset.preset || card.querySelector('[data-field^="reacao-nome-"]')?.value?.trim() || '';
+}
+
+// Quanto cada reação soma na bandeira de Defesa ou RD (aba Geral) se o jogador a usar.
+const REACAO_NA_BANDEIRA = {
+    'Esquivar': () => ({ campo: 'defesa', bonus: REACOES_PRESET['Esquivar'].formatters.bonusDefesa(), rotulo: 'Esquivando' }),
+    'Bloquear': () => ({ campo: 'rd', bonus: REACOES_PRESET['Bloquear'].formatters.rd(), rotulo: 'Bloqueando' }),
+    'Proteção Mágica': () => {
+        const pm = getAtributoBase('SAB');
+        return { campo: 'rd', bonus: pm * 5, rotulo: `Proteção Mágica gastando ${pm} PM` };
+    },
+    'Brecha': card => {
+        const pontos = parseInt(card.querySelector('[data-field^="brecha-pontos-"]')?.value, 10) || 0;
+        return { campo: 'rd', bonus: pontos, rotulo: `Gastando toda a Brecha (${pontos})` };
+    },
+};
+
+function atualizarReacoesNasBandeiras() {
+    const usos = [...document.querySelectorAll('#reacoes-container .combat-card--reacao')]
+        .map(card => ({ tema: temaReacao(nomeReacao(card)), ...REACAO_NA_BANDEIRA[nomeReacao(card)]?.(card) }))
+        .filter(uso => uso.bonus > 0);
+    document.querySelectorAll('.cstat-reacoes').forEach(canto => {
+        const { reacoes: campo } = canto.dataset;
+        const atual = parseInt(document.querySelector(`[data-field="${campo}"]`).value, 10) || 0;
+        canto.replaceChildren(...usos.filter(uso => uso.campo === campo).map(uso => {
+            const valor = Object.assign(document.createElement('span'), { textContent: atual + uso.bonus, title: uso.rotulo });
+            valor.dataset.tema = uso.tema;
+            valor.setAttribute('role', 'img');
+            valor.setAttribute('aria-label', `${uso.rotulo}: ${atual + uso.bonus}`);
+            return valor;
+        }));
+    });
+}
+
 function atualizarTodasStatsBars() {
     document.querySelectorAll('#reacoes-container .combat-card').forEach(card => {
         const id = card.dataset.reacaoId;
@@ -1765,10 +1801,7 @@ function atualizarTodasStatsBars() {
         const statsBar = card.querySelector(`[data-stats-bar="reacao-${id}"]`);
         if (!statsBar) return;
 
-        // Obtém o nome: de data-preset (cards preset) ou do input de nome (cards comuns)
-        const nome = card.dataset.preset
-            || card.querySelector(`[data-field="reacao-nome-${id}"]`)?.value?.trim()
-            || '';
+        const nome = nomeReacao(card);
         if (!nome || !REACOES_PRESET[nome]) return;
 
         renderizarStatsChips(statsBar, gerarStatsChips(nome));
@@ -1896,6 +1929,7 @@ export function initCombat() {
     bindEmptyHint(document.getElementById('ataques-container'), '.combat-card--ataque', 'Nenhum ataque ainda.');
 
     document.addEventListener('reacoes:atualizar-stats', atualizarTodasStatsBars);
+    ['input', 'change', 'ficha:loaded', 'ficha:changed', 'reacoes:atualizar-stats'].forEach(ev => document.addEventListener(ev, atualizarReacoesNasBandeiras));
 }
 
 function serializeCardFields(card) {
