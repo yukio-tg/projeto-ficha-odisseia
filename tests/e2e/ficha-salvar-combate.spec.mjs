@@ -120,7 +120,7 @@ test('quadros empilham todos em uma coluna, abrir cartão não os move, e a esco
   expect((await colunas())[1]).toEqual(['quadro-ataques']);
 });
 
-test('habilidade guarda coluna, ícone, cor escolhida e a paleta criada', async ({ page }) => {
+test('habilidade guarda coluna, ícone, custo, cor escolhida e a paleta criada', async ({ page }) => {
   await abrirFichaNova(page);
   await irPara(page, 'habilidades');
   const colunas = page.locator('.powers-coluna');
@@ -137,6 +137,11 @@ test('habilidade guarda coluna, ícone, cor escolhida e a paleta criada', async 
   await expect(page.locator('.paleta-criada')).toHaveCount(1);
   await page.locator('.paleta-busca').fill('dragão');
   await page.locator('.paleta-icone[data-icone="dragon-head"]').click();
+  const custos = colunas.nth(1).locator('.other-costs-input');
+  await custos.first().fill('(8)');
+  await custos.last().fill('2 PV');
+  await custos.last().blur();
+  await expect(custos.first()).toHaveValue('8 PM');
 
   await salvar(page);
   await page.reload();
@@ -145,6 +150,9 @@ test('habilidade guarda coluna, ícone, cor escolhida e a paleta criada', async 
   await expect(colunas.nth(0).locator('.card-power')).toHaveCount(0);
   await expect(colunas.nth(1).locator('.card-power').first()).toHaveAttribute('data-cor', '#0bd3c0');
   await expect(colunas.nth(1).locator('.card-power').first()).toHaveAttribute('data-icone', 'dragon-head');
+  await expect(custos.first()).toHaveValue('8 PM');
+  await expect(custos.last()).toHaveValue('2 PV');
+  await expect(colunas.nth(1).locator('.power-custo').last()).toHaveAttribute('data-recurso', 'pv');
   await colunas.nth(1).locator('.power-icone').last().click();
   await expect(page.locator('.paleta-criada')).toHaveCount(1);
 });

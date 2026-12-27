@@ -46,7 +46,7 @@
   {
     "nome": "Mirar",
     "ptCost": 8,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Ao escolher não se mover durante a rodada (e nem for movido desde a rodada anterior) você pode gastar 2 PM para mirar. Recebendo vantagem num teste de ataque a distância.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -79,7 +79,7 @@
   {
     "nome": "Disparo Duplo",
     "ptCost": 12,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Uma vez por rodada ao custo de 8 PM, pode atacar 2 alvos diferentes com um mesmo ataque a distância. Use o mesmo teste de ataque e dano para ambos os alvos.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -90,7 +90,7 @@
   {
     "nome": "Artilharia de Perfuração",
     "ptCost": 13,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Ao custo de 8 PM, pode fazer um ataque a distância ignorar até 20 pontos de RD de um alvo contra este ataque. A partir de nível 14, pode aumentar para até 40 pontos de RD com um novo custo de 12 PM.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -101,7 +101,7 @@
   {
     "nome": "Munição Mágica",
     "ptCost": 15,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Ao custo de 2 PM + o custo da magia escolhida, pode imbuir um disparo com uma magia de dano instantâneo que possua. Apartir disso, o teste de resistência torna-se nulo e o efeito da magia só é ativado se o teste de ataque com o disparo for um sucesso. O efeito da magia só se concretiza em dano e área de ataque (se este tiver um efeito em área).e a magia tiver quaisquer condições como tipo de alvo ou ambiente, estas devem ser respeitadas. O alcance da magia torna-se o alcance da arma de disparo.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -156,7 +156,7 @@
   {
     "nome": "Provocar",
     "ptCost": 5,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Gastando 5 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém antes de você, ou seja, toda rodada de combate o inimigo precisa te atacar antes de qualquer outro alvo. O efeito cessa após o inimigo te atacar.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -178,7 +178,7 @@
   {
     "nome": "Ameaçar",
     "ptCost": 10,
-    "otherCosts": "(-7 PM)",
+    "otherCosts": "-7 PM",
     "descricao": "Gastando 7 PM como ação protagonista pode ameaçar um inimigo em alcance médio, você deve ter sucesso em um teste de Ameaçar contra Poder do seu inimigo, se tiver um sucesso ele fica Abalado por 2 rodadas. Esse poder só pode ser usado uma vez por alvo.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -233,7 +233,7 @@
   {
     "nome": "Sacrifício",
     "ptCost": 19,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Gastando 10 PM uma vez por rodada, pode escolher sofrer um golpe por um aliado que esteja adjacente à você. Se o fizer, você move o alvo para sua posição e se coloca na dele, sofrendo o ataque como normal, você não pode utilizar reações complexas para essa situação.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -255,7 +255,7 @@
   {
     "nome": "Resistir a tudo",
     "ptCost": 24,
-    "otherCosts": "(-13 PM)",
+    "otherCosts": "-13 PM",
     "descricao": "Uma vez por cena ao custo de 13 PM como reação simples, pode escolher ignorar metade do dano de um ataque completamente.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -343,7 +343,7 @@
   {
     "nome": "Análise de Combate",
     "ptCost": 14,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Como ação protagonista e gastando 8 PM, pode escolher analisar um inimigo que possa enxergar. Você deve ter sucesso em um teste de Perspicácia contra um teste de Quietude do alvo, assim você recebe +2 na margem de ameaça ou +5 em testes de ataque contra este alvo. Um inimigo que passar neste teste, fica imune a esse poder até o fim do dia.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -376,7 +376,7 @@
   {
     "nome": "Ataque Múltiplo",
     "ptCost": 17,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Uma vez por rodada, ao realizar um ataque você pode gastar 10 PM para se caso acertar, realizar um segundo ataque.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -420,7 +420,7 @@
   {
     "nome": "Magia Parabólica",
     "ptCost": 4,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Pelo custo de 5 PM, você aumenta o alcance de uma magia em 1 passo de distância.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -431,7 +431,7 @@
   {
     "nome": "Força Sobrenatural",
     "ptCost": 7,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Pelo custo 3 PM, você aumenta a DT de uma magia em +2.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -464,7 +464,7 @@
   {
     "nome": "Magia Intensa",
     "ptCost": 13,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Pelo custo de 5 PM você aumenta o dano ou cura de uma magia em +1d.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -475,7 +475,7 @@
   {
     "nome": "Magia Estendida",
     "ptCost": 15,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Pelo custo de 10 PM, você pode fazer uma magia durar uma rodada a mais que o seu normal. Por exemplo, se é instantânea repete seu efeito duas vezes, uma nessa rodada e outro na segunda.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -541,7 +541,7 @@
   {
     "nome": "Produto-ordem",
     "ptCost": 5,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Uma vez por cena, você pode pagar 4 PM para rerolar um teste de produto-caos.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -574,7 +574,7 @@
   {
     "nome": "Magia Bruta",
     "ptCost": 14,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Ao conjurar uma magia de feromancia que dê dano, você pode gastar 5 PM para aumentar em +2 dados de dano em seu uso, entretanto sofre de desvantagem no teste de produto-caos na Feromancia.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -585,7 +585,7 @@
   {
     "nome": "Conjuração Marcial",
     "ptCost": 15,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Uma vez por rodada, ao realizar um ataque corpo-a-corpo, você pode pagar 3 PM extra para conjurar uma magia de Feromancia no mesmo alvo do ataque.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -596,7 +596,7 @@
   {
     "nome": "Esforço Feromântico",
     "ptCost": 16,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Pelo custo de 2 PM você recebe vantagem em um teste de produto-caos na Feromancia.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -607,7 +607,7 @@
   {
     "nome": "Absorver Mana",
     "ptCost": 18,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Pelo custo de 3 PM em conjunto à conjuração de uma magia feromântica de dano, você recupera ⅓ do dano que o alvo sofrer pela sua magia em pontos de mana.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -618,7 +618,7 @@
   {
     "nome": "Expansão de Domínio",
     "ptCost": 20,
-    "otherCosts": "(-12 PM)",
+    "otherCosts": "-12 PM",
     "descricao": "Pelo custo de 12 PM você aumenta o alcance de uma magia feromântica de toque para médio.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -744,7 +744,7 @@
   {
     "nome": "Expurgar O Mal",
     "ptCost": 16,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Pode gastar 4 PM para aumentar o dano de uma magia de Teurgia em +1d.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -755,7 +755,7 @@
   {
     "nome": "Expurgar Males",
     "ptCost": 16,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Pode gastar 4 PM para aumentar a cura de uma magia de Teurgia em +1d.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -799,7 +799,7 @@
   {
     "nome": "Eclético",
     "ptCost": 3,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Pode pagar 4 PM para realizar um teste de perícia com um grau de proficiência I, mesmo que a não tenha. A partir de nível 10, pode fazê-la com um grau de proficiência II.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -821,7 +821,7 @@
   {
     "nome": "Especialista",
     "ptCost": 6,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Pode pagar 4 PM para realizar um teste de perícia com um grau a mais de proficiência, mesmo que a não tenha.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -843,7 +843,7 @@
   {
     "nome": "Consertador",
     "ptCost": 8,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Pode também consertar equipamentos dentro de um combate como Ação Complexa, pagando 8 PM para tal. Também pode uma vez por Descanso, realizar a ação Consertar sem gastar sua ação.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -854,7 +854,7 @@
   {
     "nome": "Médico de Guerra",
     "ptCost": 13,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Como ação protagonista e gastando 4 PM você pode curar 15 PV de um aliado adjacente em Morrendo.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -876,7 +876,7 @@
   {
     "nome": "A Arte da Distração",
     "ptCost": 15,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Como ação protagonista, você pode pagar 4 PM para encantar um ser em até alcance médio. Para isso deve ter sucesso em um teste de Convencer contra a Perspicácia do alvo, se obtiver um sucesso ele fica Fascinado. Esse poder só pode ser usado uma vez por alvo na mesma cena.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -887,7 +887,7 @@
   {
     "nome": "Autêntico Curador",
     "ptCost": 16,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Como ação protagonista, você pode pagar 4 PM para retirar uma condição negativa temporária de um aliado adjacente.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -898,7 +898,7 @@
   {
     "nome": "Ensino Rápido",
     "ptCost": 18,
-    "otherCosts": "(-12 PM)",
+    "otherCosts": "-12 PM",
     "descricao": "Pagando 12 PM e como ação protagonista, você pode ensinar à alguém uma perícia qualquer que possua. Essa pessoa recebe um grau de proficiência exato ao seu nessa mesma perícia até o fim da cena.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -909,7 +909,7 @@
   {
     "nome": "Bons Olhos",
     "ptCost": 20,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Pagando 8 PM e como ação protagonista, você pode analisar o comportamento de alguém em até alcance médio, recebendo um grau de proficiência numa perícia igual à desse alvo até o fim da cena.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -964,7 +964,7 @@
   {
     "nome": "Ameaçar",
     "ptCost": 13,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Uma vez por cena, quando um inimigo está de frente à sua Besta, você pode realizar pagar 3 PM para que como uma ação protagonista ele fique Apavorado por 1 rodada. O inimigo deve ter sucesso em um teste de Poder contra o seu (ou da Besta) Ameaçar.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -986,7 +986,7 @@
   {
     "nome": "Auxílio",
     "ptCost": 18,
-    "otherCosts": "(-1 PM)",
+    "otherCosts": "-1 PM",
     "descricao": "Ao custo de 1 PM, você pode auxiliar ou ser auxiliado por sua Besta. Podendo realizar testes de Perícia com o mesmo grau de proficiência que seu companheiro durante aquele instante. Para perícias baseadas em FOR, CON ou DES precisa estar adjacente e para perícias baseadas em INT, SAB ou CAR precisar estar ao menos em alcance curto.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -997,7 +997,7 @@
   {
     "nome": "Comando de Ação",
     "ptCost": 21,
-    "otherCosts": "(-15 PM)",
+    "otherCosts": "-15 PM",
     "descricao": "Uma vez por rodada, pode pagar 15 PM para ordenar um aliado seu à agir (não precisa ser necessariamente sua Besta). Assim, você deve esclarecer a ação que será realizada e o alvo poderá escolher acatar a ordem ou não. Se ele acatar, ele a deve realizar da melhor maneira possível dentro de uma ação complexa extra. Realizar a ação, não gasta as ações do alvo, e a ordem deve ser possível de ser concluída com uma ação protagonista e coesão ou apenas ação complexa. O comando pode ser dado fora da ação do Treinador.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -1019,7 +1019,7 @@
   {
     "nome": "Ataque Coordenado",
     "ptCost": 25,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Uma vez por rodada como ação complexa gastando 8 PM você pode realizar um ataque coordenado com a sua Besta, atacando ambos os mesmos alvos. Os ataques devem ser realizados com até uma ação protagonista para cada.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -1082,7 +1082,7 @@
   {
     "nome": "Esconder Magia",
     "ptCost": 3,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Pelo custo de 2 PM você pode conjurar magias sem chamar a atenção, suprimindo efeitos visuais desnecessários e chamativos. Isso também te permite conjurar magias mesmo amarrado ou suprimido à voz. Magias conjuradas com esse poder não deixam resquícios mágicos de seu uso. Inimigos tem o direito à um teste de Perspicácia contra sua Magia ou Quietude para tentar perceber o uso, neste teste você possuirá +5 como modificador bônus.",
     "cor": "Laranja",
     "origem": "geral",
@@ -1132,7 +1132,7 @@
   {
     "nome": "Afortunado",
     "ptCost": 8,
-    "otherCosts": "(-1 PM)",
+    "otherCosts": "-1 PM",
     "descricao": "Pelo custo de 1 PM, quando rolar um dado de resultado 1 pode re-jogar o mesmo dado.",
     "cor": "Laranja",
     "origem": "geral",
@@ -1180,7 +1180,7 @@
   {
     "nome": "Aumento Mágico Inatural",
     "ptCost": 12,
-    "otherCosts": "(-6 PM)",
+    "otherCosts": "-6 PM",
     "descricao": "Pelo custo de 6 PM você aumenta o dano ou a cura de uma magia em +1d.",
     "cor": "Laranja",
     "origem": "geral",
@@ -1190,7 +1190,7 @@
   {
     "nome": "Esforço sob Ataque",
     "ptCost": 13,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Ao desferir um ataque você pode gastar 3 PM para receber +5 no acerto e +5 no dano. Apartir de nível 8 passa a poder gastar 6 PM para receber +10 no acerto e +10 no dano, e apartir de nível 16 pode gastar 9 PM para receber +15 no acerto e +15 no dano.",
     "cor": "Laranja",
     "origem": "geral",
@@ -1200,7 +1200,7 @@
   {
     "nome": "Estilo de Duas Armas",
     "ptCost": 14,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Você pode empunhar e usar duas armas desde que ambas possuam empunhaduras de mão única ou Leve. Ao realizar um ataque você pode escolher com qual das armas você ataca, e opcionalmente pode realizar um ataque extra com a outra arma pelo custo de 4 PM.",
     "cor": "Laranja",
     "origem": "geral",
@@ -1444,7 +1444,7 @@
   {
     "nome": "Tratamentos Rápidos",
     "ptCost": "0",
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Você sabe fazer curativos rápidos e pequenos. Ao custo de uma ação protagonista e 3 PM você recupera 1d6+1 pontos de vida de um aliado adjacente ou você mesmo.",
     "cor": "Azul",
     "origem": "habito",
@@ -1495,7 +1495,7 @@
   {
     "nome": "Enjaular",
     "ptCost": 4,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Uma vez por cena, pode gastar 3 PM para realizar uma manobra especial que deixa o alvo Imóvel por uma rodada.",
     "cor": "Verde",
     "origem": "heranca",
@@ -1545,7 +1545,7 @@
   {
     "nome": "Aula Prática",
     "ptCost": 2,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Em uma cena de Descanso, pode gastar 2 PM e reduzir temporariamente 1 Grau de Treinamento de uma de suas perícias para ofertar outro Grau de Treinamento à um aliado. Você pode realizar este poder quantas vezes quiser, mas lembrando, um aliado só pode ser uma vez, alvo deste poder. No próximo Descanso, o aliado perde o ponto extra e você recupera os seus.",
     "cor": "Verde",
     "origem": "heranca",
@@ -1685,7 +1685,7 @@
   {
     "nome": "Atlético",
     "ptCost": 2,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Pode gastar 2 PM para receber +5 em testes de Trabalho, Acrobacia, Esforço ou Reflexos.",
     "cor": "Verde",
     "origem": "heranca",
@@ -1767,7 +1767,7 @@
   {
     "nome": "Disparo Triplo",
     "ptCost": 12,
-    "otherCosts": "(-6 PM)",
+    "otherCosts": "-6 PM",
     "descricao": "Ao utilizar a ação Disparo Duplo, você pode pagar +6 PM para realizar um terceiro disparo. Nesta condição você não precisa atirar em alvos diferentes, podendo ser até 2 disparos por alvo.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1785,7 +1785,7 @@
   {
     "nome": "Acerto em Dupla",
     "ptCost": 16,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Quando um aliado seu desfere um ataque contra um inimigo, você pode pagar 10 PM para realizar um disparo como ação de coesão contra este, mesmo que seja fora de seu turno.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1833,7 +1833,7 @@
   {
     "nome": "Golpe Baixo",
     "ptCost": 15,
-    "otherCosts": "(-6 PM)",
+    "otherCosts": "-6 PM",
     "descricao": "Você pode pagar 6 PM para realizar um segundo ataque contra um inimigo adjacente que você já tenha atacado no mesmo turno. Este segundo ataque deve ser realizado com uma arma diferente da que foi utilizada no primeiro ataque.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1929,7 +1929,7 @@
   {
     "nome": "Redirecionar Magia",
     "ptCost": 22,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Caso uma magia tenha seu alvo um ser em até alcance curto seu, você pode gastar 10 PM para redirecioná-la para ti, se tornando seu alvo (desde que se enquadre como tal). Magias de alcance toque ou alvo pessoal, não podem ser redirecionadas.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1941,7 +1941,7 @@
   {
     "nome": "Defletir Magia",
     "ptCost": 22,
-    "otherCosts": "(Varia PM)",
+    "otherCosts": "Varia PM",
     "descricao": "Caso você for alvo de uma magia você pode defletir-la gastando uma quantidade de PM igual ao da conjuração da magia e usando uma reação complexa, retornando com as mesmas especificações e efeitos contra o conjurador dela. Esse poder não funciona contra alvos que possuam Nível maior que o seu.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1953,7 +1953,7 @@
   {
     "nome": "Falar da Mãe",
     "ptCost": 3,
-    "otherCosts": "(-7 PM)",
+    "otherCosts": "-7 PM",
     "descricao": "Gastando 7 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém antes de você, ou seja, toda rodada de combate o inimigo precisa te atacar antes de qualquer outro alvo. O efeito cessa após o inimigo te atacar por duas rodadas seguidas.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -1995,7 +1995,7 @@
   {
     "nome": "Em Guarda",
     "ptCost": 22,
-    "otherCosts": "(-9 PM)",
+    "otherCosts": "-9 PM",
     "descricao": "Em um combate, você pode gastar uma ação protagonista e 9 PM para proteger um personagem adjacente ao seu aliado, e todos os ataques contra ele tem 75% de chance (resultado 1 a 3 em 1d4) de serem feitos em você. Enquanto estiver em guarda, você recebe 10 de RD. Se você se afastar do aliado protegido ou sofrer condições de paralisia, a guarda é cancelada. Sustentar a guarda requer uma ação de coesão.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2019,7 +2019,7 @@
   {
     "nome": "Tente denovo",
     "ptCost": 12,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Você pode pagar 5 PM para que um alvo em alcance curto refaça um teste, aceitando o segundo resultado independentemente se for melhor ou pior que o primeiro. Essa ação é uma ação livre e pode ser executada fora de seu turno.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2031,7 +2031,7 @@
   {
     "nome": "Espírito Líder",
     "ptCost": 18,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Ao iniciar um combate, todos os seus aliados em um raio de 18m recebem +5 no primeiro teste que realizarem dentro do combate.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2055,7 +2055,7 @@
   {
     "nome": "Dor do Flagelo",
     "ptCost": 8,
-    "otherCosts": "(-2 PV)",
+    "otherCosts": "-2 PV",
     "descricao": "Você pode gastar 2 PV seus para aumentar um dano seu em +2 ou receber um modificador +1 num ataque. Para cada 2 PV gasto se têm um incremento igual em dano ou metade em acerto. Por exemplo, você pode escolher perder 12 PV para aumentar seu dano em +12.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2079,7 +2079,7 @@
   {
     "nome": "Ataque em Curva",
     "ptCost": 10,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Gastando 4 PM ao realizar um ataque corpo-a-corpo, você gira a sua arma e desfere um ataque extra contra qualquer outro inimigo que esteja adjacente à você. Você deve utilizar os mesmo teste de ataque e dano para todos os alvos.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2091,7 +2091,7 @@
   {
     "nome": "Fúria",
     "ptCost": 20,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Ao gasto de 8 PM e uma ação complexa, você entra em Fúria avançando descontroladamente contra os inimigos. Você recebe +5 em dano e testes de ataque corpo-a-corpo além de poder realizar um ataque extra por rodada, mas sofre -5 na Defesa. Durante esse efeito, você deve sempre atacar um alvo até o fim de seu turno, nem que este seja você ou um aliado. O efeito deve ser sustentado por -2 PM por rodada, caso ficar inconsciente o efeito cessa.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2103,7 +2103,7 @@
   {
     "nome": "Taumaturgia",
     "ptCost": 6,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Você gasta 2 PM e uma ação de coesão para manifestar um poder paranormal, um pequeno milagre ou representação de estrondoso poder. Mudar a cor dos olhos, aumento da voz, fractais, luzes, escuridão e todo tipo de manifestação mágico de impressão e efeito podem ser conjurados por esse poder desde que não ofereça nenhum benefício para fins práticos. Seres que presenciem o efeito e que possam ficar impressionados por esse poder sofrem -2 em testes de Carisma e em testes de resistência até o fim da cena, se estes seres estiverem abaixo de 10 níveis de você eles ficam Apavorados por uma rodada. Seres que já foram Apavorados, não podem ficar Apavorados novamente e seres que possuam nível igual ou superior à você são imunes a esses efeitos.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2115,7 +2115,7 @@
   {
     "nome": "Extensão em Mana",
     "ptCost": 8,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Você gasta 2 PM e estende o alcance de um ataque corpo-a-corpo com uma projeção de mana, aumentando o alcance de qualquer ataque em +4.5m. Apartir de nível 12 você faz isso tão velozmente que recebe +2 no teste de ataque.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2127,7 +2127,7 @@
   {
     "nome": "Banhar em Magia",
     "ptCost": 10,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Você gasta uma ação de coesão e 5 PM imbui o aço de uma arma corpo-a-corpo com o seu toque, aprimorando os efeitos com sua magia interior. Você acrescenta um dano mágico à uma arma corpo-a-corpo equivalente ao dado de sua perícia Magia. Por exemplo, se possui I em Magia você aumenta o dano de seus ataques em +1d4 mágico.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2184,7 +2184,7 @@
   {
     "nome": "Decifrar Inimigo",
     "ptCost": 24,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Você lê as lacunas na defesa de um inimigo. Para isso você deve gastar 5 PM e uma ação protagonista e ter um sucesso num teste de Luta com Inteligência contra um teste oposto do inimigo de Luta com Inteligência também. Caso você tenha um sucesso, esse inimigo sofrerá -5 em testes de luta contra você e você possuirá sua margem de crítico reduzida em 1 e o multiplicador de crítico aumentado em +1.0 até o fim da cena. Apartir de nível 8, você pode gastar +2 PM extras para realizar um ataque que não cause dano contra um inimigo que tenha sido “decifrado”, se acertar este ataque, ele não poderá usar ações de coesão até o fim de seu próximo turno.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2196,7 +2196,7 @@
   {
     "nome": "Fluxo de Ações",
     "ptCost": 26,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Você pode gastar 10 PM para receber uma segunda ação protagonista.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2208,7 +2208,7 @@
   {
     "nome": "Transcendência Mágica",
     "ptCost": 16,
-    "otherCosts": "(Varia PM)",
+    "otherCosts": "Varia PM",
     "descricao": "Uma vez por cena, você pode conjurar uma magia arcana que não esteja dentro de seus conhecimentos de Limite Arcano. Você a conjura como normal e não pode fazer aprimoramentos nela, além disso você gasta 5 PM a mais no processo.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2232,7 +2232,7 @@
   {
     "nome": "Magnum Opus",
     "ptCost": 18,
-    "otherCosts": "(Varia PM)",
+    "otherCosts": "Varia PM",
     "descricao": "Você pode criar uma magia arcana qualquer de até 1° Grau, a magia deve seguir os seguintes parâmetros:\n\n* **Magia de Dano:** A magia deve dar 3d6+3 pontos de dano de qualquer tipo (exceto Radiante ou Trevas). O inimigo têm direito à um teste de resistência adequado para reduzir metade do dano.  \n* **Magia de Cura:** A magia deve curar 2d6+2 pontos de vida.  \n* **Magia de Condição Boa:** A magia deve atribuir +2 em algum efeito para aliados em até alcance curto.  \n* **Magia de Condição Ruim:** A magia deve atribuir uma condição ruim para inimigos em até alcance curto. O inimigo têm direito à um teste de resistência adequado para ignorar condição.  \n* **Custos e Aprimoramentos da Magia:** A magia deve ter custo de LA 2. Magias que atribuam até duas condições dentre as descritas anteriormente devem possuir LA 4. Além disso, você pode incrementar efeitos com aprimoramentos de +2 PM: dano ou cura aumenta em +1d6; condição boa aumenta para +5; condição ruim aumenta número de alvos para até 3 no alcance.\n\nAo desbloquear magias de grau superior a 1, essa magia também poderá evoluir. Esse poder ainda está em desenvolvimento.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2244,7 +2244,7 @@
   {
     "nome": "Copiar",
     "ptCost": 24,
-    "otherCosts": "(Varia PM)",
+    "otherCosts": "Varia PM",
     "descricao": "Ao presenciar uma magia arcana sendo utilizada, você pode recriá-la através de seus conhecimentos e sua percepção. Para magias que forem conjuradas no mesmo combate por um aliado ou inimigo você a pode conjurar gastando a mesma quantia de PM que o conjurador original utilizou + 5. podendo a usar como normal contra outros alvos. Você não pode alterar propriedades da magia, isso implica em não desfazer ou fazer aprimoramentos nela, conjurando-a exatamente como foi originalmente utilizada. Isso gasta a mesma ação que o conjurador original utilizou. Magias de Grau superior ao seu atual, não podem ser replicadas, assim como aprimoramentos que possuam um Grau superior ao seu também não poderão.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2328,7 +2328,7 @@
   {
     "nome": "Overclock",
     "ptCost": 14,
-    "otherCosts": "(Varia PM)",
+    "otherCosts": "Varia PM",
     "descricao": "Uma vez por cena você pode gastar 2 PM extra para conjurar uma magia utilizando aprimoramentos de outra. Isso só pode ser feito com magias que possuem efeitos similares entre si, e que seja condizente que o aprimoramento forçado funcione. Você ainda deve gastar uma quantidade de mana equivalente a soma do aprimoramento com a conjuração base da magia e +2.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2340,7 +2340,7 @@
   {
     "nome": "Em 2 Décimos de Segundo",
     "ptCost": 22,
-    "otherCosts": "(-12 PM)",
+    "otherCosts": "-12 PM",
     "descricao": "Uma vez por rodada, você pode pagar 12 PM para conjurar uma magia de ação protagonista como ação livre.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2352,7 +2352,7 @@
   {
     "nome": "Mestre do Inanimado",
     "ptCost": 2,
-    "otherCosts": "(-1 PM)",
+    "otherCosts": "-1 PM",
     "descricao": "Ao custo de 1 PM você recebe +5 em todo o teste de Inertidão onde o alvo seja um objeto.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2418,7 +2418,7 @@
   {
     "nome": "Necromancia",
     "ptCost": 20,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Ao estar adjacente a um cadáver você pode gastar uma ação complexa e 10 PM para reanimá-lo e controlá-lo como seu servo. Este servo irá realizar todas as ações que você pedir, mas manterá a aparência cadavérica. Ele retorna com ¼ de seus PM totais e os utilizará como pontos de vida se necessário (caso sofrer dano, perde PM). O servo possuirá metade dos atributos de seu eu original. Tirando isso, ele age normalmente por uma cena. Corpos reanimados não podem ser re-reanimados.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2442,7 +2442,7 @@
   {
     "nome": "Reanimação da Alma",
     "ptCost": 25,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Até duas vezes por cena, ao estar em Morrendo, você pode no seu turno gastar 10 PM para reanimar sua própria alma, retornando ao combate. Ao fazer isso, você retorna com 2d10+10 PV.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2454,7 +2454,7 @@
   {
     "nome": "Amálgama Vivo",
     "ptCost": 6,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Uma vez por rodada pode escolher pagar 4 PM para realizar uma ação com seu amálgama como uma ação livre. Isso é possível desde que a habilidade consuma até uma ação protagonista.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2484,7 +2484,7 @@
   {
     "nome": "Multiplicidade de Almas",
     "ptCost": 18,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Uma vez por rodada, você pode pagar 8 PM para conjurar uma magia de Feromancia como ação livre.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2520,7 +2520,7 @@
   {
     "nome": "Oração Sustentada",
     "ptCost": 4,
-    "otherCosts": "(-1 FÉ)",
+    "otherCosts": "-1 FÉ",
     "descricao": "Você pode gastar 1 FÉ e uma ação protagonista para orar em prol de um aliado que esteja em seu campo de visão, enquanto orando, você pode realizar qualquer magia de teurgia contra seu alvo sob qualquer alcance. Manter a oração custa uma ação de coesão e caso você sofra dano, a oração se perde.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2544,7 +2544,7 @@
   {
     "nome": "Prece Iniciadora",
     "ptCost": 16,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Você pode gastar 4 PM e uma ação protagonista para marcar um alvo adjacente com um símbolo santo, assim toda magia teúrgica benéfica que recair sobre ele, terá vantagem no teste de fé. Ao fim da cena, o símbolo se desfaz.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2590,7 +2590,7 @@
   {
     "nome": "Expurgo Final",
     "ptCost": 22,
-    "otherCosts": "(-6 PM)",
+    "otherCosts": "-6 PM",
     "descricao": "Você pode gastar 6 PM para aumentar o dano de uma magia de Teurgia em +1d + Sabedoria.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2608,7 +2608,7 @@
   {
     "nome": "Banir Trevas",
     "ptCost": 32,
-    "otherCosts": "(-2 FÉ)",
+    "otherCosts": "-2 FÉ",
     "descricao": "No inicio de uma cena, você pode gastar 2 FÉ para receber RD 10 a danos provenientes de Magia das Sombras ou provenientes de Monstros. Apartir de nível 10, a magia também te provê +10 de dano contra Monstros ou seres que possuam muita mana sombria. Caso você for um Teurgista maligno, a magia confere o oposto de seus bônus, sendo respectivamente contra não-monstros e seres que possuam muita mana branca.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2620,7 +2620,7 @@
   {
     "nome": "Conselho",
     "ptCost": 2,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Você pode gastar 2 PM para receber um conselho ou informação útil de um familiar falecido.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2632,7 +2632,7 @@
   {
     "nome": "Pacto de Poder",
     "ptCost": 14,
-    "otherCosts": "(-10 PM máx; -10 PV máx)",
+    "otherCosts": "-10 PM máx; -10 PV máx",
     "descricao": "Pagando 10 PM máximos e 10 PV máximos, você recebe +4d20 PM temporários e +4d20 PV temporários",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2644,7 +2644,7 @@
   {
     "nome": "Invocar Técnica",
     "ptCost": 15,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Pagando 3 PM você pode usar um poder da sua escolha desde que o tenha acesso e que caiba em até 15 PT, você pode usar esse poder uma vez por cena. Poderes iguais não podem ser invocados mais de duas vezes. Apartir de nível 10, você pode invocar poderes de até 30 PT.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2680,7 +2680,7 @@
   {
     "nome": "Discurso Motivador",
     "ptCost": 16,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Como ação protagonista e pagando 8 PM, você incentiva seus aliados em alcance curto à lutarem. Todos recebendo 1d8 + seu nível em pontos de Mana temporários.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2692,7 +2692,7 @@
   {
     "nome": "Leitura Fria",
     "ptCost": 20,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Você pode pagar 5 PM para realizar um teste de Perspicácia oposto ao de um ser que possa enxergar. Se obtiver um sucesso, você sabe as intenções do alvo naquele momento, uma característica importante em seu gesto ou comportamento além de receber +5 em testes de Resistência contra ele, e ele -5 em testes de resistência contra seus efeitos. Caso você falhar, ele fica imune a este poder até o fim do dia.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2744,7 +2744,7 @@
   {
     "nome": "Aprimorar Torreta",
     "ptCost": 10,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Você pode pagar 4 PM e uma ação protagonista para melhorar uma máquina instalada no chão de *Pai da Máquina* ou de *Máquina Retida* que esteja adjacente a você (os aprimoramentos desaparecerão ao fim da cena). Você pode escolher qualquer um desses aprimoramentos:\n\n* **Ambos:** A máquina tem seus PV totalmente recuperados.  \n* **Pai da Máquina:** A máquina tem seu dano aumentado em +1d12.  \n* **Pai da Máquina:** A máquina tem um aumento de RD de 20 para 30.  \n* **Pai da Máquina:** A máquina desfere 2 tiros por turno. Mas tem seus PV reduzido pela metade.  \n* **Máquina Retida:** A máquina passa a possuir deslocamento de voo.  \n* **Máquina Retida:** Você pode enxergar pelos olhos da máquina.  \n* **Máquina Retida:** A máquina passa a possuir 20 PV, Defesa 10 e RD 20. O tamanho aumenta para pequeno.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2811,7 +2811,7 @@
   {
     "nome": "Cura Simples",
     "ptCost": 18,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "Você pode gastar uma ação protagonista e 4 PM para recuperar 2d6 + (Int / 2) PV de um alvo adjacente. A Partir de nível 7 pode gastar 6 PM para aumentar a cura em +2d6. E a partir de nível 14 pode gastar 8 PM para aumentar a cura em +4d6.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2841,7 +2841,7 @@
   {
     "nome": "Devoção ao Alfa",
     "ptCost": 8,
-    "otherCosts": "(Varia PM da Besta)",
+    "otherCosts": "Varia PM da Besta",
     "descricao": "Sua Besta pode gastar até 24 PM para lhe oferecer pequenos bônus acumulativos em ataques. Para cada 2 PM gasto você recebe +1 em um teste de perícia ou dano extra. Além disso, a partir de nível 15 é possível gastar um total de 30 PM para conferir ao Treinador uma ação de coesão extra.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2853,7 +2853,7 @@
   {
     "nome": "Absorver Alma Inerte",
     "ptCost": 12,
-    "otherCosts": "(-12 PM da Besta)",
+    "otherCosts": "-12 PM da Besta",
     "descricao": "Sua Besta perde 12 pontos de Mana para que você possa utilizar um de seus Aspectos Biológicos por uma rodada.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2901,7 +2901,7 @@
   {
     "nome": "Canalizar Besta",
     "ptCost": 20,
-    "otherCosts": "(-3 PM)",
+    "otherCosts": "-3 PM",
     "descricao": "Você pode aumentar o dano de um ataque de sua Besta pagando 3 PM, aumentando-o em +1d.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2913,7 +2913,7 @@
   {
     "nome": "Entregar Alma e Corpo",
     "ptCost": 24,
-    "otherCosts": "(Varia PV)",
+    "otherCosts": "Varia PV",
     "descricao": "Você pode entregar seus PV para sua Besta desde que estejam a alcance longo.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2925,7 +2925,7 @@
   {
     "nome": "Proteção do Guardião",
     "ptCost": 10,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Se sua Besta for atacada e estiver a menos de 6m de você, você pode sofrer o ataque no lugar dela como Reação Livre, pagando 5 PM para tal. Se você estiver sob condição de paralisia, não pode usar essa habilidade.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2937,7 +2937,7 @@
   {
     "nome": "Uma Mente, Dois Corpos",
     "ptCost": 12,
-    "otherCosts": "(-4 PM)",
+    "otherCosts": "-4 PM",
     "descricao": "O custo de Ataque Coordenado cai pela metade (4 PM).",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -3449,7 +3449,7 @@
   {
     "nome": "Voo III",
     "ptCost": 2,
-    "otherCosts": "(-2 PM)",
+    "otherCosts": "-2 PM",
     "descricao": "Se você estiver voando, pode desferir um rasante, desde que o seu alvo esteja à até 7m de você. Um ataque é desferido como normal, mas após a realização você parte voo em seguida, recuperando uma altitude equivalente à metragem de deslocamento restante.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3489,7 +3489,7 @@
   {
     "nome": "Alterar Forma I",
     "ptCost": 2,
-    "otherCosts": "(-6 PM)",
+    "otherCosts": "-6 PM",
     "descricao": "Pagando 6 PM e uma como ação protagonista, pode aumentar ou reduzir seu tamanho em até 1 passo, pela duração de uma cena. Neste caso, escolha uma perícia à sua escolha, para ter vantagem em testes enquanto transformado.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3499,7 +3499,7 @@
   {
     "nome": "Alterar Forma II",
     "ptCost": 2,
-    "otherCosts": "(-10 PM)",
+    "otherCosts": "-10 PM",
     "descricao": "Pagando 10 PM você assume a forma de algum animal ou pessoa, replicando-a. Então você possui +5 em testes de Carisma. Você pode sustentar essa aparência além de uma cena, pagando 2 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3529,7 +3529,7 @@
   {
     "nome": "Físico Espectro II",
     "ptCost": 2,
-    "otherCosts": "(-1 PM)",
+    "otherCosts": "-1 PM",
     "descricao": "Pode pagar 1 PM para atravessar uma parede ou evitar uma manobra.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3609,7 +3609,7 @@
   {
     "nome": "Invocação I",
     "ptCost": 2,
-    "otherCosts": "(-8 PM)",
+    "otherCosts": "-8 PM",
     "descricao": "Sua Besta é retida e não pode ser atacada por nenhuma maneira quando nesse estado, ela pode ser trazida de volta ao custo de 8 PM e uma ação protagonista. Para retê-la é necessário usar uma ação complexa adjacente à ela. Caso você morrer e sua Besta estiver retida, ela reaparece sob seu cadáver.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3699,7 +3699,7 @@
   {
     "nome": "Sentidos Aguçados I",
     "ptCost": 2,
-    "otherCosts": "(-1 PM)",
+    "otherCosts": "-1 PM",
     "descricao": "Pode pagar 1 PM para receber +5 em um teste de Perspicácia.",
     "cor": "Roxo",
     "origem": "aspecto",
@@ -3709,7 +3709,7 @@
   {
     "nome": "Sentidos Aguçados II",
     "ptCost": 2,
-    "otherCosts": "(-5 PM)",
+    "otherCosts": "-5 PM",
     "descricao": "Pode pagar 5 PM, para até o fim da cena ter um bônus de +2 em todos os testes de perícia.",
     "cor": "Roxo",
     "origem": "aspecto",

@@ -185,7 +185,7 @@ function entradaPoder(p, perfil) {
         key: `poder:${normalizar(p.nome)}:${p.ptCost}:${p.classe || ''}:${p.ramo || ''}`,
         kind: 'poder',
         nome: p.nome,
-        custo: origem === 'habito' ? (p.otherCosts || 'Hábito') : `${Number(p.ptCost) || 0} PT${p.otherCosts ? ' ' + p.otherCosts : ''}`,
+        custo: origem === 'habito' ? (p.otherCosts || 'Hábito') : `${Number(p.ptCost) || 0} PT${p.otherCosts ? ' · ' + p.otherCosts : ''}`,
         descricao: [p.descricao || ''].filter(Boolean),
         prereq: textoPrereq(p.prereq),
         secao,

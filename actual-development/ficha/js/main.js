@@ -844,9 +844,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const manualSaveBtn = document.getElementById('manual-save');
     if (manualSaveBtn) {
         manualSaveBtn.addEventListener('click', () => {
+            if (autoCalcEnabled) atualizarPericias(true); // antes de cancelar: o recálculo agenda outro save
             clearTimeout(saveTimer);
             saveTimer = null;
-            if (autoCalcEnabled) atualizarPericias(true);
             performSave();
         });
     }
@@ -860,9 +860,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.addEventListener('keydown', (e) => {
         if (e.ctrlKey && e.key === 's') {
             e.preventDefault();
+            if (autoCalcEnabled) atualizarPericias(true); // antes de cancelar: o recálculo agenda outro save
             clearTimeout(saveTimer);
             saveTimer = null;
-            if (autoCalcEnabled) atualizarPericias(true);
             performSave();
         }
     });

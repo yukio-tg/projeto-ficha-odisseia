@@ -117,6 +117,9 @@ function marcarCouroClaro(root) {
     root.dataset.couroClaro = '';
 }
 
+// Cores assinatura dos recursos, as mesmas das barras de Vida, Mana e Fé; os verdes são do PT.
+const COR_RECURSO = { pt: '#2e9e4f', 'pt-claro': '#8aa81c', pm: '#4f6bf0', pv: '#ea4545', fe: '#f05fae' };
+
 // Cores do tema clareadas ou escurecidas até contrastar com o pergaminho: molduras do Combate (Fundo)
 // e ícones dos campos (Detalhes, que em temas como o Nixya some no papel).
 function definirCoresLegiveis(root) {
@@ -126,6 +129,10 @@ function definirCoresLegiveis(root) {
     papel = cor('--p2');
     root.style.setProperty('--cor-moldura', rgbToHex(corLegivel(cor('--leath2'), papel)));
     root.style.setProperty('--detalhe-legivel', rgbToHex(corLegivel(cor('--gold1'), cor('--p0'), 3)));
+    for (const [recurso, hex] of Object.entries(COR_RECURSO)) {
+        root.style.setProperty(`--recurso-${recurso}`, legivelNoPapel(hex));
+        root.style.setProperty(`--brilho-${recurso}`, hex);
+    }
 }
 
 /** Uma cor livre ('#rrggbb') no tom mais próximo que se lê bem no papel do tema atual. */

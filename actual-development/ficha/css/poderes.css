@@ -418,8 +418,8 @@ body.arrastando-card .powers-coluna {
 
 /* sem espaço para tudo, os custos descem para baixo do nome em vez de cortá-lo */
 .card-power .combat-card__header { flex-wrap: wrap; row-gap: 0; }
-.card-power .combat-card__header-left { max-width: calc(100% - 38px); } /* a alça fica na linha do nome */
-.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); margin-right: 30px; }
+.card-power .combat-card__header-left { gap: 3px; max-width: calc(100% - 38px); } /* a alça fica na linha do nome */
+.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); margin-right: 30px; overflow: visible; }
 .card-power .combat-card__chevron { margin-left: -30px; } /* 20px + vão, na margem do trilho: nunca desce sozinha */
 
 .icone-poder { display: block; width: 100%; height: 100%; fill: currentColor; }
@@ -440,12 +440,68 @@ body.arrastando-card .powers-coluna {
 .power-icone:hover .icone-poder { scale: 1.12; }
 .power-icone:focus-visible { outline: 1px dashed var(--reacao-cor); }
 
-/* custos: nós do trilho, editáveis ali mesmo */
-.card-power .reacao-stat-chip {
-    font: 700 11px 'Cinzel', serif;
-    color: var(--reacao-cor);
+/* Pontos de Treino: o número entre colchetes, mais baixos que o ícone para não esticar a linha */
+.power-pt {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 24px;
+    margin: 0 3px 0 -5px;
+    --pt-cor: linear-gradient(180deg, var(--recurso-pt-claro) 20%, var(--recurso-pt) 80%); /* dois tons chapados, no número e nos colchetes */
+    --pt-brilho: #c8d400;
 }
-.card-power .reacao-stat-chip:focus-within { background: color-mix(in srgb, var(--reacao-cor) 20%, transparent); }
+.power-pt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--pt-cor);
+    -webkit-mask: url(/image/acoes/colchetes.svg) center / contain no-repeat;
+    mask: url(/image/acoes/colchetes.svg) center / contain no-repeat;
+}
+/* o hover brilha mais que a edição, que já tem o fundo do número selecionado */
+.power-pt:hover { --halo: color-mix(in srgb, var(--pt-brilho) 65%, transparent); filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 4px var(--halo)); }
+.power-pt:focus-within { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pt-brilho) 55%, transparent)); }
+.power-pt .pt-cost-input {
+    position: absolute;
+    inset: -6px 0; /* área de clique maior que o desenho */
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: var(--pt-cor) center / 100% 24px no-repeat; /* mesma faixa dos colchetes */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font: 900 17px/1 'Cinzel', serif;
+    text-align: center;
+    color: var(--recurso-pt);
+    cursor: pointer;
+    -moz-appearance: textfield;
+}
+.power-pt .pt-cost-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.power-pt .pt-cost-input:focus { background: none; -webkit-text-fill-color: currentColor; } /* com degradê, a seleção cobriria o número */
+.power-pt .pt-cost-input::selection { background: color-mix(in srgb, var(--pt-brilho) 22%, transparent); }
+/* custos de uso: nós do trilho, editáveis ali mesmo */
+.combate-quadro .card-power .reacao-stat-chip {
+    --chip: var(--reacao-cor);
+    flex: none;
+    padding: 1px 5px;
+    border: 1px solid var(--chip);
+    border-radius: 3px;
+    outline: 1px solid color-mix(in srgb, var(--chip) 40%, transparent);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--chip) 10%, transparent);
+    font: 700 11px 'Cinzel', serif;
+    white-space: nowrap;
+    color: var(--chip);
+}
+/* cor assinatura de cada recurso, a mesma em todo cartão (tons em theme.js) */
+.combate-quadro .card-power .reacao-stat-chip[data-recurso] { box-shadow: 0 0 9px 3px color-mix(in srgb, var(--brilho) 45%, transparent), inset 0 0 6px color-mix(in srgb, var(--brilho) 30%, transparent); }
+.combate-quadro .card-power [data-recurso="pm"] { --chip: var(--recurso-pm); --brilho: var(--brilho-pm); }
+.combate-quadro .card-power [data-recurso="pv"] { --chip: var(--recurso-pv); --brilho: var(--brilho-pv); }
+.combate-quadro .card-power [data-recurso="fe"] { --chip: var(--recurso-fe); --brilho: var(--brilho-fe); }
+.combate-quadro .card-power .power-custo:has(:placeholder-shown) { box-shadow: none; opacity: 0.75; }
+.combate-quadro .card-power .reacao-stat-chip:focus-within { background: color-mix(in srgb, var(--chip) 20%, transparent); }
 .card-power .reacao-stat-chip input {
     field-sizing: content;
     min-width: 1ch;
@@ -459,7 +515,7 @@ body.arrastando-card .powers-coluna {
     -moz-appearance: textfield;
 }
 .card-power .reacao-stat-chip input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.card-power .other-costs-input { max-width: 130px; }
+.card-power .other-costs-input { max-width: 190px; }
 .card-power .other-costs-input::placeholder { color: inherit; opacity: 0.6; }
 /* sem outro custo, o campo só aparece com o cartão aberto */
 .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { display: none; }
@@ -1230,8 +1286,13 @@ body.arrastando-card .powers-coluna {
         min-height: 44px;
     }
 
-    .card-power .ataque-alca,
-    .power-icone { width: 32px; height: 36px; }
+    /* o maior nome do livro cabe inteiro ao lado do PT e do ícone */
+    .powers-container .card-power { padding-inline: 6px; }
+    .combate-quadro .card-power .combat-card__header { column-gap: 4px; }
+    .card-power .combat-card__header-left { max-width: calc(100% - 28px); }
+    .card-power .ataque-alca { width: 24px; height: 36px; }
+    .power-icone { width: 28px; height: 36px; }
+    .card-power .combat-card__chevron { margin-left: -24px; } /* 20px + vão de 4px */
     .combate-quadro .card-power .combat-card__name-input { font-size: 13px; letter-spacing: 0; }
 
     .paleta-cores__grade { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
