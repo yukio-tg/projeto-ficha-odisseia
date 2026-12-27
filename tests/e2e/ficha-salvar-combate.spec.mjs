@@ -142,6 +142,8 @@ test('habilidade guarda coluna, ícone, custo, cor escolhida e a paleta criada',
   await custos.last().fill('2 PV');
   await custos.last().blur();
   await expect(custos.first()).toHaveValue('8 PM');
+  const origens = colunas.nth(1).locator('.power-origem');
+  await origens.first().fill('Presente da Lua');
 
   await salvar(page);
   await page.reload();
@@ -152,6 +154,7 @@ test('habilidade guarda coluna, ícone, custo, cor escolhida e a paleta criada',
   await expect(colunas.nth(1).locator('.card-power').first()).toHaveAttribute('data-icone', 'dragon-head');
   await expect(custos.first()).toHaveValue('8 PM');
   await expect(custos.last()).toHaveValue('2 PV');
+  await expect(origens.first()).toHaveValue('Presente da Lua');
   await expect(colunas.nth(1).locator('.power-custo').last()).toHaveAttribute('data-recurso', 'pv');
   await colunas.nth(1).locator('.power-icone').last().click();
   await expect(page.locator('.paleta-criada')).toHaveCount(1);

@@ -31,7 +31,7 @@ const pv = async (page) => parseInt(await page.locator('input[data-field="pv-tot
 const pm = async (page) => parseInt(await page.locator('input[data-field="mana-total"]').inputValue(), 10);
 
 const cartaoPoder = (page, nome) => page.locator('.powers-container .card-power', {
-  has: page.locator(`.power-name-input[value="${nome}"]`),
+  has: page.locator(`.power-name-input:text-is("${nome}")`),
 });
 const linhasDoPoder = (page, nome) => page.locator('#incr-panel .incr-row', {
   has: page.locator('.incr-row__tag').getByText(nome, { exact: true }),
@@ -66,7 +66,7 @@ test('poder fixo e poder por nível mexem em PV e PM, e saem ao remover', async 
   await nivel(page, nv + 3);
   await page.waitForTimeout(1500);
   const comPoderes = await pv(page);
-  await page.locator('.powers-container .card-power', { has: page.locator('input[value="Calejado"]') })
+  await page.locator('.powers-container .card-power', { has: page.locator('.power-name-input:text-is("Calejado")') })
     .locator('.combat-card__excluir').dblclick();
   await expect.poll(() => pv(page)).toBe(comPoderes - 2 * (nv + 3));
 });
@@ -121,7 +121,7 @@ test('perícia, atributo, grau e item equipado mexem na ficha', async ({ page })
 
   // Atributo Extra com escolha DES: Defesa +1
   await adicionarPoder(page, 'Atributo Extra');
-  const cartao = (nome) => page.locator('.powers-container .card-power', { has: page.locator(`.power-name-input[value="${nome}"]`) });
+  const cartao = (nome) => page.locator('.powers-container .card-power', { has: page.locator(`.power-name-input:text-is("${nome}")`) });
   const escolhaAttr = cartao('Atributo Extra').locator('.power-escolha');
   await expect(escolhaAttr).toBeVisible();
   await escolhaAttr.selectOption('DES');
@@ -155,7 +155,7 @@ test('escolhas e itens equipados voltam iguais depois de salvar e recarregar, se
   const inv0 = await invTotal(page);
 
   await adicionarPoder(page, 'Atributo Extra');
-  const cartao = page.locator('.powers-container .card-power', { has: page.locator('.power-name-input[value="Atributo Extra"]') });
+  const cartao = page.locator('.powers-container .card-power', { has: page.locator('.power-name-input:text-is("Atributo Extra")') });
   await cartao.locator('.power-escolha').selectOption('DES');
   await expect.poll(() => defesa(page)).toBe(def0 + 1);
 

@@ -23,6 +23,9 @@ const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', nul
     },
 });
 
+// `origem` do catálogo → subtítulo do cartão, que o jogador pode reescrever
+const ORIGENS = { classe: 'Classe', ramo: 'Ramo', geral: 'Geral', habito: 'Hábito', heranca: 'Herança', aspecto: 'Aspecto', mal: 'Mal' };
+
 let containerCards;
 let inputBusca;
 let ptAtualInput;
@@ -116,13 +119,15 @@ function ligarPt(pt) {
 // Mesmo desenho dos cartões do Combate (combate.css, .combate-quadro .combat-card).
 // `idFixo`: id gravado na ficha (o poder mantém o cartão aberto/fechado ao recarregar).
 // `abertoLegado`: estado de fichas antigas, que o gravavam no próprio cartão.
-function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = '', cor = '', icone, nomeCatalogo } = {}, idFixo = '', abertoLegado) {
+function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = '', cor = '', icone, nomeCatalogo, origem, subtitulo } = {}, idFixo = '', abertoLegado) {
     const cardId = idFixo || `power_${Date.now()}_${cardCounter++}`;
     const chave = 'poder:' + cardId;
     const card = document.createElement('div');
     card.className = 'combat-card card-power';
     card.dataset.cardId = cardId;
     if (nomeCatalogo) card.dataset.nomeCatalogo = nomeCatalogo;
+
+    subtitulo ??= ORIGENS[origem || localizarPoderCatalogo(nomeCatalogo || nome)?.origem] || '';
 
     card.innerHTML = `
         <div class="combat-card__header" role="button" tabindex="0" aria-expanded="false">
@@ -132,10 +137,13 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
                     <input type="number" class="pt-cost-input" data-field="${cardId}_pt" value="${Number(ptCost) || 0}" min="0" max="99" step="1" inputmode="numeric" aria-label="Custo em Pontos de Treino">
                 </span>
                 <button type="button" class="power-icone" title="Trocar ícone e cor" aria-label="Escolher o ícone e a cor do cartão"></button>
-                <input type="text" class="combat-card__name-input power-name-input" data-field="${cardId}_nome" value="${escapeHtml(nome)}" placeholder="Nome da habilidade" aria-label="Nome da habilidade">
+                <span class="power-titulo">
+                    <textarea class="combat-card__name-input power-name-input" data-field="${cardId}_nome" rows="1" placeholder="Nome da habilidade" aria-label="Nome da habilidade">${escapeHtml(nome)}</textarea>
+                    <input type="text" class="power-origem" data-field="${cardId}_origem" value="${escapeHtml(subtitulo)}" placeholder="+ origem" title="De onde vem o poder" aria-label="De onde vem o poder">
+                </span>
             </div>
             <span class="reacao-trilho">
-                <label class="reacao-stat-chip power-custo"><input type="text" class="other-costs-input" data-field="${cardId}_other" value="${escapeHtml(completarCusto(otherCosts))}" placeholder="+ custo" title="Só o número vira PM. Para outro recurso, escreva PV ou FE." aria-label="Custo de uso em PM, PV ou FE"></label>
+                <label class="reacao-stat-chip power-custo"><input type="text" class="other-costs-input" data-field="${cardId}_other" value="${escapeHtml(completarCusto(otherCosts))}" placeholder="+" title="Custo de uso. Só o número vira PM. Para outro recurso, escreva PV ou FE." aria-label="Custo de uso em PM, PV ou FE"></label>
                 <span class="reacao-stat-chip power-auto-badge" role="img" title="Automático: aplica efeitos no Log de Incrementos" aria-label="Automático: aplica efeitos no Log de Incrementos" hidden><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
             </span>
             <span class="combat-card__chevron ataque-minimizar btn-summarize material-symbols-outlined" aria-hidden="true">expand_more</span>
@@ -154,6 +162,12 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
     custo.addEventListener('change', () => { custo.value = completarCusto(custo.value); corDoCusto(); });
     custo.addEventListener('keydown', e => { if (e.key === 'Enter') custo.blur(); });
     corDoCusto();
+    // o nome é textarea só para quebrar em duas linhas: Enter confirma e texto colado perde as quebras
+    const campoNome = card.querySelector('.power-name-input');
+    campoNome.addEventListener('input', () => { if (campoNome.value.includes('\n')) campoNome.value = campoNome.value.replace(/\s*\n\s*/g, ' '); });
+    card.querySelectorAll('.power-titulo > *').forEach(campo => campo.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); campo.blur(); }
+    }));
     mostrarIcone(card, iconeValido(icone) ? icone : iconeDoLivro(nomeCatalogo || nome));
     const btnIcone = card.querySelector('.power-icone');
     btnIcone.addEventListener('click', () => abrirPaleta(btnIcone, card.dataset.cor, nova => {
@@ -167,7 +181,7 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
     // Poderes novos abrem; depois vale o que esta pessoa deixou (guardado por pessoa, sem acender "não salvo")
     setupAccordion(card, {
         open: cartaoAberto(chave, true, abertoLegado),
-        ignoreSelectors: ['.ataque-alca', '.power-pt', '.power-icone', '.power-name-input', '.reacao-stat-chip'],
+        ignoreSelectors: ['.ataque-alca', '.power-pt', '.power-icone', '.power-titulo', '.reacao-stat-chip'],
         onUserToggle: aberto => lembrarCartao(chave, aberto),
     });
     criarBotaoExcluir(card, 'habilidade', () => removerCard(card));
@@ -459,6 +473,7 @@ export function getPowersState() {
         coluna: colunas.indexOf(card.parentElement),
         ptCost: parseInt(card.querySelector('.pt-cost-input')?.value, 10) || 0,
         nome: card.querySelector('.power-name-input')?.value || '',
+        subtitulo: card.querySelector('.power-origem')?.value ?? '',
         otherCosts: completarCusto(card.querySelector('.other-costs-input')?.value),
         descricao: card.querySelector('.power-desc-textarea')?.value || '',
         cor: card.dataset.cor,
@@ -479,6 +494,7 @@ export function setPowersState(data) {
         const card = criarCardPower({
             nome: p.nome, ptCost: p.ptCost, otherCosts: p.otherCosts,
             descricao: p.descricao, cor: normalizarCor(p.cor), icone: p.icone,
+            subtitulo: p.subtitulo, // ficha antiga não tem: sai do livro
             nomeCatalogo: p.nomeCatalogo || localizarPoderCatalogo(p.nome)?.nome,
         }, p.id, typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
         if (p.herancaPower) card.dataset.herancaPower = 'true';
@@ -502,7 +518,7 @@ export function adicionarPoderHeranca(poderData) {
     if (atual && normalizarNomePoder(nomeDoPoderNoCartao(atual)) === normalizarNomePoder(poderData.nome)) return;
     removerPoderHeranca();
     const nomeCatalogo = localizarPoderCatalogo(poderData.nome)?.nome;
-    const card = criarCardPower({ ...poderData, nomeCatalogo });
+    const card = criarCardPower({ ...poderData, nomeCatalogo, origem: 'heranca' });
     card.dataset.herancaPower = 'true';
     adicionarNaColuna(card);
     atualizarTotalPt();

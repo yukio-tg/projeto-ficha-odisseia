@@ -416,11 +416,10 @@ body.arrastando-card .powers-coluna {
     outline-offset: 4px;
 }
 
-/* sem espaço para tudo, os custos descem para baixo do nome em vez de cortá-lo */
-.card-power .combat-card__header { flex-wrap: wrap; row-gap: 0; }
-.card-power .combat-card__header-left { gap: 3px; max-width: calc(100% - 38px); } /* a alça fica na linha do nome */
-.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); margin-right: 30px; overflow: visible; }
-.card-power .combat-card__chevron { margin-left: -30px; } /* 20px + vão, na margem do trilho: nunca desce sozinha */
+/* O custo fica sempre na linha do nome: faltando espaço, quem quebra em duas linhas é o nome */
+.card-power .combat-card__header-left { gap: 3px; min-width: min-content; }
+.combate-quadro .card-power .combat-card__header-left { flex-shrink: 1000; }
+.combate-quadro .card-power .reacao-trilho { flex: 1 1 auto; min-width: min-content; overflow: visible; }
 
 .icone-poder { display: block; width: 100%; height: 100%; fill: currentColor; }
 .power-icone {
@@ -439,6 +438,27 @@ body.arrastando-card .powers-coluna {
 .power-icone .icone-poder { transition: scale 0.15s; }
 .power-icone:hover .icone-poder { scale: 1.12; }
 .power-icone:focus-visible { outline: 1px dashed var(--reacao-cor); }
+
+/* nome e, espremida embaixo dele, a origem do poder: ela nunca alarga nem estica a linha */
+.power-titulo { display: grid; flex: 0 1 auto; min-width: 92px; }
+.combate-quadro .card-power .combat-card__name-input { font-size: 14px; line-height: 1.15; padding-block: 0; resize: none; overflow: hidden; overflow-wrap: anywhere; background-size: 100% 1.15em; /* degradê por linha */ }
+.power-origem {
+    width: 0;
+    min-width: 100%;
+    height: 11px;
+    padding: 0 2px;
+    border: 0;
+    outline: none;
+    background: none;
+    font: 400 8px/11px 'Cinzel', serif;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    color: var(--ink2);
+}
+.power-origem::placeholder { color: var(--ink3); opacity: 0.6; }
+.power-origem:hover { color: var(--ink0); }
+.power-origem:focus { box-shadow: 0 1px 0 var(--reacao-cor); }
 
 /* Pontos de Treino: o número entre colchetes, mais baixos que o ícone para não esticar a linha */
 .power-pt {
@@ -516,9 +536,12 @@ body.arrastando-card .powers-coluna {
 }
 .card-power .reacao-stat-chip input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .card-power .other-costs-input { max-width: 190px; }
+.power-custo::after { content: ''; position: absolute; inset: -10px -8px; } /* toque maior, mesmo desenho */
+.power-custo .other-costs-input { position: relative; z-index: 1; }
 .card-power .other-costs-input::placeholder { color: inherit; opacity: 0.6; }
-/* sem outro custo, o campo só aparece com o cartão aberto */
-.card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { display: none; }
+/* sem custo, o "+" só aparece com o cartão aberto; fechado, o fio passa pelo lugar dele e o nome não muda de linha ao abrir */
+.combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { visibility: hidden; }
+.combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown)::before { visibility: visible; right: -8px; width: calc(100% + 19px); }
 .power-auto-badge .material-symbols-outlined { font-size: 14px; }
 
 
@@ -1289,11 +1312,11 @@ body.arrastando-card .powers-coluna {
     /* o maior nome do livro cabe inteiro ao lado do PT e do ícone */
     .powers-container .card-power { padding-inline: 6px; }
     .combate-quadro .card-power .combat-card__header { column-gap: 4px; }
-    .card-power .combat-card__header-left { max-width: calc(100% - 28px); }
     .card-power .ataque-alca { width: 24px; height: 36px; }
     .power-icone { width: 28px; height: 36px; }
-    .card-power .combat-card__chevron { margin-left: -24px; } /* 20px + vão de 4px */
     .combate-quadro .card-power .combat-card__name-input { font-size: 13px; letter-spacing: 0; }
+    .power-origem { height: 21px; margin-bottom: -10px; padding-bottom: 10px; letter-spacing: 0.14em; } /* toque maior, mesmo desenho */
+    .power-origem:focus { box-shadow: none; }
 
     .paleta-cores__grade { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
     .paleta-cor,

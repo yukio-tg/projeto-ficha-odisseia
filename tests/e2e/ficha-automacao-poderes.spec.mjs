@@ -8,7 +8,7 @@ const tab = async (page, key) => {
   await expect(page.locator(`#tab-${key}`)).toBeVisible();
 };
 const row = (page, name) => page.locator('.incr-row').filter({has:page.locator('.incr-row__tag').getByText(name, {exact:true})});
-const card = (page, name) => page.locator('.card-power').filter({has:page.locator(`.power-name-input[value="${name}"]`)});
+const card = (page, name) => page.locator('.card-power').filter({has:page.locator(`.power-name-input:text-is("${name}")`)});
 async function open(page, classe='Coração') {
   await criarConta(page, novoEmail('audit'));
   await criarFicha(page, 'Auditoria de Habilidades');
