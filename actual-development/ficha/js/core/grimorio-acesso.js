@@ -21,16 +21,16 @@ const RARIDADE_IDX = {
 };
 
 export const MALS_MONSTRO = [
-    { nome: 'Burro', descricao: 'Ao invés do normal você sempre terá -2 perícias, ou seja, sua primeira evolução de perícia é em nível 3.' },
-    { nome: 'Descontrolado', descricao: 'Toda ação que envolva um alvo diferente de você, realizada dentro de um combate enquanto Machucado, deve ser seguida de uma rolagem de teste de Poder (DT 1d10 + seu nível). Caso falhe, o alvo da ação será escolhido pelo Cronista.' },
-    { nome: 'Faminto', descricao: 'Toda ação de Descanso deve-se realizar a ação Cozinhar, se não sofre -3 em todos os testes de Atributo.' },
-    { nome: 'Frágil', descricao: 'Ao cair em Morrendo, ao invés do normal, você instantaneamente morre.' },
-    { nome: 'Impedido de Sentidos', descricao: 'Você é atribuído da condição Cego ou Surdo.' },
-    { nome: 'Instável', descricao: 'Todo fim de cena, você perde 2 PM. Isso é um dano não-letal, logo, não pode te levar à Morrendo.' },
-    { nome: 'Macabro', descricao: 'Tem -5 em testes baseados em Carisma.' },
-    { nome: 'Malformado', descricao: 'Sua vida máxima é reduzida em 20%.' },
-    { nome: 'Nichado', descricao: 'Escolha 2 entre: frio, calor, sequidão e umidade. Ao estar em um ambiente não eleito, você sofre de Fraco.' },
-    { nome: 'Sem Membros', descricao: 'Escolha não ter pernas ou braços. Braços: não pode empunhar itens. Pernas: é considerado permanentemente Caído.' },
+    { nome: 'Burro', icone: 'donkey', descricao: 'Ao invés do normal você sempre terá -2 perícias, ou seja, sua primeira evolução de perícia é em nível 3.' },
+    { nome: 'Descontrolado', icone: 'voodoo-doll', descricao: 'Toda ação que envolva um alvo diferente de você, realizada dentro de um combate enquanto Machucado, deve ser seguida de uma rolagem de teste de Poder (DT 1d10 + seu nível). Caso falhe, o alvo da ação será escolhido pelo Cronista.' },
+    { nome: 'Faminto', icone: 'ham-shank', descricao: 'Toda ação de Descanso deve-se realizar a ação Cozinhar, se não sofre -3 em todos os testes de Atributo.' },
+    { nome: 'Frágil', icone: 'broken-pottery', descricao: 'Ao cair em Morrendo, ao invés do normal, você instantaneamente morre.' },
+    { nome: 'Impedido de Sentidos', icone: 'blindfold', descricao: 'Você é atribuído da condição Cego ou Surdo.' },
+    { nome: 'Instável', icone: 'fizzing-flask', descricao: 'Todo fim de cena, você perde 2 PM. Isso é um dano não-letal, logo, não pode te levar à Morrendo.' },
+    { nome: 'Macabro', icone: 'death-skull', descricao: 'Tem -5 em testes baseados em Carisma.' },
+    { nome: 'Malformado', icone: 'broken-bone', descricao: 'Sua vida máxima é reduzida em 20%.' },
+    { nome: 'Nichado', icone: 'palm-tree', descricao: 'Escolha 2 entre: frio, calor, sequidão e umidade. Ao estar em um ambiente não eleito, você sofre de Fraco.' },
+    { nome: 'Sem Membros', icone: 'lost-limb', descricao: 'Escolha não ter pernas ou braços. Braços: não pode empunhar itens. Pernas: é considerado permanentemente Caído.' },
 ];
 
 const RANK = { I: 1, II: 2, III: 3 };

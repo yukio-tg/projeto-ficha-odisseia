@@ -223,7 +223,7 @@
 .power-category:focus-visible { outline: 2px solid var(--gold1); outline-offset: 1px; }
 
 
-/* ── Paleta de cores dos cartões (js/ui/cores-cartao.js) ─────── */
+/* ── Paleta de cores e ícones dos cartões (js/ui/cores-cartao.js) ── */
 
 .paleta-cores {
     position: fixed;
@@ -237,6 +237,34 @@
     color: var(--ink1);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
+.paleta-cores--icones { width: min(372px, calc(100vw - 16px)); }
+.paleta-cores--icones .paleta-cores__cores { padding-top: 10px; border-top: 1px solid var(--gold1); }
+.paleta-busca {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--gold1) 55%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--p1) 60%, transparent);
+    font: 15px 'IM Fell English', serif;
+    color: var(--ink1);
+}
+.paleta-busca:focus { outline: none; border-color: var(--gold1); }
+.paleta-icones__lista { height: min(300px, 42vh); margin: 8px 0 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold1) transparent; }
+.paleta-icones h4 { margin: 6px 0 4px; font: 600 10px 'Cinzel', serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); }
+.paleta-icone {
+    height: 38px;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink1);
+    cursor: pointer;
+}
+.paleta-icone:hover,
+.paleta-icone:focus-visible { border-color: var(--gold1); background: color-mix(in srgb, var(--gold1) 14%, transparent); outline: none; }
+.paleta-icone[aria-pressed="true"] { border-color: var(--ink2); background: color-mix(in srgb, var(--gold1) 22%, transparent); }
+.paleta-icones [hidden] { display: none; }
 .paleta-cores__grade {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
@@ -391,32 +419,26 @@ body.arrastando-card .powers-coluna {
 /* sem espaço para tudo, os custos descem para baixo do nome em vez de cortá-lo */
 .card-power .combat-card__header { flex-wrap: wrap; row-gap: 0; }
 .card-power .combat-card__header-left { max-width: calc(100% - 38px); } /* a alça fica na linha do nome */
-.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); }
+.combate-quadro .card-power .reacao-trilho { flex: 1 0 auto; max-width: calc(100% - 30px); margin-right: 30px; }
+.card-power .combat-card__chevron { margin-left: -30px; } /* 20px + vão, na margem do trilho: nunca desce sozinha */
 
-.power-cor {
+.icone-poder { display: block; width: 100%; height: 100%; fill: currentColor; }
+.power-icone {
     display: grid;
     place-items: center;
     flex: none;
-    width: 24px;
-    height: 24px;
-    padding: 0;
+    width: 28px;
+    height: 28px;
+    padding: 1px;
     border: 0;
     border-radius: 5px;
     background: none;
+    color: var(--reacao-cor);
     cursor: pointer;
 }
-.power-cor::before {
-    content: '';
-    width: 11px;
-    height: 11px;
-    transform: rotate(45deg);
-    background: var(--reacao-brilho);
-    outline: 1px solid color-mix(in srgb, var(--reacao-cor) 45%, transparent);
-    outline-offset: 2px;
-    transition: scale 0.15s;
-}
-.power-cor:hover::before { scale: 1.2; }
-.power-cor:focus-visible { outline: 1px dashed var(--reacao-cor); }
+.power-icone .icone-poder { transition: scale 0.15s; }
+.power-icone:hover .icone-poder { scale: 1.12; }
+.power-icone:focus-visible { outline: 1px dashed var(--reacao-cor); }
 
 /* custos: nós do trilho, editáveis ali mesmo */
 .card-power .reacao-stat-chip {
@@ -1209,11 +1231,12 @@ body.arrastando-card .powers-coluna {
     }
 
     .card-power .ataque-alca,
-    .power-cor { width: 32px; height: 36px; }
+    .power-icone { width: 32px; height: 36px; }
     .combate-quadro .card-power .combat-card__name-input { font-size: 13px; letter-spacing: 0; }
 
     .paleta-cores__grade { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
-    .paleta-cor { height: 44px; }
+    .paleta-cor,
+    .paleta-icone { height: 44px; }
     .paleta-apagar { width: 22px; height: 22px; }
 }
 

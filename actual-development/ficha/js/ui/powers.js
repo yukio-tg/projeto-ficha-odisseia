@@ -12,6 +12,8 @@ import { setupAccordion, isAccordionOpen, notifyFichaChanged } from '../core/dom
 import { criarBotaoExcluir, lixeiraAoLadoDaDescricao, ligarVistaDescricao } from './combat.js';
 import { ligarArrasteCards } from './arraste-cards.js';
 import { abrirPaleta, corVisivel, normalizarCor } from './cores-cartao.js';
+import { ICONE_PADRAO, iconeValido, svgIcone } from '../config/icones-poder.js';
+import { MALS_MONSTRO } from '../core/grimorio-acesso.js';
 
 // ========== Configuração ==========
 const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', null, {
@@ -86,10 +88,22 @@ function pintarCard(card, cor) {
     card.style.setProperty('--reacao-cor', corVisivel(cor));
 }
 
+/** Ícone com que o livro apresenta o poder. Depois disso o ícone é do cartão: trocar o nome não o muda. */
+function iconeDoLivro(nome) {
+    // a ficha escreve alguns nomes de outro jeito: "Ágil" (monstro) é "Ágil I" no catálogo, "Lucro!" (Herança) é "Lucro"
+    const poder = localizarPoderCatalogo(nome) || localizarPoderCatalogo(`${nome} I`) || localizarPoderCatalogo(nome.replace(/!$/, ''));
+    return poder?.icone || MALS_MONSTRO.find(m => nome === `Mal: ${m.nome}`)?.icone || ICONE_PADRAO;
+}
+
+function mostrarIcone(card, icone) {
+    card.dataset.icone = icone;
+    card.querySelector('.power-icone').innerHTML = svgIcone(icone);
+}
+
 // Mesmo desenho dos cartões do Combate (combate.css, .combate-quadro .combat-card).
 // `idFixo`: id gravado na ficha (o poder mantém o cartão aberto/fechado ao recarregar).
 // `abertoLegado`: estado de fichas antigas, que o gravavam no próprio cartão.
-function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = '', cor = '', nomeCatalogo } = {}, idFixo = '', abertoLegado) {
+function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = '', cor = '', icone, nomeCatalogo } = {}, idFixo = '', abertoLegado) {
     const cardId = idFixo || `power_${Date.now()}_${cardCounter++}`;
     const chave = 'poder:' + cardId;
     const card = document.createElement('div');
@@ -101,7 +115,7 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
         <div class="combat-card__header" role="button" tabindex="0" aria-expanded="false">
             <button type="button" class="ataque-alca material-symbols-outlined" title="Arraste para mover" aria-label="Mover habilidade (setas)">drag_indicator</button>
             <div class="combat-card__header-left">
-                <button type="button" class="power-cor" title="Cor do cartão" aria-label="Escolher a cor do cartão"></button>
+                <button type="button" class="power-icone" title="Trocar ícone e cor" aria-label="Escolher o ícone e a cor do cartão"></button>
                 <input type="text" class="combat-card__name-input power-name-input" data-field="${cardId}_nome" value="${escapeHtml(nome)}" placeholder="Nome da habilidade" aria-label="Nome da habilidade">
             </div>
             <span class="reacao-trilho">
@@ -118,16 +132,20 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
         </div>`;
 
     pintarCard(card, cor);
-    const btnCor = card.querySelector('.power-cor');
-    btnCor.addEventListener('click', () => abrirPaleta(btnCor, card.dataset.cor, nova => {
+    mostrarIcone(card, iconeValido(icone) ? icone : iconeDoLivro(nomeCatalogo || nome));
+    const btnIcone = card.querySelector('.power-icone');
+    btnIcone.addEventListener('click', () => abrirPaleta(btnIcone, card.dataset.cor, nova => {
         pintarCard(card, nova);
+        notifyFichaChanged();
+    }, card.dataset.icone, novo => {
+        mostrarIcone(card, novo);
         notifyFichaChanged();
     }));
 
     // Poderes novos abrem; depois vale o que esta pessoa deixou (guardado por pessoa, sem acender "não salvo")
     setupAccordion(card, {
         open: cartaoAberto(chave, true, abertoLegado),
-        ignoreSelectors: ['.ataque-alca', '.power-cor', '.power-name-input', '.reacao-stat-chip'],
+        ignoreSelectors: ['.ataque-alca', '.power-icone', '.power-name-input', '.reacao-stat-chip'],
         onUserToggle: aberto => lembrarCartao(chave, aberto),
     });
     criarBotaoExcluir(card, 'habilidade', () => removerCard(card));
@@ -422,6 +440,7 @@ export function getPowersState() {
         otherCosts: card.querySelector('.other-costs-input')?.value || '',
         descricao: card.querySelector('.power-desc-textarea')?.value || '',
         cor: card.dataset.cor,
+        icone: card.dataset.icone,
         herancaPower: card.dataset.herancaPower === 'true',
         escolha: card.dataset.escolha || '',
         ...(card.dataset.nomeCatalogo ? { nomeCatalogo: card.dataset.nomeCatalogo } : {}),
@@ -437,7 +456,7 @@ export function setPowersState(data) {
     data.forEach((p, i) => {
         const card = criarCardPower({
             nome: p.nome, ptCost: p.ptCost, otherCosts: p.otherCosts,
-            descricao: p.descricao, cor: normalizarCor(p.cor),
+            descricao: p.descricao, cor: normalizarCor(p.cor), icone: p.icone,
             nomeCatalogo: p.nomeCatalogo || localizarPoderCatalogo(p.nome)?.nome,
         }, p.id, typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
         if (p.herancaPower) card.dataset.herancaPower = 'true';

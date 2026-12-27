@@ -1,10 +1,12 @@
-// Cor livre dos cartões: paleta da ficha, cores criadas pelo jogador e a do tema.
+// Aparência livre dos cartões: a cor (paleta da ficha, cores criadas pelo jogador e a do tema) e, nas habilidades, o ícone.
 // O cartão guarda a cor escolhida ('#rrggbb', ou '' para seguir o tema); o que se vê é essa cor
 // clareada ou escurecida até ficar legível no papel do tema atual (legivelNoPapel).
 
 import { isHex6 } from '../../../js/theme-palette.js';
 import { legivelNoPapel } from './theme.js';
 import { notifyFichaChanged } from '../core/dom-helpers.js';
+import { normalizar } from '../core/utils.js';
+import { GRUPOS_ICONES, svgIcone } from '../config/icones-poder.js';
 
 // Os nomes também são o formato antigo do campo `cor` nas fichas salvas.
 const PALETA = {
@@ -23,6 +25,7 @@ let painel = null;
 let ancora = null;
 let corAtual = '';
 let aoEscolher = null;
+let aoEscolherIcone = null;
 let pendente = ''; // cor nova ainda em ajuste no seletor do navegador
 
 /** Cor salva (hex, nome antigo ou nada) em hex, ou '' para a cor do tema. */
@@ -58,7 +61,7 @@ function amostra(cor, nome) {
 }
 
 function desenhar() {
-    painel.innerHTML = `
+    painel.querySelector('.paleta-cores__cores').innerHTML = `
         <div class="paleta-cores__grade" role="group" aria-label="Cores da ficha">
             ${amostra('', 'Cor do tema')}
             ${Object.entries(PALETA).map(([nome, cor]) => amostra(cor, nome)).join('')}
@@ -71,10 +74,40 @@ function desenhar() {
         <p class="paleta-dica">O tom se ajusta ao papel do tema para combinar e continuar legível.</p>`;
 }
 
+function desenharIcones(atual) {
+    painel.querySelector('.paleta-icones').innerHTML = `
+        <input type="search" class="paleta-busca" placeholder="Buscar ícone…" aria-label="Buscar ícone">
+        <div class="paleta-icones__lista">
+            ${Object.entries(GRUPOS_ICONES).map(([grupo, icones]) => `<section aria-label="${grupo}">
+                <h4>${grupo}</h4>
+                <div class="paleta-cores__grade">${Object.entries(icones).map(([id, nome]) => `<button type="button" class="paleta-icone"
+                    data-icone="${id}" title="${nome}" aria-label="${nome}" aria-pressed="${id === atual}">${svgIcone(id)}</button>`).join('')}</div>
+            </section>`).join('')}
+            <p class="paleta-dica paleta-vazia" hidden>Nenhum ícone com esse nome.</p>
+        </div>`;
+}
+
+function filtrarIcones(busca) {
+    const q = normalizar(busca).trim();
+    let achou = false;
+    painel.querySelectorAll('.paleta-icones section').forEach(grupo => {
+        const grupoBate = normalizar(grupo.getAttribute('aria-label')).includes(q);
+        let visiveis = 0;
+        grupo.querySelectorAll('.paleta-icone').forEach(botao => {
+            botao.hidden = !grupoBate && !normalizar(botao.title).includes(q);
+            visiveis += !botao.hidden;
+        });
+        grupo.hidden = !visiveis;
+        achou ||= visiveis > 0;
+    });
+    painel.querySelector('.paleta-vazia').hidden = achou;
+}
+
 function criarPainel() {
     painel = document.createElement('div');
     painel.className = 'paleta-cores';
     painel.popover = 'auto';
+    painel.innerHTML = '<div class="paleta-icones"></div><div class="paleta-cores__cores"></div>';
     painel.addEventListener('click', e => {
         const apagar = e.target.closest('[data-apagar]');
         if (apagar) {
@@ -83,29 +116,43 @@ function criarPainel() {
             desenhar();
             return;
         }
+        const icone = e.target.closest('.paleta-icone');
         const cor = e.target.closest('.paleta-cor');
-        if (!cor) return;
-        aoEscolher(cor.dataset.cor);
+        if (icone) aoEscolherIcone(icone.dataset.icone);
+        else if (cor) aoEscolher(cor.dataset.cor);
+        else return;
         painel.hidePopover();
         ancora.focus();
     });
     painel.addEventListener('input', e => {
+        if (e.target.type === 'search') return filtrarIcones(e.target.value);
         pendente = e.target.value.toLowerCase();
         corAtual = pendente;
         aoEscolher(pendente);
     });
-    painel.addEventListener('change', () => { guardarPendente(); desenhar(); });
+    painel.addEventListener('change', e => {
+        if (e.target.type === 'search') return;
+        guardarPendente();
+        desenhar();
+    });
     // fechar o painel com o seletor do navegador aberto pode não disparar "change"
     painel.addEventListener('toggle', e => { if (e.newState === 'closed') guardarPendente(); });
     document.body.appendChild(painel);
 }
 
-/** Abre a paleta junto de `alvo`. `escolher(cor)` recebe o hex, ou '' para a cor do tema, também enquanto se cria uma cor. */
-export function abrirPaleta(alvo, cor, escolher) {
+/**
+ * Abre a paleta junto de `alvo`. `escolher(cor)` recebe o hex, ou '' para a cor do tema, também enquanto se cria uma cor.
+ * Com `escolherIcone(id)`, a paleta mostra também os ícones, com `icone` marcado.
+ */
+export function abrirPaleta(alvo, cor, escolher, icone = '', escolherIcone = null) {
     if (!painel) criarPainel();
     ancora = alvo;
     corAtual = cor;
     aoEscolher = escolher;
+    aoEscolherIcone = escolherIcone;
+    painel.classList.toggle('paleta-cores--icones', !!escolherIcone);
+    if (escolherIcone) desenharIcones(icone);
+    else painel.querySelector('.paleta-icones').replaceChildren();
     desenhar();
     painel.showPopover();
     const r = alvo.getBoundingClientRect();

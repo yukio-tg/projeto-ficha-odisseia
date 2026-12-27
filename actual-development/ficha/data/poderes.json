@@ -7,7 +7,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "run"
   },
   {
     "nome": "Mira Boa",
@@ -17,7 +18,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "bullseye"
   },
   {
     "nome": "Recuperar Munição",
@@ -27,7 +29,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "quiver"
   },
   {
     "nome": "Proteção da Distância",
@@ -37,7 +40,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "arrows-shield"
   },
   {
     "nome": "Mirar",
@@ -47,7 +51,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "crosshair"
   },
   {
     "nome": "Alvo Crítico",
@@ -57,7 +62,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "on-target"
   },
   {
     "nome": "Rolamento",
@@ -67,7 +73,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "dodging"
   },
   {
     "nome": "Disparo Duplo",
@@ -77,7 +84,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "double-shot"
   },
   {
     "nome": "Artilharia de Perfuração",
@@ -87,7 +95,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "broadhead-arrow"
   },
   {
     "nome": "Munição Mágica",
@@ -97,7 +106,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "charged-arrow"
   },
   {
     "nome": "Disparo Pesado",
@@ -107,7 +117,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "heavy-arrow"
   },
   {
     "nome": "Falsa Segurança",
@@ -117,7 +128,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Certeiro"
+    "classe": "Certeiro",
+    "icone": "assassin-pocket"
   },
   {
     "nome": "Treino da Armadura",
@@ -127,7 +139,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "breastplate"
   },
   {
     "nome": "Recuperação Rápida",
@@ -137,7 +150,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "night-sleep"
   },
   {
     "nome": "Provocar",
@@ -147,7 +161,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "shouting"
   },
   {
     "nome": "Motor Imóvel",
@@ -157,7 +172,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "heart-tower"
   },
   {
     "nome": "Ameaçar",
@@ -167,7 +183,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "angry-eyes"
   },
   {
     "nome": "Coração Imortal",
@@ -177,7 +194,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "heart-organ"
   },
   {
     "nome": "Vitalidade Combustível",
@@ -187,7 +205,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "heart-battery"
   },
   {
     "nome": "Treino de Resistência",
@@ -197,7 +216,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "weight-lifting-up"
   },
   {
     "nome": "Irromper Músculo",
@@ -207,7 +227,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "biceps"
   },
   {
     "nome": "Sacrifício",
@@ -217,7 +238,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "heart-shield"
   },
   {
     "nome": "Imortal",
@@ -227,7 +249,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "regeneration"
   },
   {
     "nome": "Resistir a tudo",
@@ -237,7 +260,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Coração"
+    "classe": "Coração",
+    "icone": "stone-wall"
   },
   {
     "nome": "Racha-pedra",
@@ -247,7 +271,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "hammer-break"
   },
   {
     "nome": "Um por Um",
@@ -257,7 +282,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "deadly-strike"
   },
   {
     "nome": "Oportunidade de Ataque",
@@ -267,7 +293,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "backstab"
   },
   {
     "nome": "Saque da Espada",
@@ -277,7 +304,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "scabbard"
   },
   {
     "nome": "Investida",
@@ -287,7 +315,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "charging-bull"
   },
   {
     "nome": "Revidar Violento",
@@ -297,7 +326,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "sword-clash"
   },
   {
     "nome": "Desvio e te Mato",
@@ -307,7 +337,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "riposte"
   },
   {
     "nome": "Análise de Combate",
@@ -317,7 +348,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "magnifying-glass"
   },
   {
     "nome": "Atenção Máxima",
@@ -327,7 +359,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "awareness"
   },
   {
     "nome": "Ataque Pesado",
@@ -337,7 +370,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "battered-axe"
   },
   {
     "nome": "Ataque Múltiplo",
@@ -347,7 +381,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Terrível"
+    "classe": "Terrível",
+    "icone": "crossed-slashes"
   },
   {
     "nome": "Conjuração Inerte",
@@ -357,7 +392,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": true,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "magic-palm"
   },
   {
     "nome": "Requintes do Treino",
@@ -367,7 +403,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "spell-book"
   },
   {
     "nome": "Armazém do Mago",
@@ -377,7 +414,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "potion-ball"
   },
   {
     "nome": "Magia Parabólica",
@@ -387,7 +425,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "comet-spark"
   },
   {
     "nome": "Força Sobrenatural",
@@ -397,7 +436,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "mighty-force"
   },
   {
     "nome": "Arcanismo Especializado",
@@ -407,7 +447,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": true,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "wizard-staff"
   },
   {
     "nome": "Fluxo Sustentado",
@@ -417,7 +458,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "infinity"
   },
   {
     "nome": "Magia Intensa",
@@ -427,7 +469,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "bright-explosion"
   },
   {
     "nome": "Magia Estendida",
@@ -437,7 +480,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "hourglass"
   },
   {
     "nome": "Círculo Mágico",
@@ -447,7 +491,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "pentacle"
   },
   {
     "nome": "Magia do Saber",
@@ -457,7 +502,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "book-aura"
   },
   {
     "nome": "Proteção Aprimorada",
@@ -467,7 +513,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Arcanista"
+    "classe": "Arcanista",
+    "icone": "magic-shield"
   },
   {
     "nome": "Resistência na Alma",
@@ -477,7 +524,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "inner-self"
   },
   {
     "nome": "Compreensão Egóica",
@@ -487,7 +535,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "mirror-mirror"
   },
   {
     "nome": "Produto-ordem",
@@ -497,7 +546,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "rolling-dices"
   },
   {
     "nome": "Facilito",
@@ -507,7 +557,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "feather"
   },
   {
     "nome": "Olhos da Alma",
@@ -517,7 +568,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "third-eye"
   },
   {
     "nome": "Magia Bruta",
@@ -527,7 +579,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "unstable-orb"
   },
   {
     "nome": "Conjuração Marcial",
@@ -537,7 +590,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "rune-sword"
   },
   {
     "nome": "Esforço Feromântico",
@@ -547,7 +601,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "glowing-hands"
   },
   {
     "nome": "Absorver Mana",
@@ -557,7 +612,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "extraction-orb"
   },
   {
     "nome": "Expansão de Domínio",
@@ -567,7 +623,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "beams-aura"
   },
   {
     "nome": "Vigor da Alma",
@@ -577,7 +634,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "soul"
   },
   {
     "nome": "Loteria Forçada",
@@ -587,7 +645,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Feromântico"
+    "classe": "Feromântico",
+    "icone": "rolling-dice-cup"
   },
   {
     "nome": "Divino Inerente",
@@ -597,7 +656,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "angel-wings"
   },
   {
     "nome": "Sorte da Deusa",
@@ -607,7 +667,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "clover"
   },
   {
     "nome": "Provação da Deusa",
@@ -617,7 +678,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "crown-of-thorns"
   },
   {
     "nome": "Mutação Deísta",
@@ -632,7 +694,8 @@
       "texto": "Possuir Alinhamento; Requer Nível 7 ou maior",
       "alinhamento": true,
       "nivelMin": 7
-    }
+    },
+    "icone": "mermaid"
   },
   {
     "nome": "Fé Saudável",
@@ -642,7 +705,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "yin-yang"
   },
   {
     "nome": "Súplica Final",
@@ -652,7 +716,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "kneeling"
   },
   {
     "nome": "Preparar Santuário",
@@ -662,7 +727,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "star-altar"
   },
   {
     "nome": "Abolir Heresia",
@@ -672,7 +738,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "burning-book"
   },
   {
     "nome": "Expurgar O Mal",
@@ -682,7 +749,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "winged-sword"
   },
   {
     "nome": "Expurgar Males",
@@ -692,7 +760,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "healing"
   },
   {
     "nome": "Concessão por Mérito",
@@ -702,7 +771,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "laurel-crown"
   },
   {
     "nome": "Conexão Premeditada",
@@ -712,7 +782,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Teurgista"
+    "classe": "Teurgista",
+    "icone": "prayer-beads"
   },
   {
     "nome": "Conhecedor de Terras",
@@ -722,7 +793,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "treasure-map"
   },
   {
     "nome": "Eclético",
@@ -732,7 +804,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "juggler"
   },
   {
     "nome": "Incentivo Certeiro",
@@ -742,7 +815,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "rally-the-troops"
   },
   {
     "nome": "Especialista",
@@ -752,7 +826,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "ribbon-medal"
   },
   {
     "nome": "Produtivo",
@@ -762,7 +837,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "clockwork"
   },
   {
     "nome": "Consertador",
@@ -772,7 +848,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "tinker"
   },
   {
     "nome": "Médico de Guerra",
@@ -782,7 +859,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "bandage-roll"
   },
   {
     "nome": "Item de Sucata",
@@ -792,7 +870,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "gears"
   },
   {
     "nome": "A Arte da Distração",
@@ -802,7 +881,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "distraction"
   },
   {
     "nome": "Autêntico Curador",
@@ -812,7 +892,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "caduceus"
   },
   {
     "nome": "Ensino Rápido",
@@ -822,7 +903,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "teacher"
   },
   {
     "nome": "Bons Olhos",
@@ -832,7 +914,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Engenhoso"
+    "classe": "Engenhoso",
+    "icone": "sherlock-holmes"
   },
   {
     "nome": "Montagem Rápida",
@@ -842,7 +925,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "cavalry"
   },
   {
     "nome": "Aproximação por Instinto",
@@ -852,7 +936,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "paw-print"
   },
   {
     "nome": "Descanso por Canalização",
@@ -862,7 +947,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "campfire"
   },
   {
     "nome": "Analista de Brecha",
@@ -872,7 +958,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "eye-target"
   },
   {
     "nome": "Ameaçar",
@@ -882,7 +969,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "wolf-howl"
   },
   {
     "nome": "Janela da Conexão",
@@ -892,7 +980,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "beast-eye"
   },
   {
     "nome": "Auxílio",
@@ -902,7 +991,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "shaking-hands"
   },
   {
     "nome": "Comando de Ação",
@@ -912,7 +1002,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "hunting-horn"
   },
   {
     "nome": "Ordem de Defesa",
@@ -922,7 +1013,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "griffin-shield"
   },
   {
     "nome": "Ataque Coordenado",
@@ -932,7 +1024,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "mounted-knight"
   },
   {
     "nome": "Vínculo na Dor",
@@ -942,7 +1035,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "chained-heart"
   },
   {
     "nome": "Ação Gatilho",
@@ -952,7 +1046,8 @@
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
-    "classe": "Treinador"
+    "classe": "Treinador",
+    "icone": "wolf-trap"
   },
   {
     "nome": "A Teoria Supera a Prática",
@@ -961,7 +1056,8 @@
     "descricao": "Você é concedido com +5 PT, mas perde 8 PV máximos e 5 PM máximos.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "book-pile"
   },
   {
     "nome": "Acrescento",
@@ -970,7 +1066,8 @@
     "descricao": "Escolha uma perícia para receber +1 bônus em todos os testes que realizar. Este poder pode ser pego mais de uma vez, mas apenas para perícias diferentes.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": true
+    "repetivel": true,
+    "icone": "upgrade"
   },
   {
     "nome": "Fundo de Reserva",
@@ -979,7 +1076,8 @@
     "descricao": "Recebe A$10 ao começo de sua viagem. Ao abandonar este poder, você deve devolver os A$10 recebidos.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "coins"
   },
   {
     "nome": "Esconder Magia",
@@ -988,7 +1086,8 @@
     "descricao": "Pelo custo de 2 PM você pode conjurar magias sem chamar a atenção, suprimindo efeitos visuais desnecessários e chamativos. Isso também te permite conjurar magias mesmo amarrado ou suprimido à voz. Magias conjuradas com esse poder não deixam resquícios mágicos de seu uso. Inimigos tem o direito à um teste de Perspicácia contra sua Magia ou Quietude para tentar perceber o uso, neste teste você possuirá +5 como modificador bônus.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "invisible"
   },
   {
     "nome": "Inventário por Tamanho",
@@ -997,7 +1096,8 @@
     "descricao": "Você soma seu atributo de Constituição no seu cálculo de Inventário.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "backpack"
   },
   {
     "nome": "A Prática Supera a Teoria",
@@ -1006,7 +1106,8 @@
     "descricao": "Você é concedido com +8 PV máximos e +5 PM máximos.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "muscle-up"
   },
   {
     "nome": "Treinamento de Perícia",
@@ -1015,7 +1116,8 @@
     "descricao": "Você pode aumentar o grau de uma perícia em 1. Esse poder pode ser pego várias vezes.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": true
+    "repetivel": true,
+    "icone": "target-dummy"
   },
   {
     "nome": "Hábito Forçado",
@@ -1024,7 +1126,8 @@
     "descricao": "Você recebe um poder de Hábito no qual tenha acesso. Esse poder pode ser pego várias vezes.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": true
+    "repetivel": true,
+    "icone": "manacles"
   },
   {
     "nome": "Afortunado",
@@ -1033,7 +1136,8 @@
     "descricao": "Pelo custo de 1 PM, quando rolar um dado de resultado 1 pode re-jogar o mesmo dado.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "dice-twenty-faces-one"
   },
   {
     "nome": "Carismático",
@@ -1042,7 +1146,8 @@
     "descricao": "Você recebe vantagem no primeiro teste de Carisma que realizar numa cena.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "public-speaker"
   },
   {
     "nome": "Movimento Tático",
@@ -1051,7 +1156,8 @@
     "descricao": "Seu movimento não é afetado por terreno difícil e possui +5 para resistir à efeitos provenientes do chão.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "boot-prints"
   },
   {
     "nome": "Fortaleza da Magia",
@@ -1068,7 +1174,8 @@
         "Feromântico",
         "Teurgista"
       ]
-    }
+    },
+    "icone": "aura"
   },
   {
     "nome": "Aumento Mágico Inatural",
@@ -1077,7 +1184,8 @@
     "descricao": "Pelo custo de 6 PM você aumenta o dano ou a cura de uma magia em +1d.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "crystal-wand"
   },
   {
     "nome": "Esforço sob Ataque",
@@ -1086,7 +1194,8 @@
     "descricao": "Ao desferir um ataque você pode gastar 3 PM para receber +5 no acerto e +5 no dano. Apartir de nível 8 passa a poder gastar 6 PM para receber +10 no acerto e +10 no dano, e apartir de nível 16 pode gastar 9 PM para receber +15 no acerto e +15 no dano.",
     "cor": "Laranja",
     "origem": "geral",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "punch"
   },
   {
     "nome": "Estilo de Duas Armas",
@@ -1098,7 +1207,8 @@
     "repetivel": false,
     "prereq": {
       "texto": "Possuir um grau de proficiência mínimo II em Lutar ou Atirar"
-    }
+    },
+    "icone": "dervish-swords"
   },
   {
     "nome": "Arte Marcial",
@@ -1108,7 +1218,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "high-kick"
   },
   {
     "nome": "Fisiculturismo",
@@ -1118,7 +1229,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "muscular-torso"
   },
   {
     "nome": "Iniciativa Aprimorada",
@@ -1128,7 +1240,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "sprint"
   },
   {
     "nome": "Monitoramento Físico",
@@ -1138,7 +1251,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "heart-beats"
   },
   {
     "nome": "Multi Alcance",
@@ -1148,7 +1262,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "archery-target"
   },
   {
     "nome": "Perder o Controle",
@@ -1158,7 +1273,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "oni"
   },
   {
     "nome": "Sangue Quente",
@@ -1168,7 +1284,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "luta"
+    "habito": "luta",
+    "icone": "burning-passion"
   },
   {
     "nome": "Atrair Mana",
@@ -1178,7 +1295,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "magnet"
   },
   {
     "nome": "Auto-arcano",
@@ -1188,7 +1306,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "enlightenment"
   },
   {
     "nome": "Bolso Mágico",
@@ -1198,7 +1317,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "swap-bag"
   },
   {
     "nome": "Ler Aura",
@@ -1208,7 +1328,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "rear-aura"
   },
   {
     "nome": "Mana Sensível",
@@ -1218,7 +1339,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "echo-ripples"
   },
   {
     "nome": "Olhos da Magia",
@@ -1228,7 +1350,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "crystal-eye"
   },
   {
     "nome": "Potência Mágica",
@@ -1238,7 +1361,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "magia"
+    "habito": "magia",
+    "icone": "orb-wand"
   },
   {
     "nome": "Atributo Extra",
@@ -1248,7 +1372,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "vitruvian-man"
   },
   {
     "nome": "Auto-análise",
@@ -1258,7 +1383,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "meditation"
   },
   {
     "nome": "Auto-didata",
@@ -1268,7 +1394,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "read"
   },
   {
     "nome": "Auto-preservação",
@@ -1278,7 +1405,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "turtle-shell"
   },
   {
     "nome": "Cultura Própria",
@@ -1288,7 +1416,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "family-tree"
   },
   {
     "nome": "Passo Largo",
@@ -1298,7 +1427,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "walking-boot"
   },
   {
     "nome": "Recuperação Acelerada",
@@ -1308,7 +1438,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "heart-plus"
   },
   {
     "nome": "Tratamentos Rápidos",
@@ -1318,7 +1449,8 @@
     "cor": "Azul",
     "origem": "habito",
     "repetivel": false,
-    "habito": "geral"
+    "habito": "geral",
+    "icone": "hand-bandage"
   },
   {
     "nome": "Marca da Maldição",
@@ -1327,7 +1459,8 @@
     "descricao": "Você recebe um Aspecto Biológico de Besta à sua escolha.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cursed-star"
   },
   {
     "nome": "Impulso Criativo",
@@ -1336,7 +1469,8 @@
     "descricao": "Uma vez por cena, você pode escolher utilizar como recurso sua criatividade, para receber uma vantagem em um teste a sua escolha.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "inspiration"
   },
   {
     "nome": "Fugaz e Letal",
@@ -1345,7 +1479,8 @@
     "descricao": "Recebe +1d de dano contra seres desprevenidos e sempre recebe vantagem no primeiro teste de ataque realizado numa cena.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cloak-dagger"
   },
   {
     "nome": "Celebração Canibal",
@@ -1354,7 +1489,8 @@
     "descricao": "Como ação protagonista você pode finalizar um alvo adjacente em Morrendo o devorando. Assim recuperando em Pontos de Vida, um valor igual a metade dos Pontos de Vida Totais do ser devorado.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "meat-cleaver"
   },
   {
     "nome": "Enjaular",
@@ -1363,7 +1499,8 @@
     "descricao": "Uma vez por cena, pode gastar 3 PM para realizar uma manobra especial que deixa o alvo Imóvel por uma rodada.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cage"
   },
   {
     "nome": "Cozinha Perfeita",
@@ -1372,7 +1509,8 @@
     "descricao": "Pratos cozinhados por você numa cena de Descanso não gastam ingredientes ou oferecem 2 bônus por prato.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "camp-cooking-pot"
   },
   {
     "nome": "Contrabando",
@@ -1381,7 +1519,8 @@
     "descricao": "Uma de suas armas têm sua raridade reduzida em 1.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "locked-chest"
   },
   {
     "nome": "Diplomacia",
@@ -1390,7 +1529,8 @@
     "descricao": "Você recebe +1 ponto de Grau de Proficiência em Convencer, Mentir ou Ameaçar.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "conversation"
   },
   {
     "nome": "Parceria Animal",
@@ -1399,7 +1539,8 @@
     "descricao": "Você possui um animal como aliado. Ele seguirá as regras de Besta mas não possuirá PM, apenas PV. Ele não conta como um vínculo e poderá aprender livremente Aspectos Biológicos (exceto Aspectos Biológicos Optativos que não sejam: Imponente, Sentidos Aguçados ou Venenoso). Seu cálculo de PV é sempre 10 + CON, aumentando (2 + CON/2) por nível. Ele pode aprender Aspectos de Treino e pode possuir Aspectos Individuais.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "wolf-head"
   },
   {
     "nome": "Aula Prática",
@@ -1408,7 +1549,8 @@
     "descricao": "Em uma cena de Descanso, pode gastar 2 PM e reduzir temporariamente 1 Grau de Treinamento de uma de suas perícias para ofertar outro Grau de Treinamento à um aliado. Você pode realizar este poder quantas vezes quiser, mas lembrando, um aliado só pode ser uma vez, alvo deste poder. No próximo Descanso, o aliado perde o ponto extra e você recupera os seus.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "gift-of-knowledge"
   },
   {
     "nome": "Calejado",
@@ -1417,7 +1559,8 @@
     "descricao": "Recebe +2 PV por nível.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "stitched-wound"
   },
   {
     "nome": "Relação Mágica",
@@ -1426,7 +1569,8 @@
     "descricao": "Sempre que sofrer de um efeito mágico recebe +1 PM temporário.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "magic-swirl"
   },
   {
     "nome": "Aprendizado Acadêmico",
@@ -1435,7 +1579,8 @@
     "descricao": "Você pode aumentar +1 grau de proficiência de qualquer perícia que não seja baseada em Força ou Constituição.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "graduate-cap"
   },
   {
     "nome": "Cuidado Onde Pisa!",
@@ -1444,7 +1589,8 @@
     "descricao": "Recebe +2 em testes para lidar com o terreno, é imune a terreno díficil e não perde deslocamento por escalada. Tem RD 2 a danos por queda.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "mountain-climbing"
   },
   {
     "nome": "Patrulha",
@@ -1453,7 +1599,8 @@
     "descricao": "+3 de Defesa.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "watchtower"
   },
   {
     "nome": "Primitivo",
@@ -1462,7 +1609,8 @@
     "descricao": "Você recebe vantagem em testes de resistência contra inimigos não antropomórficos.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "caveman"
   },
   {
     "nome": "Virtude",
@@ -1471,7 +1619,8 @@
     "descricao": "Ao cometer uma atitude moralmente honrável recupera 1 PM.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "peace-dove"
   },
   {
     "nome": "Indigno",
@@ -1480,7 +1629,8 @@
     "descricao": "Ao cometer uma atitude moralmente condenável recupera 1 PM.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "devil-mask"
   },
   {
     "nome": "Matar um Certo Alguém",
@@ -1489,7 +1639,8 @@
     "descricao": "Defina no início da campanha, contra quem você quer se vingar (até 3 pessoas), contra eles têm um bônus de vantagem em testes de resistência de efeitos proporcionados por eles, vantagem em testes de ataque e +2 na margem de ameaça.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "wanted-reward"
   },
   {
     "nome": "Orgulho dos Achados",
@@ -1498,7 +1649,8 @@
     "descricao": "Para cada item que você roubar que seja de ao menos categoria Comum, você aumenta seu valor de mana máximo em +1. Se o item for de raridade Incomum você recebe +2, para Raros +3, para Épicos +4 e para Lendários +5.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "open-treasure-chest"
   },
   {
     "nome": "Lucro",
@@ -1507,7 +1659,8 @@
     "descricao": "Ao vender um item, ele valoriza em +25%.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "two-coins"
   },
   {
     "nome": "Enfermaria",
@@ -1516,7 +1669,8 @@
     "descricao": "Pode pagar uma ação protagonista uma vez por cena para recuperar de um aliado adjacente 1d8 PV.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "first-aid-kit"
   },
   {
     "nome": "Mão no Leme",
@@ -1525,7 +1679,8 @@
     "descricao": "A coordenação dentre uma tripulação é essencial para a sobrevivência do navio. Por isso, quando em uma navegação você pode assumir a liderança, recebendo sem custo adicional de PT o poder de *Distribuição Prudente* de Coração Prudente. Se já tiver este poder, o custo de PT dele é cortado pela metade.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "ship-wheel"
   },
   {
     "nome": "Atlético",
@@ -1534,7 +1689,8 @@
     "descricao": "Pode gastar 2 PM para receber +5 em testes de Trabalho, Acrobacia, Esforço ou Reflexos.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "jump-across"
   },
   {
     "nome": "Casca Grossa",
@@ -1543,7 +1699,8 @@
     "descricao": "A cada 3 níveis (a partir de nível 1) você recebe +2 RD a dano mundano.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "layered-armor"
   },
   {
     "nome": "Filho da Deusa",
@@ -1552,7 +1709,8 @@
     "descricao": "Caso batizar, recebe +5 pontos de Fé.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "holy-water"
   },
   {
     "nome": "Podre de Rico",
@@ -1561,7 +1719,8 @@
     "descricao": "Recebe um item extra de raridade igual à maior que tens disponível. Exemplo, se a maior raridade que pode ter é 1 raro, ao invés disso torna-se 2 raros.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "gold-stack"
   },
   {
     "nome": "Instinto de Sobrevivência",
@@ -1570,7 +1729,8 @@
     "descricao": "Uma vez por sessão, pode ganhar vantagem em qualquer teste, trazendo à tona uma memória específica de seu passado.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "backward-time"
   },
   {
     "nome": "Rumores",
@@ -1579,7 +1739,8 @@
     "descricao": "Todas as vezes que interagir com um novo personagem recebe +1d20 em seu primeiro teste baseado em Carisma contra ele.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "human-ear"
   },
   {
     "nome": "Evolução Consagrada",
@@ -1588,7 +1749,8 @@
     "descricao": "Na evolução de Classe, você está sempre um passo à frente. Isso significa que, por exemplo, mesmo estando em nível 1 você já tem acesso à Ramos. Em nível 2, você já teria acesso à Individualidade, e assim por diante. Entretanto, a experiência já lhe custou a juventude: Você é permanentemente Fraco ou Frustrado.",
     "cor": "Verde",
     "origem": "heranca",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "stairs-goal"
   },
   {
     "nome": "Nunca a Salvo",
@@ -1599,7 +1761,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Ampla"
+    "ramo": "Mão Ampla",
+    "icone": "broken-wall"
   },
   {
     "nome": "Disparo Triplo",
@@ -1616,7 +1779,8 @@
       "poderes": [
         "Disparo Duplo"
       ]
-    }
+    },
+    "icone": "arrow-cluster"
   },
   {
     "nome": "Acerto em Dupla",
@@ -1627,7 +1791,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Ampla"
+    "ramo": "Mão Ampla",
+    "icone": "archer"
   },
   {
     "nome": "Benefício da Distância",
@@ -1638,7 +1803,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Ampla"
+    "ramo": "Mão Ampla",
+    "icone": "spyglass"
   },
   {
     "nome": "Coronhar",
@@ -1649,7 +1815,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Dupla"
+    "ramo": "Mão Dupla",
+    "icone": "gun-stock"
   },
   {
     "nome": "Queima-roupa",
@@ -1660,7 +1827,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Dupla"
+    "ramo": "Mão Dupla",
+    "icone": "gunshot"
   },
   {
     "nome": "Golpe Baixo",
@@ -1671,7 +1839,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Dupla"
+    "ramo": "Mão Dupla",
+    "icone": "boot-kick"
   },
   {
     "nome": "Vigor Flecha",
@@ -1682,7 +1851,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Dupla"
+    "ramo": "Mão Dupla",
+    "icone": "pierced-heart"
   },
   {
     "nome": "Impacto Inesperado",
@@ -1693,7 +1863,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Nula"
+    "ramo": "Mão Nula",
+    "icone": "surprised-skull"
   },
   {
     "nome": "Fugacidade",
@@ -1704,7 +1875,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Nula"
+    "ramo": "Mão Nula",
+    "icone": "running-ninja"
   },
   {
     "nome": "Camuflagem Perfeita",
@@ -1715,7 +1887,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Nula"
+    "ramo": "Mão Nula",
+    "icone": "hood"
   },
   {
     "nome": "Assassinar",
@@ -1726,7 +1899,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Certeiro",
-    "ramo": "Mão Nula"
+    "ramo": "Mão Nula",
+    "icone": "hooded-assassin"
   },
   {
     "nome": "Refôlego",
@@ -1737,7 +1911,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Abençoado"
+    "ramo": "Abençoado",
+    "icone": "lungs"
   },
   {
     "nome": "Profanar Músculo",
@@ -1748,7 +1923,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Abençoado"
+    "ramo": "Abençoado",
+    "icone": "bleeding-wound"
   },
   {
     "nome": "Redirecionar Magia",
@@ -1759,7 +1935,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Abençoado"
+    "ramo": "Abençoado",
+    "icone": "divert"
   },
   {
     "nome": "Defletir Magia",
@@ -1770,7 +1947,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Abençoado"
+    "ramo": "Abençoado",
+    "icone": "shield-reflect"
   },
   {
     "nome": "Falar da Mãe",
@@ -1787,7 +1965,8 @@
       "poderes": [
         "Provocar"
       ]
-    }
+    },
+    "icone": "tongue"
   },
   {
     "nome": "Suspiro de Vida",
@@ -1798,7 +1977,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Altruísta"
+    "ramo": "Altruísta",
+    "icone": "half-heart"
   },
   {
     "nome": "Corpo Fechado",
@@ -1809,7 +1989,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Altruísta"
+    "ramo": "Altruísta",
+    "icone": "shield"
   },
   {
     "nome": "Em Guarda",
@@ -1820,7 +2001,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Altruísta"
+    "ramo": "Altruísta",
+    "icone": "surrounded-shield"
   },
   {
     "nome": "Parede de Carne",
@@ -1831,7 +2013,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Prudente"
+    "ramo": "Prudente",
+    "icone": "brute"
   },
   {
     "nome": "Tente denovo",
@@ -1842,7 +2025,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Prudente"
+    "ramo": "Prudente",
+    "icone": "return-arrow"
   },
   {
     "nome": "Espírito Líder",
@@ -1853,7 +2037,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Prudente"
+    "ramo": "Prudente",
+    "icone": "knight-banner"
   },
   {
     "nome": "Distribuição Prudente",
@@ -1864,7 +2049,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Coração",
-    "ramo": "Prudente"
+    "ramo": "Prudente",
+    "icone": "three-friends"
   },
   {
     "nome": "Dor do Flagelo",
@@ -1875,7 +2061,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Atroz"
+    "ramo": "Atroz",
+    "icone": "whip"
   },
   {
     "nome": "Fúria dos Caídos",
@@ -1886,7 +2073,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Atroz"
+    "ramo": "Atroz",
+    "icone": "broken-skull"
   },
   {
     "nome": "Ataque em Curva",
@@ -1897,7 +2085,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Atroz"
+    "ramo": "Atroz",
+    "icone": "sword-spin"
   },
   {
     "nome": "Fúria",
@@ -1908,7 +2097,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Atroz"
+    "ramo": "Atroz",
+    "icone": "enrage"
   },
   {
     "nome": "Taumaturgia",
@@ -1919,7 +2109,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Poderoso"
+    "ramo": "Poderoso",
+    "icone": "hand-of-god"
   },
   {
     "nome": "Extensão em Mana",
@@ -1930,7 +2121,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Poderoso"
+    "ramo": "Poderoso",
+    "icone": "spiral-thrust"
   },
   {
     "nome": "Banhar em Magia",
@@ -1944,7 +2136,8 @@
     "ramo": "Poderoso",
     "prereq": {
       "texto": "Possuir perícia Magia I"
-    }
+    },
+    "icone": "dripping-sword"
   },
   {
     "nome": "Lâmina Sábia",
@@ -1961,7 +2154,8 @@
       "poderes": [
         "Banhar em Magia"
       ]
-    }
+    },
+    "icone": "shining-sword"
   },
   {
     "nome": "Escolta",
@@ -1972,7 +2166,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Versátil"
+    "ramo": "Versátil",
+    "icone": "footsteps"
   },
   {
     "nome": "Foco",
@@ -1983,7 +2178,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Versátil"
+    "ramo": "Versátil",
+    "icone": "concentration-orb"
   },
   {
     "nome": "Decifrar Inimigo",
@@ -1994,7 +2190,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Versátil"
+    "ramo": "Versátil",
+    "icone": "achilles-heel"
   },
   {
     "nome": "Fluxo de Ações",
@@ -2005,7 +2202,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Terrível",
-    "ramo": "Versátil"
+    "ramo": "Versátil",
+    "icone": "extra-time"
   },
   {
     "nome": "Transcendência Mágica",
@@ -2016,7 +2214,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "da Criação"
+    "ramo": "da Criação",
+    "icone": "galaxy"
   },
   {
     "nome": "Homebrew",
@@ -2027,7 +2226,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "da Criação"
+    "ramo": "da Criação",
+    "icone": "bubbling-flask"
   },
   {
     "nome": "Magnum Opus",
@@ -2038,7 +2238,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "da Criação"
+    "ramo": "da Criação",
+    "icone": "quill-ink"
   },
   {
     "nome": "Copiar",
@@ -2049,7 +2250,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "da Criação"
+    "ramo": "da Criação",
+    "icone": "duality"
   },
   {
     "nome": "Limite Técnico",
@@ -2060,7 +2262,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Raiz"
+    "ramo": "Raiz",
+    "icone": "three-burning-balls"
   },
   {
     "nome": "Ecleticidade do Mago",
@@ -2071,7 +2274,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Raiz"
+    "ramo": "Raiz",
+    "icone": "trade"
   },
   {
     "nome": "Cetro Especial",
@@ -2082,7 +2286,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Raiz"
+    "ramo": "Raiz",
+    "icone": "crescent-staff"
   },
   {
     "nome": "Magia Favorita",
@@ -2093,7 +2298,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Raiz"
+    "ramo": "Raiz",
+    "icone": "round-star"
   },
   {
     "nome": "Arcabouço da Magia",
@@ -2104,7 +2310,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Lúdico"
+    "ramo": "Lúdico",
+    "icone": "bookshelf"
   },
   {
     "nome": "Grimório Arcano",
@@ -2115,7 +2322,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Lúdico"
+    "ramo": "Lúdico",
+    "icone": "secret-book"
   },
   {
     "nome": "Overclock",
@@ -2126,7 +2334,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Lúdico"
+    "ramo": "Lúdico",
+    "icone": "overdrive"
   },
   {
     "nome": "Em 2 Décimos de Segundo",
@@ -2137,7 +2346,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Arcanista",
-    "ramo": "Lúdico"
+    "ramo": "Lúdico",
+    "icone": "pocket-watch"
   },
   {
     "nome": "Mestre do Inanimado",
@@ -2148,7 +2358,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Mulambeiro"
+    "ramo": "Mulambeiro",
+    "icone": "puppet"
   },
   {
     "nome": "Bolso Místico",
@@ -2159,7 +2370,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Mulambeiro"
+    "ramo": "Mulambeiro",
+    "icone": "pouch-with-beads"
   },
   {
     "nome": "Selo de Alma",
@@ -2170,7 +2382,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Mulambeiro"
+    "ramo": "Mulambeiro",
+    "icone": "wax-seal"
   },
   {
     "nome": "Jóia da Alma",
@@ -2181,7 +2394,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Mulambeiro"
+    "ramo": "Mulambeiro",
+    "icone": "gem-pendant"
   },
   {
     "nome": "Exército de Mortos",
@@ -2198,7 +2412,8 @@
       "poderes": [
         "Necromancia"
       ]
-    }
+    },
+    "icone": "raise-skeleton"
   },
   {
     "nome": "Necromancia",
@@ -2209,7 +2424,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Necromântico"
+    "ramo": "Necromântico",
+    "icone": "raise-zombie"
   },
   {
     "nome": "Capturar Alma",
@@ -2220,7 +2436,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Necromântico"
+    "ramo": "Necromântico",
+    "icone": "skull-in-jar"
   },
   {
     "nome": "Reanimação da Alma",
@@ -2231,7 +2448,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Necromântico"
+    "ramo": "Necromântico",
+    "icone": "ankh"
   },
   {
     "nome": "Amálgama Vivo",
@@ -2248,7 +2466,8 @@
       "poderes": [
         "Repulsão de Corpos"
       ]
-    }
+    },
+    "icone": "shambling-mound"
   },
   {
     "nome": "Aposta Alta",
@@ -2259,7 +2478,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Radical"
+    "ramo": "Radical",
+    "icone": "coinflip"
   },
   {
     "nome": "Multiplicidade de Almas",
@@ -2270,7 +2490,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Radical"
+    "ramo": "Radical",
+    "icone": "haunting"
   },
   {
     "nome": "Repulsão de Corpos",
@@ -2281,7 +2502,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Feromântico",
-    "ramo": "Radical"
+    "ramo": "Radical",
+    "icone": "death-zone"
   },
   {
     "nome": "Bênção",
@@ -2292,7 +2514,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Milagroso"
+    "ramo": "Milagroso",
+    "icone": "dream-catcher"
   },
   {
     "nome": "Oração Sustentada",
@@ -2303,7 +2526,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Milagroso"
+    "ramo": "Milagroso",
+    "icone": "prayer"
   },
   {
     "nome": "Voto Puro",
@@ -2314,7 +2538,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Milagroso"
+    "ramo": "Milagroso",
+    "icone": "lotus-flower"
   },
   {
     "nome": "Prece Iniciadora",
@@ -2331,7 +2556,8 @@
       "poderes": [
         "Expurgar Males"
       ]
-    }
+    },
+    "icone": "templar-shield"
   },
   {
     "nome": "Presença Marcante",
@@ -2346,7 +2572,8 @@
     "prereq": {
       "texto": "Nível 5\\",
       "nivelMin": 5
-    }
+    },
+    "icone": "sunbeams"
   },
   {
     "nome": "Voto Imundo",
@@ -2357,7 +2584,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ruinoso"
+    "ramo": "Ruinoso",
+    "icone": "bloody-sword"
   },
   {
     "nome": "Expurgo Final",
@@ -2374,7 +2602,8 @@
       "poderes": [
         "Expurgar O Mal"
       ]
-    }
+    },
+    "icone": "sun-spear"
   },
   {
     "nome": "Banir Trevas",
@@ -2385,7 +2614,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ruinoso"
+    "ramo": "Ruinoso",
+    "icone": "lantern-flame"
   },
   {
     "nome": "Conselho",
@@ -2396,7 +2626,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ancestral"
+    "ramo": "Ancestral",
+    "icone": "ghost"
   },
   {
     "nome": "Pacto de Poder",
@@ -2407,7 +2638,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ancestral"
+    "ramo": "Ancestral",
+    "icone": "stabbed-note"
   },
   {
     "nome": "Invocar Técnica",
@@ -2418,7 +2650,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ancestral"
+    "ramo": "Ancestral",
+    "icone": "tied-scroll"
   },
   {
     "nome": "Invocar Magia Ancestral",
@@ -2429,7 +2662,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Teurgista",
-    "ramo": "Ancestral"
+    "ramo": "Ancestral",
+    "icone": "rune-stone"
   },
   {
     "nome": "Doutorado em Drama",
@@ -2440,7 +2674,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "do Encanto"
+    "ramo": "do Encanto",
+    "icone": "drama-masks"
   },
   {
     "nome": "Discurso Motivador",
@@ -2451,7 +2686,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "do Encanto"
+    "ramo": "do Encanto",
+    "icone": "bugle-call"
   },
   {
     "nome": "Leitura Fria",
@@ -2462,7 +2698,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "do Encanto"
+    "ramo": "do Encanto",
+    "icone": "brain"
   },
   {
     "nome": "Truque de Mestre",
@@ -2473,7 +2710,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "do Encanto"
+    "ramo": "do Encanto",
+    "icone": "magick-trick"
   },
   {
     "nome": "Pai da Máquina",
@@ -2484,7 +2722,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Máquina"
+    "ramo": "da Máquina",
+    "icone": "ballista"
   },
   {
     "nome": "Máquina Retida",
@@ -2499,7 +2738,8 @@
     "prereq": {
       "texto": "Mínimo Sabedoria 4\\",
       "sabMin": 4
-    }
+    },
+    "icone": "robot-golem"
   },
   {
     "nome": "Aprimorar Torreta",
@@ -2517,7 +2757,8 @@
         "Pai da Máquina",
         "Máquina Retida"
       ]
-    }
+    },
+    "icone": "gear-hammer"
   },
   {
     "nome": "Inovação Congênita",
@@ -2528,7 +2769,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Máquina"
+    "ramo": "da Máquina",
+    "icone": "sword-smithing"
   },
   {
     "nome": "Auxílio de Doutor",
@@ -2539,7 +2781,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Cura"
+    "ramo": "da Cura",
+    "icone": "stethoscope"
   },
   {
     "nome": "Aplicação Correta",
@@ -2550,7 +2793,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Cura"
+    "ramo": "da Cura",
+    "icone": "health-potion"
   },
   {
     "nome": "Paramédico",
@@ -2561,7 +2805,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Cura"
+    "ramo": "da Cura",
+    "icone": "life-support"
   },
   {
     "nome": "Cura Simples",
@@ -2572,7 +2817,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Engenhoso",
-    "ramo": "da Cura"
+    "ramo": "da Cura",
+    "icone": "sticking-plaster"
   },
   {
     "nome": "Defesa de Prioridade",
@@ -2589,7 +2835,8 @@
       "poderes": [
         "Ordem de Defesa"
       ]
-    }
+    },
+    "icone": "tiger"
   },
   {
     "nome": "Devoção ao Alfa",
@@ -2600,7 +2847,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Alfa"
+    "ramo": "Alfa",
+    "icone": "paw-heart"
   },
   {
     "nome": "Absorver Alma Inerte",
@@ -2611,7 +2859,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Alfa"
+    "ramo": "Alfa",
+    "icone": "animal-skull"
   },
   {
     "nome": "Entregar Alma ao Corpo",
@@ -2622,7 +2871,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Alfa"
+    "ramo": "Alfa",
+    "icone": "transfuse"
   },
   {
     "nome": "Ajuda na Caça",
@@ -2633,7 +2883,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Catalisador"
+    "ramo": "Catalisador",
+    "icone": "deer"
   },
   {
     "nome": "Confiança Cordial",
@@ -2644,7 +2895,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Catalisador"
+    "ramo": "Catalisador",
+    "icone": "sitting-dog"
   },
   {
     "nome": "Canalizar Besta",
@@ -2655,7 +2907,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Catalisador"
+    "ramo": "Catalisador",
+    "icone": "direwolf"
   },
   {
     "nome": "Entregar Alma e Corpo",
@@ -2666,7 +2919,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Catalisador"
+    "ramo": "Catalisador",
+    "icone": "cherish"
   },
   {
     "nome": "Proteção do Guardião",
@@ -2677,7 +2931,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Cavaleiro"
+    "ramo": "Cavaleiro",
+    "icone": "dragon-shield"
   },
   {
     "nome": "Uma Mente, Dois Corpos",
@@ -2694,7 +2949,8 @@
       "poderes": [
         "Ataque Coordenado"
       ]
-    }
+    },
+    "icone": "two-shadows"
   },
   {
     "nome": "Brecha Exposta",
@@ -2705,7 +2961,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Cavaleiro"
+    "ramo": "Cavaleiro",
+    "icone": "broken-shield"
   },
   {
     "nome": "Ação Coordenada",
@@ -2716,7 +2973,8 @@
     "origem": "ramo",
     "repetivel": false,
     "classe": "Treinador",
-    "ramo": "Cavaleiro"
+    "ramo": "Cavaleiro",
+    "icone": "linked-rings"
   },
   {
     "nome": "Disparo",
@@ -2725,7 +2983,8 @@
     "descricao": "A Besta pode realizar um ataque à alcance curto de um Disparo usando Atirar. O ataque desfere 3d6 de dano de Perfuração e possui crítico x19/x1.5. Atacar um ser em alcance corpo-a-corpo com esse ataque lhe impõe uma desvantagem no teste de ataque.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spine-arrow"
   },
   {
     "nome": "Disparo II",
@@ -2734,7 +2993,8 @@
     "descricao": "O dano passa a somar seu valor de Destreza. Pagando 2 PM você recebe +5 no teste de ataque.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spine-arrow"
   },
   {
     "nome": "Disparo III",
@@ -2743,7 +3003,8 @@
     "descricao": "O alcance aumenta para médio e o crítico para 17/x2.5. Além disso, pode atacar até 2x um mesmo alvo ou diferentes, somando um total de dois disparos.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spine-arrow"
   },
   {
     "nome": "Ferrão",
@@ -2752,7 +3013,8 @@
     "descricao": "A Besta pode realizar um ataque corpo-a-corpo de Ferrão usando Lutar com Destreza como ação de Coesão. O ataque desfere 2d4 + FOR de dano de Perfuração e possui crítico 19/x1.5. Caso a Besta possua também o Aspecto Biológico Optativo Venenoso, o dado base de dano aumenta para d8.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "scorpion-tail"
   },
   {
     "nome": "Ferrão II",
@@ -2761,7 +3023,8 @@
     "descricao": "Você pode realizar a manobra Agarrar como ação de coesão.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "scorpion-tail"
   },
   {
     "nome": "Ferrão III",
@@ -2770,7 +3033,8 @@
     "descricao": "Aumenta o crítico para 18/x1.5. Além disso, o dano de Ferrão ignora RD a dano.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "scorpion-tail"
   },
   {
     "nome": "Garras",
@@ -2779,7 +3043,8 @@
     "descricao": "A Besta pode realizar um ataque corpo-a-corpo de Garras usando Lutar com Destreza ou Força. O ataque desfere 2d8 + FOR ou DES de dano de Corte ou Impacto e possui crítico 19/x1.5. Escolha o tipo e o atributo somado de dano assim que escolher tal Ofensiva.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "triple-claws"
   },
   {
     "nome": "Garras II",
@@ -2788,7 +3053,8 @@
     "descricao": "Aumenta o dano em +1d8 e aumenta o crítico para 18/x1.5. Além disso, pode atacar até 2x um mesmo alvo ou diferentes, somando um total de duas garradas.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "triple-claws"
   },
   {
     "nome": "Garras III",
@@ -2797,7 +3063,8 @@
     "descricao": "Aumenta o dano em +1d8 e aumenta o crítico para 18/x2. Além disso, pode realizar um terceiro ataque de garras pagando 2 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "triple-claws"
   },
   {
     "nome": "Mordida",
@@ -2806,7 +3073,8 @@
     "descricao": "A Besta pode realizar um ataque corpo-a-corpo de Mordida usando Lutar. O ataque desfere 3d8 + 3 + FOR de dano de Perfuração e possui crítico x2.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "fangs"
   },
   {
     "nome": "Mordida II",
@@ -2815,7 +3083,8 @@
     "descricao": "Aumenta o dano em +2d8 e aumenta o crítico para x2.5.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "fangs"
   },
   {
     "nome": "Mordida III",
@@ -2824,7 +3093,8 @@
     "descricao": "Um ser que sofrer um acerto crítico fica Sangrando. Além disso, pode realizar um segundo ataque de mordida no mesmo alvo pagando 4 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "fangs"
   },
   {
     "nome": "Ágil I",
@@ -2833,7 +3103,8 @@
     "descricao": "Aumenta a Defesa em +5.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feline"
   },
   {
     "nome": "Ágil II",
@@ -2842,7 +3113,8 @@
     "descricao": "Aumenta a Defesa em +2 e aumenta seu deslocamento padrão em +3.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feline"
   },
   {
     "nome": "Ágil III",
@@ -2851,7 +3123,8 @@
     "descricao": "Pode realizar a Reação Complexa Esquivar como Reação Simples.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feline"
   },
   {
     "nome": "Camuflagem I",
@@ -2860,7 +3133,8 @@
     "descricao": "Aumenta a Defesa em +3 e recebe +3 em testes de Quietude. Além disso, pode, como ação de coesão, se esconder. Isso te confere Camuflagem até ser percebido.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "chameleon-glyph"
   },
   {
     "nome": "Camuflagem II",
@@ -2869,7 +3143,8 @@
     "descricao": "Enquanto sob Camuflagem você recebe +3 em seus testes. Além disso, pode se mover mesmo escondido com seu deslocamento padrão.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "chameleon-glyph"
   },
   {
     "nome": "Camuflagem III",
@@ -2878,7 +3153,8 @@
     "descricao": "Enquanto em Camuflagem todos os seus ataques são críticos.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "chameleon-glyph"
   },
   {
     "nome": "Cascudo I",
@@ -2887,7 +3163,8 @@
     "descricao": "Recebe RD a danos mundanos 5.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "armadillo"
   },
   {
     "nome": "Cascudo II",
@@ -2896,7 +3173,8 @@
     "descricao": "Aumenta a RD a danos mundanos para 10.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "armadillo"
   },
   {
     "nome": "Cascudo III",
@@ -2905,7 +3183,8 @@
     "descricao": "Aumenta a RD a danos mundanos para 20. E recebe RD mágica 10.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "armadillo"
   },
   {
     "nome": "Volátil I",
@@ -2914,7 +3193,8 @@
     "descricao": "Recebe 2 PV por nível.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hearts"
   },
   {
     "nome": "Volátil II",
@@ -2923,7 +3203,8 @@
     "descricao": "Recebe 3 PV por nível.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hearts"
   },
   {
     "nome": "Volátil III",
@@ -2932,7 +3213,8 @@
     "descricao": "Recebe 5 PV por nível.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hearts"
   },
   {
     "nome": "Apaixonado I",
@@ -2941,7 +3223,8 @@
     "descricao": "Todas as habilidades invocadas pela Besta custa -1 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cupidon-arrow"
   },
   {
     "nome": "Apaixonado II",
@@ -2950,7 +3233,8 @@
     "descricao": "Todas as habilidades invocadas pela Besta custam -2 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cupidon-arrow"
   },
   {
     "nome": "Apaixonado III",
@@ -2959,7 +3243,8 @@
     "descricao": "Uma vez por cena, recebe uma ação protagonista extra.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cupidon-arrow"
   },
   {
     "nome": "Apático I",
@@ -2968,7 +3253,8 @@
     "descricao": "Tem resistência de dano equivalente ao seu nível.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cold-heart"
   },
   {
     "nome": "Apático II",
@@ -2977,7 +3263,8 @@
     "descricao": "Soma seu nível em seus Pontos de Vida.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cold-heart"
   },
   {
     "nome": "Apático III",
@@ -2986,7 +3273,8 @@
     "descricao": "Soma seu nível em sua Defesa.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "cold-heart"
   },
   {
     "nome": "Cruel I",
@@ -2995,7 +3283,8 @@
     "descricao": "Soma seu nível em uma de suas fontes de dano.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sharp-smile"
   },
   {
     "nome": "Cruel II",
@@ -3004,7 +3293,8 @@
     "descricao": "Soma seu nível em todas as suas fontes de dano.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sharp-smile"
   },
   {
     "nome": "Cruel III",
@@ -3013,7 +3303,8 @@
     "descricao": "Sempre que mata alguém recupera 3d20 pontos de Vida.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sharp-smile"
   },
   {
     "nome": "Curioso I",
@@ -3022,7 +3313,8 @@
     "descricao": "Todos os Aspectos de Treino tem seu custo de PT reduzido em 1.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sniffing-dog"
   },
   {
     "nome": "Curioso II",
@@ -3031,7 +3323,8 @@
     "descricao": "Todos os Aspectos de Treino tem seu custo reduzido em 3.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sniffing-dog"
   },
   {
     "nome": "Curioso III",
@@ -3040,7 +3333,8 @@
     "descricao": "Reduza o custo de uma habilidade de Aspecto de Treino em 20.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "sniffing-dog"
   },
   {
     "nome": "Cavo I",
@@ -3049,7 +3343,8 @@
     "descricao": "Pode cavar um túnel como ação de coesão, este apenas a largura necessária para a Besta, e todos os seres de tamanho igual ou menor podem passar como terreno difícil. Uma Besta cava até 4m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "mole"
   },
   {
     "nome": "Cavo II",
@@ -3058,7 +3353,8 @@
     "descricao": "Aumenta o deslocamento de cavo para até 9m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "mole"
   },
   {
     "nome": "Cavo III",
@@ -3067,7 +3363,8 @@
     "descricao": "Ataques desferidos de dentro da terra contra quem está fora, sempre serão dano crítico se acertarem.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "mole"
   },
   {
     "nome": "Corrida I",
@@ -3076,7 +3373,8 @@
     "descricao": "Deslocamento aumenta para 9m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "rabbit"
   },
   {
     "nome": "Corrida II",
@@ -3085,7 +3383,8 @@
     "descricao": "Deslocamento aumenta para 14m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "rabbit"
   },
   {
     "nome": "Corrida III",
@@ -3094,7 +3393,8 @@
     "descricao": "Deslocamento aumenta para 18m. Enquanto correndo, soma ⅓ de seu deslocamento em dano e defesa.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "rabbit"
   },
   {
     "nome": "Nado I",
@@ -3103,7 +3403,8 @@
     "descricao": "Deslocamento de nado é 9m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "dolphin"
   },
   {
     "nome": "Nado II",
@@ -3112,7 +3413,8 @@
     "descricao": "Deslocamento de nado é 15m e não é capaz de se afogar em água.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "dolphin"
   },
   {
     "nome": "Nado III",
@@ -3121,7 +3423,8 @@
     "descricao": "Testes realizados enquanto nada possuem bônus de +1d10, incluindo dano.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "dolphin"
   },
   {
     "nome": "Voo I",
@@ -3130,7 +3433,8 @@
     "descricao": "Pode voar, com deslocamento de 6m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feathered-wing"
   },
   {
     "nome": "Voo II",
@@ -3139,7 +3443,8 @@
     "descricao": "Aumenta o deslocamento do voo para 12m.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feathered-wing"
   },
   {
     "nome": "Voo III",
@@ -3148,7 +3453,8 @@
     "descricao": "Se você estiver voando, pode desferir um rasante, desde que o seu alvo esteja à até 7m de você. Um ataque é desferido como normal, mas após a realização você parte voo em seguida, recuperando uma altitude equivalente à metragem de deslocamento restante.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "feathered-wing"
   },
   {
     "nome": "Adepto de Magia I",
@@ -3157,7 +3463,8 @@
     "descricao": "Recebe 10 pontos de Limite Arcano e pode aprender qualquer magia de até Grau 1. Isso inclui magias de Teurgia que passam a custar o dobro dos PM ao invés de FE. Não é necessário Fontes ou Cetros para conjurarem magias desse poder.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "unicorn"
   },
   {
     "nome": "Adepto de Magia II",
@@ -3166,7 +3473,8 @@
     "descricao": "Aumenta seu Limite Arcano para 20 e pode aprender qualquer magia de até Grau 2.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "unicorn"
   },
   {
     "nome": "Adepto de Magia III",
@@ -3175,7 +3483,8 @@
     "descricao": "Aumenta seu Limite Arcano para 30 e pode aprender qualquer magia de até Grau 3.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "unicorn"
   },
   {
     "nome": "Alterar Forma I",
@@ -3184,7 +3493,8 @@
     "descricao": "Pagando 6 PM e uma como ação protagonista, pode aumentar ou reduzir seu tamanho em até 1 passo, pela duração de uma cena. Neste caso, escolha uma perícia à sua escolha, para ter vantagem em testes enquanto transformado.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "werewolf"
   },
   {
     "nome": "Alterar Forma II",
@@ -3193,7 +3503,8 @@
     "descricao": "Pagando 10 PM você assume a forma de algum animal ou pessoa, replicando-a. Então você possui +5 em testes de Carisma. Você pode sustentar essa aparência além de uma cena, pagando 2 PM.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "werewolf"
   },
   {
     "nome": "Alterar Forma III",
@@ -3202,7 +3513,8 @@
     "descricao": "Ao usar Alterar Forma I, você pode escolher aprender um novo aspecto biológico não temperamental ou optativo. Mantendo-o em seu catálogo de poderes até o fim da cena.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "werewolf"
   },
   {
     "nome": "Físico Espectro I",
@@ -3211,7 +3523,8 @@
     "descricao": "Todos os danos não-mágicos desferidos por essa criatura são reduzidos pela metade, mas todo dano não-mágico que a Besta sofrer também é reduzido à metade. Além disso a Besta é incapaz de usar itens não feitos de magia.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spectre"
   },
   {
     "nome": "Físico Espectro II",
@@ -3220,7 +3533,8 @@
     "descricao": "Pode pagar 1 PM para atravessar uma parede ou evitar uma manobra.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spectre"
   },
   {
     "nome": "Físico Espectro III",
@@ -3229,7 +3543,8 @@
     "descricao": "Você pode interagir com qualquer tipo de item, se esta for sua vontade. Além disso, pode possuir seres que estiverem adjacentes à você como uma ação complexa. Eles devem ter sucesso num teste de Poder contra sua Magia, se você vencer, eles realizam uma ordem e depois disso ficam imunes ao efeito. Seres 10 níveis abaixo, ficam indefinidamente sob seu controle uma vez que possuídos.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "spectre"
   },
   {
     "nome": "Guloso I",
@@ -3238,7 +3553,8 @@
     "descricao": "Toda criatura que sua Besta finalizar com uma ação complexa pode ser devorada, recuperando em Pontos de Vida da Besta a metade dos pontos de vida totais da criatura morta.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "gluttonous-smile"
   },
   {
     "nome": "Guloso II",
@@ -3247,7 +3563,8 @@
     "descricao": "Ao consumir uma criatura, recebe +1d10 em uma perícia até o dia seguinte.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "gluttonous-smile"
   },
   {
     "nome": "Guloso III",
@@ -3256,7 +3573,8 @@
     "descricao": "Sempre que desfere dano com o ataque Mordida, recupera 2d8 pontos de vida.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "gluttonous-smile"
   },
   {
     "nome": "Imponente I",
@@ -3265,7 +3583,8 @@
     "descricao": "Recebe vantagem testes de Carisma.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "lion"
   },
   {
     "nome": "Imponente II",
@@ -3274,7 +3593,8 @@
     "descricao": "Como ação de coesão, uma vez por cena, pode realizar um teste de Convencer ou Ameaçar contra um alvo que possa ver. O ser deve ter sucesso num teste de Perspicácia, se não, fica Fascinado por duas rodadas.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "lion"
   },
   {
     "nome": "Imponente III",
@@ -3283,7 +3603,8 @@
     "descricao": "Todo teste realizado contra sua Besta por um ser de nível abaixo tem desvantagem.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "lion"
   },
   {
     "nome": "Invocação I",
@@ -3292,7 +3613,8 @@
     "descricao": "Sua Besta é retida e não pode ser atacada por nenhuma maneira quando nesse estado, ela pode ser trazida de volta ao custo de 8 PM e uma ação protagonista. Para retê-la é necessário usar uma ação complexa adjacente à ela. Caso você morrer e sua Besta estiver retida, ela reaparece sob seu cadáver.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "magic-portal"
   },
   {
     "nome": "Invocação II",
@@ -3301,7 +3623,8 @@
     "descricao": "Você pode invocar sua Besta como ação de Coesão. E pode retê-la desde que está esteja à até alcance curto de você.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "magic-portal"
   },
   {
     "nome": "Invocação III",
@@ -3310,7 +3633,8 @@
     "descricao": "Enquanto retida, a Besta recupera 2 PV por rodada ou 20 PV todo fim de cena.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "magic-portal"
   },
   {
     "nome": "Parasita I",
@@ -3319,7 +3643,8 @@
     "descricao": "Sua Besta pode gastar uma ação complexa para fundir-se a você, sendo todo ataque desferido contra você ou ela, repartido igualmente entre os 2. Neste estado você se beneficia de todos os Aspectos Biológicos da Besta.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "tick"
   },
   {
     "nome": "Parasita II",
@@ -3328,7 +3653,8 @@
     "descricao": "Enquanto fundido à sua Besta, você ou ela podem realizar testes de perícia, usufruindo um dos Atributos e Perícias do outro. Exemplo, você pode atacar usando a Luta dela e sua Destreza.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "tick"
   },
   {
     "nome": "Parasita III",
@@ -3337,7 +3663,8 @@
     "descricao": "Sua Besta pode saltar em direção à um inimigo adjacente e parasitá-lo como ação protagonista. Em termos mecânicos, eles estão Agarrados um ao outro, com o inimigo tendo uma chance por rodada para realizar um teste de Luta contra o da Besta para se soltar. Um inimigo parasitado, é Vulnerável à todos os ataques da Besta e do Treinador.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "tick"
   },
   {
     "nome": "Membros Extras I",
@@ -3346,7 +3673,8 @@
     "descricao": "Escolha 1 membro extra entre: \"cabeça extra\", \"braços extras\", \"auxiliares extras\". Cabeça extra: tem vantagem em testes de Perspicácia, Poder e Ameaçar e desvantagem em testes de Acrobacia, Reflexos e Quietude. Braços extras: pode pagar 10 PM para realizar um segundo ataque contra um inimigo em alcance. Auxiliares extras: Escolha uma perícia para ter um bônus de +2 e recebe +3 de deslocamento.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hydra"
   },
   {
     "nome": "Membros Extras II",
@@ -3355,7 +3683,8 @@
     "descricao": "Receba um segundo bônus de membro extra.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hydra"
   },
   {
     "nome": "Membros Extras III",
@@ -3364,7 +3693,8 @@
     "descricao": "Receba um terceiro bônus de membro extra.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "hydra"
   },
   {
     "nome": "Sentidos Aguçados I",
@@ -3373,7 +3703,8 @@
     "descricao": "Pode pagar 1 PM para receber +5 em um teste de Perspicácia.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "owl"
   },
   {
     "nome": "Sentidos Aguçados II",
@@ -3382,7 +3713,8 @@
     "descricao": "Pode pagar 5 PM, para até o fim da cena ter um bônus de +2 em todos os testes de perícia.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "owl"
   },
   {
     "nome": "Sentidos Aguçados III",
@@ -3391,7 +3723,8 @@
     "descricao": "Recebe +3 de Defesa e fica imune à desprevenido. Além disso, pode realizar a ação Vigiar num Descanso sem gastar ações.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "owl"
   },
   {
     "nome": "Venenoso I",
@@ -3400,7 +3733,8 @@
     "descricao": "Ao critar em um ataque de Aspecto Biológico Ofensivo, você deixa o inimigo Envenenado. Este sofrerá 2d6 pontos de dano de magia por 1d4 rodadas. Caso o crítico seja desferido através do Ferrão, ele também fica Fraco pela duração do veneno.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "snake-bite"
   },
   {
     "nome": "Venenoso II",
@@ -3409,7 +3743,8 @@
     "descricao": "O dano do veneno aumenta para 2d6+6. Além disso, sempre que atacar um inimigo agarrado ele ficará Envenenado, independente do crítico.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "snake-bite"
   },
   {
     "nome": "Venenoso III",
@@ -3418,6 +3753,7 @@
     "descricao": "Você é imune à venenos. O dano do veneno aumenta para 3d6+6, e sempre que você deixar um inimigo Envenenado ele também fica Fraco pela duração do veneno. Se o crítico for desferido através do Ferrão, o inimigo fica Fraco até o fim do dia.",
     "cor": "Roxo",
     "origem": "aspecto",
-    "repetivel": false
+    "repetivel": false,
+    "icone": "snake-bite"
   }
 ]

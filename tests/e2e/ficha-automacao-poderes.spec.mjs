@@ -169,7 +169,7 @@ test('mudar a cor da duplicata não muda a opção desligada do poder',async({pa
  await tab(page,'habilidades');
  await expect(field(page,'pt-atual')).toHaveValue('3');
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked();
- await page.locator(`.card-power[data-card-id="${firstId}"] .power-cor`).click();
+ await page.locator(`.card-power[data-card-id="${firstId}"] .power-icone`).click();
  await page.locator('.paleta-cores').getByRole('button', { name: 'Azul' }).click();
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked({timeout:1300});
 });
