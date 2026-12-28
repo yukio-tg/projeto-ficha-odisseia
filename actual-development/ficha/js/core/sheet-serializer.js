@@ -4,11 +4,14 @@
 import {
     herancaAttrBonusAplicado,
     getBonusAprendizadoFlag,
+    getCaixasAntes,
+    setCaixasAntes,
     setBonusAprendizadoRestaurado,
     notarHerancaDinheiroRestaurada,
 } from './heranca-logic.js';
 import { getSkillsState, setSkillsState, getOrdemCardsPericias, setOrdemCardsPericias } from '../ui/skills.js';
-import { getPowersState, setPowersState } from '../ui/powers.js';
+import { getPowersState, setPowersState, getPoderesCatalogo, ORIGENS } from '../ui/powers.js';
+import { migrarHabilidades } from './migracao-habilidades.js'; // MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027
 import { getCoresCriadas, setCoresCriadas } from '../ui/cores-cartao.js';
 import { getMagiasState, setMagiasState } from '../ui/magias.js';
 import { getCombatState, setCombatState, restaurarCasosEspeciais } from '../ui/combat.js';
@@ -163,6 +166,9 @@ function clonePlain(data) {
     }
 }
 
+// MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027 (ver migracao-habilidades.js)
+let habilidadesMigradas = true;
+
 export function serializeSheet() {
     // Durante a restauração o DOM ainda está sendo escrito. A cópia carregada
     // é a fonte da verdade — fotografar agora gravaria um meio-cálculo.
@@ -175,6 +181,7 @@ export function serializeSheet() {
         pericias: getSkillsState(),
         periciasOrdem: getOrdemCardsPericias(),
         poderes: getPowersState(),
+        habilidadesMigradas, // MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027
         coresCriadas: getCoresCriadas(),
         magias: getMagiasState(),
         combate: getCombatState(),
@@ -192,6 +199,7 @@ export function serializeSheet() {
         herancaAttrBonus: { ...herancaAttrBonusAplicado },
         autoCalcEnabled,
         sheetMode,
+        caixasHerancaAntes: getCaixasAntes(),
         incrementos: getIncrementos(),
         cartoesAbertos: serializarCartoes(),
         layoutGeral: getGeralLayoutState(),
@@ -203,6 +211,9 @@ export function serializeSheet() {
 
 export function deserializeSheet(data) {
     if (!data) return;
+    // MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027
+    data = migrarHabilidades(data, getPoderesCatalogo(), ORIGENS);
+    habilidadesMigradas = data.habilidadesMigradas === true;
     beginHydration();
     try {
         noteSheetRestored();
@@ -243,6 +254,7 @@ export function deserializeSheet(data) {
             data.manualOverrides.forEach(f => manualOverrides.add(f));
         }
         deserializeFields(fields);
+        setCaixasAntes(data.caixasHerancaAntes);
         sincronizarTamanhoPassivo();
         notarHerancaDinheiroRestaurada();
         deserializeRadar(data.radar);

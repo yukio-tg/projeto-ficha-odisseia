@@ -25,7 +25,7 @@ export function createDataLoader(path, label, arrayKey = null, hooks = null) {
 
     async function load() {
         try {
-            const response = await fetch(path);
+            const response = await fetch(path, { cache: 'no-cache' }); // o catálogo tem de ser o da mesma versão do código
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const json = await response.json();
             if (arrayKey && json[arrayKey]) {

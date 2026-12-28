@@ -295,6 +295,19 @@ export function aplicarNovoBonus() {
 
 // ── Checkboxes / Fortuna ──────────────────────────────────────────────────────
 
+/** As caixas que o jogador tinha marcado, enquanto o nível 12 ou Cultura Própria marcam todas. */
+export function getCaixasAntes() {
+    return Object.fromEntries(getCheckboxes().filter(cb => cb?.dataset.antes).map(cb => [cb.dataset.field, cb.dataset.antes === 'true']));
+}
+
+export function setCaixasAntes(antes) {
+    getCheckboxes().forEach(cb => {
+        if (!cb) return;
+        delete cb.dataset.antes;
+        if (typeof antes?.[cb.dataset.field] === 'boolean') cb.dataset.antes = antes[cb.dataset.field];
+    });
+}
+
 export function limitarCheckboxes() {
     const nivel = getNivelEvolucao();
     const checkboxes = getCheckboxes();
@@ -304,7 +317,7 @@ export function limitarCheckboxes() {
     if (nivel >= 12 || getEfeitoAtivo('heranca:todas')) {
         checkboxes.forEach(cb => {
             if (!cb) return;
-            if (!cb.disabled) cb.dataset.antes = cb.checked;
+            cb.dataset.antes ??= cb.checked;
             cb.checked = true;
             cb.disabled = true;
         });

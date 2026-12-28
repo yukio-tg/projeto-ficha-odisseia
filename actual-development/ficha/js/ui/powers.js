@@ -23,8 +23,8 @@ const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', nul
     },
 });
 
-// `origem` do catálogo → subtítulo do cartão, que o jogador pode reescrever
-const ORIGENS = { classe: 'Classe', ramo: 'Ramo', geral: 'Geral', habito: 'Hábito', heranca: 'Herança', aspecto: 'Aspecto', mal: 'Mal' };
+// `origem` do catálogo → subtítulo do cartão, que o jogador pode reescrever. MIGRAÇÃO HABILIDADES: a partir de 15/01/2027, tirar o `export`
+export const ORIGENS = { classe: 'Classe', ramo: 'Ramo', geral: 'Geral', habito: 'Hábito', heranca: 'Herança', aspecto: 'Aspecto', mal: 'Mal' };
 // Cor de cada tipo de poder. Vale enquanto o jogador não escolher outra para o cartão.
 const COR_DO_TIPO = { classe: 'Vermelho', ramo: 'Vermelho escuro', geral: 'Laranja', habito: 'Azul', heranca: 'Verde', aspecto: 'Roxo', mal: 'Roxo' };
 const corDoTipo = tipo => normalizarCor(COR_DO_TIPO[tipo] || 'Vermelho');
@@ -557,6 +557,8 @@ export function getPowersState() {
 // Erros do catálogo já corrigidos: a ficha salva guarda o texto antigo. Só troca o que está igual ao original.
 const CORRECOES_CATALOGO = [
     { nome: 'Disparo Pesado', campo: 'descricao', de: 'Recebe +1d de dano extra em todos os seus golpes.', para: 'Recebe +1d de dano extra em todos os seus ataques à distância.' },
+    { nome: 'Provocar', campo: 'descricao', de: 'Gastando 5 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém, exceto você. O efeito cessa após o inimigo te atacar.', para: 'Gastando 5 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém antes de você, ou seja, toda rodada de combate o inimigo precisa te atacar antes de qualquer outro alvo. O efeito cessa após o inimigo te atacar.' },
+    { nome: 'Falar da Mãe', campo: 'descricao', de: 'Gastando 7 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém, exceto você. O efeito cessa após o inimigo te atacar por duas rodadas seguidas.', para: 'Gastando 7 PM como ação de coesão pode fazer um teste de Convencer contra um teste de Perspicácia de um inimigo em até alcance curto. Se tiver sucesso, o inimigo não pode atacar ninguém antes de você, ou seja, toda rodada de combate o inimigo precisa te atacar antes de qualquer outro alvo. O efeito cessa após o inimigo te atacar por duas rodadas seguidas.' },
     { nome: 'Munição Mágica', campo: 'otherCosts', de: '-4 PM', para: 'Varia PM' },
     { nome: 'Impacto Inesperado', campo: 'otherCosts', de: '', para: '-8 PM' },
     { nome: 'Espírito Líder', campo: 'otherCosts', de: '-5 PM', para: '' },

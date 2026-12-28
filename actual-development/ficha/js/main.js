@@ -33,6 +33,7 @@ import {
     saveSheetTheme, extractSheetTheme, saveSheetFundo
 } from './core/firebase-service.js';
 import { serializeSheet, deserializeSheet } from './core/sheet-serializer.js';
+import { precisaMigrarHabilidades } from './core/migracao-habilidades.js'; // MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027
 import { shouldApplyRemoteSnapshot, fingerprintSheet } from './core/save-guard.js';
 import { initSharePopup } from './ui/share.js';
 import { initThemePanel, applyRemoteTheme, setThemeSaveFn, setThemeUpdateFn } from './ui/theme.js';
@@ -730,6 +731,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.dispatchEvent(new Event('ficha:loaded'));
             refreshAllBars();
             marcarEtapa('dados');
+            // MIGRAÇÃO HABILIDADES: remover a partir de 15/01/2027. Grava já, senão a ficha só aberta para ler nunca ganha a flag.
+            if (perm !== 'read' && precisaMigrarHabilidades(sheetDoc.data, getPoderesCatalogo())) {
+                saveRapido = true;
+                agendarSave();
+            }
         }, 60);
     } catch (e) {
         console.error('[Load] Erro ao deserializar:', e);

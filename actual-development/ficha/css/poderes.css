@@ -438,7 +438,7 @@ body.arrastando-card .powers-coluna {
 .combate-quadro .card-power .combat-card__name-input { font-size: 14px; line-height: 1.15; min-width: 2ch; padding-block: 0; resize: none; overflow: hidden; overflow-wrap: break-word; background-size: 100% 1.15em; /* degradê por linha */ }
 .power-origem {
     width: 0;
-    min-width: 100%;
+    min-width: max(100%, 60px); /* cabe "Aspecto" mesmo sob um nome curto */
     height: 11px;
     padding: 0 2px;
     border: 0;
@@ -1209,7 +1209,6 @@ body.arrastando-card .powers-coluna {
     #recalc-btn,
     #autosave-switch,
     #manual-save,
-    #export-json-btn,
     #grimorio-btn,
     #share-btn,
     #theme-btn {

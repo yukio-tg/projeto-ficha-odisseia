@@ -1026,12 +1026,11 @@ function sumTreinoPt(b) {
 }
 
 function calcAllBestasPt() {
-    return bestas.reduce((s, b) => s + sumTreinoPt(b), 0);
+    return bestasVisiveis().reduce((s, b) => s + sumTreinoPt(b), 0);
 }
 
 function atualizarPtBesta() {
-    _bestaPtTotal = calcAllBestasPt();
-    document.body.dataset.bestaPt = _bestaPtTotal;
+    mostrarPtBesta();
     const anyPtInput = document.querySelector('.card-power .pt-cost-input');
     if (anyPtInput) {
         anyPtInput.dispatchEvent(new Event('input', {bubbles:true}));
@@ -1039,6 +1038,12 @@ function atualizarPtBesta() {
         const ptInp = document.querySelector('[data-field="pt-atual"]');
         if (ptInp) { ptInp.value = _bestaPtTotal; ptInp.dispatchEvent(new Event('input', {bubbles:true})); }
     }
+}
+
+/** O PT da Besta que o total da ficha soma, e o aviso dele. Não mexe no total: serve também ao abrir a ficha. */
+function mostrarPtBesta() {
+    _bestaPtTotal = calcAllBestasPt();
+    document.body.dataset.bestaPt = _bestaPtTotal;
     let disc = document.getElementById('besta-pt-disclaimer');
     if (_bestaPtTotal > 0) {
         if (!disc) {
@@ -2300,6 +2305,7 @@ function sincronizarAnimalAliado() {
         else if (!el) renderBestaInstance(b, root);
     });
     checkBestaTabVisibility();
+    if (calcAllBestasPt() !== _bestaPtTotal) atualizarPtBesta(); // o animal que saiu não gasta PT
 }
 
 export async function initBesta() {
@@ -2381,4 +2387,5 @@ export function setBestasState(data) {
     const root = document.querySelector('.besta-tab-root');
     if (root) renderAllBestas(root);
     checkBestaTabVisibility();
+    mostrarPtBesta();
 }
