@@ -1,12 +1,9 @@
 // Poderes com bônus fixo escrevem no log de incrementos e mexem na ficha sozinhos.
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, excluirCartao, noPainelDeIncrementos, novoEmail } from './helpers.mjs';
 
 async function abrirFicha(page, nome) {
-  await criarConta(page, novoEmail('passivas'));
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, novoEmail('passivas'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
   await page.waitForTimeout(1500);
 }
@@ -66,8 +63,7 @@ test('poder fixo e poder por nível mexem em PV e PM, e saem ao remover', async 
   await nivel(page, nv + 3);
   await page.waitForTimeout(1500);
   const comPoderes = await pv(page);
-  await page.locator('.powers-container .card-power', { has: page.locator('.power-name-input:text-is("Calejado")') })
-    .locator('.combat-card__excluir').dblclick();
+  await excluirCartao(cartaoPoder(page, 'Calejado'));
   await expect.poll(() => pv(page)).toBe(comPoderes - 2 * (nv + 3));
 });
 
@@ -116,8 +112,8 @@ test('perícia, atributo, grau e item equipado mexem na ficha', async ({ page })
   // Sorte da Deusa: +1 em todas as perícias
   await adicionarPoder(page, 'Sorte da Deusa');
   await irPara(page, 'pericias');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toHaveText('+1');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-total')).toContainText('+1');
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toHaveText('+1');
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-total')).toContainText('+1');
 
   // Atributo Extra com escolha DES: Defesa +1
   await adicionarPoder(page, 'Atributo Extra');
@@ -131,7 +127,7 @@ test('perícia, atributo, grau e item equipado mexem na ficha', async ({ page })
   await adicionarPoder(page, 'Treinamento de Perícia');
   await cartao('Treinamento de Perícia').locator('.power-escolha').selectOption('Lutar');
   await irPara(page, 'pericias');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toContainText('grau +1');
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toContainText('grau +1');
 
   // Mochilão equipado: inventário +5
   await irPara(page, 'inventario');
@@ -180,16 +176,20 @@ test('escolhas e itens equipados voltam iguais depois de salvar e recarregar, se
   await expect(page.locator('.items-container .item-equipado')).toBeChecked();
 });
 
-test('painel de incrementos: mostra as linhas do poder no modo Regras e o texto fica claro no papel escuro', async ({ page }) => {
+test('painel de incrementos: só aparece no modo Livre, com as linhas do poder, e o texto fica claro no papel escuro', async ({ page }) => {
   await abrirFicha(page, 'Passivas Painel');
   await definir(page, 'classe-nome', 'Coração');
   await expect.poll(() => pv(page), { timeout: 10_000 }).toBeGreaterThan(0);
   const painel = page.locator('#incr-panel, .incr-panel').first();
   await expect(painel).toBeHidden();
 
+  // No modo Regras as linhas já valem, mas o painel continua escondido.
   await adicionarPoder(page, 'A Prática Supera a Teoria');
-  await expect(painel).toBeVisible();
   await expect(painel.locator('.incr-row')).toHaveCount(2);
+  await expect(painel).toBeHidden();
+  await page.click('#autocalc-switch');
+  await expect(painel).toBeVisible();
+  await expect(painel.locator('.incr-row').first()).toBeVisible();
   await expect(painel.locator('.incr-row__tag').first()).toHaveText('A Prática Supera a Teoria');
 
   // Papel escuro: --p0 vira quase preto. O texto do painel (fundo de couro) não pode seguir.
@@ -203,9 +203,11 @@ test('painel de incrementos: mostra as linhas do poder no modo Regras e o texto 
   });
   expect(claro).toBeGreaterThan(0.6);
 
-  // Remover o poder tira as linhas e esconde o painel no modo Regras.
+  // Remover o poder tira as linhas; voltar às Regras esconde o painel.
   await page.locator('.sidebar [data-tab="habilidades"]').click();
-  await page.locator('.powers-container .combat-card__excluir').first().dblclick();
+  await excluirCartao(cartaoPoder(page, 'A Prática Supera a Teoria'));
+  await expect(painel.locator('.incr-row')).toHaveCount(0);
+  await page.click('#autocalc-switch');
   await expect(painel).toBeHidden();
 });
 
@@ -220,21 +222,21 @@ test('ataque, RD por tipo, DT e desligar linha no painel', async ({ page }) => {
   await irPara(page, 'combate');
   await page.click('#add-ataque-btn');
   const ataque = page.locator('#ataques-container .combat-card--ataque:not([data-is-porrada])');
-  await ataque.locator('.combat-card__header').click();
+  await ataque.locator('.combat-card__chevron').click();
   await ataque.locator('.ataque-pericia').selectOption('Atirar');
   await ataque.locator('[data-visor="dano"]').evaluate((e) => {
     e.value = '1d8+4';
     e.dispatchEvent(new Event('input', { bubbles: true }));
   });
   const dano = ataque.locator('[data-summary="dano"]');
-  await expect(dano).toHaveText('1d8+4');
+  await expect(dano).toHaveText('d8 + 4');
 
   await adicionarPoder(page, 'Mira Boa');
   await irPara(page, 'combate');
-  await expect(dano).toHaveText('1d8+6');
+  await expect(dano).toHaveText('d8 + 6');
   await adicionarPoder(page, 'Disparo Pesado');
   await irPara(page, 'combate');
-  await expect(dano).toHaveText('1d8+6 +1d');
+  await expect(dano).toHaveText('2d8 + 6');
 
   // RD por tipo e DT.
   await adicionarPoder(page, 'Cuidado Onde Pisa!');
@@ -252,11 +254,11 @@ test('ataque, RD por tipo, DT e desligar linha no painel', async ({ page }) => {
 
   await expect(linhasDoPoder(page, 'Conexão Premeditada')).toHaveCount(0);
   const linhaMira = linhasDoPoder(page, 'Mira Boa');
-  await linhaMira.locator('.incr-row__ativo').uncheck();
+  await noPainelDeIncrementos(page, () => linhaMira.locator('.incr-row__ativo').uncheck());
   await irPara(page, 'combate');
-  await expect(dano).toHaveText('1d8+4 +1d');
-  await linhaMira.locator('.incr-row__ativo').check();
-  await expect(dano).toHaveText('1d8+6 +1d');
+  await expect(dano).toHaveText('2d8 + 4');
+  await noPainelDeIncrementos(page, () => linhaMira.locator('.incr-row__ativo').check());
+  await expect(dano).toHaveText('2d8 + 6');
 });
 
 test('selo Automático acompanha a última linha ativa, desfazer e recarregar', async ({ page }) => {
@@ -272,21 +274,21 @@ test('selo Automático acompanha a última linha ativa, desfazer e recarregar', 
   await cartao.locator('.btn-summarize').click();
   await expect(selo).toBeVisible();
 
-  await linhas.first().locator('.incr-row__ativo').uncheck();
+  await noPainelDeIncrementos(page, () => linhas.first().locator('.incr-row__ativo').uncheck());
   await expect(selo).toBeVisible();
-  await linhas.last().locator('.incr-row__ativo').uncheck();
+  await noPainelDeIncrementos(page, () => linhas.last().locator('.incr-row__ativo').uncheck());
   await expect(selo).toBeHidden();
-  await linhas.first().locator('.incr-row__ativo').check();
+  await noPainelDeIncrementos(page, () => linhas.first().locator('.incr-row__ativo').check());
   await expect(selo).toBeVisible();
 
   await cartao.locator('.btn-summarize').click(); // a lixeira fica no cartão aberto
-  await cartao.locator('.combat-card__excluir').dblclick();
+  await excluirCartao(cartao);
   await expect(linhas).toHaveCount(0);
   await page.locator('.card-undo-toast').getByRole('button', { name: 'Desfazer' }).click();
   await expect(selo).toBeVisible();
   await expect(linhas.last().locator('.incr-row__ativo')).not.toBeChecked();
 
-  await linhas.first().locator('.incr-row__del').click();
+  await noPainelDeIncrementos(page, () => linhas.first().locator('.incr-row__del').click());
   await expect(linhas).toHaveCount(1);
   await expect(selo).toBeHidden();
 

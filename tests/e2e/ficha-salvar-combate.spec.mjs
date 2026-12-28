@@ -1,12 +1,9 @@
 // O que o jogador muda no Combate volta igual depois de Salvar e recarregar, e o que ele apaga sai do banco.
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto } from './helpers.mjs';
 
 async function abrirFichaNova(page) {
-  await criarConta(page, novoEmail());
-  await criarFicha(page, 'Salvar');
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Salvar');
   await esperarFicha(page);
 }
 
@@ -89,10 +86,9 @@ test('quadros empilham todos em uma coluna, abrir cartão não os move, e a esco
   const colunas = () => page.evaluate(() => [...document.querySelectorAll('.combate-coluna')].map((c) => [...c.children].map((q) => q.id)));
   const arrastar = async (quadro, x, y) => {
     const alca = page.locator(`#${quadro} .quadro-alca`);
-    await alca.scrollIntoViewIfNeeded();
+    await alca.hover(); // espera a alça parar: os quadros deslizam ao trocar de lugar
     const a = await alca.boundingBox();
     const area = await page.locator('.combate-quadros').boundingBox();
-    await page.mouse.move(a.x + 5, a.y + 5);
     await page.mouse.down();
     await page.mouse.move(area.x + area.width * x, y ?? a.y + 5, { steps: 10 });
     await page.waitForTimeout(300);

@@ -502,7 +502,6 @@ a span:hover {
 #autosave-switch,
 #manual-save,
 #recalc-btn,
-#export-json-btn,
 #grimorio-btn,
 #share-btn,
 #theme-btn {
@@ -545,8 +544,7 @@ a span:hover {
 
 #autosave-switch:hover,
 #manual-save:hover,
-#recalc-btn:hover,
-#export-json-btn:hover {
+#recalc-btn:hover {
     font-variation-settings: 'FILL' 1;
     opacity: 0.9;
     color: var(--gold1);

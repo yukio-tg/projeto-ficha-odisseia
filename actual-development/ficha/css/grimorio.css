@@ -66,13 +66,12 @@ body.grimorio-aberto {
     --grimorio-largura: 400px;
 }
 
-/* A ficha ocupa o que sobra. Em tela cheia (body.largura-total) o topo.css já desconta
-   --grimorio-largura da largura do .app, por isso o recuo do body fica de fora dela. */
+/* A ficha ocupa o que sobra. */
 body {
     transition: padding-right 0.35s ease, padding-bottom 0.35s ease;
 }
 
-body.grimorio-aberto:not(.largura-total) {
+body.grimorio-aberto {
     padding-right: var(--grimorio-largura);
 }
 

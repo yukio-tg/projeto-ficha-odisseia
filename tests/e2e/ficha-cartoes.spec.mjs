@@ -1,13 +1,10 @@
 // Cartões da aba Combate (sem "x", Excluir dentro do aberto, Desfazer) e
 // cartões que lembram aberto/fechado (itens, magias, poderes, combate), por pessoa.
 import { test, expect, novaPessoa } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, criarContaDireto, excluirCartao, novoEmail } from './helpers.mjs';
 
 async function abrirFichaNova(page, nome, email = novoEmail()) {
-  await criarConta(page, email);
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, email);
   await esperarFicha(page);
   return email;
 }
@@ -70,8 +67,10 @@ test.describe('Aba Combate', () => {
     const [a, b] = [cartoes.nth(0), cartoes.nth(1)];
 
     const alturaAntes = (await b.boundingBox()).height;
-    // Os dois estão lado a lado (duas colunas).
-    expect(Math.abs((await a.boundingBox()).y - (await b.boundingBox()).y)).toBeLessThan(2);
+    // Um embaixo do outro, dentro do quadro de Ataques.
+    const [caixaA, caixaB] = [await a.boundingBox(), await b.boundingBox()];
+    expect(caixaB.x).toBe(caixaA.x);
+    expect(caixaB.y).toBeGreaterThanOrEqual(caixaA.y + caixaA.height);
     await a.locator('.combat-card__chevron').click();
     await expect(a.locator('.combat-card__body')).toBeVisible();
     const alturaDepois = (await b.boundingBox()).height;
@@ -98,7 +97,8 @@ test.describe('Aba Combate', () => {
     await meio.locator('[data-visor="dano"]').fill('2d6+3');
     const idMeio = await meio.getAttribute('data-ataque-id');
 
-    await meio.getByRole('button', { name: /Excluir ataque/ }).click();
+    await expect(meio.getByRole('button', { name: 'Excluir ataque' })).toBeVisible();
+    await excluirCartao(meio);
     await expect(lista).toHaveCount(2);
     const toast = page.locator('.card-undo-toast');
     await expect(toast).toContainText('Ataque excluído');
@@ -125,7 +125,8 @@ test.describe('Aba Combate', () => {
       await expect(cartoes).toHaveCount(1);
       const c = cartoes.first();
       await c.locator('.combat-card__chevron').click();
-      await c.getByRole('button', { name: nome }).click();
+      await expect(c.getByRole('button', { name: nome })).toBeVisible();
+      await excluirCartao(c);
       await expect(cartoes).toHaveCount(0);
       await expect(page.locator('.card-undo-toast')).toContainText(aviso);
       await page.locator('.card-undo-toast').getByRole('button', { name: 'Desfazer' }).click();
@@ -153,7 +154,7 @@ test.describe('Aba Combate', () => {
       const b = page.locator('#' + id);
       await expect(b).toContainText(texto);
       await expect(b.locator('.material-symbols-outlined')).toHaveText('add');
-      expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(38);
+      expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(34);
     }
   });
 
@@ -163,9 +164,12 @@ test.describe('Aba Combate', () => {
     const c = page.locator('#ataques-container .combat-card--ataque').first();
     await c.locator('.combat-card__chevron').click();
     const tamanho = (loc) => loc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    // acerto e dano em destaque, crítico logo atrás, e os campos de apoio pequenos
+    expect(await tamanho(c.locator('[data-visor="acerto"]'))).toBeGreaterThanOrEqual(16);
     expect(await tamanho(c.locator('[data-visor="dano"]'))).toBeGreaterThanOrEqual(16);
-    expect(await tamanho(c.locator('[data-visor="ameaca"]'))).toBeGreaterThanOrEqual(16);
-    expect(await tamanho(c.locator('.combat-label').first())).toBeLessThanOrEqual(9);
+    expect(await tamanho(c.locator('[data-visor="ameaca"]'))).toBeGreaterThanOrEqual(15);
+    expect(await tamanho(c.locator('.ataque-rotulo').first())).toBeLessThanOrEqual(12);
+    expect(await tamanho(c.locator('[data-visor="alcance"]'))).toBeLessThanOrEqual(10);
   });
 });
 
@@ -282,7 +286,7 @@ test.describe('Cartões lembram aberto/fechado', () => {
     // A segunda pessoa precisa ter conta antes de receber a ficha.
     const outra = await novaPessoa(browser);
     const emailOutra = novoEmail('outra');
-    await criarConta(outra, emailOutra);
+    await criarContaDireto(outra, emailOutra);
 
     // O dono abre o ataque e salva; depois divide a ficha com permissão de edição.
     await irPara(dono, 'combate');
@@ -333,15 +337,15 @@ test('restaura o efeito visual da condição ao reabrir a ficha', async ({ page 
   await expect(aviso).toContainText('Envenenado');
   await salvar(page);
 
-  async function reabrirPeloPainel() {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Abrir' }).click();
-    await page.waitForURL(/\/ficha\?sheetId=/);
+  const url = page.url();
+  async function reabrir() {
+    await page.goto('about:blank');
+    await page.goto(url);
     await expect(condicao).toHaveValue('Envenenado');
     await irPara(page, 'combate');
   }
 
-  await reabrirPeloPainel();
+  await reabrir();
   await expect(efeito).toHaveCSS('backdrop-filter', /hue-rotate\(42deg\)/);
   await expect(aviso).toBeVisible();
   await expect(aviso).toContainText('Envenenado');
@@ -350,7 +354,7 @@ test('restaura o efeito visual da condição ao reabrir a ficha', async ({ page 
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await salvar(page);
 
-  await reabrirPeloPainel();
+  await reabrir();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(efeito).toHaveCSS('backdrop-filter', 'none');
 });

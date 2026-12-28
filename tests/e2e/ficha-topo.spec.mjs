@@ -1,17 +1,14 @@
-// Topo da ficha: botão de modo, campos calculados, menu ⋯ e tela cheia.
+// Topo da ficha: botão de modo, campos calculados, menu ⋯ e largura.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, novaPessoa } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, criarContaDireto, novoEmail } from './helpers.mjs';
 
 const PRINTS = process.env.KIROCREW_SCRATCH ? join(process.env.KIROCREW_SCRATCH, 'prints-topo') : null;
 
 /** Cria conta e ficha, abre a ficha e espera o modo Regras estar aplicado. */
 async function abrirFicha(page, nome = 'Topo') {
-  await criarConta(page, novoEmail('topo'));
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, novoEmail('topo'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
   // Deixa a hidratação terminar (ela ignora o que é digitado antes).
   await page.waitForTimeout(400);
@@ -112,11 +109,13 @@ test('menu ⋯: itens com texto, Esc, clique fora e escolher fecham; teclado nav
   await botao.click();
   await expect(menu).toBeVisible();
   await expect(botao).toHaveAttribute('aria-expanded', 'true');
-  for (const t of ['Compartilhar', 'Exportar JSON', 'Recalcular', 'Auto-save: ligado', 'Tela cheia']) {
+  const itens = ['Compartilhar', 'Overlay para live', 'Recalcular', 'Auto-save: ligado'];
+  await expect(menu.locator('.mi-txt')).toHaveText(itens);
+  for (const t of itens) {
     await expect(menu.getByRole('menuitem', { name: t })).toBeVisible();
   }
   // ids mantidos
-  for (const id of ['share-btn', 'export-json-btn', 'recalc-btn', 'autosave-switch']) {
+  for (const id of ['share-btn', 'overlay-btn', 'recalc-btn', 'autosave-switch']) {
     await expect(menu.locator(`#${id}`)).toHaveCount(1);
   }
 
@@ -170,10 +169,7 @@ test('topo mostra um nome só; indicador de salvo e Salvar continuam à vista', 
 test('quem vê a ficha de outra pessoa vê o dono com a coroa', async ({ browser }) => {
   const dono = await novaPessoa(browser);
   const emailDono = novoEmail('dono');
-  await criarConta(dono, emailDono);
-  await criarFicha(dono, 'Emprestada');
-  await dono.getByRole('button', { name: 'Abrir' }).click();
-  await dono.waitForURL(/sheetId=/);
+  await abrirFichaDireto(dono, 'Emprestada', emailDono);
   await expect(dono.locator('.logged')).toBeVisible();
   const url = dono.url();
   // Compartilha como pública (leitura) pelo menu do topo.
@@ -185,7 +181,7 @@ test('quem vê a ficha de outra pessoa vê o dono com a coroa', async ({ browser
   await expect(dono.locator('#share-public-options')).toBeVisible();
 
   const outro = await novaPessoa(browser);
-  await criarConta(outro, novoEmail('outro'));
+  await criarContaDireto(outro, novoEmail('outro'));
   await outro.goto(url);
   await expect(outro.locator('.owner-sheet')).toBeVisible();
   await expect(outro.locator('.logged')).toBeHidden();
@@ -195,43 +191,24 @@ test('quem vê a ficha de outra pessoa vê o dono com a coroa', async ({ browser
   await outro.locator('#more-btn').click();
   await expect(outro.locator('#share-btn')).toBeHidden();
   await expect(outro.locator('#recalc-btn')).toBeHidden();
-  await expect(outro.locator('#export-json-btn')).toBeVisible();
-  await expect(outro.locator('#largura-btn')).toBeVisible();
+  await expect(outro.locator('#overlay-btn')).toBeVisible();
 });
 
-test('tela cheia liga/desliga e persiste depois de recarregar', async ({ page }) => {
+test('a ficha tem 1020 px, e a preferência antiga de tela cheia não vale mais', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('odisseia-largura-v1', 'total')); // de quando existia "Tela cheia"
   await abrirFicha(page);
-  const larguraApp = () => page.locator('.app').evaluate((el) => Math.round(el.getBoundingClientRect().width));
-  expect(await larguraApp()).toBe(1020);
-
-  await page.locator('#more-btn').click();
-  await page.locator('#largura-btn').click();
-  await expect(page.locator('body')).toHaveClass(/largura-total/);
-  expect(await larguraApp()).toBeGreaterThan(1400);
-  expect(await page.evaluate(() => localStorage.getItem('odisseia-largura-v1'))).toBe('total');
-
-  await page.reload();
-  await expect(page.locator('body')).toHaveClass(/largura-total/);
-  expect(await larguraApp()).toBeGreaterThan(1400);
-  await page.locator('#more-btn').click();
-  await expect(page.locator('#largura-btn')).toContainText('Largura normal');
-
-  // A preferência não vai para a ficha: nada de largura no que foi salvo.
-  await page.locator('#largura-btn').click();
   await expect(page.locator('body')).not.toHaveClass(/largura-total/);
-  expect(await larguraApp()).toBe(1020);
-  expect(await page.evaluate(() => localStorage.getItem('odisseia-largura-v1'))).toBe('normal');
+  expect(await page.locator('.app').evaluate((el) => Math.round(el.getBoundingClientRect().width))).toBe(1020);
 });
 
-test('tela cheia respeita o espaço do Grimório (--grimorio-largura)', async ({ page }) => {
+test('com o Grimório aberto, a ficha fica inteira ao lado dele', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirFicha(page);
-  await page.locator('#more-btn').click();
-  await page.locator('#largura-btn').click();
-  await page.evaluate(() => document.documentElement.style.setProperty('--grimorio-largura', '400px'));
-  const w = await page.locator('.app').evaluate((el) => Math.round(el.getBoundingClientRect().width));
-  expect(w).toBe(1040);
+  await page.locator('#grimorio-btn').click();
+  const app = () => page.locator('.app').boundingBox();
+  await expect.poll(async () => { const c = await app(); return c.x + c.width; }).toBeLessThanOrEqual(1440 - 400);
+  expect((await app()).x).toBeGreaterThanOrEqual(0);
 });
 
 test('o modo Livre não desenha brilho nem véu sobre a tela', async ({ page }) => {
@@ -249,13 +226,11 @@ test('o modo Livre não desenha brilho nem véu sobre a tela', async ({ page }) 
   expect(cobre).toBe(false);
 });
 
-test('abas em 1440 e 1920 com tela cheia: nada estoura a janela', async ({ page }) => {
+test('abas em 1440 e 1920: nada estoura a janela', async ({ page }) => {
   test.setTimeout(120_000);
   if (PRINTS) await page.context().unroute(/fonts\.(googleapis|gstatic)\.com/);
   await page.setViewportSize({ width: 1920, height: 1000 });
   await abrirFicha(page);
-  await page.locator('#more-btn').click();
-  await page.locator('#largura-btn').click();
   const abas = ['geral', 'pericias', 'combate', 'habilidades', 'magias', 'inventario', 'besta', 'anotacoes'];
   for (const largura of [1440, 1920]) {
     await page.setViewportSize({ width: largura, height: 1000 });
@@ -288,10 +263,8 @@ test('celular 390px: topo usável e barra de abas intacta', async ({ page }) => 
   expect(Math.max(...caixas.map((c) => c.t)) - Math.min(...caixas.map((c) => c.t))).toBeLessThan(3);
   expect(Math.max(...caixas.map((c) => c.d))).toBeLessThanOrEqual(390);
   await expect(page.locator('#mobile-tabs')).toBeVisible();
-  await expect(page.locator('#largura-btn')).toBeHidden().catch(() => {});
   await page.locator('#more-btn').click();
   await expect(page.locator('#more-menu')).toBeVisible();
-  await expect(page.locator('#largura-btn')).toBeHidden();
   await page.keyboard.press('Escape');
   // Abas móveis seguem trocando de aba.
   await page.locator('#mobile-tabs li[data-tab="combate"]').click();
@@ -341,8 +314,6 @@ test('prints do topo (claro/escuro, 1440 e 390)', async ({ page }) => {
   await claro(390, 800, '', false);
   await claro(390, 800, '', true);
   await page.setViewportSize({ width: 1920, height: 1000 });
-  await page.locator('#more-btn').click();
-  await page.locator('#largura-btn').click();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: join(PRINTS, 'tela-cheia-1920.png') });
+  await page.screenshot({ path: join(PRINTS, 'topo-1920-claro.png') });
 });

@@ -31,23 +31,6 @@
     color: var(--blood2);
 }
 
-#export-json-btn {
-    background: none;
-    border: none;
-    color: var(--gold1);
-    cursor: pointer;
-    margin: 0;
-    padding: 0;
-}
-
-#export-json-btn .material-symbols-outlined {
-    font-size: 20px;
-}
-
-#export-json-btn:hover {
-    color: var(--gold2);
-}
-
 .card-undo-toast {
     position: fixed;
     z-index: 80;

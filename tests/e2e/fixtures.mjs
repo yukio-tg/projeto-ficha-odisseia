@@ -6,13 +6,16 @@ const CACHE = join(import.meta.dirname, '.cdn-cache');
 
 /**
  * Prepara o contexto do navegador para teste:
- * - bloqueia as fontes do Google (o site abre igual);
+ * - bloqueia as fontes do Google (o site abre igual); na ficha, cada ícone ocupa um quadrado, como na fonte de ícones
+ *   (sem isso, o nome do ícone vira texto largo e cobre os botões vizinhos);
  * - guarda em disco os scripts do Firebase vindos do CDN da Google.
  *   Na primeira vez baixa (com novas tentativas). Depois lê do disco,
  *   assim o teste não depende de uma rede externa lenta.
  */
 export async function prepararContexto(context) {
-  await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => (route.request().url().includes('Material+Symbols') && new URL(route.request().frame().url()).pathname.startsWith('/ficha')
+    ? route.fulfill({ contentType: 'text/css', body: '.material-symbols-outlined { display: inline-block; font-size: 24px; line-height: 1; white-space: nowrap; width: 1em; overflow: clip; }' })
+    : route.abort()));
 
   await context.route(/www\.gstatic\.com\/firebasejs\//, async (route) => {
     const url = new URL(route.request().url());

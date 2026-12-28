@@ -1,13 +1,10 @@
 // Barra de atalhos do celular: padrão, edição, ordem, persistência. E o seletor de visual da aba Combate.
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, novoEmail } from './helpers.mjs';
 
 async function abrir(page, largura = 390) {
   await page.setViewportSize({ width: largura, height: 800 });
-  await criarConta(page, novoEmail('barra'));
-  await criarFicha(page, 'Barra');
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Barra', novoEmail('barra'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
 }
 
@@ -62,7 +59,7 @@ test('celular: aba fora da barra acende o botão Mais', async ({ page }) => {
   await expect(page.locator('#mobile-more-btn')).toHaveClass(/active/);
 });
 
-test('combate: ícone com gradiente próprio, Excluir pequeno e descrição grande', async ({ page }) => {
+test('combate: reação na cor do seu atributo, Excluir pequeno e descrição grande', async ({ page }) => {
   await abrir(page, 1280);
   await page.locator('#tabs li[data-tab="combate"]').click();
   await page.click('#add-reacao-btn');
@@ -72,34 +69,40 @@ test('combate: ícone com gradiente próprio, Excluir pequeno e descrição gran
   const card = page.locator('#reacoes-container .reacao--dramatizar');
   await expect(card).toHaveCount(1);
 
-  // gradiente fixo roxo → rosa, mesmo trocando as cores da ficha
-  const gradiente = () => card.locator('.combat-card__header').evaluate(
-    (h) => getComputedStyle(h, '::before').backgroundImage);
-  const antes = await gradiente();
-  expect(antes).toContain('rgb(168, 85, 247)');
-  expect(antes).toContain('rgb(236, 72, 153)');
+  // nome com gradiente na cor do Carisma, mesmo trocando as cores da ficha
+  const cores = () => card.evaluate((c) => {
+    const valor = (el, prop) => getComputedStyle(el).getPropertyValue(prop).trim();
+    return { reacao: valor(c, '--reacao-cor'), carisma: valor(document.documentElement, '--attr-car'),
+      nome: getComputedStyle(c.querySelector('.combat-card__name-input')).backgroundImage };
+  });
+  const antes = await cores();
+  expect(antes.reacao).toBe(antes.carisma);
+  expect(antes.nome).toContain('linear-gradient');
   await page.evaluate(() => document.documentElement.style.setProperty('--gold1', '#00aa00'));
   await page.evaluate(() => document.body.style.setProperty('--gold1', '#00aa00'));
-  expect(await gradiente()).toBe(antes);
+  expect(await cores()).toEqual(antes);
 
-  // abre: Excluir é só um ícone no canto de baixo, longe do botão de abrir/fechar
+  // abre: Excluir é só um ícone à direita da descrição, abaixo do botão de abrir/fechar
   if ((await card.locator('.combat-card__header').getAttribute('aria-expanded')) !== 'true') await card.locator('.combat-card__chevron').click();
   const excluir = card.locator('.combat-card__excluir');
   await expect(excluir).toBeVisible();
-  const caixaCartao = await card.boundingBox();
-  const caixaExcluir = await excluir.boundingBox();
-  const caixaSeta = await card.locator('.combat-card__chevron').boundingBox();
-  expect(caixaExcluir.width).toBeLessThanOrEqual(40);
-  expect(caixaExcluir.y - caixaSeta.y).toBeGreaterThan(150);
-  expect(caixaExcluir.y + caixaExcluir.height).toBeLessThanOrEqual(caixaCartao.y + caixaCartao.height);
-  // a descrição ocupa a largura do cartão e fica acima do Excluir
-  const caixaDesc = await card.locator('[data-field^="reacao-desc"]').boundingBox();
-  expect(caixaDesc.height).toBeGreaterThan(150);
-  expect(caixaDesc.width).toBeGreaterThan(caixaCartao.width - 40);
-  expect(caixaDesc.y + caixaDesc.height).toBeLessThanOrEqual(caixaExcluir.y + 2);
+  await expect(async () => { // espera a animação de abrir
+    const caixaCartao = await card.boundingBox();
+    const caixaExcluir = await excluir.boundingBox();
+    const caixaSeta = await card.locator('.combat-card__chevron').boundingBox();
+    expect(caixaExcluir.width).toBeLessThanOrEqual(40);
+    expect(caixaExcluir.y - (caixaSeta.y + caixaSeta.height)).toBeGreaterThan(50);
+    expect(caixaExcluir.y + caixaExcluir.height).toBeLessThanOrEqual(caixaCartao.y + caixaCartao.height);
+    // a descrição aparece inteira, usa a largura do cartão e não encosta no Excluir
+    const caixaDesc = await card.locator('.reacao-desc-vista').boundingBox();
+    expect(caixaDesc.height).toBeGreaterThan(150);
+    expect(caixaDesc.y + caixaDesc.height).toBeLessThanOrEqual(caixaCartao.y + caixaCartao.height);
+    expect(caixaDesc.width).toBeGreaterThan(caixaCartao.width - 60);
+    expect(caixaDesc.x + caixaDesc.width).toBeLessThanOrEqual(caixaExcluir.x);
+  }).toPass({ timeout: 5000 });
 });
 
-test('combate: números das reações grandes e espaço antes de Ações por Rodada', async ({ page }) => {
+test('combate: números das reações na linha do nome e espaço depois de Ações por Rodada', async ({ page }) => {
   await abrir(page, 1280);
   await page.locator('#tabs li[data-tab="combate"]').click();
   await page.click('#add-reacao-btn');
@@ -108,27 +111,27 @@ test('combate: números das reações grandes e espaço antes de Ações por Rod
   await nome.press('Tab');
   const tamanho = (sel) => page.locator(`#reacoes-container .reacao--bloquear ${sel}`).first()
     .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(await tamanho('.reacao-stat-chip:not(.reacao-stat-chip--sub) .reacao-stat-chip__valor')).toBeGreaterThanOrEqual(18);
-  expect(await tamanho('.reacao-stat-chip--sub .reacao-stat-chip__valor')).toBeGreaterThanOrEqual(14);
-  expect(await tamanho('.reacao-stat-chip:not(.reacao-stat-chip--sub) .reacao-stat-chip__valor')).toBeLessThan(26);
-  expect(await tamanho('.reacao-stat-chip__label')).toBeGreaterThanOrEqual(10);
+  for (const chip of ['.reacao-stat-chip:not(.reacao-stat-chip--sub)', '.reacao-stat-chip--sub']) {
+    const valor = await tamanho(`${chip} .reacao-stat-chip__valor`);
+    expect(valor).toBeGreaterThanOrEqual(12);
+    expect(valor).toBeGreaterThan(await tamanho(`${chip} .reacao-stat-chip__label`)); // o número pesa mais que o rótulo
+  }
 
-  // os números principais ficam no meio do cartão
-  const centro = await page.locator('#reacoes-container .reacao--bloquear').first().evaluate((c) => {
-    const barra = c.querySelector('.reacao-stats-bar').getBoundingClientRect();
-    const chips = [...c.querySelectorAll('.reacao-stat-chip')].map((e) => e.getBoundingClientRect());
-    const esq = Math.min(...chips.map((r) => r.left)) - barra.left;
-    const dir = barra.right - Math.max(...chips.map((r) => r.right));
-    return Math.abs(esq - dir);
-  });
-  expect(centro).toBeLessThan(4);
+  // os números ficam na linha do nome, entre ele e o botão de abrir/fechar, sem se sobrepor
+  const linha = await page.locator('#reacoes-container .reacao--bloquear').first().evaluate((c) =>
+    [c.querySelector('.combat-card__name-input'), ...c.querySelectorAll('.reacao-stat-chip:not([hidden])'), c.querySelector('.combat-card__chevron')]
+      .map((e) => e.getBoundingClientRect()).map((r) => ({ esq: r.left, dir: r.right, meio: r.top + r.height / 2 })));
+  expect(linha).toHaveLength(4); // nome, RD, CON×2 e o botão
+  for (let i = 1; i < linha.length; i++) {
+    expect(linha[i].esq).toBeGreaterThanOrEqual(linha[i - 1].dir - 1);
+    expect(Math.abs(linha[i].meio - linha[0].meio)).toBeLessThan(4);
+  }
   // o fundo dos cartões não tem listras
   const fundo = await page.locator('#reacoes-container .reacao--bloquear').first().evaluate((c) => getComputedStyle(c).backgroundImage);
   expect(fundo).not.toContain('repeating');
 
-  // o bloco "Ações por Rodada" só aparece no nível 8; força a exibição para medir o espaço
-  await page.evaluate(() => { document.getElementById('acoes-por-rodada-section').style.display = 'block'; });
-  const botao = await page.locator('#add-bonus-onus-btn').boundingBox();
-  const titulo = await page.locator('#acoes-por-rodada-section .sh').boundingBox();
-  expect(titulo.y - (botao.y + botao.height)).toBeGreaterThanOrEqual(20);
+  // "Ações por Rodada" fica no topo da aba, sem encostar nos quadros
+  const acoes = await page.locator('#acoes-por-rodada-section').boundingBox();
+  const quadros = await page.locator('.combate-quadros').boundingBox();
+  expect(quadros.y - (acoes.y + acoes.height)).toBeGreaterThanOrEqual(10);
 });

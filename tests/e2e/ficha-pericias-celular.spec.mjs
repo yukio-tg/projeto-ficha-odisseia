@@ -1,12 +1,9 @@
 // Perícias no celular: botões − / + no lugar das bolinhas.
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, novoEmail } from './helpers.mjs';
 
 async function abrir(page) {
-  await criarConta(page, novoEmail('peri'));
-  await criarFicha(page, 'Peri');
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Peri', novoEmail('peri'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
 }
 
@@ -35,11 +32,12 @@ test('celular: perícia sobe e desce de grau com − e +', async ({ page }) => {
   await expect(menos).toBeDisabled();
   await mais.click();
   await mais.click();
-  await expect(linha.locator('.prof-label')).toHaveText('1d6');
+  await expect(linha.locator('.prof-label')).toHaveAttribute('aria-label', '1d6');
   await menos.click();
-  await expect(linha.locator('.prof-label')).toHaveText('1d4');
-  const box = await mais.boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(36);
+  await expect(linha.locator('.prof-label')).toHaveAttribute('aria-label', '1d4');
+  await expect(linha.locator('.prof-label svg')).toBeVisible(); // o grau aparece como o desenho do dado
+  // setas pequenas, com altura de toque de 32 px
+  expect((await mais.boundingBox()).height).toBeGreaterThanOrEqual(32);
 });
 
 test('desktop: bolinhas continuam e os botões − / + ficam escondidos', async ({ page }) => {

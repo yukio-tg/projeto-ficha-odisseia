@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, novoEmail } from './helpers.mjs';
 
 const PRINTS = process.env.KIROCREW_SCRATCH ? join(process.env.KIROCREW_SCRATCH, 'prints-grimorio') : null;
 if (PRINTS) mkdirSync(PRINTS, { recursive: true });
@@ -16,10 +16,7 @@ async function abrirFicha(page, nome = 'Grim') {
   const erros = [];
   page.on('pageerror', (e) => { if (!/createRadialGradient/.test(e.message)) erros.push(e.message); });
   page.erros = erros;
-  await criarConta(page, novoEmail('grim'));
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, novoEmail('grim'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
   await page.waitForTimeout(400);
 }

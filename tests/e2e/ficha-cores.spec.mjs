@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, novoEmail } from './helpers.mjs';
+import { SHEET_THEME_PRESETS } from '../../actual-development/js/theme-palette.js';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -7,10 +8,7 @@ const PRINTS = join(process.env.KIROCREW_SCRATCH || '/tmp', 'prints-cores');
 mkdirSync(PRINTS, { recursive: true });
 
 async function abrirFicha(page, nome) {
-  await criarConta(page, novoEmail('cores'));
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, novoEmail('cores'));
   await expect(page.locator('input[data-field="personagem-nome"]')).toHaveValue(nome);
 }
 
@@ -23,14 +21,17 @@ const variavel = (page, nome) => page.evaluate((n) => document.documentElement.s
 const escolherTema = (page, nome) => page.locator('#cp-grid .theme-card', { has: page.locator('.theme-name', { hasText: new RegExp(`^${nome}$`) }) }).click();
 const limparCache = (page) => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('odisseia-theme')).forEach(k => localStorage.removeItem(k)));
 
-test('painel mostra 10 + 10 temas em dois grupos, abre por cima sem deslocar a ficha e fecha com Esc e clique fora', async ({ page }) => {
+test('painel mostra todos os temas da paleta em dois grupos, abre por cima sem deslocar a ficha e fecha com Esc e clique fora', async ({ page }) => {
   await abrirFicha(page, 'Painel');
   const topoAntes = await page.locator('.page-wrap').boundingBox();
   await abrirPainel(page);
 
   await expect(page.locator('#cp-grid .cp-sub')).toHaveText(['Pergaminho claro', 'Pergaminho escuro']);
-  await expect(page.locator('#cp-grid .theme-card')).toHaveCount(20);
-  await expect(page.locator('#cp-grid .theme-card .theme-thumb i')).toHaveCount(60);
+  await expect(page.locator('#cp-grid .theme-card .theme-name')).toHaveText(SHEET_THEME_PRESETS.map((t) => t.name));
+  await expect(page.locator('#cp-grid .theme-card .theme-thumb i')).toHaveCount(SHEET_THEME_PRESETS.length * 3);
+  // cada tema fica debaixo do título do seu grupo
+  const claros = await page.locator('#cp-grid').evaluate((g) => [...g.children].findLastIndex((e) => e.matches('.cp-sub')) - 1);
+  expect(claros).toBe(SHEET_THEME_PRESETS.filter((t) => t.claro).length);
   await expect(page.locator('#cp-grid .theme-card.active .theme-name')).toHaveText('Pergaminho clássico');
 
   const topoDepois = await page.locator('.page-wrap').boundingBox();

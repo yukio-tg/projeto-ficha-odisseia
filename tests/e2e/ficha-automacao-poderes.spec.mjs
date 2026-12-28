@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, excluirCartao, noPainelDeIncrementos, novoEmail } from './helpers.mjs';
 
 const field = (page, key) => page.locator(`[data-field="${key}"]`);
 const value = async (page, key) => Number(await field(page, key).inputValue());
@@ -10,10 +10,7 @@ const tab = async (page, key) => {
 const row = (page, name) => page.locator('.incr-row').filter({has:page.locator('.incr-row__tag').getByText(name, {exact:true})});
 const card = (page, name) => page.locator('.card-power').filter({has:page.locator(`.power-name-input:text-is("${name}")`)});
 async function open(page, classe='Coração') {
-  await criarConta(page, novoEmail('audit'));
-  await criarFicha(page, 'Auditoria de Habilidades');
-  await page.getByRole('button', {name:'Abrir'}).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Auditoria de Habilidades', novoEmail('audit'));
   await expect(page.locator('input[data-field="pv-total"][data-calculado]')).toHaveCount(1);
   await page.waitForTimeout(1500);
   const classeEl = field(page, 'classe-nome');
@@ -67,7 +64,7 @@ test('Acrescento só uma vez na mesma perícia, mas pode em perícias diferentes
   await expect(row(page,'Acrescento')).toHaveCount(2);
   await (await power(page,'Acrescento')).locator('.power-escolha').selectOption('Lutar');
   await tab(page,'pericias');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toHaveText('+1',{timeout:1300});
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toHaveText('+1',{timeout:1300});
 });
 
 test('Treinamento repetível, trocar escolha remove alvo antigo e desligar persiste',async({page})=>{
@@ -75,16 +72,16 @@ test('Treinamento repetível, trocar escolha remove alvo antigo e desligar persi
   await (await power(page,'Treinamento de Perícia')).locator('.power-escolha').selectOption('Lutar');
   await (await power(page,'Treinamento de Perícia')).locator('.power-escolha').selectOption('Lutar');
   await tab(page,'pericias');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toContainText('grau +2');
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toContainText('grau +2');
   await tab(page,'habilidades');
   await card(page,'Treinamento de Perícia').last().locator('.power-escolha').selectOption('Atirar');
-  await row(page,'Treinamento de Perícia').last().locator('.incr-row__ativo').uncheck();
+  await noPainelDeIncrementos(page,()=>row(page,'Treinamento de Perícia').last().locator('.incr-row__ativo').uncheck());
   await save(page);
   await page.reload();
   await expect(row(page,'Treinamento de Perícia')).toHaveCount(2);
   await expect(row(page,'Treinamento de Perícia').last().locator('.incr-row__ativo')).not.toBeChecked();
   await tab(page,'pericias');
-  await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toContainText('grau +1');
+  await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toContainText('grau +1');
 });
 
 for(const [name,key,delta,classe] of [
@@ -103,7 +100,7 @@ for(const [name,key,delta,classe] of [
 test('Camuflagem Perfeita aplica a parte fixa de Quietude',async({page})=>{
  await open(page,'Certeiro');
  await power(page,'Camuflagem Perfeita');
- const quietude=page.locator('#skill-tbody tr').filter({hasText:'Quietude'});
+ const quietude=page.locator('#pericias-cards tr[data-idx]').filter({hasText:'Quietude'});
  await expect(quietude.locator('.pericia-auto')).toContainText('+5',{timeout:1300});
 });
 
@@ -123,7 +120,7 @@ test('renomear título do cartão sem mudar a descrição conserva efeito do pod
 test('Excluir incremento automático permanece após salvar e reabrir',async({page})=>{
  await open(page,'Certeiro');
  await power(page,'Mira Boa');
- await row(page,'Mira Boa').locator('.incr-row__del').click();
+ await noPainelDeIncrementos(page,()=>row(page,'Mira Boa').locator('.incr-row__del').click());
  await expect(row(page,'Mira Boa')).toHaveCount(0);
  await save(page);
  await page.reload();
@@ -135,8 +132,8 @@ test('Excluir incremento automático permanece após salvar e reabrir',async({pa
 test('Desfazer remover poder restaura também o estado desligado da linha',async({page})=>{
  await open(page,'Certeiro');
  const p=await power(page,'Mira Boa');
- await row(page,'Mira Boa').locator('.incr-row__ativo').uncheck();
- await p.locator('.combat-card__excluir').dblclick();
+ await noPainelDeIncrementos(page,()=>row(page,'Mira Boa').locator('.incr-row__ativo').uncheck());
+ await excluirCartao(p);
  await expect(row(page,'Mira Boa')).toHaveCount(0);
  await page.locator('.card-undo-toast').getByRole('button',{name:'Desfazer'}).click();
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked({timeout:1300});
@@ -156,7 +153,7 @@ test('trocar ataque de Atirar para Lutar remove Mira Boa e o dado de Disparo Pes
 test('mudar a cor da duplicata não muda a opção desligada do poder',async({page})=>{
  await open(page,'Certeiro');
  const firstId=await (await power(page,'Mira Boa')).getAttribute('data-card-id');
- await row(page,'Mira Boa').locator('.incr-row__ativo').uncheck();
+ await noPainelDeIncrementos(page,()=>row(page,'Mira Boa').locator('.incr-row__ativo').uncheck());
  await save(page);
  await alterarFichaSalva(page, data => {
    const cards = data.poderes.arrayValue.values;
@@ -183,7 +180,7 @@ test('Fisiculturismo aplica tamanho Grande além do bônus de Carisma',async({pa
  await page.reload();
  await expect(field(page,'tamanho')).toHaveValue('tam-grande');
  await tab(page,'habilidades');
- await card(page,'Fisiculturismo').locator('.combat-card__excluir').dblclick();
+ await excluir(page,'Fisiculturismo');
  await expect(field(page,'tamanho')).toHaveValue('tam-medio');
 });
 
@@ -199,8 +196,7 @@ test('editar valor de Calejado no painel sobrevive a uma reconciliação sem mud
  await open(page);
  await power(page,'Calejado');
  const amount=row(page,'Calejado').locator('.incr-row__valor');
- await amount.fill('7');
- await amount.press('Enter');
+ await noPainelDeIncrementos(page,async()=>{await amount.fill('7');await amount.press('Enter');});
  await expect(amount).toHaveValue('7');
  await power(page,'Mira Boa');
  await expect(amount).toHaveValue('7',{timeout:1300});
@@ -217,9 +213,9 @@ test('desligar e religar PV máximo não cura personagem já ferido',async({page
  await current.blur();
  await expect(current).toHaveValue(String(base+8));
  const toggle=row(page,'Auto-preservação').locator('.incr-row__ativo');
- await toggle.uncheck();
+ await noPainelDeIncrementos(page,()=>toggle.uncheck());
  await expect(field(page,'pv-total')).toHaveValue(String(base));
- await toggle.check();
+ await noPainelDeIncrementos(page,()=>toggle.check());
  await expect(field(page,'pv-total')).toHaveValue(String(base+10));
  expect(await value(page,'pv-atual')).toBeLessThanOrEqual(base+8);
 });
@@ -246,14 +242,14 @@ test('Bônus e ônus de Sorte da Deusa alternam com a linha e voltam no reload',
  await power(page,'Sorte da Deusa');
  await expect(field(page,'mana-total')).toHaveValue(String(Math.floor(before*0.8)));
  const pmToggle=page.locator('.incr-row[data-campo="pm"]').filter({hasText:'Sorte da Deusa'}).locator('.incr-row__ativo');
- await pmToggle.uncheck();
+ await noPainelDeIncrementos(page,()=>pmToggle.uncheck());
  await expect(field(page,'mana-total')).toHaveValue(String(before));
  await save(page);
  await page.reload();
  await expect(pmToggle).not.toBeChecked();
  await expect(field(page,'mana-total')).toHaveValue(String(before));
  await tab(page,'pericias');
- await expect(page.locator('#skill-tbody tr[data-idx="0"] .pericia-auto')).toHaveText('+1');
+ await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toHaveText('+1');
 });
 
 test('ajuste manual de PV e poder coexistem ao alternar Livre e Regras',async({page})=>{
@@ -350,12 +346,12 @@ test('vista de jogo no celular usa o dano com os bônus automáticos',async({pag
  const attackId=await attack.getAttribute('data-ataque-id');
  await attack.locator(`[data-field="ataque-nome-${attackId}"]`).fill('Arco de treino');
  await power(page,'Mira Boa');
- await expect(attack.locator('[data-summary="dano"]')).toHaveText('1d8+6');
+ await expect(attack.locator('[data-summary="dano"]')).toHaveText('d8 + 6');
  await page.setViewportSize({width:390,height:844});
  await page.locator('#mobile-tabs [data-tab="mesa"]').click();
  const damage=page.locator('#play-ataques .play-attack').filter({hasText:'Arco de treino'}).locator('.play-attack-dano');
  await expect(damage).toBeVisible();
- await expect(damage).toHaveText('1d8+6',{timeout:1300});
+ await expect(damage).toHaveText('d8 + 6',{timeout:1300});
 });
 
 test('vista de jogo no celular atualiza PV depois de adicionar poder',async({page})=>{
@@ -364,13 +360,13 @@ test('vista de jogo no celular atualiza PV depois de adicionar poder',async({pag
  await page.setViewportSize({width:390,height:844});
  await page.locator('#mobile-tabs [data-tab="mesa"]').click();
  const vida=page.locator('#tab-mesa [data-mirror="pv-total"]');
- await expect(vida).toHaveText(String(base));
+ await expect(vida).toHaveValue(String(base));
  await page.locator('#mobile-tabs [data-tab="habilidades"]').click();
  await page.locator('.power-searchbox input').fill('Auto-preservação');
  await page.locator('#btn-add-power').click();
  await expect(field(page,'pv-total')).toHaveValue(String(base+10));
  await page.locator('#mobile-tabs [data-tab="mesa"]').click();
- await expect(vida).toHaveText(String(base+10),{timeout:1300});
+ await expect(vida).toHaveValue(String(base+10),{timeout:1300});
 });
 
 test('Requintes acompanha o grau comprado diretamente no modo Livre', async ({ page }) => {
@@ -380,7 +376,7 @@ test('Requintes acompanha o grau comprado diretamente no modo Livre', async ({ p
   await page.locator('#autocalc-switch').click();
   await expect(page.locator('#autocalc-switch')).toHaveAttribute('aria-label', /^Modo Livre/);
   await tab(page, 'pericias');
-  const grauMagia = page.locator('#skill-tbody tr[data-idx="14"] .prof-pip[data-level="2"]');
+  const grauMagia = page.locator('#pericias-cards tr[data-idx="14"] .prof-pip[data-level="2"]');
   await grauMagia.click();
   await expect(field(page, 'la-total')).toHaveValue(String(base + 2), { timeout: 2000 });
   await grauMagia.click();
@@ -395,7 +391,7 @@ test('Magias de Feromancia mostram o bônus de Produto-Caos enquanto ligado', as
   const aviso = page.locator('#magia-produto-caos');
   await expect(aviso).toHaveText('Teste de Produto-Caos: +2');
   await expect(aviso).toBeVisible();
-  await row(page, 'Potência Mágica').filter({ hasText: 'Produto-Caos' }).locator('.incr-row__ativo').uncheck();
+  await noPainelDeIncrementos(page, () => row(page, 'Potência Mágica').filter({ hasText: 'Produto-Caos' }).locator('.incr-row__ativo').uncheck());
   await expect(aviso).toBeHidden();
 });
 
@@ -424,12 +420,14 @@ test('o ajuste de PV é reversível quando desligar uma passiva cruza zero', asy
   await field(page, 'pv-atual').fill('5');
   await field(page, 'pv-atual').blur();
   const toggle = row(page, 'Auto-preservação').locator('.incr-row__ativo');
-  await toggle.uncheck();
+  const condicoes = () => page.locator('.condicao-nome').evaluateAll((els) => els.map((e) => e.value).sort());
+  await expect.poll(condicoes).toEqual(['Machucado']); // 5 de PV já é menos da metade
+  await noPainelDeIncrementos(page,()=>toggle.uncheck());
   await expect(field(page, 'pv-atual')).toHaveValue('-5');
-  await expect(page.getByLabel('Nome da condição', { exact: true })).toHaveValue('Morrendo');
-  await toggle.check();
+  await expect.poll(condicoes).toEqual(['Inconsciente', 'Machucado', 'Morrendo']);
+  await noPainelDeIncrementos(page,()=>toggle.check());
   await expect(field(page, 'pv-atual')).toHaveValue('5');
-  await expect(page.getByLabel('Nome da condição', { exact: true })).toHaveCount(0);
+  await expect.poll(condicoes).toEqual(['Machucado']);
 });
 
 test('LA extra de Requintes é de Arcanismo e o aviso de Feromancia volta ao reabrir', async ({ page }, testInfo) => {
@@ -480,7 +478,7 @@ test('Morrendo traz Inconsciente em cartão próprio, e Motor Imóvel o evita ta
  await expect(row(page,'Motor Imóvel')).toHaveCount(1);
  await expect.poll(condicoes).toEqual(['Machucado','Morrendo']);
  await tab(page,'habilidades');
- await card(page,'Motor Imóvel').locator('.combat-card__excluir').dblclick();
+ await excluir(page,'Motor Imóvel');
  await expect.poll(condicoes).toEqual(['Inconsciente','Machucado','Morrendo']);
  await pv(await value(page,'pv-total'));
  await expect.poll(condicoes).toEqual([]);
@@ -518,12 +516,7 @@ test('caso especial da Defesa acompanha a Defesa e não vai para a ficha salva',
 });
 
 const escolher = (page, nome, valor) => card(page,nome).locator('select.power-escolha').selectOption(valor);
-// dois cliques separados: logo depois de abrir, o botão ainda está se movendo
-const excluir = async (page, nome) => {
- const botao=card(page,nome).locator('.combat-card__excluir');
- await botao.click();
- await botao.click();
-};
+const excluir = (page, nome) => excluirCartao(card(page,nome));
 const abrirCartao = async (page, nome) => {
  await tab(page,'habilidades');
  const chevron=card(page,nome).locator('.combat-card__chevron');
@@ -583,6 +576,52 @@ test('Parceria Animal mostra a aba Besta com o animal, e o animal volta como est
  await expect(aba).toBeHidden();
  await power(page,'Parceria Animal');
  await expect(page.locator('.besta-instance-title')).toHaveText('Lobo');
+});
+
+test('PT de treino: o do animal sai com a Parceria Animal, e o da Besta continua na soma depois de reabrir',async({page})=>{
+ await open(page,'Treinador');
+ const pt=()=>value(page,'pt-atual');
+ const treinar=tipo=>page.evaluate(async t=>{
+  const B=await import('/ficha/js/ui/besta.js');
+  const {ASPECTOS_TREINO}=await import('/ficha/js/config/aspectos-besta.js');
+  B.adicionarAspectoNaBesta(B.getBestasState().find(b=>(b.tipo||'')===t).id,{_type:'treino',...ASPECTOS_TREINO[0]});
+ },tipo);
+ await power(page,'Foco');
+ const semTreino=await pt();
+ await power(page,'Parceria Animal');
+ const comAnimal=await pt();
+ await treinar('animal');
+ await expect.poll(pt).toBeGreaterThan(comAnimal);
+ await abrirCartao(page,'Parceria Animal');
+ await excluir(page,'Parceria Animal');
+ await expect.poll(pt).toBe(semTreino);
+ await tab(page,'besta');
+ await page.click('#besta-add-new');
+ await treinar('');
+ await expect.poll(pt).toBeGreaterThan(semTreino);
+ const comBesta=await pt();
+ await save(page);
+ await page.reload();
+ await expect(card(page,'Foco')).toHaveCount(1);
+ await page.waitForTimeout(1000);
+ await card(page,'Foco').locator('.pt-cost-input').dispatchEvent('input');
+ await expect.poll(pt).toBe(comBesta);
+});
+
+test('Cultura Própria: ao sair, voltam só as caixas da Herança que o jogador marcou, mesmo depois de reabrir',async({page})=>{
+ await open(page);
+ await field(page,'aumentoDeFortuna').evaluate(el=>el.click());
+ await power(page,'Cultura Própria');
+ await expect(field(page,'aprendizadoDaVida')).toBeChecked();
+ await save(page);
+ await page.reload();
+ await expect(card(page,'Cultura Própria')).toHaveCount(1);
+ await expect(field(page,'aprendizadoDaVida')).toBeDisabled();
+ await abrirCartao(page,'Cultura Própria');
+ await excluir(page,'Cultura Própria');
+ await expect(field(page,'aprendizadoDaVida')).not.toBeChecked();
+ await expect(field(page,'habilidadeAdquirida')).not.toBeChecked();
+ await expect(field(page,'aumentoDeFortuna')).toBeChecked();
 });
 
 test('Marca da Maldição: o aspecto entra na ficha do personagem e o ofensivo cria o ataque',async({page})=>{
@@ -829,4 +868,35 @@ test('a busca de poderes ocupa a barra inteira, marca o trecho e mostra PT, íco
  await busca.press('ArrowDown');
  await busca.press('Enter');
  await expect(card(page,'Mão no Leme')).toHaveCount(1);
+});
+
+// TEMPORÁRIO: remover junto com ficha/js/core/migracao-habilidades.js a partir de 15/01/2027.
+test('Migração: ficha antiga ganha a versão nova do livro uma vez só, e o autoral fica marcado',async({page})=>{
+ await open(page);
+ await power(page,'Fuga');
+ await power(page,'Bênção da Lua de Sangue');
+ await save(page);
+ await alterarFichaSalva(page, data => {
+  delete data.habilidadesMigradas;
+  data.poderes.arrayValue.values.forEach(({mapValue:{fields:f}}) => {
+   ['icone','subtitulo','coluna','nomeCatalogo'].forEach(c=>delete f[c]);
+   f.cor={stringValue:'Azul'};
+   if(f.nome.stringValue==='Fuga') f.nome={stringValue:'fuga'};
+  });
+ });
+ await page.reload();
+ await expect(card(page,'Fuga')).toHaveCount(1);
+ const dados=nome=>card(page,nome).evaluate(c=>[c.dataset.cor,c.dataset.icone,c.querySelector('.power-origem').value]);
+ expect(await dados('Fuga')).toEqual(['','run','Classe']);
+ const autoral=await dados('Bênção da Lua de Sangue');
+ expect(autoral[2]).toBe('Autoral');
+ expect(autoral[0]).not.toBe('');
+ // grava sozinha, sem ninguém mexer na ficha
+ let salva;
+ await expect.poll(async()=>{await alterarFichaSalva(page,d=>{salva=structuredClone(d);});return salva.habilidadesMigradas?.booleanValue;},{timeout:15000}).toBe(true);
+ // com a flag, a cor que o jogador escolher depois fica
+ await alterarFichaSalva(page, data => { data.poderes.arrayValue.values.find(v=>v.mapValue.fields.nome.stringValue==='Fuga').mapValue.fields.cor={stringValue:'#336699'}; });
+ await page.reload();
+ await expect(card(page,'Fuga')).toHaveCount(1);
+ expect((await dados('Fuga'))[0]).toBe('#336699');
 });

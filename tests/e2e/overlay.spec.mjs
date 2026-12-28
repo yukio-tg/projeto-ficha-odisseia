@@ -1,11 +1,8 @@
 import { test, expect, novaPessoa } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto } from './helpers.mjs';
 
 test('overlay sem login acompanha nome e vida da ficha sem salvar à mão', async ({ page, browser }) => {
-  await criarConta(page, novoEmail());
-  await criarFicha(page, 'Vésper');
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Vésper');
   const sheetId = new URL(page.url()).searchParams.get('sheetId');
 
   const overlay = await novaPessoa(browser); // outro navegador, sem conta: como o OBS
@@ -133,10 +130,7 @@ test('overlay mock: moldura por link troca o anel; vazia volta à rasgada', asyn
 });
 
 test('imagens da live gravam na ficha e o save da ficha não apaga', async ({ page, context }) => {
-  await criarConta(page, novoEmail());
-  await criarFicha(page, 'Joe');
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, 'Joe');
   await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
   const sheetId = new URL(page.url()).searchParams.get('sheetId');
 
@@ -166,11 +160,15 @@ test('overlay mock: no Monstro some a Vida e a Mana recalculada aparece', async 
   await overlay.goto('/ficha/overlay.html?mock=1');
   await expect(overlay.locator('#ov-pv-barra')).toBeVisible();
 
-  await page.locator('[data-field="monstro"]').check();
+  // a caixa fica escondida: quem se clica é o rótulo
+  const monstro = page.locator('[data-field="monstro"]');
+  await page.getByText('Monstro?', { exact: true }).click();
+  await expect(monstro).toBeChecked();
   await expect(overlay.locator('#ov-pv-barra')).toBeHidden();
   const mana = await page.locator('input[data-field="mana-total"]').inputValue();
   await expect(overlay.locator('#ov-mana')).toHaveText(new RegExp(`/${mana}$`));
 
-  await page.locator('[data-field="monstro"]').uncheck();
+  await page.getByText('Monstro?', { exact: true }).click();
+  await expect(monstro).not.toBeChecked();
   await expect(overlay.locator('#ov-pv-barra')).toBeVisible();
 });

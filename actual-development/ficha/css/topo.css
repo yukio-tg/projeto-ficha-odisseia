@@ -211,12 +211,6 @@
     opacity: 0.45;
 }
 
-.mi-sep {
-    height: 1px;
-    background: color-mix(in srgb, var(--gold1) 28%, transparent);
-    margin: 4px 6px;
-}
-
 /* ── Dica e aviso dos campos calculados (Regras) ─────────────────────────── */
 .calc-dica,
 .calc-aviso {
@@ -277,21 +271,6 @@
     cursor: default;
 }
 
-/* ── Tela cheia (preferência do navegador, chave odisseia-largura-v1) ─────── */
-/* O Grimório define --grimorio-largura (0 quando fechado): a ficha usa só o resto. */
-body.largura-total .app {
-    max-width: none;
-    width: calc(100% - var(--grimorio-largura, 0px));
-    margin: 0;
-}
-
-/* Telas muito largas: tabelas (Perícias) e grades não esticam sem fim.
-   shortcut: um teto só para todas as abas; se alguma aba pedir mais, ajustar por aba. */
-body.largura-total .page {
-    max-width: 1400px;
-    margin-inline: auto;
-}
-
 /* ── Movimento reduzido ──────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     #autocalc-switch.mode-btn {
@@ -306,12 +285,6 @@ body.largura-total .page {
 
 /* ── Celular: topo em UMA linha de botões, sem quebrar a barra de abas ──── */
 @media (max-width: 600px) {
-    /* Celular já usa a largura toda: sem a opção de tela cheia. */
-    #more-menu #largura-btn,
-    #more-menu .mi-sep {
-        display: none;
-    }
-
     .header-buttons,
     body.is-play .header-buttons {
         flex-wrap: nowrap;

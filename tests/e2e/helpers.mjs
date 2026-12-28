@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 export const SENHA = 'senha-teste-123';
 
 export function novoEmail(prefixo = 'user') {
@@ -37,4 +39,50 @@ export async function responderJanela(page, texto) {
   if (texto !== undefined) await janela.locator('input').fill(texto);
   await janela.locator('.pp-ok').click();
   await janela.waitFor({ state: 'detached' });
+}
+
+/** Cria a conta (e a ficha, se vier o nome) sem abrir o dashboard, pelo Firebase da própria ficha. Devolve o id da ficha. */
+export async function criarContaDireto(page, email = novoEmail(), nomeFicha = null) {
+  await page.goto('/js/theme-palette.js'); // qualquer arquivo leve do site: só precisa ser a mesma origem
+  return page.evaluate(async ({ email, senha, nomeFicha }) => {
+    const cdn = 'https://www.gstatic.com/firebasejs/9.22.0/';
+    const [{ initFirebase }, { getAuth, createUserWithEmailAndPassword }, { getFirestore, doc, setDoc, addDoc, collection }] = await Promise.all([
+      import('/ficha/js/core/firebase-service.js'), import(cdn + 'firebase-auth.js'), import(cdn + 'firebase-firestore.js')]);
+    initFirebase();
+    const { user } = await createUserWithEmailAndPassword(getAuth(), email, senha);
+    const db = getFirestore();
+    await setDoc(doc(db, 'users', user.uid), { email }, { merge: true });
+    if (!nomeFicha) return null;
+    // o mesmo documento que o dashboard grava (salvarNovaFicha, js/dashboard/main.js)
+    return (await addDoc(collection(db, 'sheets'), {
+      owner: user.uid, ownerEmail: user.email, name: nomeFicha,
+      data: { fields: { 'personagem-nome': nomeFicha }, radar: { level: '1' }, nova: true },
+      isPublic: false, publicPermission: 'read', sharedWith: [], sharedUids: [], sharedUidsEdit: [],
+    })).id;
+  }, { email, senha: SENHA, nomeFicha });
+}
+
+/** Conta nova com uma ficha nova, já aberta e sem a tela de carregamento (que cobre os botões e ignora a digitação). */
+export async function abrirFichaDireto(page, nome, email) {
+  const id = await criarContaDireto(page, email, nome);
+  await page.goto('/ficha?sheetId=' + id);
+  await expect(page.locator('#ficha-carga')).toHaveCount(0, { timeout: 25_000 });
+}
+
+/** Exclui um cartão: o primeiro clique arma o botão, o segundo confirma. */
+export async function excluirCartao(cartao) {
+  const botao = cartao.locator('.combat-card__excluir');
+  await botao.click();
+  await expect(botao).toHaveClass(/is-confirmando/);
+  await botao.click();
+}
+
+/** O painel de Incrementos só aparece no modo Livre: passa para ele, mexe no painel e volta às Regras. */
+export async function noPainelDeIncrementos(page, acao) {
+  const modo = page.locator('#autocalc-switch');
+  await modo.click();
+  await expect(page.locator('#incr-panel')).toBeVisible();
+  await acao();
+  await modo.click();
+  await expect(page.locator('#incr-panel')).toBeHidden();
 }

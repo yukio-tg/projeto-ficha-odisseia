@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.mjs';
-import { criarConta, criarFicha, novoEmail } from './helpers.mjs';
+import { abrirFichaDireto, novoEmail } from './helpers.mjs';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -10,10 +10,7 @@ const ABA = '#tabs li[data-tab="besta"]';
 
 async function abrirFicha(page, nome, viewport = { width: 1440, height: 900 }) {
   await page.setViewportSize(viewport);
-  await criarConta(page, novoEmail('besta'));
-  await criarFicha(page, nome);
-  await page.getByRole('button', { name: 'Abrir' }).click();
-  await page.waitForURL(/\/ficha\?sheetId=/);
+  await abrirFichaDireto(page, nome, novoEmail('besta'));
   await expect(page.locator('input[data-field="personagem-nome"]')).toHaveValue(nome);
   await expect(page.locator('#tab-besta .besta-add-bar')).toBeAttached();
 }
@@ -192,7 +189,7 @@ test('a tabela de perícias fica oculta sem nada treinado e aparece quando há t
   await expect(inst.locator('tr[data-skill-row]:visible')).toHaveCount(1);
 });
 
-test('os títulos de seção da Besta têm o mesmo alinhamento dos da aba Combate', async ({ page }) => {
+test('os títulos de seção da Besta são centralizados, como os das outras abas', async ({ page }) => {
   await abrirFicha(page, 'Titulos');
   await criarBesta(page);
   // Quanto o texto do título está deslocado do centro do próprio título.
@@ -204,10 +201,10 @@ test('os títulos de seção da Besta têm o mesmo alinhamento dos da aba Combat
     return { texto: el.textContent.trim(), dx: Math.abs((t.left + t.width / 2) - (b.left + b.width / 2)) };
   }));
 
-  await page.locator('#tabs li[data-tab="combate"]').click();
-  const combate = await desvio('#tab-combate .sh');
-  expect(combate.length).toBeGreaterThan(0);
-  for (const h of combate) expect(h.dx, h.texto).toBeLessThan(3);
+  await page.locator('#tabs li[data-tab="habilidades"]').click();
+  const habilidades = await desvio('#tab-habilidades .sh');
+  expect(habilidades.map(h => h.texto)).toEqual(['Habilidades']);
+  expect(habilidades[0].dx).toBeLessThan(3);
 
   await page.locator(ABA).click();
   const besta = await desvio('#tab-besta .sh');
