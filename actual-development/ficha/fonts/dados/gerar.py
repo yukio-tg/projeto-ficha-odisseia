@@ -19,6 +19,7 @@ from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+import pathops
 
 # Mesmos desenhos de FORMAS_DADO em js/ui/skills.js (caixa 24x24, y para baixo).
 # Formas: lista de pontos; ('r', x, y, w, h, rx) é retângulo arredondado.
@@ -34,6 +35,7 @@ ESCALA = 46          # unidades da fonte por unidade da caixa: o ícone tem 1104
 NUMERO = 1.35        # números maiores que no SVG, centrados no mesmo ponto
 BASE_Y = -230        # quanto o ícone desce abaixo da linha de base
 MARGEM = 30          # espaço de cada lado do ícone
+VAO = 90             # entre o multiplicador e o dado: 1,5 px num campo de 17 px
 NOMES_DIGITOS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 
 
@@ -68,6 +70,38 @@ def com_sentido(rec, horario):
     out = RecordingPen()
     (rec.replay(ReverseContourPen(out)) if (area(rec) < 0) != horario else rec.replay(out))
     return out
+
+
+def vaos(fonte, escala=1, subida=0):
+    """Menor distância, linha a linha, entre cada algarismo e cada dado à direita dele: {(algarismo, lados): vão}."""
+    gs = fonte.getGlyphSet()
+
+    def faixas(nome, k=1, dy=0):
+        p = pathops.Path()
+        gs[nome].draw(TransformPen(p.getPen(glyphSet=gs), (k, 0, 0, k, 0, dy)))
+        out = {}
+        for y in range(-20, 760, 20):
+            faixa = pathops.Path()
+            pen = faixa.getPen()
+            pen.moveTo((-500, y)); pen.lineTo((-500, y + 20)); pen.lineTo((3000, y + 20)); pen.lineTo((3000, y)); pen.closePath()
+            corte = pathops.op(p, faixa, pathops.PathOp.INTERSECTION)
+            if list(corte.segments):
+                out[y] = corte.bounds
+        return out
+
+    dados = {lados: faixas(f'dado{lados}') for lados in DADOS}
+    out = {}
+    for n in NOMES_DIGITOS:
+        num = faixas(n, escala, subida)
+        for lados, dado in dados.items():
+            out[n, lados] = min(gs[n].width * escala - num[y][2] + dado[y][0] for y in num if y in dado)
+    return out
+
+
+def encostar_multiplicador(fonte):
+    """Kerning do número com o dado ("2d6"): sobra sempre VAO, qualquer que seja o formato do dado."""
+    pares = '\n'.join(f'  pos {n} dado{lados} {round(VAO - v)};' for (n, lados), v in vaos(fonte).items())
+    addOpenTypeFeaturesFromString(fonte, f'feature kern {{\n{pares}\n}} kern;', tables=['GPOS'])
 
 
 def main(cinzel_path):
@@ -140,6 +174,7 @@ def main(cinzel_path):
         f'  sub {d} {" ".join(NOMES_DIGITOS[int(c)] for c in str(lados))} by dado{lados};'
         for lados in sorted(DADOS, key=lambda n: -len(str(n))) for d in ('d', 'D'))
     addOpenTypeFeaturesFromString(fb.font, f'feature liga {{\n{ligas}\n}} liga;')
+    encostar_multiplicador(fb.font)
 
     pasta = Path(__file__).parent
     fb.save(pasta / 'odisseia-dados.ttf')

@@ -1,7 +1,8 @@
 import { HERANCA_DATA, HIERARQUIA_ORDEM } from '../config/herancas.js';
-import { getNivel, getRadarAttrWrap, adjustRadarMaxPoints } from './radar-service.js';
+import { getNivelEvolucao, getRadarAttrWrap, adjustRadarMaxPoints } from './radar-service.js';
 import { autoCalcEnabled, isHydrating, isExplicitRecalc, isModoRegras } from './state.js';
 import { herancaBonusJaAplicado } from './bonus-guard.js';
+import { getBonusDinheiro, getEfeitoAtivo } from './incrementos.js';
 
 // ── Estado de bônus aplicado ──────────────────────────────────────────────────
 
@@ -153,7 +154,7 @@ export function notarHerancaDinheiroRestaurada() {
     _lastHerancaNomeParaDinheiro = (document.querySelector('[data-field="heranca-nome"]')?.value || '').trim();
 }
 
-function publishMirroredField(field, value) {
+export function publishMirroredField(field, value) {
     const next = value == null ? '' : String(value);
     document.querySelectorAll(`[data-field="${field}"]`).forEach(el => {
         if (el.value === next) return;
@@ -295,15 +296,26 @@ export function aplicarNovoBonus() {
 // ── Checkboxes / Fortuna ──────────────────────────────────────────────────────
 
 export function limitarCheckboxes() {
-    const nivel = getNivel();
+    const nivel = getNivelEvolucao();
     const checkboxes = getCheckboxes();
     const checkFortuna = getCheckFortuna();
     const checkAprendizado = getCheckAprendizado();
     const checkHabilidade = getCheckHabilidade();
-    if (nivel >= 12) {
-        checkboxes.forEach(cb => { if (cb) { cb.checked = true; cb.disabled = true; } });
+    if (nivel >= 12 || getEfeitoAtivo('heranca:todas')) {
+        checkboxes.forEach(cb => {
+            if (!cb) return;
+            if (!cb.disabled) cb.dataset.antes = cb.checked;
+            cb.checked = true;
+            cb.disabled = true;
+        });
     } else {
-        checkboxes.forEach(cb => { if (cb) cb.disabled = false; });
+        // sem Cultura Própria, voltam as caixas que o jogador tinha marcado
+        checkboxes.forEach(cb => {
+            if (!cb) return;
+            if (cb.dataset.antes) cb.checked = cb.dataset.antes === 'true';
+            delete cb.dataset.antes;
+            cb.disabled = false;
+        });
         const marcadas = checkboxes.filter(cb => cb && cb.checked);
         if (marcadas.length > 2) {
             if (checkHabilidade && checkHabilidade.checked) checkHabilidade.checked = false;
@@ -341,7 +353,7 @@ export function atualizarFortuna() {
     atualizarAvisoFormulaHeranca();
     // Fora da tabela: o nome é conteúdo. Não troca dinheiro nem hierarquia por "pobre".
     if (!data) return;
-    const nivel = getNivel();
+    const nivel = getNivelEvolucao();
 
     let indiceBase = HIERARQUIA_ORDEM.indexOf(data.hierarquia);
     if (indiceBase === -1) indiceBase = 0;
@@ -361,7 +373,7 @@ export function atualizarFortuna() {
     // Só atualiza A$ (dinheiro) se o nome da herança mudou — bônus/checkboxes/nível não devem alterá-lo
     if (herancaNome !== _lastHerancaNomeParaDinheiro) {
         _lastHerancaNomeParaDinheiro = herancaNome;
-        publishMirroredField('dinheiro', data.dinheiro);
+        publishMirroredField('dinheiro', data.dinheiro + getBonusDinheiro());
     }
 
     document.dispatchEvent(new CustomEvent('fortuna:atualizado'));

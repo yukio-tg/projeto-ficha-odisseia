@@ -1,6 +1,8 @@
 // Vista de jogo no celular: espelha PV/PM, condições e ataques.
 // Os nós usam data-mirror (não data-field) para ficar fora do serializeFields.
 
+import { formatarDescricao } from '../core/descricao.js';
+
 const MIRROR_FIELDS = ['pv-atual', 'pv-total', 'mana-atual', 'mana-total', 'fe-atual', 'fe-total'];
 
 function fieldValue(field) {
@@ -77,8 +79,8 @@ function syncConditions() {
         li.append(title, meta);
         if (desc) {
             const note = document.createElement('div');
-            note.className = 'play-condition-desc';
-            note.textContent = desc;
+            note.className = 'play-condition-desc texto-formatado';
+            note.innerHTML = formatarDescricao(desc);
             li.appendChild(note);
         }
         items.push(li);

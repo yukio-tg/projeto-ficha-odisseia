@@ -10,8 +10,6 @@
     border-radius: 7px;
     background: var(--p0);
     box-shadow: 0 10px 28px rgba(0, 0, 0, .38), 0 0 0 1px color-mix(in srgb, var(--gold0) 40%, transparent);
-    scrollbar-width: thin;
-    scrollbar-color: var(--gold1) transparent;
 }
 .sg-lista[hidden] { display: none; }
 

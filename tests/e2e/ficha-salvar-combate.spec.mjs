@@ -47,7 +47,7 @@ test('caso especial, Ataque de Oportunidade e Porrada editados voltam iguais; at
 
   const porrada = page.locator('[data-is-porrada]');
   await porrada.locator('.combat-card__chevron').click();
-  await porrada.locator('.ataque-dano').fill('2d6+9');
+  await porrada.locator('[data-visor="dano"]').fill('2d6+9');
   await porrada.locator('.ataque-attr').selectOption('CON');
 
   await page.click('#add-ataque-btn');
@@ -70,7 +70,7 @@ test('caso especial, Ataque de Oportunidade e Porrada editados voltam iguais; at
   await expect(linha.locator('.cstat-type-input')).toHaveValue('contra magia');
   await expect(linha.locator('.cstat-val-input')).toHaveValue('14');
   await expect(oportunidade.locator('textarea')).toHaveValue('Texto do jogador');
-  await expect(porrada.locator('.ataque-dano')).toHaveValue('2d6 + 9');
+  await expect(porrada.locator('[data-visor="dano"]')).toHaveValue('2d6 + 9');
   await expect(porrada.locator('.ataque-attr')).toHaveValue('CON');
 });
 

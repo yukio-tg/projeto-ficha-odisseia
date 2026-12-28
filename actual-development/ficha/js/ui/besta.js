@@ -10,13 +10,17 @@ import { showCatalogWarning } from './escrita-ui.js';
 import { createAutocomplete } from '../core/autocomplete.js';
 import { updateBestaBar, attachCalcMode } from './vitals.js';
 import { ONUS_LISTA } from '../config/onus.js';
-import { REACOES_PRESET, normalizarDescricaoReacao, popularReacoesPreset } from './combat.js';
+import { enfeitarLinha } from '../core/descricao.js';
+import { REACOES_PRESET, normalizarDescricaoReacao, popularReacoesPreset, ligarVistaDescricao } from './combat.js';
+import { seletor } from './controles-poder.js';
 import { CONDICOES_LISTA } from '../config/condicoes.js';
 import { ASPECTOS_BIO, ASPECTOS_TREINO } from '../config/aspectos-besta.js';
-import { calcPmMax, basesBesta, derivadosBesta } from '../core/besta-regras.js';
-import { linhasAspectosBesta, reconciliarLinhas } from '../core/efeitos-passivos.js';
-import { normalizarLog, calcularFlatManual, aplicarAjusteManual } from '../core/incrementos.js';
-import { isModoLivre } from '../core/state.js';
+import { calcPmMax, calcPvAnimal, basesBesta, derivadosBesta, bonusPericiaBesta, ataquesDosAspectos, casosDaBesta, custoTreino, ajustePtTreino, custoDaHabilidade, extrasDoAtaque } from '../core/besta-regras.js';
+import {
+    linhasAspectosBesta, reconciliarLinhas, grauDoAspecto, vagasDeMembro, membrosEscolhidos, fontesDaCondicao, MEMBROS_EXTRAS, ASPECTOS_DA_FORMA, PERICIAS,
+} from '../core/efeitos-passivos.js';
+import { normalizarLog, calcularFlatManual, aplicarAjusteManual, getEfeitoAtivo, bonusPericiaEm, vantagemEm, argumentosEm, somarIncrementos, somarNaExpressao } from '../core/incrementos.js';
+import { isModoLivre, isHydrating } from '../core/state.js';
 import { cartaoAberto, lembrarCartao } from '../core/card-state.js';
 
 // ── Shared constants ───────────────────────────────────────────────────────
@@ -82,9 +86,19 @@ function getOwnerName() {
     return document.querySelector('[data-field="personagem-nome"]')?.value?.trim() || '—';
 }
 
-function newBesta() {
-    const startPm = calcPmMax(1, 0, 0);
+/** Animal aliado da Parceria Animal: usa a ficha da Besta, só com PV (guardado em pmAtual). */
+const ehAnimal = b => b.tipo === 'animal';
+/** Há uma Besta na aba? O animal da Parceria Animal não é vínculo. */
+export const temBestaVinculada = () => bestas.some(b => !ehAnimal(b));
+const temAnimalAliado = () => getEfeitoAtivo('animal:aliado');
+/** Sem o poder, o animal some da aba, mas fica no save: se o poder voltar, ele volta como estava. */
+const bestasVisiveis = () => bestas.filter(b => !ehAnimal(b) || temAnimalAliado());
+const tituloDaBesta = b => b.nome || (ehAnimal(b) ? 'Animal aliado' : 'Nova Besta');
+
+function newBesta(tipo) {
+    const startPm = tipo === 'animal' ? calcPvAnimal(1, 0) : calcPmMax(1, 0, 0);
     return {
+        ...(tipo ? { tipo } : {}),
         id: uid(), nome:'', nivel:1, tamanho:'Médio', individualidade:'', retrato:'',
         attrs: { FOR:0, DES:0, CON:0, INT:0, SAB:0, CAR:0 },
         pmAtual:startPm, pmTempAtual:0, pmTempMax:0, periciaBonus:{},
@@ -115,7 +129,7 @@ function loadBestas() { /* localStorage desativado para fase de testes */ }
 export function checkBestaTabVisibility() {
     const classe  = (document.querySelector('[data-field="classe-nome"]')?.value || '').trim().toLowerCase();
     const vinculo = (document.querySelector('[data-field="besta-nome"]')?.value  || '').trim().toLowerCase();
-    const show    = classe === 'treinador' || (vinculo !== '' && vinculo !== 'nenhum');
+    const show    = classe === 'treinador' || (vinculo !== '' && vinculo !== 'nenhum') || temAnimalAliado();
 
     document.querySelectorAll('#tabs li[data-tab="besta"], #mobile-tabs [data-tab="besta"], #mobile-more-sheet [data-tab="besta"]')
         .forEach(li => { li.style.display = show ? '' : 'none'; });
@@ -187,7 +201,9 @@ function buildIdentityHTML(b, d) {
         </div>
         <div class="identity-fields-grid">
             <fieldset><legend>Vínculo</legend>
-                <input type="text" class="besta-vinculo-input" value="${escapeHtml(getOwnerName())}" readonly>
+                ${ehAnimal(b)
+                    ? '<input type="text" value="Animal aliado" title="Parceria Animal: não conta como vínculo" readonly>'
+                    : `<input type="text" class="besta-vinculo-input" value="${escapeHtml(getOwnerName())}" readonly>`}
             </fieldset>
             <fieldset><legend>Tamanho</legend>
                 <select data-besta-field="tamanho">${tamanhoOptions(b.tamanho)}</select>
@@ -213,31 +229,33 @@ function buildAttrsHTML(b, d) {
 
 function buildVitalsHTML(b, d) {
     const deslExtra = (b.deslocExtra||[]);
+    const vida = ehAnimal(b) ? 'Pontos de Vida' : 'Pontos de Mana';
+    const corDaBarra = ehAnimal(b) ? '' : 'mana';
     return `<div class="vitals-column besta-vitals-section" id="besta-vitals-col-${b.id}">
-        <div class="vital-card vital-card-mana">
+        <div class="vital-card ${ehAnimal(b) ? 'vital-card-hp' : 'vital-card-mana'}">
             <div class="vital-card-header">
                 <div class="vital-card-label">
-                    <span class="vital-card-icon">✦</span>
-                    Pontos de Mana
+                    <span class="vital-card-icon">${ehAnimal(b) ? '♥' : '✦'}</span>
+                    ${vida}
                 </div>
                 <button type="button" class="vital-temp-toggle besta-pm-temp-toggle" data-besta-pm-temp="${b.id}"
-                    title="Pontos de Mana Temporários">
+                    title="${vida} Temporários">
                     <span class="material-symbols-outlined toggle-arrow" style="font-size:14px;line-height:1">arrow_right</span>
                     temp.
                 </button>
             </div>
             <div class="vital-bar">
-                <div class="vital-bar-fill mana" id="besta-mana-fill-${b.id}"></div>
+                <div class="vital-bar-fill ${corDaBarra}" id="besta-mana-fill-${b.id}"></div>
                 <div class="vital-bar-inputs">
                     <input type="number" data-besta-field="pmAtual" value="${b.pmAtual||0}" min="-999">
                     <span class="separator">/</span>
-                    <input type="number" class="besta-pm-max-display" data-besta-field="pmMaxManual" value="${d.pmMax}" title="Pontos de Mana Máximos (editável)">
+                    <input type="number" class="besta-pm-max-display" data-besta-field="pmMaxManual" value="${d.pmMax}" title="${vida} Máximos (editável)">
                 </div>
             </div>
             <div class="vital-temp-wrapper" id="besta-pm-temp-${b.id}">
-                <div class="vital-temp-label">Pontos de Mana Temporários</div>
+                <div class="vital-temp-label">${vida} Temporários</div>
                 <div class="vital-bar vital-bar--temp">
-                    <div class="vital-bar-fill mana" id="besta-mana-temp-fill-${b.id}"></div>
+                    <div class="vital-bar-fill ${corDaBarra}" id="besta-mana-temp-fill-${b.id}"></div>
                     <div class="vital-bar-inputs">
                         <input type="number" data-besta-field="pmTempAtual" value="${b.pmTempAtual||0}" min="0">
                         <span class="separator">/</span>
@@ -262,7 +280,7 @@ function buildVitalsHTML(b, d) {
                             value="${b.defesaVal1||''}">
                     </div>
                     <div class="cstat-special-row">
-                        <input type="text" class="cstat-type-input" data-besta-field="defesaTipo2" placeholder="ex: esquivando"
+                        <input type="text" class="cstat-type-input" data-besta-field="defesaTipo2" placeholder="ex: esquiva"
                             value="${escapeHtml(b.defesaTipo2||'')}">
                         <input type="number" class="cstat-val-input" data-besta-field="defesaVal2" placeholder="—"
                             value="${b.defesaVal2||''}">
@@ -273,7 +291,7 @@ function buildVitalsHTML(b, d) {
                 <div class="cstat-accent"></div>
                 <div class="cstat-label">Red. de Dano</div>
                 <div class="cstat-main-value">
-                    <input type="number" data-besta-field="rd" value="${b.rd||0}" class="cstat-main-input">
+                    <input type="number" data-besta-field="rd" value="${derivadosBesta(b).rd}" class="cstat-main-input">
                 </div>
                 <div class="cstat-divider"><span class="cstat-divider-text">casos especiais</span></div>
                 <div class="cstat-special-list">
@@ -295,7 +313,7 @@ function buildVitalsHTML(b, d) {
                 <div class="cstat-accent"></div>
                 <div class="cstat-label">Deslocamento</div>
                 <div class="cstat-main-value">
-                    <input type="number" data-besta-field="deslocamento" value="${b.deslocamento||6}"
+                    <input type="number" data-besta-field="deslocamento" value="${derivadosBesta(b).desl}"
                         class="cstat-main-input cstat-main-input--sm">
                     <span class="cstat-unit">m</span>
                 </div>
@@ -309,6 +327,11 @@ function buildVitalsHTML(b, d) {
                     </div>`).join('')}
                 </div>
             </div>
+        </div>
+        <div class="total-pt besta-la" title="Automático (Adepto de Magia). Veja o painel de incrementos." hidden>
+            <h1>Limite Arcano</h1>
+            <div><input type="number" value="0" readonly aria-label="Limite Arcano da Besta"></div>
+            <p>Teurgia custa o dobro em PM</p>
         </div>
         <div id="besta-skills-mount-${b.id}" class="besta-skills-inner-mount"></div>
     </div>`;
@@ -380,8 +403,11 @@ function buildSkillsSection(b, d, container) {
     const hint = document.createElement('div');
     hint.className = 'besta-skills-hint';
 
-    // Perícia "relevante" = com treino ou com bônus escrito.
-    const relevante = (nome) => (b.pericias[nome] || 0) > 0 || (b.periciaBonus?.[nome] || '') !== '';
+    // Perícia "relevante" = com treino, com bônus escrito ou com bônus dos aspectos.
+    const attrDe = (nome) => periciasData.find(p => p.nome === nome).attr;
+    const bonusDoLog = (nome) => bonusPericiaEm(normalizarLog(b.incrementos), nome, attrDe(nome));
+    const vantagemDoLog = (nome) => vantagemEm(normalizarLog(b.incrementos), nome, attrDe(nome));
+    const relevante = (nome) => (b.pericias[nome] || 0) > 0 || (b.periciaBonus?.[nome] || '') !== '' || bonusDoLog(nome) !== 0 || vantagemDoLog(nome) !== 0;
 
     function refreshEstado() {
         const aberto = !!b.expandSkills;
@@ -420,14 +446,14 @@ function buildSkillsSection(b, d, container) {
     table.appendChild(thead);
     const tbody = document.createElement('tbody');
 
+    const atualizadores = [];
     periciasData.forEach(p => {
         const color = ATTR_COLORS[p.attr] || '#7a5c28';
         const prof  = b.pericias[p.nome] || 0;
         const bonus = b.periciaBonus?.[p.nome] || '';
         const baseVal = b.attrs[p.attr] || 0;
         const diceStr = DICE[prof] || '';
-        const bonusNum = parseInt(bonus, 10) || 0;
-        const totalStr = buildTotalStr(diceStr, bonusNum, baseVal);
+        const totalStr = buildTotalStr(diceStr, bonusPericiaBesta(b, p.nome, p.attr), baseVal);
 
         const tr = document.createElement('tr');
         tr.dataset.skillRow = p.nome;
@@ -472,6 +498,7 @@ function buildSkillsSection(b, d, container) {
                 recalcTotal();
                 refreshCounter();
                 refreshEstado();
+                sincronizarAtaquesDaBesta(b);
                 saveBestas();
             });
             pipsDiv.appendChild(pip);
@@ -493,9 +520,19 @@ function buildSkillsSection(b, d, container) {
             b.periciaBonus[p.nome] = bonusInp.value;
             recalcTotal();
             refreshEstado();
+            sincronizarAtaquesDaBesta(b);
             saveBestas();
         });
-        bonusTd.appendChild(bonusInp);
+        const chip = document.createElement('span');
+        chip.className = 'besta-pericia-auto';
+        chip.title = 'Automático (aspectos). Veja o painel de incrementos.';
+        const pintarChip = () => {
+            const auto = bonusDoLog(p.nome);
+            const vantagem = vantagemDoLog(p.nome);
+            chip.textContent = [auto && `${auto > 0 ? '+' : ''}${auto}`, vantagem && (vantagem > 0 ? 'Vantagem' : 'Desvantagem')].filter(Boolean).join(' · ');
+        };
+        pintarChip();
+        bonusTd.append(bonusInp, chip);
         tr.appendChild(bonusTd);
 
         // Total
@@ -509,29 +546,18 @@ function buildSkillsSection(b, d, container) {
 
         function recalcTotal() {
             const curProf = b.pericias[p.nome] || 0;
-            const curBonus = parseInt(b.periciaBonus?.[p.nome] || '', 10) || 0;
             const curBase = b.attrs[p.attr] || 0;
             const ds = DICE[curProf] || '';
-            totalTd.innerHTML = buildD20Html(buildTotalStr(ds, curBonus, curBase));
+            totalTd.innerHTML = buildD20Html(buildTotalStr(ds, bonusPericiaBesta(b, p.nome, p.attr), curBase));
+            pintarChip();
         }
+        atualizadores.push({ attr: p.attr, recalcTotal });
     });
 
     // Expose refresh function for external callers (e.g. attr input changes)
-    container._skillTotalRefreshers = container._skillTotalRefreshers || {};
-    periciasData.forEach(p => {
-        container._skillTotalRefreshers[p.nome] = () => {
-            const curProf = b.pericias[p.nome] || 0;
-            const curBonus = parseInt(b.periciaBonus?.[p.nome] || '', 10) || 0;
-            const curBase = b.attrs[p.attr] || 0;
-            const ds = DICE[curProf] || '';
-            const row = tbody.querySelector(`tr[data-skill-row="${p.nome}"]`);
-            if (row) row.querySelector('.col-total').innerHTML = buildD20Html(buildTotalStr(ds, curBonus, curBase));
-        };
-    });
     container.refreshSkillTotals = (attrKey) => {
-        periciasData
-            .filter(p => !attrKey || p.attr === attrKey)
-            .forEach(p => container._skillTotalRefreshers[p.nome]?.());
+        atualizadores.filter(a => !attrKey || a.attr === attrKey).forEach(a => a.recalcTotal());
+        refreshEstado();
     };
     container.refreshProfCounter = refreshCounter;
 
@@ -620,6 +646,7 @@ function criarBestaCardAtaque(b, atk, instEl) {
                     <label class="combat-label">Dano</label>
                     <input type="text" class="combat-input ataque-dano besta-atk-dano"
                         placeholder="1d8+4" value="${escapeHtml(atk.dano||'')}" aria-label="Expressão de dano">
+                    <span class="besta-atk-nota texto-formatado"></span>
                 </div>
                 <div class="ataque-field-group">
                     <label class="combat-label">Crítico</label>
@@ -657,10 +684,16 @@ function criarBestaCardAtaque(b, atk, instEl) {
         const sep = (v.startsWith('+') || v.startsWith('-')) ? '' : '+';
         return D20IMG_B + sep + escapeHtml(v);
     }
+    /** O campo mostra o dano com os aspectos; `atk.dano` guarda o escrito, sem eles. */
+    const somarDano = extra => (atk.dano?.trim() ? somarNaExpressao(atk.dano.trim(), extra) : '');
     function atualizarSummary() {
         const acertoVal = acertoInp.value.trim();
         summaryAcerto.innerHTML = buildAcertoHtml(acertoVal || '—');
-        summaryDano.textContent = danoInp.value.trim() || '—';
+        const { dano, notas } = extrasDoAtaque(b, atk);
+        const final = somarDano(dano);
+        summaryDano.textContent = final || '—';
+        if (danoInp !== document.activeElement && danoInp.value !== final) danoInp.value = final;
+        card.querySelector('.besta-atk-nota').innerHTML = enfeitarLinha([atk.nota, ...notas].filter(Boolean).join(' · '));
     }
 
     function bind(sel, field) {
@@ -669,22 +702,78 @@ function criarBestaCardAtaque(b, atk, instEl) {
         el2.addEventListener('input', () => { atk[field] = el2.value; atualizarSummary(); saveBestas(); });
     }
     bind('.besta-atk-nome',   'nome');
+    card.querySelector('.besta-atk-nome').addEventListener('input', () => pintarAspectos(b)); // o Option do Cruel
     bind('.besta-atk-acerto', 'acerto');
-    bind('.besta-atk-dano',   'dano');
+    let danoVazio = false; // no campo vazio escreve-se a base, e o aspecto soma nela
+    danoInp.addEventListener('focus', () => { danoVazio = !atk.dano; });
+    danoInp.addEventListener('blur', atualizarSummary);
+    danoInp.addEventListener('input', () => {
+        const { dano } = extrasDoAtaque(b, atk);
+        atk.dano = dano && !danoVazio ? somarNaExpressao(danoInp.value.trim(), -dano) : danoInp.value;
+        atualizarSummary();
+        saveBestas();
+    });
     bind('.besta-atk-critico','critico');
     bind('.besta-atk-tipo',   'tipo');
     bind('.besta-atk-alcance','alcance');
     bind('.besta-atk-desc',   'desc');
+    ligarVistaDescricao(card.querySelector('.besta-atk-desc'), 'Notas do ataque (editar)');
 
-    card.querySelector('.combat-card__delete-btn').addEventListener('click', () => {
+    const excluir = card.querySelector('.combat-card__delete-btn');
+    excluir.hidden = Boolean(atk.aspecto); // sai com o aspecto
+    excluir.addEventListener('click', () => {
         const idx = b.ataques.indexOf(atk);
         if (idx !== -1) b.ataques.splice(idx, 1);
         card.remove();
         saveBestas();
+        sincronizarAspectosBesta(b);
     });
 
-    atualizarSummary();
+    /** Repõe na tela o que o aspecto mudou no ataque. */
+    card._pintar = () => {
+        CAMPOS_DO_ATAQUE.filter(campo => campo !== 'dano').forEach(campo => {
+            const campoEl = card.querySelector(`.besta-atk-${campo}`);
+            if (campoEl.value !== (atk[campo] || '')) campoEl.value = atk[campo] || '';
+        });
+        atualizarSummary();
+    };
+    card._pintar();
     return card;
+}
+
+const CAMPOS_DO_ATAQUE = ['acerto', 'dano', 'critico', 'tipo', 'alcance'];
+
+/**
+ * Um ataque por Aspecto Biológico ofensivo: entra e sai com ele, e acompanha a Besta nos campos que o
+ * jogador não reescreveu (`auto` guarda o último valor que a ficha pôs).
+ */
+function sincronizarAtaquesDaBesta(b) {
+    const lista = bestaEl(b.id)?.querySelector('[data-besta-ataque-list]');
+    if (!lista) return;
+    const cardDe = atk => lista.querySelector(`[data-besta-atk-id="${atk.id}"]`);
+    const pedidos = ataquesDosAspectos(b);
+    b.ataques.filter(a => a.aspecto && !pedidos.some(p => p.aspecto === a.aspecto)).forEach(a => {
+        cardDe(a)?.remove();
+        b.ataques.splice(b.ataques.indexOf(a), 1);
+    });
+    pedidos.forEach(pedido => {
+        let atk = b.ataques.find(a => a.aspecto === pedido.aspecto);
+        if (!atk) {
+            // ficha antiga: o jogador já tinha escrito este ataque à mão, e ele fica como está
+            if (b.ataques.some(a => normalizar(a.nome || '') === normalizar(pedido.aspecto))) return;
+            atk = { id: uid(), nome: pedido.aspecto, desc: '', aspecto: pedido.aspecto, auto: {} };
+            b.ataques.push(atk);
+        }
+        CAMPOS_DO_ATAQUE.forEach(campo => {
+            if ((atk[campo] || '') === (atk.auto[campo] || '')) atk[campo] = pedido[campo];
+            atk.auto[campo] = pedido[campo];
+        });
+        atk.nota = pedido.nota;
+        const card = cardDe(atk);
+        if (!card) lista.appendChild(criarBestaCardAtaque(b, atk));
+    });
+    // todos: o dano do Cruel e os textos curtos valem em qualquer ataque
+    b.ataques.forEach(a => cardDe(a)?._pintar());
 }
 
 // ── Porrada base attack for Besta ────────────────────────────────────────────
@@ -712,33 +801,20 @@ function syncBestaPorradaCard(card, b, atk) {
 
     if (danoInp) {
         const dano = melhorVal > 0 ? `1d8+${melhorVal}` : '1d8';
-        danoInp.value = dano; atk.dano = dano;
+        atk.dano = dano; // o _pintar abaixo põe no campo
     }
     if (acertoInp) {
         const diceMap = { 0:'', 1:'1d4', 2:'1d6', 3:'1d8', 4:'1d10', 5:'1d12' };
         const prof = b.pericias['Lutar'] || 0;
         const dice = diceMap[prof] || '';
         const base = b.attrs[melhorAttr] || 0;
-        const bonusNum = parseInt(b.periciaBonus?.['Lutar'] || '', 10) || 0;
-        const n = base + bonusNum;
+        const n = base + bonusPericiaBesta(b, 'Lutar', 'FOR');
         let total = dice;
         if (dice) total += n !== 0 ? (n >= 0 ? '+' : '') + n : '';
         else total = n !== 0 ? (n >= 0 ? '+' : '') + n : '0';
         acertoInp.value = total; atk.acerto = total;
     }
-    // Refresh summary
-    const summaryAcerto = card.querySelector('[data-summary="acerto"]');
-    const summaryDano   = card.querySelector('[data-summary="dano"]');
-    if (summaryAcerto && acertoInp) {
-        const v = acertoInp.value || '—';
-        if (v === '—') summaryAcerto.textContent = '—';
-        else if (v === '0' || v === '+0') summaryAcerto.innerHTML = D20IMG_B;
-        else {
-            const sep = (v.startsWith('+') || v.startsWith('-')) ? '' : '+';
-            summaryAcerto.innerHTML = D20IMG_B + sep + escapeHtml(v);
-        }
-    }
-    if (summaryDano && danoInp) summaryDano.textContent = danoInp.value || '—';
+    card._pintar();
 }
 
 // ── DOM-based bonus/ônus card (combat.js style) ──────────────────────────────
@@ -783,6 +859,7 @@ function criarBestaCardBonus(b, bo) {
     });
     tipoSel.addEventListener('change', () => { bo.tipo = tipoSel.value; card.dataset.bonusTipo = bo.tipo; saveBestas(); });
     descTA.addEventListener('input', e => { bo.desc = e.target.value; saveBestas(); });
+    ligarVistaDescricao(descTA, 'Descrição do bônus ou ônus (editar)');
 
     bindBestaAccordion(card, bo);
 
@@ -826,7 +903,8 @@ function criarBestaCardCondicao(b, cond) {
             </button>
         </div>
         <textarea class="condicao-desc combat-textarea combat-textarea--sm besta-cond-desc" rows="2"
-            placeholder="Efeito da condição…">${escapeHtml(cond.desc||'')}</textarea>`;
+            placeholder="Efeito da condição…">${escapeHtml(cond.desc||'')}</textarea>
+        <div class="besta-cond-imune" role="status"></div>`;
 
     const qtdInp  = card.querySelector('.besta-cond-qtd');
     const tipoSel = card.querySelector('.besta-cond-tipo');
@@ -841,12 +919,21 @@ function criarBestaCardCondicao(b, cond) {
     qtdInp.addEventListener('input', () => { cond.duracaoQtd = parseInt(qtdInp.value,10)||1; saveBestas(); });
     const nomeCondInp = card.querySelector('.besta-cond-nome');
     const descCondTA  = card.querySelector('.besta-cond-desc');
-    nomeCondInp.addEventListener('input', e => { cond.nome = e.target.value; saveBestas(); });
+    card._pintar = () => {
+        const imune = argumentosEm(normalizarLog(b.incrementos), 'imune').includes('Desprevenido');
+        const [propria, ...juntas] = fontesDaCondicao(cond.nome).map(c => c.nome);
+        card.querySelector('.besta-cond-imune').textContent = !imune ? ''
+            : propria === 'Desprevenido' ? 'Sem efeito: a Besta é imune (Sentidos Aguçados III).'
+                : juntas.includes('Desprevenido') ? 'O Desprevenido que vem junto não se aplica (Sentidos Aguçados III).' : '';
+    };
+    card._pintar();
+    nomeCondInp.addEventListener('input', e => { cond.nome = e.target.value; card._pintar(); saveBestas(); });
     nomeCondInp.addEventListener('change', e => {
         const found = CONDICOES_LISTA.find(c => c.nome.toLowerCase() === e.target.value.trim().toLowerCase());
         if (found && descCondTA && !descCondTA.value.trim()) { descCondTA.value = found.desc; cond.desc = found.desc; saveBestas(); }
     });
     descCondTA.addEventListener('input', e => { cond.desc = e.target.value; saveBestas(); });
+    ligarVistaDescricao(descCondTA, 'Descrição da condição (editar)');
     syncDuracaoVis();
 
     tickBtn.addEventListener('click', () => {
@@ -915,6 +1002,7 @@ function criarBestaCardReacao(b, r, idx) {
         }
     });
     reacaoDescTA.addEventListener('input', e => { r.desc = e.target.value; saveBestas(); });
+    ligarVistaDescricao(reacaoDescTA);
 
     card.querySelector('.combat-card__delete-btn').addEventListener('click', () => {
         const i = b.reacoes.indexOf(r);
@@ -929,11 +1017,12 @@ function criarBestaCardReacao(b, r, idx) {
 
 function sumBioNiveis(b) {
     const NIVEL_MAP = {I:1, II:2, III:3};
-    return (b.hab.bio || []).reduce((s, h) => s + (NIVEL_MAP[h.nivel] || 1), 0);
+    // o aspecto emprestado pelo Alterar Forma III não gasta o limite
+    return (b.hab.bio || []).filter(h => !h.dependeDe).reduce((s, h) => s + (NIVEL_MAP[h.nivel] || 1), 0);
 }
 
 function sumTreinoPt(b) {
-    return (b.hab.treino || []).reduce((s, h) => s + (parseInt(h.custo, 10) || 0), 0);
+    return (b.hab.treino || []).reduce((s, h) => s + custoTreino(b, h), 0);
 }
 
 function calcAllBestasPt() {
@@ -1080,6 +1169,7 @@ function buildIndivCard(h, i) {
 function indivCardDOM(h, i) {
     const tmp = document.createElement('div');
     tmp.innerHTML = buildIndivCard(h, i);
+    ligarVistaDescricao(tmp.querySelector('.besta-indiv-desc'), 'Descrição do aspecto (editar)');
     return tmp.firstElementChild;
 }
 
@@ -1108,11 +1198,38 @@ function criarBestaCardBio(b, h, instEl) {
                 <span class="material-symbols-outlined" style="font-size:13px">delete</span>
             </button>
         </div>
+        <div class="poder-controle" hidden></div>
         <textarea class="besta-hab-desc" placeholder="Descrição do Aspecto Biológico…" rows="2">${escapeHtml(h.desc||'')}</textarea>`;
 
     card.querySelector('.besta-bio-tipo-select').addEventListener('change', e => { h.subtipo = e.target.value; saveBestas(); });
     card.querySelector('.besta-hab-nome').addEventListener('input', e => { h.nome = e.target.value; saveBestas(); sincronizarAspectosBesta(b); });
-    card.querySelector('.besta-hab-desc').addEventListener('input', e => { h.desc = e.target.value; saveBestas(); });
+    card.querySelector('.besta-hab-desc').addEventListener('input', e => { h.desc = e.target.value; card._pintar(); saveBestas(); });
+    ligarVistaDescricao(card.querySelector('.besta-hab-desc'), 'Descrição do aspecto (editar)', texto => comCustoFinal(b, texto));
+
+    if (h.dependeDe) { // entra e sai pela escolha do Alterar Forma III
+        card.querySelectorAll('.besta-hab-nome, .besta-bio-tipo-select, .besta-nivel-btn').forEach(campo => { campo.disabled = true; });
+        card.querySelector('.besta-del-bio').hidden = true;
+    }
+    const controle = card.querySelector('.poder-controle');
+    card._pintar = () => {
+        repintarDescricao(card);
+        const html = controleDoAspecto(b, h);
+        controle.hidden = !html;
+        if (controle._html === html) return; // não refaz: o foco do teclado fica no seletor
+        const campo = controle.contains(document.activeElement) && document.activeElement.dataset.campo;
+        controle._html = html;
+        controle.innerHTML = html;
+        if (campo) controle.querySelector(`[data-campo="${campo}"]`)?.focus();
+    };
+    controle.addEventListener('change', () => {
+        const lido = campo => controle.querySelector(`[data-campo="${campo}"]`)?.value || '';
+        if (controle.querySelector('[data-campo="escolha"]')) h.escolha = lido('escolha');
+        else h.membros = Array.from({ length: vagasDeMembro(b.hab.bio, h) }, (_, i) => ({ membro: lido(`membro${i}`), pericia: lido(`pericia${i}`) }));
+        saveBestas();
+        sincronizarAspectosBesta(b);
+        notifyFichaChanged();
+    });
+    card._pintar();
 
     card.querySelectorAll('.besta-nivel-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1136,6 +1253,66 @@ function criarBestaCardBio(b, h, instEl) {
     return card;
 }
 
+/** "(-4 PM) Texto" com o custo que o Apaixonado deixa. O texto salvo não muda. */
+const comCustoFinal = (b, texto) => {
+    const custo = custoDaHabilidade(b, texto);
+    return custo ? texto.replace(/\d+/, custo.para) : texto;
+};
+
+/** A descrição fechada é refeita quando o texto muda; aqui o que mudou foi o custo. */
+function repintarDescricao(card) {
+    const desc = card.querySelector('.besta-hab-desc');
+    if (desc !== document.activeElement) desc.value = desc.value;
+}
+
+/** Seletores do aspecto que pede escolha; vazio para os outros. */
+function controleDoAspecto(b, h) {
+    if (h.dependeDe) return '';
+    const meuGrau = nome => grauDoAspecto([h], nome);
+    if (meuGrau('Cruel') && grauDoAspecto(b.hab.bio, 'Cruel') === 1) {
+        return seletor('escolha', 'Ataque que soma o nível', b.ataques.map(a => [a.id, a.nome || 'Ataque sem nome']), h.escolha);
+    }
+    if (meuGrau('Curioso') === 3) {
+        const treinos = b.hab.treino.map(t => [t.id, t.nome || 'Aspecto sem nome']);
+        return seletor('escolha', 'Aspecto de Treino com −20 PT', treinos, h.escolha, treinos.length ? undefined : '— adicione um Aspecto de Treino —');
+    }
+    if (meuGrau('Alterar Forma') === 3) {
+        const jaTem = ASPECTOS_DA_FORMA.filter(a => grauDoAspecto(b.hab.bio.filter(x => !x.dependeDe), a.nome)).map(a => a.nome);
+        return seletor('escolha', 'Aspecto enquanto transformada', ASPECTOS_DA_FORMA.map(a => a.nome).filter(n => !jaTem.includes(n)), h.escolha, '— fora da forma —');
+    }
+    const usados = membrosEscolhidos(b.hab.bio).map(m => m.membro);
+    return Array.from({ length: vagasDeMembro(b.hab.bio, h) }, (_, i) => {
+        const { membro = '', pericia = '' } = h.membros?.[i] || {};
+        return seletor(`membro${i}`, 'Membro extra', MEMBROS_EXTRAS.filter(m => m === membro || !usados.includes(m)), membro)
+            + (membro === 'Auxiliares extras' ? seletor(`pericia${i}`, 'Perícia com +2', PERICIAS.map(([n]) => n), pericia) : '');
+    }).join('');
+}
+
+/** Alterar Forma III: o aspecto escolhido entra na Besta como outro cartão e sai quando a escolha é limpa. */
+function sincronizarAspectoDaForma(b) {
+    const lista = bestaEl(b.id)?.querySelector('[data-besta-hab-list="bio"]');
+    if (!lista) return;
+    const cardDe = h => lista.querySelector(`[data-besta-hab-bio-id="${h.id}"]`);
+    const donos = b.hab.bio.filter(h => !h.dependeDe && h.escolha && grauDoAspecto([h], 'Alterar Forma') === 3);
+    b.hab.bio.filter(h => h.dependeDe && !donos.some(d => d.id === h.dependeDe && d.escolha === h.nome)).forEach(h => {
+        cardDe(h)?.remove();
+        b.hab.bio.splice(b.hab.bio.indexOf(h), 1);
+    });
+    donos.filter(d => !b.hab.bio.some(h => h.dependeDe === d.id)).forEach(dono => {
+        const aspecto = ASPECTOS_DA_FORMA.find(a => a.nome === dono.escolha);
+        if (!aspecto) return;
+        const h = { id: uid(), nome: aspecto.nome, nivel: 'I', desc: aspecto.desc, subtipo: aspecto.subtipo, dependeDe: dono.id };
+        b.hab.bio.splice(b.hab.bio.indexOf(dono) + 1, 0, h);
+        const card = criarBestaCardBio(b, h, bestaEl(b.id));
+        if (cardDe(dono)) cardDe(dono).after(card); else lista.appendChild(card);
+    });
+}
+
+/** Escolhas, custos e avisos dos cartões de aspecto e de condição. */
+function pintarAspectos(b) {
+    bestaEl(b.id)?.querySelectorAll('.besta-hab-card, .besta-cond-card').forEach(card => card._pintar?.());
+}
+
 function criarBestaCardTreino(b, h, instEl) {
     if (!h.id) h.id = uid();
     const card = document.createElement('div');
@@ -1154,10 +1331,22 @@ function criarBestaCardTreino(b, h, instEl) {
         </div>
         <textarea class="besta-hab-desc" placeholder="Descrição do Poder de Treino…" rows="2">${escapeHtml(h.desc||'')}</textarea>`;
 
-    card.querySelector('.besta-hab-nome').addEventListener('input', e => { h.nome = e.target.value; saveBestas(); });
-    card.querySelector('.besta-hab-desc').addEventListener('input', e => { h.desc = e.target.value; saveBestas(); });
+    card._pintar = () => {
+        const pt = card.querySelector('.besta-treino-pt-input');
+        if (pt !== document.activeElement) pt.value = custoTreino(b, h);
+        repintarDescricao(card);
+    };
+    card._pintar();
+    card.querySelector('.besta-hab-nome').addEventListener('input', e => { h.nome = e.target.value; pintarAspectos(b); saveBestas(); });
+    card.querySelector('.besta-hab-desc').addEventListener('input', e => { h.desc = e.target.value; card._pintar(); saveBestas(); });
+    ligarVistaDescricao(card.querySelector('.besta-hab-desc'), 'Descrição do aspecto (editar)', texto => comCustoFinal(b, texto));
+    let ptVazio = false;
+    card.querySelector('.besta-treino-pt-input').addEventListener('focus', () => { ptVazio = !parseInt(h.custo, 10); });
+    card.querySelector('.besta-treino-pt-input').addEventListener('blur', () => card._pintar());
     card.querySelector('.besta-treino-pt-input').addEventListener('input', e => {
-        h.custo = e.target.value;
+        // o campo mostra o PT com o Curioso; `h.custo` guarda o preço cheio, que é o que se escreve num aspecto ainda sem preço
+        h.custo = !e.target.value || ptVazio ? e.target.value : String(Number(e.target.value) - ajustePtTreino(b, h));
+        card._pintar();
         saveBestas();
         if (instEl) refreshTreinoCounter(instEl, b);
         atualizarPtBesta();
@@ -1168,6 +1357,7 @@ function criarBestaCardTreino(b, h, instEl) {
         if (i !== -1) b.hab.treino.splice(i, 1);
         card.remove();
         saveBestas();
+        sincronizarAspectosBesta(b);
         if (instEl) refreshTreinoCounter(instEl, b);
         atualizarPtBesta();
     });
@@ -1276,10 +1466,10 @@ function buildBestaHTML(b) {
     const d = derivedFor(b);
     return `
         <div class="besta-instance-toolbar">
-            <h2 class="besta-instance-title">${escapeHtml(b.nome||'Nova Besta')}</h2>
-            <button type="button" class="besta-remove-btn" data-besta-remove="${b.id}" title="Remover besta">
+            <h2 class="besta-instance-title">${escapeHtml(tituloDaBesta(b))}</h2>
+            ${ehAnimal(b) ? '' : `<button type="button" class="besta-remove-btn" data-besta-remove="${b.id}" title="Remover besta">
                 <span class="material-symbols-outlined" style="font-size:14px">delete</span> Remover Besta
-            </button>
+            </button>`}
         </div>
         ${buildIdentityHTML(b, d)}
         <div class="sh besta-sub-sh">Vitalidade &amp; Atributos</div>
@@ -1387,6 +1577,7 @@ function initBestaRadar(el, b) {
                     if (pAtk) syncBestaPorradaCard(pCard, b, pAtk);
                 });
             }
+            sincronizarAtaquesDaBesta(b);
             saveBestas();
         });
     });
@@ -1410,6 +1601,8 @@ function renderBestaInstance(b, container) {
     el.className = 'besta-instance';
     el.dataset.bestaId = b.id;
     el.innerHTML = buildBestaHTML(b);
+    el.querySelectorAll('.besta-indiv-desc').forEach(desc => ligarVistaDescricao(desc, 'Descrição do aspecto (editar)'));
+    ligarVistaDescricao(el.querySelector('.besta-anotacoes'), 'Anotações da Besta (editar)');
     if (old) container.replaceChild(el, old);
     else container.insertBefore(el, container.querySelector('.besta-add-bar'));
     // Inject DOM-built skills section into its mount point
@@ -1469,7 +1662,7 @@ function renderBestaInstance(b, container) {
 function renderAllBestas(container) {
     const addBar = container.querySelector('.besta-add-bar');
     container.querySelectorAll('.besta-instance').forEach(el => el.remove());
-    bestas.forEach(b => renderBestaInstance(b, container));
+    bestasVisiveis().forEach(b => renderBestaInstance(b, container));
     if (!addBar) {
         const bar = document.createElement('div');
         bar.className = 'besta-add-bar';
@@ -1482,6 +1675,7 @@ function renderAllBestas(container) {
             bestas.push(nb);
             saveBestas();
             renderBestaInstance(nb, container);
+            document.dispatchEvent(new CustomEvent('incrementos:mudou')); // Confiança Cordial
         });
     }
 }
@@ -1498,7 +1692,7 @@ function refreshBestaDisplay(el, b) {
     const inertDisp = el.querySelector('.besta-inertia-display');
     if (inertDisp) inertDisp.value = d.inertia;
     const instTitle = el.querySelector('.besta-instance-title');
-    if (instTitle) instTitle.textContent = b.nome || 'Nova Besta';
+    if (instTitle) instTitle.textContent = tituloDaBesta(b);
     const indivFs = el.querySelector('.besta-indiv-fs');
     if (indivFs) indivFs.style.display = d.n >= 5 ? '' : 'none';
     // Only update defesa if not manually overridden
@@ -1506,8 +1700,52 @@ function refreshBestaDisplay(el, b) {
         const defField = el.querySelector('[data-besta-field="defesa"]');
         if (defField && document.activeElement !== defField) defField.value = d.defesa;
     }
+    const desl = el.querySelector('[data-besta-field="deslocamento"]');
+    if (desl && document.activeElement !== desl) desl.value = derivadosBesta(b).desl;
+    const rd = el.querySelector('[data-besta-field="rd"]');
+    if (rd && document.activeElement !== rd) rd.value = derivadosBesta(b).rd;
+    const la = el.querySelector('.besta-la');
+    if (la) {
+        const total = derivadosBesta(b).la;
+        la.hidden = !total;
+        la.querySelector('input').value = total;
+    }
+    pintarCasosDaBesta(el, b);
+    pintarAspectos(b);
+    sincronizarAtaquesDaBesta(b);
     updateBestaBar(b.pmAtual || 0, d.pmMax, el.querySelector(`#besta-mana-fill-${b.id}`));
     refreshBestaRadar(el, b);
+}
+
+/**
+ * Casos especiais dos aspectos, nas mesmas caixas que o jogador preenche: cada um ocupa um espaço
+ * ainda vazio da Defesa, da RD ou do deslocamento. O último vazio fica livre para o jogador.
+ */
+function pintarCasosDaBesta(el, b) {
+    el.querySelectorAll('.besta-caso-auto').forEach(linha => linha.remove());
+    const casos = casosDaBesta(b);
+    [['.cstat-defesa .cstat-special-list', casos.defesa], ['.cstat-rd .cstat-special-list', casos.rd], ['.desl-modes', casos.desl]].forEach(([alvo, linhas]) => {
+        const lista = el.querySelector(alvo);
+        if (!lista) return;
+        const doJogador = [...lista.children];
+        const vazias = doJogador.filter(l => !l.contains(document.activeElement) && [...l.querySelectorAll('input')].every(i => !i.value));
+        doJogador.forEach(l => { l.hidden = false; });
+        vazias.slice(0, -1).slice(0, linhas.length).forEach(l => { l.hidden = true; });
+        linhas.forEach(([caso, valor]) => {
+            const linha = doJogador[0].cloneNode(true);
+            linha.hidden = false;
+            linha.classList.add('besta-caso-auto');
+            linha.title = 'Automático (aspectos). Veja o painel de incrementos.';
+            linha.querySelectorAll('input').forEach((campo, i) => {
+                [...campo.attributes].filter(a => a.name.startsWith('data-')).forEach(a => campo.removeAttribute(a.name)); // não é salvo
+                campo.type = 'text';
+                campo.readOnly = true;
+                campo.value = [caso, valor][i];
+                campo.setAttribute('aria-label', i ? `Valor: ${caso}` : 'Caso especial automático');
+            });
+            lista.insertBefore(linha, vazias.at(-1) || null);
+        });
+    });
 }
 
 /** Reaplica os derivados que dependem do modo e do log de incrementos. */
@@ -1516,18 +1754,25 @@ function refreshBestaDerivados(el, b) {
     const d = derivedFor(b);
     const inst = bestaRadars.get(b.id);
     if (inst) { inst.maxPoints = d.tetoAttr; inst.updateTotal(); }
-    el.querySelector(`#besta-skills-mount-${b.id}`)?.refreshProfCounter?.();
+    const pericias = el.querySelector(`#besta-skills-mount-${b.id}`);
+    pericias?.refreshProfCounter?.();
+    pericias?.refreshSkillTotals?.();
     refreshBioCounter(el, b);
 }
 
 const OVERRIDE_BESTA = { pm: 'pmMaxManual', def: 'defesaManual' };
 
-/** Aspectos com bônus fixo (Volátil) viram linhas no log da besta. Idempotente. */
+/** Aspectos com bônus fixo (Volátil, Ágil...) viram linhas no log da besta; os ofensivos viram ataques. Idempotente. */
 function sincronizarAspectosBesta(b) {
+    sincronizarAspectoDaForma(b);
+    sincronizarAtaquesDaBesta(b);
     const { log, campos } = reconciliarLinhas(
         normalizarLog(b.incrementos),
-        linhasAspectosBesta(b.hab?.bio, parseInt(b.nivel, 10) || 1),
+        linhasAspectosBesta(b.hab?.bio, parseInt(b.nivel, 10) || 1, {
+            ataques: b.ataques.map(a => a.id), treinos: (b.hab?.treino || []).map(t => t.id),
+        }),
     );
+    pintarAspectos(b);
     if (!campos.length) return;
     aplicarLogBesta(b, log, campos);
     document.dispatchEvent(new CustomEvent('incrementos:mudou'));
@@ -1553,6 +1798,10 @@ function aplicarLogBesta(b, log, campos = []) {
         if (pi) pi.value = pmDepois;
     }
     if (el) refreshBestaDerivados(el, b);
+    if (el && campos.some(c => c.startsWith('pt-treino:'))) {
+        refreshTreinoCounter(el, b);
+        atualizarPtBesta();
+    }
 }
 
 function registrarAjusteManualBesta(b, campo, raw) {
@@ -1568,9 +1817,9 @@ function registrarAjusteManualBesta(b, campo, raw) {
 }
 
 export function listarBestasIncrementos() {
-    return bestas.map(b => ({
+    return bestasVisiveis().map(b => ({
         id: b.id,
-        nome: b.nome || 'Besta',
+        nome: b.nome || (ehAnimal(b) ? 'Animal aliado' : 'Besta'),
         incrementos: normalizarLog(b.incrementos),
     }));
 }
@@ -1628,6 +1877,9 @@ function bindBestaEvents(el, b) {
             }
             else if (['pmAtual','pmTempAtual','pmTempMax','rd','deslocamento','anotacoes','invAtual','invMax'].includes(field)) {
                 b[field] = field === 'anotacoes' ? t.value : (parseFloat(t.value)||0);
+                // o número digitado é o total: guarda só a parte que não vem dos aspectos
+                const dosAspectos = { deslocamento: 'desl', rd: 'rd' }[field];
+                if (dosAspectos) b[field] -= somarIncrementos(normalizarLog(b.incrementos), dosAspectos).flat;
                 if (field === 'pmTempAtual' || field === 'pmTempMax') {
                     updateBestaBar(b.pmTempAtual||0, b.pmTempMax||0, el.querySelector(`#besta-mana-temp-fill-${b.id}`));
                 }
@@ -1656,12 +1908,12 @@ function bindBestaEvents(el, b) {
             return;
         }
 
-        const deslLabelIdx = t.dataset.bestaDesllabel;
+        const deslLabelIdx = t.dataset.bestaDeslLabel;
         if (deslLabelIdx !== undefined) {
             b.deslocExtra[parseInt(deslLabelIdx,10)].label = t.value;
             saveBestas(); return;
         }
-        const deslValIdx = t.dataset.bestaDesval;
+        const deslValIdx = t.dataset.bestaDeslVal;
         if (deslValIdx !== undefined) {
             b.deslocExtra[parseInt(deslValIdx,10)].val = t.value;
             saveBestas(); return;
@@ -1705,6 +1957,7 @@ function bindBestaEvents(el, b) {
                 saveBestas();
                 const list = el.querySelector(`[data-besta-ataque-list="${b.id}"]`);
                 if (list) list.appendChild(criarBestaCardAtaque(b, atk, el));
+                pintarAspectos(b);
                 return;
             }
             if (type === 'condicao') {
@@ -1764,6 +2017,7 @@ function bindBestaEvents(el, b) {
                 saveBestas();
                 const list = el.querySelector('[data-besta-hab-list="treino"]');
                 if (list) list.appendChild(criarBestaCardTreino(b, h, el));
+                sincronizarAspectosBesta(b);
                 refreshTreinoCounter(el, b);
                 atualizarPtBesta();
                 abrirCartaoAspecto(el, 'treino');
@@ -1806,6 +2060,7 @@ function bindBestaEvents(el, b) {
             bestas = bestas.filter(x => x.id !== removeId);
             saveBestas();
             el.remove();
+            document.dispatchEvent(new CustomEvent('incrementos:mudou')); // Confiança Cordial
             return;
         }
 
@@ -1895,6 +2150,7 @@ function selectAspecto(item, b, el) {
         b.hab.treino.push(h);
         saveBestas();
         if (treinoList) treinoList.appendChild(criarBestaCardTreino(b, h, el));
+        sincronizarAspectosBesta(b);
         refreshTreinoCounter(el, b);
         atualizarPtBesta();
         abrirCartaoAspecto(el, 'treino');
@@ -1970,6 +2226,7 @@ function setupAspectosSearcher(el, b) {
                 saveBestas();
                 const bioList = el.querySelector('[data-besta-hab-list="bio"]');
                 if (bioList) bioList.appendChild(criarBestaCardBio(b, h, el));
+                sincronizarAspectosBesta(b);
                 refreshBioCounter(el, b);
                 abrirCartaoAspecto(el, 'bio');
             }
@@ -1993,6 +2250,7 @@ function setupAspectosSearcher(el, b) {
                 saveBestas();
                 const bioList = el.querySelector('[data-besta-hab-list="bio"]');
                 if (bioList) bioList.appendChild(criarBestaCardBio(b, h, el));
+                sincronizarAspectosBesta(b);
                 refreshBioCounter(el, b);
                 abrirCartaoAspecto(el, 'bio');
             }
@@ -2031,6 +2289,19 @@ function setupBestaSearchers(el, b) {
 
 // ── Init ───────────────────────────────────────────────────────────────────
 
+/** Parceria Animal na ficha: o animal aparece na aba (criado na primeira vez) e a aba fica visível. */
+function sincronizarAnimalAliado() {
+    const root = document.querySelector('.besta-tab-root');
+    if (!root || isHydrating()) return;
+    if (temAnimalAliado() && !bestas.some(ehAnimal)) bestas.push(newBesta('animal'));
+    bestas.filter(ehAnimal).forEach(b => {
+        const el = bestaEl(b.id);
+        if (!temAnimalAliado()) el?.remove();
+        else if (!el) renderBestaInstance(b, root);
+    });
+    checkBestaTabVisibility();
+}
+
 export async function initBesta() {
     const tabPage = document.getElementById('tab-besta');
     if (!tabPage) return;
@@ -2049,7 +2320,8 @@ export async function initBesta() {
     popularReacoesPreset();
 
     renderAllBestas(root);
-    checkBestaTabVisibility();
+    sincronizarAnimalAliado();
+    document.addEventListener('incrementos:mudou', sincronizarAnimalAliado);
 
     document.addEventListener('ficha:modo-sync', () => {
         bestas.forEach(b => {
@@ -2073,14 +2345,14 @@ export async function initBesta() {
 }
 
 export function listarBestasConsulta() {
-    return bestas.map(b => {
+    return bestasVisiveis().map(b => {
         const d = derivedFor(b);
         const nomes = [...(b.hab?.bio || []), ...(b.hab?.treino || [])]
             .map(h => h.nome)
             .filter(Boolean);
         return {
             id: b.id,
-            nome: b.nome || 'Besta',
+            nome: b.nome || (ehAnimal(b) ? 'Animal aliado' : 'Besta'),
             nivel: parseInt(b.nivel, 10) || 1,
             bioUsado: sumBioNiveis(b),
             bioLim: d.bioLim,

@@ -14,6 +14,20 @@ export function normalizar(str) {
 }
 
 /**
+ * Nome com o trecho procurado dentro de <mark>, já escapado. Ignora acento e maiúscula, como `normalizar`.
+ */
+export function marcarTrecho(nome, busca) {
+    const letras = [...(nome || '').normalize('NFC')];
+    const trecho = [...normalizar(busca)];
+    const simples = letras.map(l => l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+    const i = trecho.length ? simples.findIndex((_, k) => trecho.every((l, j) => simples[k + j] === l)) : -1;
+    if (i < 0) return escapeHtml(nome);
+    const fim = i + trecho.length;
+    const parte = (a, b) => escapeHtml(letras.slice(a, b).join(''));
+    return `${parte(0, i)}<mark>${parte(i, fim)}</mark>${parte(fim)}`;
+}
+
+/**
  * Escapes HTML special characters to prevent XSS in template literals.
  * Covers &, <, >, ", ' — the full set needed for attribute and content contexts.
  */

@@ -95,7 +95,7 @@ test.describe('Aba Combate', () => {
     const meio = lista.nth(1);
     await meio.locator('.combat-card__chevron').click();
     await meio.locator('input.combat-card__name-input').fill('Espada do meio');
-    await meio.locator('.ataque-dano').fill('2d6+3');
+    await meio.locator('[data-visor="dano"]').fill('2d6+3');
     const idMeio = await meio.getAttribute('data-ataque-id');
 
     await meio.getByRole('button', { name: /Excluir ataque/ }).click();
@@ -108,7 +108,7 @@ test.describe('Aba Combate', () => {
     const volta = lista.nth(1);
     expect(await volta.getAttribute('data-ataque-id')).toBe(idMeio);
     await expect(volta.locator('input.combat-card__name-input')).toHaveValue('Espada do meio');
-    await expect(volta.locator('.ataque-dano')).toHaveValue('2d6+3');
+    await expect(volta.locator('[data-visor="dano"]')).toHaveValue('2d6 + 3');
     await expect(volta.locator('.combat-card__body')).toBeVisible(); // continua aberto
   });
 
@@ -163,8 +163,8 @@ test.describe('Aba Combate', () => {
     const c = page.locator('#ataques-container .combat-card--ataque').first();
     await c.locator('.combat-card__chevron').click();
     const tamanho = (loc) => loc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(await tamanho(c.locator('.ataque-dano'))).toBeGreaterThanOrEqual(16);
-    expect(await tamanho(c.locator('[data-field^="ataque-ameaca-"]'))).toBeGreaterThanOrEqual(16);
+    expect(await tamanho(c.locator('[data-visor="dano"]'))).toBeGreaterThanOrEqual(16);
+    expect(await tamanho(c.locator('[data-visor="ameaca"]'))).toBeGreaterThanOrEqual(16);
     expect(await tamanho(c.locator('.combat-label').first())).toBeLessThanOrEqual(9);
   });
 });

@@ -89,8 +89,8 @@ export const CONDICOES_LISTA = [
   },
   {
     nome: "Morrendo",
-    desc: "Com 0 ou menos pontos de vida. Um personagem Morrendo está Inconsciente. A condição se encerra caso o personagem ficar pontos de vida igual ou acima de 1.",
-    inclui: ["Inconsciente"]
+    desc: "Com 0 ou menos pontos de vida. Um personagem Morrendo está Inconsciente. A condição se encerra caso o personagem ficar pontos de vida igual ou acima de 1."
+    // Inconsciente entra em cartão próprio (combat.js, sincronizarInconsciente), porque Motor Imóvel o evita
   },
   {
     nome: "Petrificado",

@@ -41,7 +41,7 @@
     "origem": "classe",
     "repetivel": false,
     "classe": "Certeiro",
-    "icone": "arrows-shield"
+    "icone": "shield-bounces"
   },
   {
     "nome": "Mirar",
@@ -101,7 +101,7 @@
   {
     "nome": "Munição Mágica",
     "ptCost": 15,
-    "otherCosts": "-4 PM",
+    "otherCosts": "Varia PM",
     "descricao": "Ao custo de 2 PM + o custo da magia escolhida, pode imbuir um disparo com uma magia de dano instantâneo que possua. Apartir disso, o teste de resistência torna-se nulo e o efeito da magia só é ativado se o teste de ataque com o disparo for um sucesso. O efeito da magia só se concretiza em dano e área de ataque (se este tiver um efeito em área).e a magia tiver quaisquer condições como tipo de alvo ou ambiente, estas devem ser respeitadas. O alcance da magia torna-se o alcance da arma de disparo.",
     "cor": "Vermelho",
     "origem": "classe",
@@ -113,7 +113,7 @@
     "nome": "Disparo Pesado",
     "ptCost": 16,
     "otherCosts": "",
-    "descricao": "Recebe +1d de dano extra em todos os seus golpes.",
+    "descricao": "Recebe +1d de dano extra em todos os seus ataques à distância.",
     "cor": "Vermelho",
     "origem": "classe",
     "repetivel": false,
@@ -1857,7 +1857,7 @@
   {
     "nome": "Impacto Inesperado",
     "ptCost": 8,
-    "otherCosts": "",
+    "otherCosts": "-8 PM",
     "descricao": "Se você estiver furtivo e desferir um crítico através de um ataque à distância, pode pagar 8 PM para realizar uma manobra entre Derrubar, Desarmar, Empurrar ou Quebrar a distância usando Atirar com Destreza para o teste.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2031,7 +2031,7 @@
   {
     "nome": "Espírito Líder",
     "ptCost": 18,
-    "otherCosts": "-5 PM",
+    "otherCosts": "",
     "descricao": "Ao iniciar um combate, todos os seus aliados em um raio de 18m recebem +5 no primeiro teste que realizarem dentro do combate.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2172,7 +2172,7 @@
   {
     "nome": "Foco",
     "ptCost": 12,
-    "otherCosts": "",
+    "otherCosts": "-10 PM",
     "descricao": "Você gasta todas as suas ações e 10 PM para passar uma rodada se concentrando, ao começo de seu próximo turno você recebe +5 de ataque, crítico garantido e +1d de dano em todos os ataques até o começo de seu próximo turno. Uma vez por cena.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2220,7 +2220,7 @@
   {
     "nome": "Homebrew",
     "ptCost": 16,
-    "otherCosts": "",
+    "otherCosts": "-6 PM",
     "descricao": "Uma vez por Descanso, você pode gastar 6 PM e uma ação de Descanso para fabricar uma Poção Mística de raridade Banal.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2656,7 +2656,7 @@
   {
     "nome": "Invocar Magia Ancestral",
     "ptCost": 15,
-    "otherCosts": "",
+    "otherCosts": "-1 FÉ e -1 PM",
     "descricao": "Pagando 1 FE extra e 1 PM extra, você pode usar uma magia de Teurgia à sua escolha que não tenha acesso em sua Fonte. Ela ainda precisa ter mesmo Alinhamento que você e durante essa conjuração ela precisa ser de um grau que você já possua acesso.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2865,7 +2865,7 @@
   {
     "nome": "Entregar Alma ao Corpo",
     "ptCost": 18,
-    "otherCosts": "",
+    "otherCosts": "Varia PM da Besta",
     "descricao": "Sua Besta pode te curar. Pagando para cada 2 PM dela é recuperado 1 PV seu. Para isso precisam estar a até alcance médio e isso é realizado como coesão.",
     "cor": "Vermelho escuro",
     "origem": "ramo",
@@ -2937,7 +2937,7 @@
   {
     "nome": "Uma Mente, Dois Corpos",
     "ptCost": 12,
-    "otherCosts": "-4 PM",
+    "otherCosts": "",
     "descricao": "O custo de Ataque Coordenado cai pela metade (4 PM).",
     "cor": "Vermelho escuro",
     "origem": "ramo",

@@ -1,8 +1,8 @@
 // node --test js/config/icones-poder.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { GRUPOS_ICONES, ICONE_PADRAO, iconeValido } from './icones-poder.js';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { GRUPOS_ICONES, ICONE_PADRAO, OFICIAIS, iconeValido } from './icones-poder.js';
 import { MALS_MONSTRO } from '../core/grimorio-acesso.js';
 
 const poderes = JSON.parse(readFileSync(new URL('../../data/poderes.json', import.meta.url), 'utf8'));
@@ -23,6 +23,15 @@ test('nenhum ícone serve a mais de 3 poderes', () => {
 
 test('a lista do pop-up e os desenhos são os mesmos', () => {
     const lista = Object.values(GRUPOS_ICONES).flatMap(Object.keys).sort();
-    const ids = [...desenhos.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]).sort();
+    const ids = [...desenhos.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]).concat(Object.keys(OFICIAIS)).sort();
     assert.deepEqual(lista, ids);
+});
+
+test('os ícones oficiais da ficha existem, e classes e condições estão todas na lista', () => {
+    const pasta = new URL('../../../image/', import.meta.url);
+    const arquivos = Object.values(OFICIAIS);
+    assert.deepEqual(arquivos.filter(a => !existsSync(new URL(`${a}.svg`, pasta))), []);
+    const condicoes = readdirSync(new URL('condicoes/', pasta)).filter(a => a.endsWith('.svg')).map(a => `condicoes/${a.slice(0, -4)}`);
+    const classes = ['arcanista', 'certeiro', 'coracao', 'engenhoso', 'feromantico', 'terrivel', 'teurgista', 'treinador'];
+    assert.deepEqual([...condicoes, ...classes].filter(a => !arquivos.includes(a)), []);
 });

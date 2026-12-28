@@ -31,16 +31,17 @@ import {
     endScopedRecalc,
 } from '../core/state.js';
 import { ehLinhaDePoder, PREFIXO_ORIGEM_PODER } from '../core/efeitos-passivos.js';
-import { getNivel, setRadarMaxPoints, sincronizarModsAuto } from '../core/radar-service.js';
+import { getNivel, setRadarMaxPoints, sincronizarModsAuto, sincronizarBonusAtributos } from '../core/radar-service.js';
 import { herancaAttrBonusAplicado } from '../core/heranca-logic.js';
-import { calcStats, calcularVitais, atualizarDtSab, atualizarInertidao, sincronizarTamanhoPassivo } from '../core/calculation.js';
+import { updateVisibilityByLevel, calcStats, calcularVitais, atualizarDtSab, atualizarInertidao, sincronizarTamanhoPassivo } from '../core/calculation.js';
 import { reaplicarBonusProtecao, getBasesProtecaoLivro, storeBaseDeslocamento } from '../core/item-effects.js';
 import { CAMPOS_BESTA } from '../core/besta-regras.js';
 import { atualizarContadorProficiencia, atualizarPericias } from './skills.js';
 import { refreshAllBars } from './vitals.js';
 import { listarBestasIncrementos, atualizarIncrementosBesta } from './besta.js';
-import { atualizarAtaquesAuto, checkCondicoesDeVida, atualizarAcoesPorNivel, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
-import { getRdPorTipo, getDefDistancia } from '../core/incrementos.js';
+import { atualizarAtaquesAuto, atualizarAtaquesAcerto, checkCondicoesDeVida, atualizarAcoesPorNivel, atualizarAvisoReacoes, baseAcoesPorNivel, CAMPO_ACAO } from './combat.js';
+import { getBonusDinheiro, getTroca } from '../core/incrementos.js';
+import { publishMirroredField, atualizarHeranca } from '../core/heranca-logic.js';
 
 // Campos da ficha que a fórmula de cada incremento escreve.
 const ALVOS = {
@@ -95,7 +96,7 @@ const ANCORAS_FICHA = [
 ];
 
 const ANCORAS_BESTA = [
-    ['.vital-card-mana .vital-bar', 'pm'],
+    ['.vital-card .vital-bar', 'pm'], // no animal aliado o cartão é o de Vida
     ['.cstat-defesa .cstat-main-value', 'def'],
     ['.radar-column .total-row', 'attr'],
     ['.besta-proficiencia-counter', 'skill'],
@@ -172,11 +173,12 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
     const campos = [];
     let pericias = false;
     let ataques = false;
-    const PREFIXOS_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
+    const PREFIXOS_ATAQUE = ['dano', 'dano-ataque', 'acerto', 'margem', 'multi', 'alcance'];
     (camposPedidos || []).forEach(c => {
         if (!ehCampoComposto(c)) { campos.push(c); return; }
         const prefixo = partesCampo(c).prefixo;
         if (prefixo === 'atributo') {
+            sincronizarBonusAtributos();
             campos.push('pv', 'pm', 'fe', 'pt', 'la', 'inv', 'def');
             pericias = true;
         } else if (prefixo === 'mod') {
@@ -197,12 +199,44 @@ export function recalcularCampos(camposPedidos, { restauracao = false } = {}) {
             campos.push('desl');
         } else if (prefixo === 'rd') {
             campos.push('rd');
+        } else if (prefixo === 'formula-inv') {
+            campos.push('inv');
+        } else if (prefixo === 'troca') {
+            campos.push(partesCampo(c).arg);
+        } else if (prefixo === 'heranca') {
+            recalcularHeranca();
+        } else if (prefixo === 'evolucao') {
+            campos.push(...ACOES);
+            updateVisibilityByLevel();
+            atualizarAvisoReacoes();
+            recalcularHeranca();
+        } else if (prefixo === 'porrada') {
+            atualizarAtaquesAcerto(false);
         }
     });
     recalcularCamposBase(campos, restauracao);
     if (pericias) atualizarPericias(true, { somenteTabela: restauracao });
     if (ataques || pericias) atualizarAtaquesAuto();
-    atualizarSelosAuto();
+}
+
+/** Caixas da Herança e hierarquia; o bônus já aplicado não soma de novo. */
+function recalcularHeranca() {
+    atualizarHeranca();
+    sincronizarTetoAtributos();
+}
+
+let dinheiroAplicado = 0;
+
+/**
+ * O dinheiro é gasto na mesa: não há base para recalcular. A linha soma quando entra e tira quando sai.
+ * `soRegistrar`: ficha recém-aberta, cujo total salvo já conta com as linhas.
+ */
+export function sincronizarDinheiro({ soRegistrar = false } = {}) {
+    const diferenca = getBonusDinheiro() - dinheiroAplicado;
+    dinheiroAplicado += diferenca;
+    if (soRegistrar || !diferenca) return;
+    const atual = parseFloat(document.querySelector('[data-field="dinheiro"]')?.value) || 0;
+    publishMirroredField('dinheiro', atual + diferenca);
 }
 
 function recalcularCamposBase(campos, restauracao) {
@@ -233,33 +267,11 @@ function recalcularCamposBase(campos, restauracao) {
     } finally {
         endScopedRecalc();
     }
+    if (lista.includes('dinheiro') && !restauracao) sincronizarDinheiro();
     if (lista.includes('attr')) sincronizarTetoAtributos();
     if (lista.includes('skill')) atualizarContadorProficiencia();
     if (alvos.has('pv-atual') || alvos.has('mana-atual')) checkCondicoesDeVida();
     refreshAllBars();
-}
-
-function mostrarSelo(nomeCampo, id, texto, titulo) {
-    const campo = document.querySelector(`[data-field="${nomeCampo}"]`);
-    if (!campo) return;
-    let selo = document.getElementById(id);
-    if (!texto) { selo?.remove(); return; }
-    if (!selo) {
-        selo = document.createElement('div');
-        selo.id = id;
-        selo.style.cssText = 'font-size:11px;color:#f7ecd4;text-align:center;';
-        selo.title = titulo;
-        campo.parentElement.after(selo);
-    }
-    selo.textContent = texto;
-}
-
-/** RD por tipo (Cascudo, Capa Anti-queda...) e Defesa contra distância (Caído) não têm campo próprio: viram selo ao lado do total. */
-export function atualizarSelosAuto() {
-    const rd = Object.entries(getRdPorTipo()).filter(([, v]) => v).map(([t, v]) => `${t} ${v > 0 ? '+' : ''}${v}`).join(' · ');
-    mostrarSelo('rd', 'rd-auto', rd && `RD auto: ${rd}`, 'RD por tipo, somada pelos poderes e itens. Veja o painel de incrementos.');
-    const def = getDefDistancia();
-    mostrarSelo('defesa', 'def-auto', def && `${def > 0 ? '+' : ''}${def} vs. distância`, 'Só contra ataques à distância; não está somado no total. Veja o painel de incrementos.');
 }
 
 export function camposDoLog() {
@@ -328,7 +340,7 @@ function registrarAjusteManualFicha(field, el) {
     if (base == null) return false;
     const texto = String(el.value ?? '').trim();
     const log = getIncrementos();
-    const flat = texto === '' ? 0 : calcularFlatManual(parseFloat(texto.replace(',', '.')), base, log, campo);
+    const flat = texto === '' ? 0 : calcularFlatManual(parseFloat(texto.replace(',', '.')) - getTroca(campo), base, log, campo);
     if (flat === null) return false;
     gravarLog(null, aplicarAjusteManual(log, campo, flat), [campo]);
     return true;

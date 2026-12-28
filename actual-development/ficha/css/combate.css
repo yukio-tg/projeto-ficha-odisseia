@@ -128,22 +128,45 @@
     align-items: center;
 }
 
+/* cada linha a mais (automática ou do "+") toma o lugar de um dos dois exemplos ainda em branco, que são os primeiros da lista */
+:is(#defesa-specials, #rd-specials):has(> :nth-child(3)) > :nth-child(1 of :not(:has(input:not(:placeholder-shown)), :focus-within)):nth-child(-n + 2),
+:is(#defesa-specials, #rd-specials):has(> :nth-child(4)) > :nth-child(-n + 2):not(:has(input:not(:placeholder-shown)), :focus-within) { display: none; }
+
+.cstat-special-row--auto :is(input, textarea) {
+    border-style: dashed;
+    cursor: default;
+    padding-inline: 3px;
+}
+/* o nome automático quebra a linha em vez de ser cortado */
+.cstat-special-row--auto .cstat-type-input {
+    field-sizing: content;
+    width: 100%;
+    resize: none;
+    overflow: hidden;
+}
+
 .cstat-type-input {
     flex: 1;
     background: rgba(255, 255, 255, 0.3);
     border: 1px solid color-mix(in srgb, var(--leath3) 20%, transparent);
     border-radius: 3px;
-    padding: 2px 5px;
-    font-family: 'IM Fell English', serif;
-    font-style: italic;
-    font-size: 11px;
+    padding: 2px 3px;
     color: var(--ink1);
     min-width: 0;
 }
 
+/* nomes e valores dos casos especiais: a letra de texto da ficha, miúda para não brigar com o número grande */
+.cstat-type-input,
+.cstat-val-input,
+.desl-mode-label-input,
+.desl-mode-val {
+    font: 400 13px/1.15 'IM Fell English', serif;
+    font-variant-numeric: lining-nums;
+}
+
 .cstat-type-input::placeholder {
     color: var(--p3);
-    font-style: italic;
+    font-size: 12px;
 }
 
 .cstat-type-input:focus {
@@ -158,8 +181,6 @@
     border: 1px solid color-mix(in srgb, var(--leath3) 20%, transparent);
     border-radius: 3px;
     padding: 2px 4px;
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 11px;
     color: var(--ink0);
     text-align: center;
     -moz-appearance: textfield;
@@ -230,15 +251,13 @@
     border: 1px solid color-mix(in srgb, var(--leath3) 20%, transparent);
     border-radius: 3px;
     padding: 2px 4px;
-    font-family: 'IM Fell English', serif;
-    font-style: italic;
-    font-size: 10.5px;
     color: var(--ink1);
     min-width: 0;
 }
 
 .desl-mode-label-input::placeholder {
     color: var(--p3);
+    font-size: 12px;
 }
 
 .desl-mode-label-input:focus {
@@ -253,8 +272,6 @@
     border: 1px solid color-mix(in srgb, var(--leath3) 20%, transparent);
     border-radius: 3px;
     padding: 2px 3px;
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 11px;
     color: var(--ink0);
     text-align: center;
     -moz-appearance: textfield;
@@ -267,8 +284,6 @@
 
 .desl-mode-val::placeholder {
     color: var(--p3);
-    font-family: 'IM Fell English', serif;
-    font-size: 9px;
 }
 
 .desl-mode-val:focus {
@@ -1745,6 +1760,8 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 }
 
 .ataque-caixa { flex: 1; min-width: 0; }
+/* guarda o valor sem os incrementos; na tela fica o visor (criarVisor) */
+.campo-base { display: none !important; }
 /* tipo de dano: botão só com o ícone, lista em popover */
 .ataque-tipo-btn {
     flex: none;
@@ -1916,7 +1933,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 .ataque-pericia-par { display: flex; gap: 4px; }
 .ataque-pericia-par .ataque-pericia { flex: 1; min-width: 0; }
 .ataque-pericia-par .ataque-attr { flex: none; width: 58px; }
-.ataque-alcance { width: 100%; }
+[data-visor="alcance"] { width: 100%; }
 
 .ataque-municao { align-items: center; margin-left: auto; padding-left: 10px; }
 .ataque-municao[hidden] { display: none; }
@@ -1954,6 +1971,9 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     white-space: nowrap;
     pointer-events: none;
 }
+/* o corpo corta o que passa dele (animação de abrir); pedindo confirmação, o aviso sai por cima do cabeçalho */
+.combate-quadro .combat-card__body:has(.is-confirmando) { overflow: visible; }
+.combat-card__acoes--ataque:has(.is-confirmando) { z-index: 5; }
 .combat-card__acoes--ataque .combat-card__excluir:not(.is-confirmando):hover,
 .combat-card__acoes--ataque .combat-card__excluir:not(.is-confirmando):focus-visible { background: none; opacity: 1; }
 
@@ -2049,11 +2069,12 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     cursor: text;
 }
 .reacao-desc-vista:focus-visible { outline: 1px dashed color-mix(in srgb, var(--reacao-cor, var(--gold1)) 60%, transparent); outline-offset: 2px; }
-.reacao-desc-vista p { margin: 0 0 0.45em; }
-.reacao-desc-vista ul { margin: 0 0 0.45em; padding: 0; list-style: none; }
-.reacao-desc-vista li { position: relative; padding-left: 1.3em; margin-bottom: 0.25em; }
+/* saída de formatarDescricao, aqui e onde o texto só é lido (magias, Grimório, mesa) */
+.texto-formatado p { margin: 0 0 0.45em; }
+.texto-formatado ul { margin: 0 0 0.45em; padding: 0; list-style: none; }
+.texto-formatado li { position: relative; padding-left: 1.3em; margin-bottom: 0.25em; }
 /* marcador em losango, na cor da reação */
-.reacao-desc-vista li::before {
+.texto-formatado li::before {
     content: '';
     position: absolute;
     left: 0.3em;
@@ -2063,8 +2084,17 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     transform: rotate(45deg);
     background: var(--reacao-cor, var(--gold1));
 }
-.reacao-desc-vista > :last-child { margin-bottom: 0; }
+.texto-formatado > :last-child { margin-bottom: 0; }
 .reacao-desc-vazia { color: var(--ink3); font-style: italic; }
+
+/* onde o campo tem caixa, a vista (que vem logo antes dele) tem a mesma */
+.reacao-desc-vista:has(+ :is([data-field^="ataque-desc-"], [data-brecha-notes] textarea, .besta-atk-desc, .besta-bonus-desc, .besta-cond-desc, .besta-reacao-desc)) {
+    padding: 7px 10px;
+    border: 1px solid color-mix(in srgb, var(--leath3) 18%, transparent);
+    border-radius: 4px;
+    background: rgb(255 255 240 / var(--claro-da-caixa, 0.4)); /* o mesmo do .combat-textarea, claro e escuro */
+}
+body.theme-dark-paper { --claro-da-caixa: 0.06; }
 
 /* Brecha: pontos atuais num losango na cor da reação, e notas sem caixa como a descrição */
 /* uma linha só: losango e rótulo à esquerda, notas à direita */
@@ -2244,8 +2274,6 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 @container (max-width: 172px) { .combat-card--bonus .bonus-auto { display: none; } }
 .condicao-auto-linha { margin: 6px 0; padding: 4px 8px; font-size: 12px; border-left: 3px solid var(--reacao-cor); }
 .combate-quadro__cabeca .condition-effects-toggle { margin: 0 10px 0 auto; }
-/* Alquebrado: cada gasto de PM custa 1 a mais */
-.custo-pm-mais1 .magic-custo:not(:empty)::after { content: ' (+1)'; color: var(--tunic1); }
 
 /* ícone de cada quadro, antes do título (image/quadros, com a mesma sujeira dos ícones de bônus/ônus) */
 .quadro-ico {
@@ -2263,10 +2291,34 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 #quadro-condicoes  { --quadro-ico: url(/image/quadros/condicoes.svg); }
 
 /* dados nas descrições (formatarDescricao): ícone da fonte Odisseia Dados, o d20 na cor do cartão */
-.reacao-desc-vista .dado-fonte { font-size: 1.4em; line-height: 0; vertical-align: -0.1em; margin: 0 -0.02em; }
-.reacao-desc-vista .dado-fonte:not([data-level]) { color: var(--reacao-cor, var(--gold1)); }
-.dado-mult { font: 700 0.72em 'Cinzel', serif; vertical-align: 0.12em; margin-right: 0.04em; }
-.reacao-desc-vista strong { color: var(--reacao-cor, var(--ink0)); }
+:is(.texto-formatado, .apr-desc) .dado-fonte { font-size: 1.4em; line-height: 0; vertical-align: -0.1em; margin: 0 -0.02em; }
+:is(.texto-formatado, .apr-desc) .dado-fonte:not([data-level]) { color: var(--reacao-cor, var(--gold1)); }
+/* o vão até o dado depende do formato dele: --encosta tira a folga e deixa uns 1,5 px (medidas: vaos(), fonts/dados/gerar.py) */
+.dado-mult { font: 700 0.72em 'Cinzel', serif; vertical-align: 0.12em; margin-right: var(--encosta, -0.13em); }
+.recurso[data-recurso] { color: var(--recurso); }
+.recurso[data-recurso="pm"] { --recurso: var(--recurso-pm); }
+.recurso[data-recurso="pv"] { --recurso: var(--recurso-pv); }
+.recurso[data-recurso="fe"] { --recurso: var(--recurso-fe); }
+.recurso[data-recurso="pt"] { --recurso: var(--recurso-pt); }
+.recurso[data-recurso="la"] { --recurso: var(--recurso-la); }
+.recurso[data-recurso="rd"] { --recurso: var(--recurso-rd); }
+/* o dado segue a cor do recurso e, nos cartões de poder, a do texto */
+:is(.texto-formatado, .apr-desc) .recurso .dado-fonte,
+.card-power .dado-fonte.dado-fonte.dado-fonte { color: inherit; }
+/* sinal da conta encostado no dado: --lado é a folga do desenho na altura do sinal */
+:is(.texto-formatado, .apr-desc) .dado-cola-antes { margin-left: var(--lado, -0.09em); }
+:is(.texto-formatado, .apr-desc) .dado-cola-depois { margin-right: var(--lado, -0.09em); }
+.dado-fonte[data-level="1"] { --lado: -0.2em; }
+.dado-fonte[data-level="2"] { --lado: -0.12em; }
+.dado-fonte[data-level="3"] { --lado: -0.06em; }
+.dado-fonte[data-level="4"] { --lado: -0.13em; }
+.dado-fonte[data-level="5"] { --lado: -0.11em; }
+.dado-fonte[data-level="1"] { --encosta: -0.29em; }
+.dado-fonte[data-level="2"] { --encosta: -0.17em; }
+.dado-fonte[data-level="3"] { --encosta: -0.12em; }
+.dado-fonte[data-level="4"] { --encosta: -0.16em; }
+.dado-fonte[data-level="5"] { --encosta: -0.15em; }
+.texto-formatado strong { color: var(--reacao-cor, var(--ink0)); }
 /* escolha do ônus (Cego ou Surdo, Sem braços ou Sem pernas): linha própria, visível com o cartão fechado */
 .bonus-escolha-linha:not([hidden]) {
     display: flex;
@@ -2286,4 +2338,56 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--reacao-cor);
+}
+
+/* Controles dos poderes que pedem mais do que um seletor (controles-poder.js) */
+.poder-controle { margin: 0 0 6px; }
+/* texto corrido, na letra da descrição; o campo é só a linha embaixo do valor */
+:is(.poder-controle, .power-escolha-wrap) { font: 14px/1.55 'IM Fell English', serif; color: var(--ink1); }
+.poder-controle label { display: inline-block; max-width: 100%; margin-right: 10px; }
+:is(.poder-controle, .power-escolha-wrap) :is(.combat-input, .combat-select) {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    padding: 0 2px;
+    font: inherit;
+    letter-spacing: 0;
+    color: inherit;
+    --traco: color-mix(in srgb, var(--reacao-cor, var(--gold1)) 60%, transparent);
+    background: linear-gradient(var(--traco), var(--traco)) no-repeat 0 calc(50% + 0.75em) / 100% 1px; /* rente ao texto em qualquer altura */
+    border: 0;
+    border-radius: 0;
+}
+:is(.poder-controle, .power-escolha-wrap) :is(.combat-input, .combat-select):focus-visible {
+    --traco: var(--reacao-cor, var(--gold1));
+    background-size: 100% 2px;
+}
+:is(.poder-controle, .power-escolha-wrap) option { background: var(--p1); color: var(--ink1); }
+:is(.poder-controle, .power-escolha-wrap) .combat-select { margin-left: 5px; }
+.poder-controle .combat-input { width: 4ch; text-align: center; font-weight: 700; }
+.poder-controle__nota { margin: 0; font: italic 13px/1.4 'IM Fell English', serif; color: var(--reacao-cor, var(--ink2)); }
+.poder-controle__vezes {
+    display: flex; margin: 4px 0;
+    align-items: center;
+    gap: 4px;
+}
+.poder-controle__vezes button {
+    min-width: 32px;
+    min-height: 28px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.poder-controle__vezes button[aria-pressed="true"] {
+    background: var(--gold0);
+    color: var(--ink0);
+    font-weight: 700;
+}
+.poder-controle__vezes button:disabled {
+    opacity: 0.5;
+    cursor: default;
 }

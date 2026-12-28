@@ -1,4 +1,4 @@
-import { getBonusAtributo, getBonusMod } from './incrementos.js';
+import { getBonusAtributo, getBonusMod, getEfeitoAtivo } from './incrementos.js';
 
 export let radarInstance = null;
 
@@ -34,6 +34,11 @@ export function initRadar(containerId) {
 export function getNivel() {
     const levelInput = document.querySelector('#secao-radar .level-input');
     return levelInput ? parseInt(levelInput.value, 10) || 1 : 1;
+}
+
+/** Nível para o que a evolução de Classe libera: um à frente com Evolução Consagrada. PV, PM e o resto usam getNivel. */
+export function getNivelEvolucao() {
+    return Math.min(20, getNivel() + (getEfeitoAtivo('evolucao:adiantada') ? 1 : 0));
 }
 
 export function getAtributoBase(attr) {
@@ -113,17 +118,6 @@ export function adoptRadarInputs({ maxPointsBonus = 0 } = {}) {
     radarInstance.updateLegendTiers();
 }
 
-export function getAtributoTotal(attr) {
-    const wrap = getRadarAttrWrap(attr);
-    if (!wrap) return 0;
-    const base = parseInt(wrap.querySelector('.attr-input').value, 10) || 0;
-    const modStr = wrap.querySelector('.mod-input').value;
-    let mod = 0;
-    const match = modStr.trim().match(/^[-+]?\d+/);
-    if (match) mod = parseInt(match[0], 10);
-    return base + mod + getBonusAtributo(attr);
-}
-
 /** Texto do MOD com `delta` somado ao número da frente; o que vem depois do número fica. */
 export function somarNoTextoMod(texto, delta, manterZero = false) {
     const t = String(texto ?? '').trim();
@@ -151,13 +145,26 @@ export function sincronizarModsAuto() {
     });
 }
 
+/** O radar mostra o atributo já com as linhas `atributo:` do log; os pontos gastos seguem sendo os digitados. */
+export function sincronizarBonusAtributos() {
+    radarInstance?.setBonus(radarInstance.attrs.map(a => getBonusAtributo(a.abbr)));
+}
+
 /** MOD só com a parte do jogador: é o que vai para o save. */
 export function getModDigitado(input) {
     const auto = Number(input?.dataset.modAuto) || 0;
     return auto ? somarNoTextoMod(input.value, -auto) : input?.value;
 }
 
-/** Base digitada mais o bônus automático do log (sem o modificador). Usado na Defesa. */
+/** Base digitada mais o bônus automático do log. Usado nos status (PV, PM, Defesa...): o MOD vale só nos testes. */
 export function getAtributoComBonus(attr) {
     return getAtributoBase(attr) + getBonusAtributo(attr);
+}
+
+/** Troca as siglas de uma rolagem pelo valor do atributo: "1d6+FOR" vira "1d6+3". */
+export function resolverAtributos(rolagem) {
+    return String(rolagem || '').replace(/([+-])(FOR|DES|CON|INT|SAB|CAR)\b/gi, (_, sinal, attr) => {
+        const valor = getAtributoComBonus(attr.toUpperCase()) * (sinal === '-' ? -1 : 1);
+        return valor ? `${valor > 0 ? '+' : ''}${valor}` : '';
+    });
 }

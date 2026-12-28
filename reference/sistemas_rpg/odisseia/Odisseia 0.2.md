@@ -1110,7 +1110,7 @@ Ao custo de 8 PM, pode fazer um ataque a distância ignorar até 20 pontos de RD
 Ao custo de 2 PM \+ o custo da magia escolhida, pode imbuir um disparo com uma magia de dano instantâneo que possua. Apartir disso, o teste de resistência torna-se nulo e o efeito da magia só é ativado se o teste de ataque com o disparo for um sucesso. O efeito da magia só se concretiza em dano e área de ataque (se este tiver um efeito em área).e a magia tiver quaisquer condições como tipo de alvo ou ambiente, estas devem ser respeitadas. O alcance da magia torna-se o alcance da arma de disparo.
 
 **(16) Disparo Pesado:**  
-Recebe \+1d de dano extra em todos os seus golpes.
+Recebe \+1d de dano extra em todos os seus ataques à distância.
 
 **(17) Falsa Segurança:**  
 Um inimigo que não ver a sua arma, não irá considerá-lo como um inimigo em potencial, o tornando Desprevenido contra o seu primeiro ataque numa cena.
@@ -1269,7 +1269,7 @@ Você é considerado de tamanho Grande e seus parceiros podem te usar para ganha
 **(12) Tente denovo \| (-5 PM):**  
 Você pode pagar 5 PM para que um alvo em alcance curto refaça um teste, aceitando o segundo resultado independentemente se for melhor ou pior que o primeiro. Essa ação é uma ação livre e pode ser executada fora de seu turno.
 
-**(18) Espírito Líder \| (-5 PM):**  
+**(18) Espírito Líder:**  
 Ao iniciar um combate, todos os seus aliados em um raio de 18m recebem \+5 no primeiro teste que realizarem dentro do combate.
 
 **(20) Distribuição Prudente:**  
@@ -1371,7 +1371,7 @@ Pré-requisito: Banhar em Magia
 **(6) Escolta:**  
 Você pode movimentar-se em conjunto à um aliado adjacente como uma ação de coesão diferente de *Movimentar-se* este efeito te permite acompanhar um aliado adjacente independentemente de como ou pra onde ele for movido, assim que fica insatisfeito com a movimentação, basta declarar que parou de persegui-lo. Enquanto fixo a um aliado, você é imune à Ataque de Oportunidade. Selecionar um aliado adjacente para escolta é uma ação livre e acompanhá-lo é uma ação de coesão.
 
-**(12) Foco:**  
+**(12) Foco \| (-10 PM):**  
 Você gasta todas as suas ações e 10 PM para passar uma rodada se concentrando, ao começo de seu próximo turno você recebe \+5 de ataque, crítico garantido e \+1d de dano em todos os ataques até o começo de seu próximo turno. Uma vez por cena.
 
 **(24) Decifrar Inimigo \| (-5 PM):**  
@@ -1720,7 +1720,7 @@ Pagando 10 PM máximos e 10 PV máximos, você recebe \+4d20 PM temporários e \
 **(15) Invocar Técnica \| (-3 PM):**  
 Pagando 3 PM você pode usar um poder da sua escolha desde que o tenha acesso e que caiba em até 15 PT, você pode usar esse poder uma vez por cena. Um poder invocado por essa habilidade, jamais poderá ser re-invocado. Apartir de nível 10, você pode invocar poderes de até 30 PT.
 
-**(15) Invocar Magia Ancestral:**  
+**(15) Invocar Magia Ancestral \| (-1 FÉ e -1 PM):**  
 Pagando 1 FE extra e 1 PM extra, você pode usar uma magia de Teurgia à sua escolha que não tenha acesso em sua Fonte. Ela ainda precisa ter mesmo Alinhamento que você e durante essa conjuração ela precisa ser de um grau que você já possua acesso.
 
 ### **ENGENHOSO** {#engenhoso}
@@ -1912,7 +1912,7 @@ Sua Besta pode gastar até 24 PM para lhe oferecer pequenos bônus acumulativos 
 **(12) Absorver Alma Inerte \| (-12 PM da Besta):**  
 Sua Besta perde 12 pontos de Mana para que você possa utilizar um de seus Aspectos Biológicos por uma rodada.
 
-**(18) Entregar Alma ao Corpo:**  
+**(18) Entregar Alma ao Corpo \| (Varia PM da Besta):**  
 Sua Besta pode te curar. Pagando para cada 2 PM dela é recuperado 1 PV seu. Para isso precisam estar a até alcance médio e isso é realizado como coesão.
 
 2. ##### Catalisador {#catalisador}
@@ -1938,7 +1938,7 @@ Você pode entregar seus PV para sua Besta desde que estejam a alcance longo.
 **(10) Proteção do Guardião \| (-5 PM):**  
 Se sua Besta for atacada e estiver a menos de 6m de você, você pode sofrer o ataque no lugar dela como Reação Livre, pagando 5 PM para tal. Se você estiver sob condição de paralisia, não pode usar essa habilidade.
 
-**(12) Uma Mente, Dois Corpos \| (-4 PM):**  
+**(12) Uma Mente, Dois Corpos:**  
 O custo de Ataque Coordenado cai pela metade (4 PM).  
 Pré-requisito: Ataque Coordenado. 
 
@@ -5660,7 +5660,7 @@ Os traços que sua Besta pode possuir são divididos em funções e categorias q
 
 Tratam-se de habilidades naturais que sua Besta possui para auto-defesa ou ataques. Presas, garras ou ferrões são exemplos de características Ofensivas que uma Besta pode possuir. Escolha 1 método principal de ataque à sua Besta.
 
-* **Disparo:** A Besta pode realizar um ataque à alcance curto de um Disparo usando Atirar. O ataque desfere 3d6 de dano de Perfuração e possui crítico x19/x1.5. Atacar um ser em alcance corpo-a-corpo com esse ataque lhe impõe uma desvantagem no teste de ataque.  
+* **Disparo:** A Besta pode realizar um ataque à alcance curto de um Disparo usando Atirar. O ataque desfere 3d6 de dano de Perfuração e possui crítico 19/x1.5. Atacar um ser em alcance corpo-a-corpo com esse ataque lhe impõe uma desvantagem no teste de ataque.  
   * **Disparo II:** O dano passa a somar seu valor de Destreza. Pagando 2 PM você recebe \+5 no teste de ataque.  
     * **Disparo III:** O alcance aumenta para médio e o crítico para 17/x2.5. Além disso, pode atacar até 2x um mesmo alvo ou diferentes, somando um total de dois disparos.
 
@@ -5674,7 +5674,7 @@ Tratam-se de habilidades naturais que sua Besta possui para auto-defesa ou ataqu
 
 * **Mordida:** A Besta pode realizar um ataque corpo-a-corpo de Mordida usando Lutar. O ataque desfere 3d8 \+ 3 \+ FOR de dano de Perfuração e possui crítico x2.  
   * **Mordida II:** Aumenta o dano em \+2d8 e aumenta o crítico para x2.5.  
-    * **Mordida III:** Um ser que sofrer um acerto crítico fica Sangrando. Além disso, pode realizar um segundo ataque de mordida no mesmo alvo pagando 4 PM.
+    * **Mordida III \| (-4 PM):** Um ser que sofrer um acerto crítico fica Sangrando. Além disso, pode realizar um segundo ataque de mordida no mesmo alvo pagando 4 PM.
 
 #### Defensivos {#defensivos}
 

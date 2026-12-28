@@ -250,7 +250,7 @@
     color: var(--ink1);
 }
 .paleta-busca:focus { outline: none; border-color: var(--gold1); }
-.paleta-icones__lista { height: min(300px, 42vh); margin: 8px 0 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold1) transparent; }
+.paleta-icones__lista { height: min(300px, 42vh); margin: 8px 0 10px; overflow-y: auto; overscroll-behavior: contain; }
 .paleta-icones h4 { margin: 6px 0 4px; font: 600 10px 'Cinzel', serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); }
 .paleta-icone {
     height: 38px;
@@ -336,54 +336,46 @@
 
 /* ── Autocomplete dropdown ───────────────────────────────────── */
 
+/* ocupa a barra de busca inteira */
 .autocomplete-powers-dropdown {
     display: none;
     position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
+    top: calc(100% + 4px);
+    inset-inline: -1px;
     background: linear-gradient(158deg, var(--p1) 0%, var(--p0) 100%);
     border: 1px solid var(--gold0);
-    border-radius: 0 0 6px 6px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-    max-height: 200px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    max-height: min(400px, 55vh);
     overflow-y: auto;
+    overscroll-behavior: contain;
     z-index: 1000;
 }
 
 .autocomplete-item-power {
-    font-family: 'IM Fell English', Georgia, serif;
-    font-size: 13px;
-    color: var(--ink1);
-    padding: 7px 12px;
-    border-bottom: 1px solid color-mix(in srgb, var(--p3) 25%, transparent);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    min-height: 44px;
+    padding: 5px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--p3) 35%, transparent);
     cursor: pointer;
     transition: background 0.12s;
 }
-
-.autocomplete-item-power:last-child {
-    border-bottom: none;
-}
-
+.autocomplete-item-power:last-child { border-bottom: none; }
 .autocomplete-item-power:hover,
-.autocomplete-item-power--active {
-    background: color-mix(in srgb, var(--gold1) 12%, transparent);
-    color: var(--ink0);
-}
-
-.autocomplete-item-power strong {
-    color: var(--ink0);
-    flex: 1;
-}
-
-.autocomplete-item-power span:last-child {
-    font-family: 'Cinzel', serif;
-    font-size: 10px;
-    color: var(--gold0);
-    letter-spacing: 0.05em;
-    white-space: nowrap;
+.autocomplete-item-power--active { background: color-mix(in srgb, var(--gold1) 18%, transparent); }
+.autocomplete-item-power--active { box-shadow: inset 3px 0 0 var(--gold1); }
+.autocomplete-item-power .power-pt { margin-left: 0; pointer-events: none; }
+.autocomplete-item-power .power-icone { pointer-events: none; }
+.autocomplete-power__texto { display: grid; gap: 2px; min-width: 0; }
+.autocomplete-power__texto strong { font: 700 14px/1.2 'Cinzel', serif; color: var(--ink0); }
+.autocomplete-power__texto small { font: 400 10px/1.2 'Cinzel', serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); }
+/* onde a busca casou com o nome */
+.autocomplete-power__texto mark {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--gold1) 45%, transparent);
+    color: inherit;
 }
 
 /* ── Habilidades: duas colunas livres de cartões soltos na página. O container leva a classe
@@ -422,6 +414,7 @@ body.arrastando-card .powers-coluna {
 .combate-quadro .card-power .reacao-trilho { flex: 1 1 auto; min-width: min-content; overflow: visible; }
 
 .icone-poder { display: block; width: 100%; height: 100%; fill: currentColor; }
+.icone-poder--oficial { background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
 .power-icone {
     display: grid;
     place-items: center;
@@ -440,8 +433,9 @@ body.arrastando-card .powers-coluna {
 .power-icone:focus-visible { outline: 1px dashed var(--reacao-cor); }
 
 /* nome e, espremida embaixo dele, a origem do poder: ela nunca alarga nem estica a linha */
-.power-titulo { display: grid; flex: 0 1 auto; min-width: 92px; }
-.combate-quadro .card-power .combat-card__name-input { font-size: 14px; line-height: 1.15; padding-block: 0; resize: none; overflow: hidden; overflow-wrap: anywhere; background-size: 100% 1.15em; /* degradê por linha */ }
+/* a largura mínima é a maior palavra do nome: a linha começa sempre logo depois dele */
+.power-titulo { display: grid; flex: 0 1 auto; min-width: min-content; }
+.combate-quadro .card-power .combat-card__name-input { font-size: 14px; line-height: 1.15; min-width: 2ch; padding-block: 0; resize: none; overflow: hidden; overflow-wrap: break-word; background-size: 100% 1.15em; /* degradê por linha */ }
 .power-origem {
     width: 0;
     min-width: 100%;
@@ -481,7 +475,9 @@ body.arrastando-card .powers-coluna {
 /* o hover brilha mais que a edição, que já tem o fundo do número selecionado */
 .power-pt:hover { --halo: color-mix(in srgb, var(--pt-brilho) 65%, transparent); filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 4px var(--halo)); }
 .power-pt:focus-within { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pt-brilho) 55%, transparent)); }
-.power-pt .pt-cost-input {
+.power-pt b { display: grid; place-items: center; }
+.power-pt .pt-cost-input,
+.power-pt b {
     position: absolute;
     inset: -6px 0; /* área de clique maior que o desenho */
     width: 100%;
@@ -542,7 +538,11 @@ body.arrastando-card .powers-coluna {
 /* sem custo, o "+" só aparece com o cartão aberto; fechado, o fio passa pelo lugar dele e o nome não muda de linha ao abrir */
 .combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { visibility: hidden; }
 .combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown)::before { visibility: visible; right: -8px; width: calc(100% + 19px); }
-.power-auto-badge .material-symbols-outlined { font-size: 14px; }
+.power-auto-badge .material-symbols-outlined,
+.power-falta .material-symbols-outlined { font-size: 14px; }
+/* o que o poder já aplicou ou o que falta para ele valer */
+.power-situacao { margin: 2px 0 6px; padding: 0; font: italic 13px/1.4 'IM Fell English', serif; color: var(--reacao-cor); overflow-wrap: anywhere; }
+.power-escolha-wrap:not(.poder-controle) { display: block; margin: 0 0 6px; }
 
 
 /* Início explícito no celular; no desktop a sidebar já tem o link. */
@@ -1317,6 +1317,8 @@ body.arrastando-card .powers-coluna {
     .combate-quadro .card-power .combat-card__name-input { font-size: 13px; letter-spacing: 0; }
     .power-origem { height: 21px; margin-bottom: -10px; padding-bottom: 10px; letter-spacing: 0.14em; } /* toque maior, mesmo desenho */
     .power-origem:focus { box-shadow: none; }
+    .power-escolha-wrap :is(.combat-select, .combat-input, button) { min-height: 40px; }
+    .power-escolha-wrap :is(.combat-select, .combat-input) { height: 40px; margin-block: -6px; line-height: 40px; vertical-align: middle; } /* toque maior, mesmo desenho */
 
     .paleta-cores__grade { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
     .paleta-cor,

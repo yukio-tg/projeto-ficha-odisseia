@@ -56,7 +56,7 @@ async function openAttack(page, pericia) {
   const attack=page.locator('#ataques-container .combat-card--ataque').last();
   await attack.locator('.combat-card__chevron').click();
   await attack.locator('.ataque-pericia').selectOption(pericia);
-  await attack.locator('.ataque-dano').fill('1d8+4');
+  await attack.locator('[data-visor="dano"]').fill('1d8+4');
   return attack;
 }
 
@@ -142,15 +142,15 @@ test('Desfazer remover poder restaura também o estado desligado da linha',async
  await expect(row(page,'Mira Boa').locator('.incr-row__ativo')).not.toBeChecked({timeout:1300});
 });
 
-test('trocar ataque de Atirar para Lutar remove Mira Boa e mantém o dado global',async({page})=>{
+test('trocar ataque de Atirar para Lutar remove Mira Boa e o dado de Disparo Pesado',async({page})=>{
  await open(page,'Certeiro');
  await power(page,'Mira Boa');
  await power(page,'Disparo Pesado');
  const attack=await openAttack(page,'Atirar');
  const damage=attack.locator('[data-summary="dano"]');
- await expect(damage).toHaveText('2d8+6');
+ await expect(damage).toHaveText('2d8 + 6');
  await attack.locator('.ataque-pericia').selectOption('Lutar');
- await expect(damage).toHaveText('2d8+4',{timeout:1600});
+ await expect(damage).toHaveText(/^1?d8 ?\+ ?4$/,{timeout:1600});
 });
 
 test('mudar a cor da duplicata não muda a opção desligada do poder',async({page})=>{
@@ -325,19 +325,19 @@ test('Multi Alcance iguala os graus de Lutar e Atirar',async({page})=>{
 
 test('Vigor da Alma usa SAB no lugar de CON em PV', async ({ page }) => {
   await open(page, 'Feromântico');
-  const definirModificadores = (valores) => page.evaluate(async (mods) => {
+  const definirAtributos = (valores) => page.evaluate(async (mods) => {
     const radar = await import('/ficha/js/core/radar-service.js');
     for (const [atributo, valor] of Object.entries(mods)) {
-      const mod = radar.getRadarAttrWrap(atributo).querySelector('.mod-input');
+      const mod = radar.getRadarAttrWrap(atributo).querySelector('.attr-input'); // o MOD não entra no PV
       mod.value = valor;
       mod.dispatchEvent(new Event('input', { bubbles: true }));
       mod.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }, valores);
 
-  await definirModificadores({ CON: '+3', SAB: '+0' });
+  await definirAtributos({ CON: '3', SAB: '0' });
   const pvComConstituicao = await value(page, 'pv-total');
-  await definirModificadores({ CON: '+0', SAB: '+3' });
+  await definirAtributos({ CON: '0', SAB: '3' });
   const pvSemPoder = await value(page, 'pv-total');
   expect(pvSemPoder).toBeLessThan(pvComConstituicao);
   await power(page, 'Vigor da Alma');
@@ -464,4 +464,369 @@ test('LA extra de Requintes é de Arcanismo e o aviso de Feromancia volta ao rea
   const limite = await aviso.boundingBox();
   expect(limite.x + limite.width).toBeLessThanOrEqual(390);
   await testInfo.attach('limite-da-feromancia-no-celular', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
+test('Morrendo traz Inconsciente em cartão próprio, e Motor Imóvel o evita também depois de reabrir',async({page})=>{
+ await open(page);
+ const condicoes=()=>page.locator('.condicao-nome').evaluateAll(els=>els.map(e=>e.value).sort());
+ const pv=async v=>{await tab(page,'geral');await field(page,'pv-atual').fill(String(v));await field(page,'pv-atual').blur();};
+ await pv(0);
+ await expect.poll(condicoes).toEqual(['Inconsciente','Machucado','Morrendo']);
+ await expect(page.locator('[data-condicao-id="pv-inconsciente"] .combat-card__excluir')).toHaveCount(0);
+ await power(page,'Motor Imóvel');
+ await expect.poll(condicoes).toEqual(['Machucado','Morrendo']);
+ await save(page);
+ await page.reload();
+ await expect(row(page,'Motor Imóvel')).toHaveCount(1);
+ await expect.poll(condicoes).toEqual(['Machucado','Morrendo']);
+ await tab(page,'habilidades');
+ await card(page,'Motor Imóvel').locator('.combat-card__excluir').dblclick();
+ await expect.poll(condicoes).toEqual(['Inconsciente','Machucado','Morrendo']);
+ await pv(await value(page,'pv-total'));
+ await expect.poll(condicoes).toEqual([]);
+});
+
+test('poder que escolhe uma magia guarda a escolha, muda o PT e não altera o custo salvo da magia',async({page})=>{
+ await open(page,'Arcanista');
+ await tab(page,'magias');
+ await page.locator('.magic-searchbox input').fill('Corte');
+ await page.locator('#btn-add-magic').click();
+ await (await power(page,'Conjuração Inerte')).locator('.power-escolha').selectOption('Corte');
+ await expect(card(page,'Conjuração Inerte').locator('.pt-cost-input')).toHaveValue('2');
+ await (await power(page,'Arcanismo Especializado')).locator('.power-escolha').selectOption('Corte');
+ const custo=page.locator('.magic-card .magic-custo');
+ await expect(custo).toHaveText(`2 PM · DT ${await value(page,'dt-sab')+2}`);
+ await save(page);
+ await page.reload();
+ await expect(custo).toHaveText(`2 PM · DT ${await value(page,'dt-sab')+2}`);
+ await expect(custo).toHaveAttribute('data-texto','4 PM');
+ await expect(card(page,'Conjuração Inerte').locator('.power-escolha')).toHaveValue('Corte');
+ await expect(card(page,'Conjuração Inerte').locator('.pt-cost-input')).toHaveValue('2');
+});
+
+test('caso especial da Defesa acompanha a Defesa e não vai para a ficha salva',async({page})=>{
+ await open(page,'Certeiro');
+ await power(page,'Proteção da Distância');
+ const caso=page.locator('.cstat-special-row--auto');
+ const conferir=async()=>expect.poll(async()=>Number(await caso.locator('.cstat-val-input').inputValue())).toBe(await value(page,'defesa')+3);
+ await expect(caso).toHaveCount(1);
+ await conferir();
+ await save(page);
+ await page.reload();
+ await expect(caso).toHaveCount(1);
+ await conferir();
+});
+
+const escolher = (page, nome, valor) => card(page,nome).locator('select.power-escolha').selectOption(valor);
+// dois cliques separados: logo depois de abrir, o botão ainda está se movendo
+const excluir = async (page, nome) => {
+ const botao=card(page,nome).locator('.combat-card__excluir');
+ await botao.click();
+ await botao.click();
+};
+const abrirCartao = async (page, nome) => {
+ await tab(page,'habilidades');
+ const chevron=card(page,nome).locator('.combat-card__chevron');
+ if(!(await card(page,nome).locator('.combat-card__excluir').isVisible())) await chevron.click();
+};
+const definirNivel = (page, nivel) => page.locator('#secao-radar .level-input').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));},String(nivel));
+
+test('Hábito Forçado traz, troca e leva o hábito com ele, também depois de reabrir',async({page})=>{
+ await open(page,'Certeiro');
+ await power(page,'Hábito Forçado');
+ await abrirCartao(page,'Hábito Forçado');
+ await escolher(page,'Hábito Forçado','Arte Marcial');
+ await expect(card(page,'Arte Marcial')).toHaveCount(1);
+ await escolher(page,'Hábito Forçado','Auto-didata');
+ await expect(card(page,'Arte Marcial')).toHaveCount(0);
+ await expect(card(page,'Auto-didata')).toHaveCount(1);
+ await save(page);
+ await page.reload();
+ await expect(card(page,'Auto-didata')).toHaveCount(1);
+ await abrirCartao(page,'Hábito Forçado');
+ await excluir(page,'Hábito Forçado');
+ await expect(card(page,'Auto-didata')).toHaveCount(0);
+});
+
+test('Mão no Leme traz Distribuição Prudente de graça; com ela já comprada, o PT cai pela metade e a dependência inverte',async({page})=>{
+ await open(page);
+ const pt=nome=>card(page,nome).locator('.pt-cost-input');
+ await power(page,'Mão no Leme');
+ await expect(pt('Distribuição Prudente')).toHaveValue('0');
+ await abrirCartao(page,'Mão no Leme');
+ await excluir(page,'Mão no Leme');
+ await expect(card(page,'Distribuição Prudente')).toHaveCount(0);
+ await power(page,'Distribuição Prudente');
+ const cheio=Number(await pt('Distribuição Prudente').inputValue());
+ await power(page,'Mão no Leme');
+ await expect(pt('Distribuição Prudente')).toHaveValue(String(Math.floor(cheio/2)));
+ await save(page);
+ await page.reload();
+ await expect(pt('Distribuição Prudente')).toHaveValue(String(Math.floor(cheio/2)));
+ await abrirCartao(page,'Mão no Leme');
+ await excluir(page,'Mão no Leme');
+ await expect(pt('Distribuição Prudente')).toHaveValue(String(cheio));
+});
+
+test('Parceria Animal mostra a aba Besta com o animal, e o animal volta como estava',async({page})=>{
+ await open(page);
+ const aba=page.locator('.sidebar [data-tab="besta"]');
+ await expect(aba).toBeHidden();
+ await power(page,'Parceria Animal');
+ await expect(aba).toBeVisible();
+ await tab(page,'besta');
+ await expect(page.locator('.besta-tab-root')).toContainText('Pontos de Vida');
+ await expect(page.locator('[data-besta-remove]')).toHaveCount(0);
+ await page.getByPlaceholder('Nome da Besta').or(page.locator('[data-besta-field="nome"]')).first().fill('Lobo');
+ await abrirCartao(page,'Parceria Animal');
+ await excluir(page,'Parceria Animal');
+ await expect(aba).toBeHidden();
+ await power(page,'Parceria Animal');
+ await expect(page.locator('.besta-instance-title')).toHaveText('Lobo');
+});
+
+test('Marca da Maldição: o aspecto entra na ficha do personagem e o ofensivo cria o ataque',async({page})=>{
+ await open(page);
+ const defesa=await value(page,'defesa');
+ await power(page,'Marca da Maldição');
+ await abrirCartao(page,'Marca da Maldição');
+ await escolher(page,'Marca da Maldição','Ágil');
+ await expect.poll(()=>value(page,'defesa')).toBe(defesa+5);
+ await escolher(page,'Marca da Maldição','Mordida');
+ await expect.poll(()=>value(page,'defesa')).toBe(defesa);
+ const ataque=page.locator('[data-ataque-id^="aspecto-"]');
+ await expect(ataque.locator('.combat-card__name-input')).toHaveValue('Mordida');
+ await excluir(page,'Marca da Maldição');
+ await expect(ataque).toHaveCount(0);
+});
+
+test('Evolução Consagrada adianta a evolução um nível e deixa a condição permanente',async({page})=>{
+ await open(page);
+ await definirNivel(page,7);
+ await expect(field(page,'acoes-reacoes')).toHaveValue('1');
+ await power(page,'Evolução Consagrada');
+ await abrirCartao(page,'Evolução Consagrada');
+ await escolher(page,'Evolução Consagrada','Fraco');
+ await expect(field(page,'acoes-reacoes')).toHaveValue('2');
+ await expect(page.locator('[data-condicao-id="auto-fraco"]')).toHaveCount(1);
+ await excluir(page,'Evolução Consagrada');
+ await expect(field(page,'acoes-reacoes')).toHaveValue('1');
+ await expect(page.locator('[data-condicao-id="auto-fraco"]')).toHaveCount(0);
+});
+
+test('o MOD do atributo não muda PV, PM nem inventário',async({page})=>{
+ await open(page);
+ const ler=()=>Promise.all(['pv-total','mana-total','inv-total','dt-sab'].map(f=>value(page,f)));
+ const antes=await ler();
+ await page.locator('#secao-radar .mod-input').evaluateAll(els=>els.forEach(el=>{el.value='+3';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}));
+ await page.waitForTimeout(500);
+ expect(await ler()).toEqual(antes);
+});
+
+const magia = (page, nome) => page.locator('.magic-card').filter({has:page.locator(`.magic-nome:text-is("${nome}")`)});
+const adicionarMagia = async (page, nome) => {
+ await tab(page,'magias');
+ await page.locator('.magic-searchbox input').fill(nome);
+ await page.locator('#btn-add-magic').click();
+ await expect(magia(page,nome)).toHaveCount(1);
+};
+const poderAberto = async (page, nome) => { await power(page,nome); await abrirCartao(page,nome); return card(page,nome); };
+
+test('Fé Saudável troca PM por Fé 1 por 1, para quando o PM zera e devolve ao sair',async({page})=>{
+ await open(page,'Teurgista');
+ await field(page,'alinhamento-nome').evaluate(el=>{el.value='Gaya';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
+ await expect.poll(()=>value(page,'fe-total')).toBeGreaterThan(0);
+ const [pm,fe]=[await value(page,'mana-total'),await value(page,'fe-total')];
+ const pontos=(await poderAberto(page,'Fé Saudável')).getByLabel('Trocar PM por Fé');
+ await pontos.fill('3');
+ await expect(field(page,'fe-total')).toHaveValue(String(fe+3));
+ await expect(field(page,'mana-total')).toHaveValue(String(pm-3));
+ await pontos.fill('9999');
+ await expect(field(page,'mana-total')).toHaveValue('0');
+ await expect(field(page,'fe-total')).toHaveValue(String(fe+pm));
+ await save(page);
+ await page.reload();
+ await expect(field(page,'fe-total')).toHaveValue(String(fe+pm));
+ await abrirCartao(page,'Fé Saudável');
+ await excluir(page,'Fé Saudável');
+ await expect(field(page,'mana-total')).toHaveValue(String(pm));
+ await expect(field(page,'fe-total')).toHaveValue(String(fe));
+});
+
+test('Magnum Opus monta a magia, que muda de nome sem se soltar e sai com o poder',async({page})=>{
+ await open(page,'Arcanista');
+ const opus=await poderAberto(page,'Magnum Opus');
+ await opus.getByLabel('Efeito da magia').selectOption('dano');
+ await opus.getByLabel('Tipo de dano').selectOption('Fogo');
+ await expect(magia(page,'Magnum Opus').locator('.magic-desc')).toContainText('3d6+3 pontos de dano de Fogo');
+ await tab(page,'magias');
+ await magia(page,'Magnum Opus').locator('.btn-magic-edit').click();
+ await page.locator('.magic-editor-overlay .edit-nome').fill('Sol Menor');
+ await page.locator('.magic-editor-overlay').getByRole('button',{name:/salvar/i}).click();
+ await expect(magia(page,'Sol Menor')).toHaveCount(1);
+ await tab(page,'habilidades');
+ await opus.getByLabel('2º efeito').selectOption('cura');
+ await expect(magia(page,'Sol Menor').locator('[data-visor="la"]')).toHaveValue('4');
+ await save(page);
+ await page.reload();
+ await expect(magia(page,'Sol Menor')).toHaveCount(1);
+ await abrirCartao(page,'Magnum Opus');
+ await excluir(page,'Magnum Opus');
+ await expect(page.locator('.magic-card')).toHaveCount(0);
+});
+
+test('Magia Favorita ocupa mais LA, e o Grimório Arcano guarda a magia fora do LA do personagem',async({page})=>{
+ await open(page,'Arcanista');
+ await adicionarMagia(page,'Corte');
+ await adicionarMagia(page,'Azarar');
+ const favorita=await poderAberto(page,'Magia Favorita');
+ await expect(favorita.getByLabel('Magia favorita').locator('option')).toHaveText(['— escolha —','Corte']);
+ await favorita.getByLabel('Magia favorita').selectOption('Corte');
+ await favorita.getByRole('button',{name:'x4'}).click();
+ await expect(magia(page,'Corte').locator('.magic-custo')).toHaveText('2 PM');
+ await expect(field(page,'la-atual')).toHaveValue('11');
+ await power(page,'Grimório Arcano');
+ await tab(page,'magias');
+ await magia(page,'Corte').getByRole('button',{name:'Guardar no Grimório Arcano'}).click();
+ await expect(page.locator('#grimorio-arcano-la')).toHaveText('Grimório Arcano: 8/20 LA');
+ await expect(field(page,'la-atual')).toHaveValue('3');
+ await expect(field(page,'inv-atual')).toHaveValue('1');
+ await save(page);
+ await page.reload();
+ await expect(page.locator('#grimorio-arcano-la')).toHaveText('Grimório Arcano: 8/20 LA');
+ await expect(field(page,'la-atual')).toHaveValue('3');
+});
+
+test('Limite Técnico para com a quarta magia, e o Cetro Especial não repete a magia',async({page})=>{
+ await open(page,'Arcanista');
+ for(const nome of ['Corte','Azarar','Ilusão']) await adicionarMagia(page,nome);
+ await power(page,'Limite Técnico');
+ const custo=magia(page,'Corte').locator('.magic-custo');
+ await expect(custo).toHaveText(`4 PM · DT ${await value(page,'dt-sab')+3}`);
+ await adicionarMagia(page,'Proteção');
+ await expect(custo).toHaveText('4 PM');
+ const cetro=await poderAberto(page,'Cetro Especial');
+ await cetro.getByLabel('1ª magia').selectOption('Corte');
+ await expect(custo).toHaveText('2 PM');
+ await expect(cetro.getByLabel('2ª magia').locator('option')).not.toContainText(['Corte']);
+});
+
+test('Aplicação Correta muda o dado do item de cura, uma vez só, e volta ao normal',async({page})=>{
+ await open(page);
+ await tab(page,'inventario');
+ await page.locator('.item-searchbox input').fill('Poção de Cura');
+ await page.locator('#btn-add-item').click();
+ const pocao=page.locator('.item-card').last();
+ const texto=()=>pocao.locator('.item-desc-textarea').inputValue();
+ await expect.poll(texto).toContain('2d8+3');
+ await power(page,'Aplicação Correta');
+ await expect.poll(texto).toContain('3d8+3');
+ await expect(pocao.locator('.item-poder')).toHaveText('Aplicação Correta');
+ await save(page);
+ await page.reload();
+ await expect(pocao.locator('.item-poder')).toHaveCount(1);
+ await expect.poll(texto).toContain('3d8+3');
+ await abrirCartao(page,'Aplicação Correta');
+ await excluir(page,'Aplicação Correta');
+ await expect.poll(texto).toContain('2d8+3');
+ await expect(pocao.locator('.item-poder')).toHaveCount(0);
+});
+
+test('Pai da Máquina traz a Torreta no inventário e no combate, e leva as duas ao sair',async({page})=>{
+ await open(page);
+ await power(page,'Pai da Máquina');
+ const torretas=page.locator('.item-card[data-depende-de]');
+ const ataque=page.locator('[data-ataque-id^="aspecto-"]');
+ await expect(torretas).toHaveCount(1);
+ await expect(torretas.locator('.item-nome-input')).toHaveValue('Torreta');
+ await expect(ataque.locator('.combat-card__name-input')).toHaveValue('Torreta');
+ await save(page);
+ await page.reload();
+ await expect(torretas).toHaveCount(1);
+ await expect(ataque).toHaveCount(1);
+ await abrirCartao(page,'Pai da Máquina');
+ await excluir(page,'Pai da Máquina');
+ await expect(torretas).toHaveCount(0);
+ await expect(ataque).toHaveCount(0);
+});
+
+const abrirBesta=async page=>{
+ await tab(page,'besta');
+ if(!(await page.locator('.besta-instance').count())) await page.locator('#besta-add-new').click();
+ const besta=page.locator('.besta-instance');
+ await expect(besta).toHaveCount(1);
+ return besta;
+};
+const aspecto=async(besta,nome)=>{
+ await besta.locator('[data-aspects-search]').fill(nome);
+ await besta.locator('[data-besta-add="aspecto-search"]').click();
+ return besta.locator('.besta-hab-card').filter({has:besta.page().locator('.besta-hab-nome')}).last();
+};
+const bestaCampo=(besta,campo)=>besta.locator(`[data-besta-field="${campo}"]`);
+
+test('aspectos da Besta: ataque, dano do Cruel e números entram, sobrevivem ao salvar e saem',async({page})=>{
+ await open(page,'Treinador');
+ let besta=await abrirBesta(page);
+ const defesa=Number(await besta.locator('.cstat-defesa .cstat-main-input').inputValue());
+ await aspecto(besta,'Garras');
+ const garras=()=>besta.locator('.besta-ataque-card, [data-besta-atk-id]').last();
+ await expect(garras().locator('.besta-atk-nome')).toHaveValue('Garras');
+ await aspecto(besta,'Cruel');
+ await besta.getByLabel('Ataque que soma o nível').selectOption('Garras');
+ await expect(garras().locator('[data-summary="dano"]')).toContainText('+1');
+ await aspecto(besta,'Ágil II');
+ await expect(besta.locator('.cstat-defesa .cstat-main-input')).toHaveValue(String(defesa+7));
+ await expect(bestaCampo(besta,'deslocamento')).toHaveValue('9');
+ await save(page);
+ await page.reload();
+ besta=await abrirBesta(page);
+ await expect(besta.locator('[data-besta-atk-id]')).toHaveCount(2);
+ await expect(besta.locator('.cstat-defesa .cstat-main-input')).toHaveValue(String(defesa+7));
+ await expect(bestaCampo(besta,'deslocamento')).toHaveValue('9');
+ await expect(garras().locator('[data-summary="dano"]')).toContainText('+1');
+ for(let i=0;i<3;i++) await besta.locator('.besta-hab-card--bio .besta-del-bio').first().evaluate(el=>el.click());
+ await expect(besta.locator('[data-besta-atk-id]')).toHaveCount(1);
+ await expect(besta.locator('.cstat-defesa .cstat-main-input')).toHaveValue(String(defesa));
+ await expect(bestaCampo(besta,'deslocamento')).toHaveValue('6');
+});
+
+test('Alterar Forma III empresta um aspecto que entra e sai com a escolha, e o deslocamento extra é salvo',async({page})=>{
+ await open(page,'Treinador');
+ let besta=await abrirBesta(page);
+ await aspecto(besta,'Alterar Forma III');
+ const forma=besta.getByLabel('Aspecto enquanto transformada');
+ await forma.selectOption('Voo');
+ const auto=besta.locator('.besta-caso-auto');
+ await expect(auto.locator('.desl-mode-label-input')).toHaveValue('Voo');
+ await expect(auto.locator('.desl-mode-val')).toHaveValue('6');
+ // ocupa um espaço vazio e deixa o outro para o jogador
+ await expect(besta.locator('.desl-mode-row:visible')).toHaveCount(2);
+ await besta.locator('[data-besta-desl-label]:visible').fill('Escalar');
+ await besta.locator('[data-besta-desl-val]:visible').fill('5');
+ await save(page);
+ await page.reload();
+ besta=await abrirBesta(page);
+ await expect(besta.locator('.besta-hab-card--bio')).toHaveCount(2);
+ await expect(besta.locator('[data-besta-desl-label]:visible').last()).toHaveValue('Escalar');
+ await expect(besta.locator('[data-besta-desl-val]:visible').last()).toHaveValue('5');
+ await forma.selectOption('');
+ await expect(besta.locator('.besta-hab-card--bio')).toHaveCount(1);
+ await expect(besta.locator('.besta-caso-auto')).toHaveCount(0);
+});
+
+test('a busca de poderes ocupa a barra inteira, marca o trecho e mostra PT, ícone e origem',async({page})=>{
+ await open(page,'Arcanista');
+ await tab(page,'habilidades');
+ const busca=page.locator('.power-searchbox input');
+ await busca.fill('mao no');
+ const itens=page.locator('.autocomplete-item-power');
+ await expect(itens.first().locator('mark')).toHaveText('Mão no');
+ await expect(itens.first().locator('.power-pt')).toHaveText('2');
+ await expect(itens.first().locator('small')).toHaveText('Herança');
+ await expect(itens.first().locator('.icone-poder')).toBeVisible();
+ const largura=sel=>page.locator(sel).evaluate(e=>Math.round(e.getBoundingClientRect().width));
+ expect(await largura('.autocomplete-powers-dropdown')).toBe(await largura('.power-container-searcher'));
+ await busca.press('ArrowDown');
+ await busca.press('Enter');
+ await expect(card(page,'Mão no Leme')).toHaveCount(1);
 });

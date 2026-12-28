@@ -593,7 +593,7 @@
                                                 data-field="defesa-val-1">
                                         </div>
                                         <div class="cstat-special-row">
-                                            <input type="text" class="cstat-type-input" placeholder="ex: esquivando"
+                                            <input type="text" class="cstat-type-input" placeholder="ex: esquiva"
                                                 data-field="defesa-tipo-2">
                                             <input type="number" class="cstat-val-input" placeholder="—"
                                                 data-field="defesa-val-2">
@@ -657,6 +657,7 @@
                                             <span class="desl-mode-unit">m</span>
                                         </div>
                                     </div>
+                                    <div class="cstat-special-list" id="desl-specials"></div>
                                 </div>
                             </div>
                             <!-- Divisor que fecha a coluna, sob as bandeiras; mesma haste das ações por rodada -->
@@ -850,8 +851,8 @@
                 <!-- HABILIDADES -->
                 <div class="page" id="tab-habilidades">
                     <div class="sh">Habilidades</div>
-                    <div class="easy-disclaimer">Nenhuma habilidade adicionada altera qualquer outro setor da ficha.
-                        Ainda não há cálculo automático.</div>
+                    <div class="easy-disclaimer">Habilidades com o selo Automático já entram nas contas da ficha.
+                        As outras, anote você nos campos delas.</div>
                     <div class="container-big-infos">
                         <div class="power-container-searcher">
                             <span class="material-symbols-outlined">search</span>
@@ -907,6 +908,8 @@
                         </div>
                     </div>
 
+                    <p id="magia-dano-auto" role="status" hidden></p>
+                    <p id="grimorio-arcano-la" role="status" hidden></p>
                     <div class="magic-sub-tabs">
                         <button class="magic-tab-btn active" data-magic-tab="arcanismo">Arcanismo</button>
                         <button class="magic-tab-btn" data-magic-tab="feromancia">Feromancia</button>

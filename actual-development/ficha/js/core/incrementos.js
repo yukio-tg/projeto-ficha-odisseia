@@ -6,6 +6,8 @@
 // Fórmula por campo: (base do livro + Σflat) × (1 + Σpct/100), arredondada para baixo.
 // O log vale nos dois modos (Regras e Livre). Linhas de poder levam `origem: 'poder:<Nome>'`.
 
+import { compactarRolagem, formatarRolagem } from './rolagem.js';
+
 export const TIPO_FLAT = 'flat';
 export const TIPO_PCT = 'pct';
 export const TIPO_DADO = 'dado';   // +Nd de dano (valor = quantidade de dados, pode ser negativo)
@@ -25,6 +27,7 @@ export const CAMPOS_INCREMENTO = {
     dt:    { rotulo: 'DT',        nome: 'DT de magia (Sabedoria)' },
     attr:  { rotulo: 'Atributos', nome: 'Teto de pontos de atributo' },
     skill: { rotulo: 'Perícias',  nome: 'Teto de perícias' },
+    dinheiro: { rotulo: 'A$',     nome: 'Dinheiro' },
     bio:   { rotulo: 'Biológicos', nome: 'Limite de aspectos biológicos' },
     'acao-coesao':  { rotulo: 'Coesão',       nome: 'Ações de coesão por rodada' },
     'acao-prot':    { rotulo: 'Protagonista', nome: 'Ações protagonistas por rodada' },
@@ -49,6 +52,14 @@ export const CATEGORIAS_ATAQUE = ['todos', 'corpo', 'distancia', 'magia'];
 //   alcance:distancia passos de alcance a mais
 //   rd:mundano        redução de dano de um tipo (mundano, magico, Vento...)
 //   def:distância     Defesa só contra um tipo de ataque; não entra na DEF total
+//   desl:<caso>       deslocamento só em um caso, em % (Em direção à Besta: +50% = x1.5); não entra no total
+//                     com valor fixo, soma em metros naquele caso (Depois de atacar: +4,5 m)
+//   desl-modo:Voo     outro modo de deslocamento, em metros
+//   raridade-menos:<Nome do item>   o item conta com uma raridade a menos
+//   porrada:dado      faces a mais no dado da Porrada (d4 + 4 = d8)
+//   sem-raridade:<Nome do item>   o item não conta no limite de raridade
+//   reacao:<Nome>     soma ao valor de uma reação (Proteção Mágica: RD por PM)
+//   magia-custo:<Nome da magia>, magia-dt:<Nome da magia>   só naquela magia
 //   vantagem:Lutar    +1 vantagem, -1 desvantagem; arg = perícia, atributo, `todas` ou `ataque`
 // Só o valor fixo vale para a maioria; porcentagem é ignorada.
 const EFEITOS_ESTRUTURAIS = {
@@ -62,17 +73,47 @@ const EFEITOS_ESTRUTURAIS = {
     'aviso:reflexos-falha': { rotulo: 'Reflexos: falha', nome: 'falha automática em Reflexos', pericia: 'Reflexos', aviso: 'falha automática' },
     'aviso:nao-observa': { rotulo: 'Não observa', nome: 'não faz testes de Perspicácia para observar', pericia: 'Perspicácia', aviso: 'não observa' },
     'aviso:nao-ouve': { rotulo: 'Não ouve', nome: 'não faz testes de Perspicácia para ouvir', pericia: 'Perspicácia', aviso: 'não ouve' },
+    'aviso:vantagem-manobra': { rotulo: 'Vantagem em Manobra', nome: 'vantagem em testes de manobra', pericia: 'Lutar', aviso: 'Vantagem em Manobra' },
+    'aviso:ve-escondidos': { rotulo: 'Vê escondidos', nome: '+5 em Perspicácia contra quem se esconde', pericia: 'Perspicácia', aviso: '+5 em quem se esconde' },
+    'aviso:terreno-acrobacia': { rotulo: 'Terreno (Acrobacia)', nome: '+2 em Acrobacia para lidar com terreno', pericia: 'Acrobacia', aviso: '+2 para lidar com terreno' },
+    'aviso:terreno-esforco': { rotulo: 'Terreno (Esforço)', nome: '+2 em Esforço para lidar com terreno', pericia: 'Esforço', aviso: '+2 para lidar com terreno' },
+    'imune:Desprevenido': { rotulo: 'Imune a Desprevenido', nome: 'A condição Desprevenido não aplica os efeitos dela' },
+    'heranca:todas': { rotulo: 'Herança completa', nome: 'Recebe os 3 bônus de Herança' },
+    'raridade-extra:maior': { rotulo: 'Item extra', nome: 'Um item da maior raridade disponível não conta no limite' },
+    'animal:aliado': { rotulo: 'Animal aliado', nome: 'Animal aliado na aba Besta' },
+    'evolucao:adiantada': { rotulo: 'Evolução adiantada', nome: 'A evolução de Classe chega um nível antes' },
+    'imune:queda': { rotulo: 'Imune a queda', nome: 'Imune a dano de queda' },
     'condicao:Cego': { rotulo: 'Condição Cego', nome: 'Condição permanente: Cego' },
     'condicao:Surdo': { rotulo: 'Condição Surdo', nome: 'Condição permanente: Surdo' },
+    'condicao:Fraco': { rotulo: 'Condição Fraco', nome: 'Condição permanente: Fraco' },
+    'condicao:Frustrado': { rotulo: 'Condição Frustrado', nome: 'Condição permanente: Frustrado' },
     'condicao:Caído': { rotulo: 'Condição Caído', nome: 'Condição permanente: Caído' },
+    'consciente:Morrendo': { rotulo: 'Consciente', nome: 'Morrendo não deixa Inconsciente' },
+    'contra-ataque:completo': { rotulo: 'Contra-atacar', nome: 'Contra-atacar causa o dano completo' },
+    'rd-metade:não mágico': { rotulo: 'Dano não mágico ½', nome: 'Sofre metade do dano não mágico' },
+    'ataque-nota:metade do dano não mágico': { rotulo: 'Ataques ½ não mágico', nome: 'Causa metade do dano não mágico' },
+    'ataque-nota:+6 correndo': { rotulo: 'Ataques correndo', nome: 'Correndo, +6 no dano' },
+    'custo-metade:Ataque Coordenado': { rotulo: 'Ataque Coordenado', nome: 'Ataque Coordenado custa a metade' },
     'formula-pv:SAB': { rotulo: 'PV por SAB', nome: 'Usa SAB em vez de CON no cálculo de PV' },
+    'formula-inv:SAB': { rotulo: 'INV por SAB', nome: 'Usa SAB em vez de FOR no cálculo de inventário' },
 };
 const PREFIXOS_COMPOSTOS = [
     'atributo', 'mod', 'pericia', 'pericias', 'grau',
     'dano', 'acerto', 'margem', 'multi', 'alcance', 'rd', 'vantagem',
     'tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao',
-    'desl-limite', 'custo-pm', 'aviso', 'def',
+    'desl-limite', 'custo-pm', 'aviso', 'def', 'consciente', 'contra-ataque',
+    'reacao', 'magia-custo', 'magia-dt',
+    'imune', 'desl', 'porrada', 'sem-raridade',
+    'heranca', 'raridade-extra', 'raridade-menos', 'animal', 'evolucao', 'desl-modo',
+    'troca', 'formula-inv', 'rd-caso', 'peso', 'grimorio',
+    'cura', 'cura-item', 'custo-metade',
+    'dano-ataque',
+    // só da Besta
+    'custo-hab', 'pt-treino', 'desl-base', 'rd-metade', 'ataque-nota',
+    'magia-dano', 'magia-dado', 'magia-teste', 'magia-la', 'magia-alcance', 'magia-execucao',
 ];
+/** Vitais que um poder pode trocar 1 por 1 (Fé Saudável, Ecleticidade do Mago, Arcabouço da Magia). */
+export const CAMPOS_DE_TROCA = ['pm', 'fe', 'pt', 'la'];
 const PREFIXOS_DE_ATAQUE = ['dano', 'acerto', 'margem', 'multi', 'alcance'];
 
 export function partesCampo(campo) {
@@ -94,7 +135,9 @@ export function campoValido(campo) {
     if (ehEfeitoEstrutural(campo)) return true;
     const p = partesCampo(campo);
     if (!p) return false;
-    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao', 'desl-limite', 'custo-pm', 'aviso'].includes(p.prefixo)) return false;
+    if (['tamanho', 'la-pericia', 'vinculo-grau', 'formula-pv', 'condicao', 'desl-limite', 'custo-pm', 'aviso', 'consciente', 'contra-ataque', 'imune', 'heranca', 'raridade-extra', 'animal', 'evolucao', 'formula-inv', 'custo-metade', 'rd-metade', 'ataque-nota'].includes(p.prefixo)) return false;
+    if (p.prefixo === 'troca') return CAMPOS_DE_TROCA.includes(p.arg);
+    if (p.prefixo === 'porrada') return p.arg === 'dado';
     if (p.prefixo === 'atributo' || p.prefixo === 'mod') return ATRIBUTOS.includes(p.arg);
     if (p.prefixo === 'pericias') return p.arg === 'todas' || ATRIBUTOS.includes(p.arg);
     if (PREFIXOS_DE_ATAQUE.includes(p.prefixo)) return CATEGORIAS_ATAQUE.includes(p.arg);
@@ -119,7 +162,32 @@ export function rotuloCampo(campo) {
     if (p.prefixo === 'margem') return { rotulo: `Margem ${p.arg}`, nome: `Margem de ameaça de ${cat}` };
     if (p.prefixo === 'multi') return { rotulo: `Crítico ${p.arg}`, nome: `Multiplicador de crítico de ${cat}` };
     if (p.prefixo === 'alcance') return { rotulo: `Alcance ${p.arg}`, nome: `Alcance de ${cat} (em passos)` };
-    if (p.prefixo === 'def') return { rotulo: `DEF vs. ${p.arg}`, nome: `Defesa contra ataques à ${p.arg}` };
+    if (p.prefixo === 'def') return { rotulo: `DEF vs. ${p.arg}`, nome: `Defesa contra ataques ${p.arg === 'distância' ? 'à' : 'de'} ${p.arg}` };
+    if (p.prefixo === 'desl') return { rotulo: `Desloc. ${p.arg}`, nome: `Deslocamento ${p.arg}` };
+    if (p.prefixo === 'desl-modo') return { rotulo: p.arg, nome: `Deslocamento: ${p.arg} (em metros)` };
+    if (p.prefixo === 'raridade-menos') return { rotulo: `Raridade -1: ${p.arg}`, nome: `${p.arg} conta com uma raridade a menos` };
+    if (p.prefixo === 'porrada') return { rotulo: 'Dado da Porrada', nome: 'Faces a mais no dado do dano desarmado (d4 + valor)' };
+    if (p.prefixo === 'sem-raridade') return { rotulo: `Sem raridade: ${p.arg}`, nome: `${p.arg} não conta no limite de raridade` };
+    if (p.prefixo === 'reacao') return { rotulo: p.arg, nome: `RD por PM em ${p.arg}` };
+    if (p.prefixo === 'troca') return { rotulo: `Troca de ${CAMPOS_INCREMENTO[p.arg]?.rotulo || p.arg}`, nome: `${CAMPOS_INCREMENTO[p.arg]?.nome || p.arg}: pontos trocados 1 por 1, depois das porcentagens` };
+    if (p.prefixo === 'rd-caso') return { rotulo: `RD: ${p.arg}`, nome: `Redução de dano: ${p.arg}` };
+    if (p.prefixo === 'custo-hab') return { rotulo: 'Custo das habilidades', nome: 'Custo em PM das habilidades da Besta' };
+    if (p.prefixo === 'dano-ataque') return { rotulo: 'Dano de um ataque', nome: 'Dano do ataque escolhido no aspecto' };
+    if (p.prefixo === 'pt-treino') return { rotulo: p.arg === 'todos' ? 'PT de Treino' : 'PT de um Treino', nome: `Custo em PT ${p.arg === 'todos' ? 'dos Aspectos de Treino' : 'do Aspecto de Treino escolhido'}` };
+    if (p.prefixo === 'desl-base') return { rotulo: 'Desloc. base', nome: 'Deslocamento base (o maior vale)' };
+    if (p.prefixo === 'cura') return { rotulo: 'Cura de magia', nome: 'Dados de cura de todas as magias' };
+    if (p.prefixo === 'cura-item') return { rotulo: 'Cura de itens', nome: 'Dados de cura dos itens do inventário' };
+    if (p.prefixo === 'peso') return { rotulo: `Peso: ${p.arg}`, nome: `Peso de ${p.arg} no inventário` };
+    if (p.prefixo === 'grimorio') return { rotulo: 'LA do grimório', nome: 'Limite Arcano guardado no Grimório Arcano' };
+    const daMagia = p.arg === 'todas' ? 'todas as magias' : p.arg;
+    if (p.prefixo === 'magia-dano') return { rotulo: `Dano/cura ${daMagia}`, nome: `Dano e cura de ${daMagia}` };
+    if (p.prefixo === 'magia-dado') return { rotulo: `Dados ${daMagia}`, nome: `Dados de dano ou cura de ${daMagia}` };
+    if (p.prefixo === 'magia-teste') return { rotulo: `Testes ${daMagia}`, nome: `Benefício em teste de ${daMagia}` };
+    if (p.prefixo === 'magia-la') return { rotulo: `LA ${daMagia}`, nome: `Limite Arcano a mais de ${daMagia}` };
+    if (p.prefixo === 'magia-alcance') return { rotulo: `Alcance ${daMagia}`, nome: `Alcance dobrado de ${daMagia}` };
+    if (p.prefixo === 'magia-execucao') return { rotulo: `Execução ${daMagia}`, nome: `Execução mais rápida de ${daMagia} (em passos)` };
+    if (p.prefixo === 'magia-custo') return { rotulo: `Custo ${p.arg}`, nome: `Custo em PM da magia ${p.arg}` };
+    if (p.prefixo === 'magia-dt') return { rotulo: `DT ${p.arg}`, nome: `DT da magia ${p.arg}` };
     if (p.prefixo === 'rd') return { rotulo: `RD ${p.arg}`, nome: `Redução de dano ${p.arg}` };
     if (p.prefixo === 'vantagem') return { rotulo: `Vantagem ${p.arg === 'todas' ? 'geral' : p.arg}`, nome: `Vantagem (+1) ou desvantagem (-1) em testes: ${p.arg}` };
     return p.arg === 'todas'
@@ -167,11 +235,40 @@ function somaDados(log, campo) {
 export function somarDadosNaExpressao(expr, dados) {
     if (!dados) return expr;
     const sufixo = `${expr} ${dados > 0 ? '+' : '-'}${Math.abs(dados)}d`;
-    const m = /(\d*)d(\d+)/i.exec(expr);
+    const m = /(^-)?(\d*)d(\d+)/i.exec(expr); // base "-1d8" vem de baseDaRolagem
     if (!m) return sufixo;
-    const novo = (m[1] === '' ? 1 : parseInt(m[1], 10)) + dados;
+    const novo = (m[1] ? -1 : 1) * (m[2] === '' ? 1 : parseInt(m[2], 10)) + dados;
     if (novo < 1) return sufixo;
-    return expr.slice(0, m.index) + `${novo}d${m[2]}` + expr.slice(m.index + m[0].length);
+    return expr.slice(0, m.index) + `${novo}d${m[3]}` + expr.slice(m.index + m[0].length);
+}
+
+/** Soma `extra` ao número que fecha a expressão ("1d8+4" + 2 = "1d8+6"; "1d8+FOR" + 2 = "1d8+FOR+2"). */
+export function somarNaExpressao(expr, extra) {
+    if (!extra) return expr;
+    const sinal = (n) => (n >= 0 ? `+${n}` : `${n}`);
+    const m = expr.match(/^(.*?)([+-]\d+)$/);
+    if (m) {
+        const soma = parseInt(m[2], 10) + extra;
+        return soma === 0 ? (m[1] || '0') : `${m[1]}${sinal(soma)}`;
+    }
+    return /^\d+$/.test(expr) ? String(parseInt(expr, 10) + extra) : `${expr}${sinal(extra)}`;
+}
+
+/**
+ * O campo mostra a rolagem já somada. Se o jogador a reescreve, isto acha a base que, somada de novo, dá o que ele
+ * escreveu. `siglas` ("+FOR") e o valor delas: a base continua ligada ao atributo enquanto o número escrito o cobrir.
+ * A base pode ficar com zero ou menos dados ("0d8", "-1d8"): quem soma os dados do poder chega ao que foi escrito.
+ */
+export function baseDaRolagem(final, { fixo = 0, dados = 0, siglas = '', valorSiglas = 0 } = {}) {
+    const escrito = compactarRolagem(formatarRolagem(final));
+    if (!escrito) return '';
+    let expr = escrito.replace(/[+-]\d+d$/i, ''); // " +1d", de quando não há dado para somar
+    if (expr === escrito) {
+        expr = expr.replace(/(\d*)d(\d+)/i, (_, n, faces) => `${(n === '' ? 1 : Number(n)) - dados}d${faces}`);
+    }
+    const numero = Number(/(?:^|[+-])\d+$/.exec(expr)?.[0]) || 0;
+    const comSiglas = siglas && /d\d/i.test(expr) && !/[A-Z]{3}/i.test(expr) && numero - fixo - valorSiglas >= 0;
+    return formatarRolagem(somarNaExpressao(expr, -fixo - (comSiglas ? valorSiglas : 0)) + (comSiglas ? siglas : ''));
 }
 
 /** Bônus de ataque de um cartão: soma `<tipo>:todos` com `<tipo>:<categoria>`. */
@@ -414,7 +511,63 @@ export function getGrauExtra(nome) { return grauExtraEm(_log, nome); }
 export function getBonusAtaque(categoria) { return bonusAtaqueEm(_log, categoria); }
 export function getVantagem(nome, attr) { return vantagemEm(_log, nome, attr); }
 export function getRdPorTipo() { return rdPorTipoEm(_log); }
-export function getDefDistancia() { return somaFlat(_log, 'def:distância'); }
+/** Defesa dos casos especiais da aba Geral: { 'além de curto': 3 }. */
+export function getDefCasosEspeciais() {
+    const args = new Set(_log.map(l => partesCampo(l.campo)).filter(p => p?.prefixo === 'def').map(p => p.arg));
+    return Object.fromEntries([...args].map(arg => [arg, somaFlat(_log, `def:${arg}`)]).filter(([, v]) => v));
+}
+/** Argumentos das linhas ligadas de um prefixo: 'desl-modo' → ['Voo', 'Nado']. */
+export const argumentosEm = (log, prefixo) => [...new Set((log || []).filter(conta).map(l => partesCampo(l.campo)).filter(p => p?.prefixo === prefixo).map(p => p.arg))];
+const argumentosAtivos = prefixo => argumentosEm(_log, prefixo);
+
+/** Casos especiais do deslocamento, já em texto: { 'Em direção à Besta': 'x1.5', 'Depois de atacar': '+4,5 m', Voo: '6 m' }. */
+export function getDeslCasosEspeciais() {
+    const metros = v => `${String(v).replace('.', ',')} m`;
+    const casos = argumentosAtivos('desl').map(arg => {
+        const { flat, pct } = somarIncrementos(_log, `desl:${arg}`);
+        return [arg, [pct && `x${1 + pct / 100}`, flat && `${flat > 0 ? '+' : ''}${metros(flat)}`].filter(Boolean).join(' ')];
+    });
+    const modos = argumentosAtivos('desl-modo').map(arg => [arg, metros(somaFlat(_log, `desl-modo:${arg}`))]);
+    return Object.fromEntries([...casos, ...modos]);
+}
+/** Nome da arma que conta com uma raridade a menos (Contrabando). */
+export function getItensRaridadeMenor() { return argumentosAtivos('raridade-menos'); }
+/** O que o Coronhar soma no dano: a arma Leve soma outra vez. */
+export function getDanoCoronhar() {
+    return somaFlat(_log.filter(l => l.origem === 'poder:Coronhar'), 'dano:corpo');
+}
+export function getDadoPorrada() { return 4 + somaFlat(_log, 'porrada:dado'); }
+export function getBonusDinheiro() { return somaFlat(_log, 'dinheiro'); }
+/** Nomes dos itens que não contam no limite de raridade (Item de Sucata). */
+export function getItensSemRaridade() {
+    return argumentosAtivos('sem-raridade');
+}
+export function getBonusReacao(nome) { return somaFlat(_log, `reacao:${nome}`); }
+/** Dados a mais (ou a menos) na cura das magias (Voto Puro, Voto Imundo). */
+export function getDadosCuraMagia() { return somaDados(_log, 'cura:magia'); }
+/** Quem está somando nestes campos: ['Acrescento', 'ajuste manual']. */
+export function origensDe(campos) {
+    return [...new Set(_log.filter(l => conta(l) && campos.includes(l.campo)).map(l => (l.origem?.startsWith('poder:') ? l.origem.slice(6) : 'ajuste manual')))];
+}
+/** Dados a mais nos itens de cura (Aplicação Correta). */
+export function getDadosCuraItem() { return somaDados(_log, 'cura-item:todos'); }
+/** Dano que o Cruel I soma só no ataque escolhido. */
+export function getDanoDoAtaque(nome) { return somaFlat(_log, `dano-ataque:${nome}`); }
+export function getBonusDanoMagia() { return somaFlat(_log, 'dano:magia'); }
+/** O que muda em uma magia, dela e de `todas`: { custo: -2, dt: 2, dado: 1... }. */
+export function getBonusMagia(nome) {
+    const soma = prefixo => (prefixo === 'dado' ? somaDados : somaFlat)(_log, `magia-${prefixo}:${nome}`)
+        + (prefixo === 'dado' ? somaDados : somaFlat)(_log, `magia-${prefixo}:todas`);
+    return Object.fromEntries(['custo', 'dt', 'dano', 'dado', 'teste', 'la', 'alcance', 'execucao'].map(p => [p, soma(p)]));
+}
+/** Pontos que entram (ou saem) de um vital por troca. */
+export function getTroca(campo) { return somaFlat(_log, `troca:${campo}`); }
+/** LA que o Grimório Arcano guarda; 0 sem o poder. */
+export function getLaDoGrimorio() { return somaFlat(_log, 'grimorio:LA'); }
+/** Peso de objetos que vêm de poderes e não têm cartão no inventário. */
+export function getPesoExtra() { return argumentosAtivos('peso').reduce((soma, arg) => soma + somaFlat(_log, `peso:${arg}`), 0); }
+/** RD dos casos especiais da aba Geral: { 'Protegendo aliado': 10 }. */
+export function getRdCasosEspeciais() { return Object.fromEntries(argumentosAtivos('rd-caso').map(arg => [arg, somaFlat(_log, `rd-caso:${arg}`)])); }
 /** Limites de uma perícia que não são número ("falha automática", "não ouve"). */
 export function getAvisosPericia(nome) {
     return Object.entries(EFEITOS_ESTRUTURAIS).filter(([campo, e]) => e.pericia === nome && getEfeitoAtivo(campo)).map(([, e]) => e.aviso);

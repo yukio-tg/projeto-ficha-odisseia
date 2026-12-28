@@ -414,8 +414,6 @@ body.grimorio-aberto:not(.largura-total) {
     overflow-y: auto;
     overflow-x: hidden;
     padding: 6px 30px 20px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--p4) transparent;
 }
 
 .grimorio__secao {

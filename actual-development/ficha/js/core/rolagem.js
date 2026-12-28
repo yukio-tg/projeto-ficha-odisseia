@@ -51,6 +51,11 @@ export function formatarRolagem(texto) {
     }).join(' ');
 }
 
+/** Rolagem de um teste de perícia: o d20 mais o total dela, que pode trazer dado ("1d4+5" → "d20 + d4 + 5"). */
+export function formatarRolagemPericia(total) {
+    return total ? formatarRolagem(`d20+${total}`) : '';
+}
+
 /** Rolagem de ataque: sem dado escrito, o bônus vai num d20 ("+6" → "d20 + 6"). */
 export function formatarRolagemAtaque(texto) {
     const v = compactarRolagem(texto);

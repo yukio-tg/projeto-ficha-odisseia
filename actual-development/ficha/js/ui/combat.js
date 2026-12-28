@@ -1,17 +1,18 @@
-import { getRadarAttrWrap, getAtributoBase } from '../core/radar-service.js';
+import { getRadarAttrWrap, resolverAtributos, getAtributoComBonus, getNivelEvolucao } from '../core/radar-service.js';
 import { periciasEstado, getTotalPericia, grauEfetivo } from './skills.js';
-import { getBonusAtaque, getVantagem, somarDadosNaExpressao, incrementar } from '../core/incrementos.js';
+import { getBonusAtaque, getVantagem, somarDadosNaExpressao, somarNaExpressao, baseDaRolagem, incrementar, getEfeitoAtivo, getBonusReacao, getDefCasosEspeciais, getRdPorTipo, getRdCasosEspeciais, getDeslCasosEspeciais, getDadoPorrada, getDanoCoronhar, getDanoDoAtaque } from '../core/incrementos.js';
 import { CONDICOES_LISTA } from '../config/condicoes.js';
 import { EFEITOS_CONDICOES, combinarEfeitos } from '../config/efeitos-condicoes.js';
-import { uid, normalizar, escapeHtml } from '../core/utils.js';
+import { uid, normalizar, escapeHtml, capitalize } from '../core/utils.js';
 import { setupAccordion, isAccordionOpen, setAccordionOpen } from '../core/dom-helpers.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { ONUS_LISTA } from '../config/onus.js';
 import { isHydrating, shouldWriteLevelAction } from '../core/state.js';
 import { bindEmptyHint, offerUndo } from './escrita-ui.js';
-import { formatarRolagem, formatarRolagemAtaque, compactarRolagem } from '../core/rolagem.js';
+import { formatarRolagem, formatarRolagemAtaque, formatarRolagemPericia, compactarRolagem } from '../core/rolagem.js';
+import { ATAQUES_DE_ASPECTO, notaDoVeneno } from '../core/besta-regras.js';
 import { ligarArrasteCards } from './arraste-cards.js';
-import { formatarDescricao } from '../core/descricao.js';
+import { formatarDescricao, enfeitarLinha } from '../core/descricao.js';
 
 function normalizePresetClass(nome) {
     if (!nome) return '';
@@ -112,23 +113,23 @@ export const REACOES_PRESET = {
         tipo: "recurso",
         template: "Quando for alvo de um ataque, você recebe um valor igual à sua Inteligência em pontos de Brecha. Pontos de Brecha podem ser gastos para ganhar vantagens em combate:\n- Você pode gastar uma quantidade de Brecha para receber o mesmo valor em RD a dano contra um inimigo até o fim da rodada.\n- Você pode gastar uma quantidade de Brecha para receber o mesmo valor em dano extra ou bônus de ataque no seu próximo ataque ou em qualquer outro método de dano.",
         templateValor: "BRECHA: {brecha}",
-        formatters: { inteligencia: () => getAtributoBase('INT') }
+        formatters: { inteligencia: () => getAtributoComBonus('INT') }
     },
     "Proteção Mágica": {
         tipo: "gasto-mana",
         template: "Quando é alvo de um ataque, você pode gastar uma Reação e pontos de Mana para conjurar uma proteção mágica. Para cada 1 ponto de Mana gasto, você ganha +5 de RD contra aquele ataque. Você pode gastar um número de pontos de Mana até o seu valor de Sabedoria com esta reação.",
         templateValor: "RD: {rd}",
         formatters: {
-            sabedoria: () => getAtributoBase('SAB'),
+            sabedoria: () => getAtributoComBonus('SAB'),
             gastoPM: (val) => val || 0,
-            rd: (val) => (val || 0) * 5
+            rd: (val) => (val || 0) * rdPorPm()
         }
     },
     "Dramatizar": {
         tipo: "static",
         template: "Quando for alvo de um ataque, você pode usar uma reação para impressionar o inimigo, seja intimidando, dramatizando ou assustando. O inimigo fica impressionado e sofre desvantagem em testes de ataque até o início do seu próximo turno. Caso você utilize essa mesma reação contra um mesmo inimigo mais de duas vezes na mesma rodada, você recebe RD igual ao seu Carisma para resistir ao dano e fica imune a crítico.",
         templateValor: "RD: {rd}",
-        formatters: { carisma: () => getAtributoBase('CAR') }
+        formatters: { carisma: () => getAtributoComBonus('CAR') }
     },
     "Bloquear": {
         tipo: "calculo",
@@ -136,7 +137,7 @@ export const REACOES_PRESET = {
         templateValor: "RD: {rd}",
         formatters: {
             rd: () => {
-                const con = getAtributoBase('CON');
+                const con = getAtributoComBonus('CON');
                 const maxEsforco = getPericiaMaxDice('Esforço');
                 return (con * 2) + maxEsforco;
             }
@@ -148,7 +149,7 @@ export const REACOES_PRESET = {
         templateValor: "DEF: {def}",
         formatters: {
             bonusDefesa: () => {
-                const des = getAtributoBase('DES');
+                const des = getAtributoComBonus('DES');
                 const maxReflexos = getPericiaMaxDice('Reflexos');
                 return des + maxReflexos;
             }
@@ -164,6 +165,35 @@ export const REACOES_PRESET = {
         template: "Quando um inimigo se move de forma que seu caminho passe por um espaço adjacente a você (entrando, saindo ou cruzando), você pode usar uma reação complexa para atacá-lo. Você só pode usar esta reação contra inimigos que não o tenham atacado em nenhum momento durante o turno atual deles. Um inimigo que já o ataca e se move no mesmo turno pode se mover livremente por seus espaços adjacentes sem provocar este ataque."
     }
 };
+
+/** RD que cada PM dá na Proteção Mágica (Proteção Aprimorada soma +2). */
+const rdPorPm = () => 5 + getBonusReacao('Proteção Mágica');
+
+// Trecho do texto do livro que um poder muda; sem o poder, `atual` devolve o original.
+const TRECHOS_POR_PODER = {
+    'Contra-atacar': {
+        trecho: /causa apenas metade do seu dano normal|causa seu dano normal completo/,
+        atual: () => (getEfeitoAtivo('contra-ataque:completo') ? 'causa seu dano normal completo' : 'causa apenas metade do seu dano normal'),
+    },
+    'Proteção Mágica': { trecho: /\+\d+ de RD/, atual: () => `+${rdPorPm()} de RD` },
+};
+
+/** Texto com o trecho que os poderes da ficha mudam. */
+function aplicarTrecho(nome, texto) {
+    const t = TRECHOS_POR_PODER[nome];
+    return t ? texto.replace(t.trecho, t.atual()) : texto;
+}
+
+/** Atualiza as reações que ainda têm o texto do livro; o que o jogador reescreveu fica. */
+function atualizarTextosReacoes() {
+    document.querySelectorAll('#reacoes-container .combat-card--reacao').forEach(card => {
+        const nome = nomeReacao(card);
+        const desc = card.querySelector('textarea[data-field^="reacao-desc-"]');
+        if (!TRECHOS_POR_PODER[nome] || !desc) return;
+        const novo = aplicarTrecho(nome, desc.value);
+        if (novo !== desc.value && novo.trim() === gerarDescricaoLimpa(nome)) desc.value = novo;
+    });
+}
 
 export function normalizarDescricaoReacao(nome, desc) {
     const preset = REACOES_PRESET[nome];
@@ -212,7 +242,7 @@ function gerarDescricaoPreset(nome, valoresInput = {}) {
 // (os valores ficam no setor de stats separado)
 function gerarDescricaoLimpa(nome) {
     const preset = REACOES_PRESET[nome];
-    return preset ? preset.template : '';
+    return preset ? aplicarTrecho(nome, preset.template) : '';
 }
 
 // Gera os chips de estatísticas calculadas para o setor de stats do card de reação
@@ -225,29 +255,29 @@ function gerarStatsChips(nome, valoresInput = {}) {
     const chips = [];
 
     if (nome === 'Bloquear') {
-        const con = getAtributoBase('CON');
+        const con = getAtributoComBonus('CON');
         const maxEsforco = getPericiaMaxDice('Esforço');
         const rd = (con * 2) + maxEsforco;
         chips.push({ label: 'RD', valor: rd });
         chips.push({ label: 'CON×2', valor: con * 2, sub: true });
         chips.push({ label: 'Dado Esforço', valor: `d${maxEsforco}`, sub: true });
     } else if (nome === 'Esquivar') {
-        const des = getAtributoBase('DES');
+        const des = getAtributoComBonus('DES');
         const maxReflexos = getPericiaMaxDice('Reflexos');
         const bonus = des + maxReflexos;
         chips.push({ label: 'DEF +', valor: bonus });
         chips.push({ label: 'DES', valor: des, sub: true });
         chips.push({ label: 'Dado Reflexos', valor: `d${maxReflexos}`, sub: true });
     } else if (nome === 'Brecha') {
-        const int = getAtributoBase('INT');
+        const int = getAtributoComBonus('INT');
         chips.push({ label: 'Brecha/ataque', valor: int });
     } else if (nome === 'Proteção Mágica') {
-        const sab = getAtributoBase('SAB');
-        chips.push({ label: 'RD/PM', valor: 5 });
+        const sab = getAtributoComBonus('SAB');
+        chips.push({ label: 'RD/PM', valor: rdPorPm() });
         chips.push({ label: 'Máx. PM', valor: sab, sub: true });
-        chips.push({ label: 'Máx. RD', valor: sab * 5, sub: true });
+        chips.push({ label: 'Máx. RD', valor: sab * rdPorPm(), sub: true });
     } else if (nome === 'Dramatizar') {
-        const car = getAtributoBase('CAR');
+        const car = getAtributoComBonus('CAR');
         chips.push({ label: 'RD extra', valor: car });
     } else {
         // Fallback genérico via templateValor
@@ -343,6 +373,8 @@ function vestirReacao(card) {
         [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
     }
     if (desc) ligarVistaDescricao(desc);
+    const notasBrecha = card.querySelector('.reacao-notas');
+    if (notasBrecha) ligarVistaDescricao(notasBrecha, 'Notas da Brecha (editar)');
     // renomear para outra reação do livro troca a definição inteira (descrição, valores, campos extras)
     if (nome && !card.dataset.oportunidade) {
         nome.addEventListener('change', () => {
@@ -380,12 +412,12 @@ function redefinirReacao(card, novo, antigo) {
  * Lendo, a descrição aparece formatada (formatarDescricao); ao clicar ou focar, volta a ser o campo de texto.
  * O valor continua no textarea, que é o que se salva.
  */
-export function ligarVistaDescricao(desc, rotulo = 'Descrição da reação (editar)') {
-    const vista = Object.assign(document.createElement('div'), { className: 'reacao-desc-vista', tabIndex: 0 });
+export function ligarVistaDescricao(desc, rotulo = 'Descrição da reação (editar)', pintar = texto => texto) {
+    const vista = Object.assign(document.createElement('div'), { className: 'reacao-desc-vista texto-formatado', tabIndex: 0 });
     vista.setAttribute('role', 'button');
     vista.setAttribute('aria-label', rotulo);
     const mostrar = () => {
-        vista.innerHTML = formatarDescricao(desc.value) || `<p class="reacao-desc-vazia">${escapeHtml(desc.placeholder || '')}</p>`;
+        vista.innerHTML = formatarDescricao(pintar(desc.value)) || `<p class="reacao-desc-vazia">${escapeHtml(desc.placeholder || '')}</p>`;
     };
     // o valor também muda por código (preset, restauração): o setter avisa a vista
     const proto = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
@@ -497,6 +529,7 @@ function initDelegatedEvents() {
         if (btn) {
             const listId = btn.dataset.target;
             addSpecialRow(listId);
+            document.getElementById(listId)?.lastElementChild.querySelector('input').focus();
             document.dispatchEvent(new Event('ficha:changed'));
         }
     });
@@ -521,6 +554,43 @@ function addSpecialRow(listId, id = uid()) {
     list.appendChild(row);
 }
 
+/**
+ * Casos especiais que vêm dos incrementos: a Defesa ou a RD atual mais o bônus (Proteção da Distância, Em Guarda,
+ * RD por tipo de dano) e os modos do deslocamento.
+ */
+function atualizarCasosEspeciaisAuto() {
+    const total = campo => parseInt(document.querySelector(`[data-field="${campo}"]`)?.value, 10) || 0;
+    const sinal = bonus => `${bonus > 0 ? '+' : ''}${bonus}`;
+    document.querySelectorAll('.cstat-special-row--auto').forEach(row => row.remove());
+    const por = (idLista, caso, valor, explicacao) => {
+        const row = document.createElement('div');
+        row.className = 'cstat-special-row cstat-special-row--auto';
+        row.title = `Automático: ${explicacao}. Veja o painel de incrementos.`;
+        // sem data-field: não vai para a ficha salva. O nome é textarea para quebrar em duas linhas em vez de cortar.
+        row.innerHTML = `
+            <textarea class="cstat-type-input" rows="1" readonly aria-label="Caso especial automático">${escapeHtml(capitalize(caso))}</textarea>
+            <input type="text" class="cstat-val-input" value="${escapeHtml(String(valor))}" readonly aria-label="${escapeHtml(explicacao)}">`;
+        document.getElementById(idLista)?.appendChild(row);
+    };
+
+    Object.entries(getDefCasosEspeciais()).forEach(([caso, bonus]) =>
+        por('defesa-specials', caso, total('defesa') + bonus, `Defesa ${sinal(bonus)} contra ataques de ${caso}`));
+
+    const imuneQueda = getEfeitoAtivo('imune:queda');
+    Object.entries({ ...getRdPorTipo(), ...getRdCasosEspeciais() }).forEach(([caso, bonus]) => {
+        if (bonus && !(imuneQueda && caso === 'queda')) por('rd-specials', caso, total('rd') + bonus, `RD ${sinal(bonus)}, ${caso}`);
+    });
+    if (imuneQueda) por('rd-specials', 'queda', 'imune', 'imune a dano de queda');
+
+    Object.entries(getDeslCasosEspeciais()).forEach(([caso, texto]) =>
+        por('desl-specials', caso, texto, `${caso}, deslocamento ${texto}`));
+    // Nado e Voo automáticos já têm a linha deles: a linha vazia do mesmo modo some
+    document.querySelectorAll('.desl-mode-row').forEach(row => {
+        const [modo, metros] = row.querySelectorAll('input');
+        row.style.display = !modo.value && !metros.value && getDeslCasosEspeciais()[modo.placeholder] ? 'none' : '';
+    });
+}
+
 /** Recria as linhas de caso especial que o jogador adicionou; os valores entram depois, com os outros campos. */
 export function restaurarCasosEspeciais(fields) {
     document.querySelectorAll('.cstat-special-row:has(.cstat-row-remove-btn)').forEach(row => row.remove());
@@ -543,7 +613,7 @@ export const CAMPO_ACAO = {
 };
 
 /** Ações por rodada da tabela de nível, sem incrementos. */
-export function baseAcoesPorNivel(nivel = getNivelAtual()) {
+export function baseAcoesPorNivel(nivel = getNivelEvolucao()) {
     return {
         'acao-prot': nivel >= 19 ? 2 : 1,
         'acao-coesao': nivel >= 13 ? 2 : 1,
@@ -568,7 +638,7 @@ export function atualizarAcoesPorNivel() {
 // ============================================================
 
 export function atualizarAvisoReacoes() {
-    const nivel = getNivelAtual();
+    const nivel = getNivelEvolucao();
     const avisoDiv = document.getElementById('reacoes-aviso');
     if (!avisoDiv) return;
 
@@ -645,6 +715,12 @@ function categoriaAlcance(alcance) {
     return !a || /corpo|adjacente|toque/i.test(a) ? 'corpo' : 'distancia';
 }
 
+/** Alcance tantos passos adiante. Texto de ficha antiga, fora da lista, não tem passo seguinte. */
+function alcanceComPassos(alcance, passos) {
+    const i = ALCANCES.indexOf(alcance);
+    return i < 0 || !passos ? alcance : ALCANCES[Math.max(0, Math.min(ALCANCES.length - 1, i + passos))];
+}
+
 /** Põe `valor` no select de alcance sem perder o que a ficha antiga guardava. */
 export function definirAlcance(select, valor) {
     const v = String(valor ?? '').trim();
@@ -656,42 +732,23 @@ export function definirAlcance(select, valor) {
     select.value = v;
 }
 
-/** Soma `extra` ao número que fecha a expressão ("1d8+4" + 2 = "1d8+6"; "1d8+FOR" + 2 = "1d8+FOR+2"). */
-function somarNaExpressao(expr, extra) {
-    if (!extra) return expr;
-    const sinal = (n) => (n >= 0 ? `+${n}` : `${n}`);
-    const m = expr.match(/^(.*?)([+-]\d+)$/);
-    if (m) {
-        const soma = parseInt(m[2], 10) + extra;
-        return soma === 0 ? (m[1] || '0') : `${m[1]}${sinal(soma)}`;
-    }
-    return /^\d+$/.test(expr) ? String(parseInt(expr, 10) + extra) : `${expr}${sinal(extra)}`;
-}
-
-
-/** Linha de texto no corpo do cartão: o que o log está somando neste ataque. */
+/** Linha de texto no corpo do cartão: o que o log dá a este ataque e não cabe em um campo dele. */
 function atualizarLinhaAuto(card, auto) {
     const corpo = card.querySelector('.combat-card__body');
     if (!corpo) return;
     let linha = corpo.querySelector('.ataque-auto');
     const partes = [];
-    const s = (n) => (n > 0 ? `+${n}` : `${n}`);
-    if (auto.dano) partes.push(`dano ${s(auto.dano)}`);
-    if (auto.dados) partes.push(`dano ${auto.dados > 0 ? '+' : '-'}${Math.abs(auto.dados)}d`);
-    if (auto.acerto) partes.push(`acerto ${s(auto.acerto)}`);
-    if (auto.margem) partes.push(`margem de ameaça ${auto.margem > 0 ? '-' : '+'}${Math.abs(auto.margem)}`);
-    if (auto.multi) partes.push(`multiplicador ${s(auto.multi)}`);
-    if (auto.alcance) partes.push(`alcance ${s(auto.alcance)} passo${Math.abs(auto.alcance) > 1 ? 's' : ''}`);
     if (auto.vantagem) partes.push(auto.vantagem > 0 ? 'vantagem' : 'desvantagem');
+    if (card._cfgAspecto?.nota) partes.push(card._cfgAspecto.nota); // "2 ataques", "Ignora RD"
     if (!partes.length) { linha?.remove(); return; }
     if (!linha) {
         linha = document.createElement('div');
-        linha.className = 'ataque-auto';
+        linha.className = 'ataque-auto texto-formatado';
         linha.style.cssText = 'margin:6px 0;padding:4px 8px;font-size:12px;border-left:3px solid var(--gold1);opacity:.9;';
         corpo.querySelector('.ataque-corpo')?.after(linha);
     }
-    linha.textContent = `Automático: ${partes.join(' · ')}`;
-    linha.title = 'Vem do painel de incrementos (poderes, itens, aspectos e condições). Os campos acima não mudam.';
+    linha.innerHTML = enfeitarLinha(`Automático: ${partes.join(' · ')}`);
+    linha.title = 'Vem do painel de incrementos (poderes, itens, aspectos e condições).';
 }
 
 /** Refaz o resumo de todos os ataques. Chamado quando o log muda. */
@@ -699,6 +756,27 @@ export function atualizarAtaquesAuto() {
     document.querySelectorAll('#ataques-container .combat-card--ataque').forEach(card => {
         if (typeof card._atualizarSummary === 'function') card._atualizarSummary();
     });
+}
+
+/**
+ * O jogador vê e edita o visor, que já traz os incrementos; `base` fica escondida e guarda o valor sem eles, que é o
+ * salvo: assim a soma não entra duas vezes e sai junto com o poder. `aoEditar` recebe o texto e se a base estava vazia.
+ */
+export function criarVisor(base, { nome, classe, aoEditar, aoSair }) {
+    const visor = base.cloneNode(true);
+    delete visor.dataset.field;
+    visor.classList.remove(classe);
+    visor.dataset.visor = nome;
+    base.removeAttribute('id');
+    base.classList.add('campo-base');
+    base.before(visor);
+    let vazia = null; // como a base estava quando esta edição começou
+    visor.addEventListener(base.tagName === 'SELECT' ? 'change' : 'input', () => {
+        vazia ??= !base.value.trim();
+        aoEditar(visor.value, vazia);
+    });
+    visor.addEventListener('blur', () => { vazia = null; aoSair(); });
+    return visor;
 }
 
 export function criarCardAtaque(id, { open } = {}) {
@@ -818,6 +896,11 @@ export function criarCardAtaque(id, { open } = {}) {
                     </div>
                 </div>
 
+                <label class="ataque-leve" hidden title="Coronhar: arma Leve soma 2 × DES no dano, sem FOR">
+                    <input type="checkbox"> Arma Leve
+                    <input type="hidden" class="ataque-leve-valor" data-field="ataque-leve-${id}">
+                </label>
+
                 <div class="ataque-notas">
                     <label class="ataque-mini-rotulo" for="ataque-desc-${id}"><span class="campo-ico" style="--ico: url(/image/campos/notas.svg)" aria-hidden="true"></span>Notas</label>
                     <div class="ataque-notas__linha">
@@ -844,6 +927,7 @@ export function criarCardAtaque(id, { open } = {}) {
     excluir.classList.add('combat-card__acoes--ataque');
     [...excluir.querySelector('.combat-card__excluir').childNodes].forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
     card.querySelector('.ataque-notas__linha').append(excluir);
+    ligarVistaDescricao(card.querySelector(`[data-field="ataque-desc-${id}"]`), 'Notas do ataque (editar)');
 
     // --- Live summary update ---
     const acertoInput = card.querySelector('.ataque-acerto');
@@ -853,20 +937,87 @@ export function criarCardAtaque(id, { open } = {}) {
     const summaryAcerto = card.querySelector('[data-summary="acerto"]');
     const summaryDano = card.querySelector('[data-summary="dano"]');
 
+    const leve = card.querySelector('.ataque-leve');
+    const leveValor = leve.querySelector('.ataque-leve-valor');
+    leve.querySelector('[type="checkbox"]').addEventListener('change', e => {
+        leveValor.value = e.target.checked ? '1' : '';
+        atualizarSummary();
+        document.dispatchEvent(new Event('ficha:changed'));
+    });
+
+    // Cada campo mostra o valor já com os incrementos; o que o jogador escreve por cima vira a base que dá aquele valor.
+    const alcanceSelect = card.querySelector('.ataque-alcance');
+    let somado = {}; // o que a última conta pôs sobre as bases
+    function guardarBase(base, valor, evento = 'input') {
+        base.value = valor;
+        base.dispatchEvent(new Event(evento, { bubbles: true }));
+    }
+    const rolagem = (nome, classe, base, conta) => criarVisor(base, {
+        nome, classe,
+        aoEditar(texto, vazia) {
+            const valor = () => (vazia ? formatarRolagem(texto) : baseDaRolagem(texto, conta()));
+            guardarBase(base, valor());
+            // reescrever a rolagem pode soltar a perícia ou a sigla do atributo, e aí o que a ficha soma muda
+            if (base.value === valor()) return;
+            base.value = valor();
+            atualizarSummary();
+        },
+        aoSair: () => atualizarSummary(),
+    });
+    const visores = {
+        acerto: rolagem('acerto', 'ataque-acerto', acertoInput, () => ({ fixo: somado.acerto })),
+        dano: rolagem('dano', 'ataque-dano', danoInput, () => ({ fixo: somado.dano, dados: somado.dados, siglas: somado.siglas, valorSiglas: somado.valorSiglas })),
+        ameaca: criarVisor(ameacaInput, { nome: 'ameaca', aoSair: () => atualizarSummary(), aoEditar: v => guardarBase(ameacaInput, v && Number(v) + somado.margem) }),
+        multi: criarVisor(multiInput, { nome: 'multi', aoSair: () => atualizarSummary(), aoEditar: v => guardarBase(multiInput, v && Number(v) - somado.multi) }),
+        alcance: criarVisor(alcanceSelect, {
+            nome: 'alcance', classe: 'ataque-alcance', aoSair: () => atualizarSummary(),
+            aoEditar(v) {
+                definirAlcance(alcanceSelect, ALCANCES.find(a => alcanceComPassos(a, somado.alcance) === v) || v);
+                alcanceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            },
+        }),
+    };
+    /** Repinta o campo, menos enquanto o jogador escreve nele. */
+    function mostrar(nome, valor) {
+        const visor = visores[nome];
+        if (visor.tagName === 'SELECT') definirAlcance(visor, valor);
+        else if (visor !== document.activeElement && visor.value !== String(valor)) visor.value = valor;
+    }
+
     function atualizarSummary() {
         const acerto = compactarRolagem(acertoInput.value) || '—';
-        const dano = compactarRolagem(danoInput.value) || '—';
+        let dano = compactarRolagem(danoInput.value) || '—';
 
-        // Bônus automáticos do log de incrementos (poderes, itens, aspectos). Os campos do jogador não mudam.
-        const auto = getBonusAtaque(categoriaAtaque(card));
+        // Bônus automáticos do log de incrementos (poderes, itens, aspectos).
+        const auto = card.dataset.maquina ? { dano: 0, dados: 0, acerto: 0, margem: 0, multi: 0, alcance: 0, vantagem: 0 } : getBonusAtaque(categoriaAtaque(card));
+        if (!card.dataset.maquina) auto.dano += getDanoDoAtaque(card.querySelector('.combat-card__name-input').value.trim());
+        const coronhar = categoriaAtaque(card) === 'corpo' ? getDanoCoronhar() : 0;
+        leve.hidden = !coronhar;
+        leve.querySelector('[type="checkbox"]').checked = leveValor.value === '1';
+        if (coronhar && leveValor.value === '1') {
+            // shortcut: supõe que o dano escrito em número já soma FOR (é a regra do livro); se o campo diz "FOR" ou "DES", tira a palavra
+            const semFor = dano.replace(/\+?(FOR|DES)\b/gi, '');
+            const somado = card.dataset.isPorrada ? Math.max(getAtributoComBonus('FOR'), getAtributoComBonus('DES')) : getAtributoComBonus('FOR');
+            auto.dano += coronhar - (semFor === dano ? somado : 0);
+            dano = semFor;
+        }
+        const siglas = (dano.match(/[+-](FOR|DES|CON|INT|SAB|CAR)\b/gi) || []).join('');
+        if (dano !== '—') dano = resolverAtributos(dano);
         const pericia = periciasEstado.find(p => p.nome === card.querySelector('.ataque-pericia').value);
         auto.vantagem = Math.sign(auto.vantagem + getVantagem(pericia?.nome, pericia?.attr));
         const acertoFinal = acerto === '—' ? acerto : somarNaExpressao(acerto, auto.acerto);
         let danoFinal = dano === '—' ? dano : somarNaExpressao(dano, auto.dano);
         if (dano !== '—' && auto.dados) danoFinal = somarDadosNaExpressao(danoFinal, auto.dados);
+        else danoFinal = danoFinal.replace(/^(-\d*|0)(?=d\d)/i, ''); // o poder que dava os dados saiu: fica um
+        somado = { ...auto, siglas, valorSiglas: Number(resolverAtributos(siglas).match(/[+-]\d+/g)?.reduce((a, n) => a + Number(n), 0)) || 0 };
 
         summaryAcerto.textContent = acertoFinal === '—' ? acertoFinal : formatarRolagem(acertoFinal);
         summaryDano.textContent = danoFinal === '—' ? danoFinal : formatarRolagem(danoFinal);
+        mostrar('acerto', acerto === '—' ? '' : summaryAcerto.textContent);
+        mostrar('dano', dano === '—' ? '' : summaryDano.textContent);
+        mostrar('ameaca', ameacaInput.value && Math.max(1, Math.min(20, Number(ameacaInput.value) - auto.margem)));
+        mostrar('multi', multiInput.value && Math.max(1, Number(multiInput.value) + auto.multi));
+        mostrar('alcance', alcanceComPassos(alcanceSelect.value, auto.alcance));
 
         atualizarLinhaAuto(card, auto);
         // Munição só faz sentido fora do corpo a corpo; sem ela, o espaço fica em branco.
@@ -880,7 +1031,6 @@ export function criarCardAtaque(id, { open } = {}) {
     danoInput.addEventListener('input', atualizarSummary);
     ameacaInput.addEventListener('input', atualizarSummary);
     multiInput.addEventListener('input', atualizarSummary);
-    const alcanceSelect = card.querySelector('.ataque-alcance');
 
     // — Tipo de dano: botão com o ícone; a lista abre como popover (não fica presa na rolagem do quadro)
     const tipoInput = card.querySelector('.ataque-tipo');
@@ -913,28 +1063,15 @@ export function criarCardAtaque(id, { open } = {}) {
         document.dispatchEvent(new Event('ficha:changed'));
     });
     alcanceSelect.addEventListener('change', atualizarSummary);
-    card.querySelector('[data-action="inc-ameaca"]').addEventListener('click', () => {
-        let val = parseInt(ameacaInput.value, 10) || 20;
-        if (val < 20) ameacaInput.value = val + 1;
-        atualizarSummary();
+    /** Seta: anda a partir do valor que está na tela. */
+    const passo = (acao, visor, padrao, quanto, min, max) => card.querySelector(`[data-action="${acao}"]`).addEventListener('click', () => {
+        visor.value = Math.max(min, Math.min(max, (parseFloat(visor.value) || padrao) + quanto));
+        visor.dispatchEvent(new Event('input'));
     });
-    card.querySelector('[data-action="dec-ameaca"]').addEventListener('click', () => {
-        let val = parseInt(ameacaInput.value, 10) || 20;
-        if (val > 1) ameacaInput.value = val - 1;
-        atualizarSummary();
-    });
-
-    // Botões multiplicador
-    card.querySelector('[data-action="inc-multi"]').addEventListener('click', () => {
-        let val = parseFloat(multiInput.value) || 1.5;
-        multiInput.value = val + 0.5;
-        atualizarSummary();
-    });
-    card.querySelector('[data-action="dec-multi"]').addEventListener('click', () => {
-        let val = parseFloat(multiInput.value) || 1.5;
-        if (val > 1) multiInput.value = val - 0.5;
-        atualizarSummary();
-    });
+    passo('inc-ameaca', visores.ameaca, 20, 1, 1, 20);
+    passo('dec-ameaca', visores.ameaca, 20, -1, 1, 20);
+    passo('inc-multi', visores.multi, 1.5, 0.5, 1, Infinity);
+    passo('dec-multi', visores.multi, 1.5, -0.5, 1, Infinity);
 
     // as setas mudam o valor por código, sem "input"
     card.querySelectorAll('.ataque-setas').forEach(s => s.addEventListener('click', () => document.dispatchEvent(new Event('ficha:changed'))));
@@ -947,7 +1084,7 @@ export function criarCardAtaque(id, { open } = {}) {
     function sincronizarAcerto() {
         if (periciaSelect.value) {
             const total = getTotalPericia(periciaSelect.value, attrSelect.value || 'FOR');
-            acertoInput.value = total != null ? formatarRolagemAtaque(String(total)) : '';
+            acertoInput.value = formatarRolagemPericia(total);
         }
         atualizarSummary();
     }
@@ -1021,8 +1158,8 @@ export function criarCardPorrada(id, opts = {}) {
     let danoFicha = danoInput.value;
 
     card._sincronizarAcerto = function syncPorrada() {
-        const forVal = getAtributoBase('FOR');
-        const desVal = getAtributoBase('DES');
+        const forVal = getAtributoComBonus('FOR');
+        const desVal = getAtributoComBonus('DES');
         const melhorAttr = forVal >= desVal ? 'FOR' : 'DES';
         const melhorVal = Math.max(forVal, desVal);
 
@@ -1032,11 +1169,12 @@ export function criarCardPorrada(id, opts = {}) {
         // Acerto: perícia (Lutar) + atributo, enquanto o jogador não reescrever a rolagem
         if (acertoInput && periciaSelect?.value) {
             const total = getTotalPericia(periciaSelect.value, attrSelect.value);
-            acertoInput.value = total != null ? formatarRolagemAtaque(String(total)) : '';
+            acertoInput.value = formatarRolagemPericia(total);
         }
 
         // Dano base do ataque desarmado, antes dos bônus do log.
-        const dano = formatarRolagem(melhorVal > 0 ? `1d4+${melhorVal}` : '1d4');
+        const dado = `1d${getDadoPorrada()}`; // Arte Marcial troca o d4
+        const dano = formatarRolagem(melhorVal > 0 ? `${dado}+${melhorVal}` : dado);
         if (danoInput.value === danoFicha) danoInput.value = dano;
         danoFicha = dano;
 
@@ -1047,6 +1185,67 @@ export function criarCardPorrada(id, opts = {}) {
     card._sincronizarAcerto();
 
     return card;
+}
+
+// Ataques que um poder dá ao personagem: os poderes de monstro da aba Habilidades e a máquina do Pai da Máquina.
+const ATAQUES_DE_PODER = {
+    ...ATAQUES_DE_ASPECTO,
+    // shortcut: o livro não diz o teste nem o crítico da Torreta; aqui é Engenhosidade e 20/x2
+    'Torreta': { pericia: 'Engenhosidade', attr: 'INT', alcance: 'Médio', dado: '1d12', dadoDaPericia: 'Engenhosidade', fixo: 0, soma: ['INT'], tipo: 'Perfurante', ameaca: 20, multi: 2 },
+};
+
+/** Um cartão de ataque por poder que traz um; sai com ele. O id é o do aspecto, não o do grau: subir de grau mantém o que o jogador editou.
+ *  `aspectos`: [{ id, nome, grau }]; `venenoso`: grau do Venenoso, 0 sem ele. */
+export function sincronizarAtaquesDeAspecto(aspectos, venenoso = 0) {
+    const container = document.getElementById('ataques-container');
+    if (!container) return;
+    const pedidos = new Map(aspectos.filter(a => ATAQUES_DE_PODER[a.nome]).map(a => [`aspecto-${a.nome === 'Torreta' ? a.id : normalizar(a.nome)}`, a]));
+    container.querySelectorAll('[data-ataque-id^="aspecto-"]').forEach(card => { if (!pedidos.has(card.dataset.ataqueId)) card.remove(); });
+    pedidos.forEach(({ nome, grau = 1 }, id) => {
+        const base = ATAQUES_DE_PODER[nome];
+        const cfg = { ...base, ...base.graus?.[grau - 2] };
+        if (nome === 'Ferrão' && venenoso) cfg.dado = '2d8';
+        if (ATAQUES_DE_ASPECTO[nome]) cfg.nota = [cfg.nota, notaDoVeneno(nome, venenoso)].filter(Boolean).join(' · ');
+        if (nome === 'Garras' && getAtributoComBonus('DES') > getAtributoComBonus('FOR')) cfg.attr = 'DES'; // Lutar com Força ou Destreza
+        const campo = (card, chave) => card.querySelector(`[data-field="ataque-${chave}-${id}"]`);
+        let card = container.querySelector(`[data-ataque-id="${id}"]`);
+        if (!card) {
+            card = criarCardAtaque(id);
+            card.querySelector('.combat-card__name-input').value = nome;
+            card.querySelector('.ataque-pericia').value = cfg.pericia;
+            card.querySelector('.ataque-attr').value = cfg.attr;
+            card.querySelector('.ataque-dano').value = formatarRolagem(cfg.dado);
+            definirAlcance(campo(card, 'alcance'), cfg.alcance);
+            campo(card, 'tipo').value = cfg.tipo;
+            campo(card, 'ameaca').value = cfg.ameaca;
+            campo(card, 'multi').value = cfg.multi;
+            container.appendChild(card);
+            card._sincronizarAcerto();
+        }
+        card.querySelector('.combat-card__excluir').style.display = 'none'; // sai com o aspecto
+        // o grau mudou com a ficha aberta: troca o que ainda está como o grau anterior deixou
+        const antes = card._cfgAspecto;
+        card._cfgAspecto = cfg;
+        if (antes) {
+            ['ameaca', 'multi'].forEach(c => { if (campo(card, c).value === String(antes[c])) campo(card, c).value = cfg[c]; });
+            if (campo(card, 'alcance').value === antes.alcance) definirAlcance(campo(card, 'alcance'), cfg.alcance);
+            const attr = card.querySelector('.ataque-attr');
+            if (attr.value === antes.attr && attr.value !== cfg.attr) { attr.value = cfg.attr; card._sincronizarAcerto(); }
+        }
+        if (nome === 'Torreta') card.dataset.maquina = '1'; // os bônus dos ataques do personagem não valem nela
+        card._atualizarSummary();
+        // o dano acompanha o atributo enquanto o jogador não escrever outro
+        const danoInput = card.querySelector('.ataque-dano');
+        const naFicha = texto => compactarRolagem(formatarRolagem(texto)); // a ficha escreve "1d12" como "d12"
+        const escrito = naFicha(danoInput.value);
+        const dado = [cfg.dado, antes?.dado].filter(Boolean).map(naFicha).find(d => escrito.startsWith(d));
+        const resto = cfg.dadoDaPericia ? /^(\+d\d+)?([+-]\d+)?$/ : /^([+-]\d+)?$/;
+        if (!dado || !resto.test(escrito.slice(dado.length))) return;
+        const faces = cfg.dadoDaPericia ? getPericiaMaxDice(cfg.dadoDaPericia) : 0;
+        const extra = cfg.fixo + (cfg.soma.length ? Math.max(...cfg.soma.map(getAtributoComBonus)) : 0);
+        danoInput.value = formatarRolagem(somarNaExpressao(cfg.dado + (faces ? `+1d${faces}` : ''), extra));
+        card._atualizarSummary();
+    });
 }
 
 function adicionarPorrada() {
@@ -1164,6 +1363,7 @@ function criarCardReacao(id, nome = '', desc = '', isOportunidade = false, { ope
                   rows="2" 
                   placeholder="Registre aqui os pontos de Brecha recebidos e gastos, ou outras anotações..."></textarea>
     `;
+        ligarVistaDescricao(extraDiv.querySelector('textarea'), 'Notas de Brecha (editar)');
         bodyDiv.append(extraDiv); // a lixeira mora na linha da descrição (vestirReacao)
         campoExtra = extraDiv;
     }
@@ -1469,7 +1669,7 @@ export function sincronizarCondicoesAuto(nomes) {
         }
         const nomeInput = card.querySelector('.condicao-nome');
         nomeInput.readOnly = true;
-        nomeInput.title = 'Condição permanente de um ônus. Para tirar, mude o ônus ou desligue em Incrementos.';
+        nomeInput.title = 'Condição permanente de um ônus ou poder. Para tirar, mude a escolha dele ou desligue em Incrementos.';
         const tipo = card.querySelector('.condicao-duracao-tipo');
         tipo.value = 'indefinido';
         tipo.disabled = true;
@@ -1516,6 +1716,33 @@ export function checkCondicoesDeVida() {
     if (mudou) atualizarEfeitoGlobal();
 }
 
+/**
+ * Quem está Morrendo também fica Inconsciente, em cartão próprio, a não ser com Motor Imóvel.
+ * O cartão sai com o Morrendo; o Inconsciente que veio de outra causa fica.
+ */
+function sincronizarInconsciente() {
+    const container = document.getElementById('condicoes-container');
+    if (!container || isHydrating()) return;
+    const achar = nome => [...container.querySelectorAll('.combat-card--condicao')]
+        .find(card => normalizar(card.querySelector('.condicao-nome').value.trim()) === normalizar(nome));
+    const morrendo = achar('Morrendo');
+    let card = container.querySelector('[data-condicao-id="pv-inconsciente"]');
+    if (!morrendo || getEfeitoAtivo('consciente:Morrendo')) { card?.remove(); return; }
+    if (!card) {
+        if (achar('Inconsciente')) return;
+        card = criarCardCondicao('pv-inconsciente');
+        card.querySelector('.condicao-nome').value = 'Inconsciente';
+        card.querySelector('.condicao-desc').value = getCondicaoDesc('Inconsciente');
+        card.querySelector('.condicao-duracao-tipo').value = 'indefinido';
+        card._sincronizarDuracao();
+        morrendo.after(card);
+    }
+    const nome = card.querySelector('.condicao-nome');
+    nome.readOnly = true;
+    nome.title = 'Vem com Morrendo e sai com ele.';
+    card.querySelector('.combat-card__acoes')?.remove();
+}
+
 // Cria ou retorna o overlay global
 function getGlobalOverlay() {
     let overlay = document.getElementById('global-effect-overlay');
@@ -1541,11 +1768,13 @@ function cartoesDeCondicaoAtivos() {
         .filter(card => card.dataset.condicaoId !== 'auto-caido' && card.querySelector('.condicao-nome').value.trim());
 }
 
-const temEfeitoVisual = card => card.dataset.condicaoId !== 'auto-caido'
+// Permanentes que não pintam a tela: Caído de Sem Membros; Fraco e Frustrado de Evolução Consagrada.
+const temEfeitoVisual = card => !['auto-caido', 'auto-fraco', 'auto-frustrado'].includes(card.dataset.condicaoId)
     && Object.hasOwn(EFEITOS_CONDICOES, card.querySelector('.condicao-nome').value.trim());
 
 // Aplica o efeito combinado ao overlay
 function atualizarEfeitoGlobal() {
+    sincronizarInconsciente();
     const overlay = getGlobalOverlay();
 
     if (!_conditionEffectsEnabled) {
@@ -1731,8 +1960,7 @@ export function atualizarAtaquesAcerto(respeitarFoco = true) {
     if (isHydrating()) return;
     document.querySelectorAll('#ataques-container .combat-card--ataque').forEach(card => {
         if (typeof card._sincronizarAcerto === 'function') {
-            const acertoInput = card.querySelector('.ataque-acerto');
-            if (respeitarFoco && document.activeElement === acertoInput) return;
+            if (respeitarFoco && document.activeElement === card.querySelector('[data-visor="acerto"]')) return;
             card._sincronizarAcerto();
         }
     });
@@ -1768,8 +1996,8 @@ const REACAO_NA_BANDEIRA = {
     'Esquivar': () => ({ campo: 'defesa', bonus: REACOES_PRESET['Esquivar'].formatters.bonusDefesa(), rotulo: 'Esquivando' }),
     'Bloquear': () => ({ campo: 'rd', bonus: REACOES_PRESET['Bloquear'].formatters.rd(), rotulo: 'Bloqueando' }),
     'Proteção Mágica': () => {
-        const pm = getAtributoBase('SAB');
-        return { campo: 'rd', bonus: pm * 5, rotulo: `Proteção Mágica gastando ${pm} PM` };
+        const pm = getAtributoComBonus('SAB');
+        return { campo: 'rd', bonus: pm * rdPorPm(), rotulo: `Proteção Mágica gastando ${pm} PM` };
     },
     'Brecha': card => {
         const pontos = parseInt(card.querySelector('[data-field^="brecha-pontos-"]')?.value, 10) || 0;
@@ -1929,7 +2157,15 @@ export function initCombat() {
     bindEmptyHint(document.getElementById('ataques-container'), '.combat-card--ataque', 'Nenhum ataque ainda.');
 
     document.addEventListener('reacoes:atualizar-stats', atualizarTodasStatsBars);
-    ['input', 'change', 'ficha:loaded', 'ficha:changed', 'reacoes:atualizar-stats'].forEach(ev => document.addEventListener(ev, atualizarReacoesNasBandeiras));
+    document.addEventListener('incrementos:mudou', () => {
+        atualizarTextosReacoes();
+        atualizarTodasStatsBars();
+        atualizarEfeitoGlobal(); // Motor Imóvel entrou ou saiu
+    });
+    ['input', 'change', 'ficha:loaded', 'ficha:changed', 'reacoes:atualizar-stats', 'incrementos:mudou'].forEach(ev => document.addEventListener(ev, () => {
+        atualizarReacoesNasBandeiras();
+        atualizarCasosEspeciaisAuto();
+    }));
 }
 
 function serializeCardFields(card) {

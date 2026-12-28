@@ -102,12 +102,12 @@ export const EFEITOS_CONDICOES = {
   },
 
   "Inconsciente": {
-    // Apagão total: escuridão quase completa, vinheta total,
-    // como os olhos fechando.
+    // Olhos fechando: escurece só as bordas. O centro fica legível, porque
+    // o jogador ainda usa a ficha (e vem quase sempre junto de Morrendo).
     background: `
-      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.8) 100%)
+      radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.4) 100%)
     `,
-    filter: "brightness(0.4) saturate(0.2) contrast(0.8) blur(1px)"
+    filter: "saturate(0.75) brightness(0.95)"
   },
 
   "Indefeso": {
@@ -126,17 +126,16 @@ export const EFEITOS_CONDICOES = {
     background: `
       radial-gradient(ellipse 100% 100% at 50% 50%, transparent 50%, rgba(100, 10, 10, 0.28) 100%)
     `,
-    filter: "saturate(0.85) contrast(1.08) brightness(0.95) sepia(0.08) blur(.5px)"
+    filter: "saturate(0.85) contrast(1.08) brightness(0.95) sepia(0.08)"
   },
 
   "Morrendo": {
-    // Beira da morte: tudo quase monocromático, vinheta total,
-    // vermelho escuro pulsando como um coração fraco.
+    // Beira da morte: vermelho escuro fechando pelas bordas, cores mais fracas.
+    // Sem desfoque: a ficha precisa continuar legível.
     background: `
-      radial-gradient(ellipse 40% 35% at 50% 50%, rgba(80, 0, 0, 0.15) 0%, transparent 100%),
-      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 20%, rgba(20, 0, 0, 0.75) 100%)
+      radial-gradient(ellipse 90% 85% at 50% 50%, transparent 55%, rgba(70, 0, 0, 0.45) 100%)
     `,
-    filter: "saturate(0.2) brightness(0.7) contrast(1.1) sepia(0.3) blur(1px)"
+    filter: "saturate(0.7) brightness(0.96)"
   },
 
   "Petrificado": {

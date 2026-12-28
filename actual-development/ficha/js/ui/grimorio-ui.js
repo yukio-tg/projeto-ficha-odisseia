@@ -2,8 +2,9 @@
 // A regra de quem aparece e de quem pode ser colocado fica em core/grimorio-acesso.js.
 
 import { normalizar } from '../core/utils.js';
+import { formatarDescricao } from '../core/descricao.js';
 import { selecionarSugestoes } from '../core/grimorio-sugestoes.js';
-import { getNivel, getAtributoBase } from '../core/radar-service.js';
+import { getNivel, getNivelEvolucao, getAtributoComBonus } from '../core/radar-service.js';
 import {
     avaliar,
     contarGastos,
@@ -12,9 +13,9 @@ import {
     chaveRaridade,
     MALS_MONSTRO,
 } from '../core/grimorio-acesso.js';
-import { getPoderesCatalogo, adicionarPoderCatalogo } from './powers.js';
+import { getPoderesCatalogo, adicionarPoderCatalogo, aspectoDoLivro } from './powers.js';
 import { getMagiasCatalogo, adicionarMagiaCatalogo, saldoLimiteArcano, getFontesNoInventario } from './magias.js';
-import { getItensCatalogo, adicionarItemCatalogo } from './inventory.js';
+import { getItensCatalogo, adicionarItemCatalogo, cartoesQueContamRaridade, raridadeQueConta } from './inventory.js';
 import { listarBestasConsulta, adicionarAspectoNaBesta } from './besta.js';
 import { ASPECTOS_BIO, ASPECTOS_TREINO } from '../config/aspectos-besta.js';
 
@@ -85,6 +86,7 @@ function perfilAtual() {
         const nome = card.querySelector('.power-name-input')?.value?.trim() || '';
         if (!nome) continue;
         nomes.push(nome);
+        if (card.dataset.dependeDe) continue; // veio de outro poder (Hábito Forçado, Mão no Leme): não gasta vaga
         if (card.dataset.grimorioGrupo === 'monstro') {
             owned.push({ grupo: 'monstro', nome });
             continue;
@@ -99,20 +101,19 @@ function perfilAtual() {
     const bestas = listarBestasConsulta();
     if (!bestaId || !bestas.some(b => b.id === bestaId)) bestaId = bestas[0]?.id || '';
     const cotasUsadas = { banal: 0, comum: 0, incomum: 0, raro: 0, epico: 0, lendario: 0 };
-    document.querySelectorAll('.item-card').forEach(card => {
-        const estado = card.querySelector('.item-estado-select')?.value;
-        if (estado && estado !== 'padrao') return;
-        const chave = normalizar(card.dataset.raridade || '');
+    cartoesQueContamRaridade().forEach(card => {
+        const chave = normalizar(raridadeQueConta(card) || '');
         if (chave in cotasUsadas) cotasUsadas[chave] += 1;
     });
     const selHierarquia = document.querySelector('[data-field="hierarquia"]');
     const la = saldoLimiteArcano();
     const base = {
         nivel: getNivel(),
+        nivelEvolucao: getNivelEvolucao(),
         classe: document.querySelector('[data-field="classe-nome"]')?.value?.trim() || '',
         ramo: document.querySelector('[data-field="ramo-nome"]')?.value?.trim() || '',
         alinhamento: document.querySelector('[data-field="alinhamento-nome"]')?.value?.trim() || '',
-        sabedoria: getAtributoBase('SAB'),
+        sabedoria: getAtributoComBonus('SAB'),
         monstro: document.querySelector('[data-field="monstro"]')?.checked ?? false,
         hierarquia: selHierarquia?.value || 'pobre',
         hierarquiaNome: (selHierarquia?.selectedOptions?.[0]?.textContent || selHierarquia?.value || 'pobre').trim().toLowerCase(),
@@ -329,14 +330,16 @@ function criarLinha(e, comTipo) {
     }
     const tag = e.kind === 'item'
         ? (comTipo ? `Item · ${e.tag}` : e.tag)
-        : (comTipo ? TAG_TIPO[e.kind] : '');
+        : (comTipo ? (e.grupo === 'monstro' ? 'Monstro' : TAG_TIPO[e.kind]) : '');
     if (tag) cab.appendChild(el('span', 'grimorio__tag' + (e.kind === 'item' ? ` grimorio__tag--r${RARIDADES.indexOf(chaveRaridade(e.raw.raridade))}` : ''), tag));
     cab.appendChild(el('span', 'grimorio__custo', e.custo));
 
     const corpo = el('div', 'grimorio__corpo');
     corpo.hidden = !aberto;
     if (e.prereq) corpo.appendChild(el('p', 'grimorio__pre', `Pré-requisito: ${e.prereq}`));
-    e.descricao.forEach(t => corpo.appendChild(el('p', '', t)));
+    const texto = el('div', 'texto-formatado');
+    texto.innerHTML = e.descricao.map(t => formatarDescricao(t)).join('');
+    corpo.appendChild(texto);
     nome.addEventListener('click', () => {
         corpo.hidden = !corpo.hidden;
         nome.setAttribute('aria-expanded', String(!corpo.hidden));
@@ -588,7 +591,7 @@ function colocar(e) {
 function confirmarMal(e, mal) {
     pendente = '';
     const aspecto = adicionarPoderCatalogo({
-        nome: e.nome, ptCost: 2, otherCosts: '', origem: 'aspecto', descricao: e.descricao.join('\n\n'),
+        ...aspectoDoLivro(e.nome), ptCost: 2, origem: 'aspecto',
     });
     if (aspecto) aspecto.dataset.grimorioGrupo = 'monstro';
     const malCard = adicionarPoderCatalogo({

@@ -7,8 +7,12 @@ import { createAutocomplete } from '../core/autocomplete.js';
 import { verificarOverflow, syncFieldToDisplay, setupCardMinimize, notifyFichaChanged } from '../core/dom-helpers.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { isHydrating } from '../core/state.js';
+import { getNivel } from '../core/radar-service.js';
+import { getItensSemRaridade, getItensRaridadeMenor, getEfeitoAtivo, getPesoExtra, getDadosCuraItem, somarDadosNaExpressao } from '../core/incrementos.js';
+import { raridadesDeSucata } from '../core/efeitos-passivos.js';
 import { onItemAdded, onItemRemoved, onItemCategoryChanged, onFonteRaridadeChanged, onFonteNomeChanged } from '../core/item-effects.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
+import { ligarVistaDescricao } from './combat.js';
 
 // ========== Configuração ==========
 const itensLoader = createDataLoader('/ficha/data/itens.json', 'Inventário', 'itens', {
@@ -114,13 +118,68 @@ function getLimitesRaridade() {
 }
 
 // ========== Contadores de raridade ==========
+const ORDEM_RARIDADE = RARIDADES.filter(r => r.ordem >= 0).map(r => r.limiteChave);
+const estadoDoItem = card => card.querySelector('.item-estado-select')?.value || ESTADOS.PADRAO.value;
+const nomeDoItem = card => card.querySelector('.item-nome-input')?.value.trim() || '';
+
+/** Itens que o Item de Sucata pode escolher no nível atual. */
+export function cartoesParaSucata() {
+    const raridades = raridadesDeSucata(getNivel());
+    return [...document.querySelectorAll('.item-card')].filter(card =>
+        nomeDoItem(card) && estadoDoItem(card) === ESTADOS.PADRAO.value && raridades.includes(card.dataset.raridade));
+}
+
+/** Armas que o Contrabando pode escolher: Banal não tem raridade menor. */
+export function cartoesDeArma() {
+    return [...document.querySelectorAll('.item-card')].filter(card =>
+        nomeDoItem(card) && card.querySelector('.item-categoria-select')?.value === 'arma' && ORDEM_RARIDADE.indexOf(card.dataset.raridade) > 0);
+}
+
+/** Raridade para o limite: a arma do Contrabando conta com uma a menos. */
+export function raridadeQueConta(card) {
+    const [arma] = getItensRaridadeMenor();
+    if (!arma || cartoesDeArma().find(c => nomeDoItem(c) === arma) !== card) return card.dataset.raridade;
+    return ORDEM_RARIDADE[ORDEM_RARIDADE.indexOf(card.dataset.raridade) - 1];
+}
+
+/** Itens que um poder tira do limite, com o nome do poder. O estado escolhido pelo jogador não muda. */
+function cartoesSemRaridade() {
+    const nomes = new Set(getItensSemRaridade());
+    const fora = new Map(cartoesParaSucata().filter(card => nomes.delete(nomeDoItem(card))).map(card => [card, 'Item de Sucata']));
+    if (getEfeitoAtivo('raridade-extra:maior')) {
+        const limites = getLimitesRaridade();
+        const maior = ORDEM_RARIDADE.findLast(r => limites[r] > 0);
+        const item = [...document.querySelectorAll('.item-card')].find(card =>
+            nomeDoItem(card) && estadoDoItem(card) === ESTADOS.PADRAO.value && !fora.has(card) && raridadeQueConta(card) === maior);
+        if (item) fora.set(item, 'Podre de Rico');
+    }
+    return fora;
+}
+
+export function cartoesQueContamRaridade() {
+    const fora = cartoesSemRaridade();
+    return [...document.querySelectorAll('.item-card')].filter(card => estadoDoItem(card) === ESTADOS.PADRAO.value && !fora.has(card));
+}
+
+/** O selo do item mostra "Anular" enquanto um poder o cobre. */
+function pintarItensSemRaridade() {
+    const fora = cartoesSemRaridade();
+    document.querySelectorAll('.item-card').forEach(card => {
+        const selo = card.querySelector('.item-raridade-glyph');
+        if (!selo) return;
+        const estado = fora.has(card) ? ESTADOS.ANULAR.value : estadoDoItem(card);
+        const raridade = RARIDADES.find(r => r.limiteChave === card.dataset.raridade) || RARIDADES[0];
+        selo.dataset.estado = estado;
+        selo.title = `Raridade: ${raridade.nome} · Estado: ${fora.has(card) ? `Anulada por ${fora.get(card)}` : capitalize(estado)}${raridadeQueConta(card) === card.dataset.raridade ? '' : ' · Conta com 1 raridade a menos (Contrabando)'}`;
+    });
+}
+
 function atualizarContadoresRaridade() {
+    pintarItensSemRaridade();
     const limites = getLimitesRaridade();
     const contagem = { banal: 0, comum: 0, incomum: 0, raro: 0, epico: 0, lendario: 0 };
-    document.querySelectorAll('.item-card').forEach(card => {
-        const estadoSelect = card.querySelector('.item-estado-select');
-        if (estadoSelect && estadoSelect.value !== ESTADOS.PADRAO.value) return;
-        const raridade = card.dataset.raridade;
+    cartoesQueContamRaridade().forEach(card => {
+        const raridade = raridadeQueConta(card);
         if (raridade && contagem.hasOwnProperty(raridade)) {
             contagem[raridade]++;
         }
@@ -153,10 +212,12 @@ function atualizarContadoresRaridade() {
 }
 
 // ========== Soma do peso total (inteiro) ==========
+let pesoExtra = 0;
+
 function atualizarPesoTotal() {
     if (isHydrating()) return;
     if (!invAtualInput) return;
-    let totalPeso = 0;
+    let totalPeso = pesoExtra = getPesoExtra(); // Grimório Arcano pesa e não tem cartão
     document.querySelectorAll('.item-card').forEach(card => {
         const qtdInput = card.querySelector('.item-quantidade');
         const pesoUnitInput = card.querySelector('.item-peso-unit');
@@ -180,6 +241,76 @@ function salvarInventarioLocal() { /* substituído por auto-save Firebase */ }
 
 let suppressEffects = false;
 
+/** O que os poderes puseram no item: os dados de cura já somados no texto e o poder que o trouxe. */
+function marcasDePoder(card) {
+    const { curaExtra, dependeDe } = card.dataset;
+    return { ...(curaExtra && { curaExtra }), ...(dependeDe && { dependeDe }) };
+}
+
+// "Recupera 2d8+3 PV", "recuperando 1d8+3 PV": o dado, na mesma frase, entre o verbo de cura e os PV
+const DADO_DE_CURA = /\b((?:recuper|regener)\p{L}*|cur(?:a|ar|ando|e|em)\b)([^.]*?)(\d*d\d+)(?=[^.]*\b(?:PV|pontos de vida)\b)/iu;
+
+/** Aplicação Correta: soma os dados no texto dos itens de cura e volta ao normal sem o poder. O selo do item diz que poder mexe nele. */
+export function atualizarItensDeCura() {
+    const semRaridade = cartoesSemRaridade();
+    const extra = getDadosCuraItem();
+    document.querySelectorAll('.item-card').forEach(card => {
+        const desc = card.querySelector('.item-desc-textarea');
+        const cura = DADO_DE_CURA.test(desc.value);
+        const alvo = cura ? extra : 0;
+        const diferenca = alvo - (Number(card.dataset.curaExtra) || 0);
+        if (diferenca && cura) {
+            desc.value = desc.value.replace(DADO_DE_CURA, (_, verbo, meio, dado) => verbo + meio + somarDadosNaExpressao(dado, diferenca));
+            const valor = card.querySelector('.item-valor1');
+            if (/^\d*d\d+/i.test(valor.value.trim())) valor.value = somarDadosNaExpressao(valor.value, diferenca);
+        }
+        if (alvo) card.dataset.curaExtra = alvo; else delete card.dataset.curaExtra;
+        const poderes = [
+            alvo && ['Aplicação Correta', 'a cura já está com o dado a mais'],
+            semRaridade.has(card) && [semRaridade.get(card), 'não conta no limite de raridade'],
+            raridadeQueConta(card) !== card.dataset.raridade && ['Contrabando', 'conta com 1 raridade a menos'],
+            card.dataset.dependeDe && ['Pai da Máquina', 'entra e sai com o poder'],
+        ].filter(Boolean);
+        let selo = card.querySelector('.item-poder');
+        if (!poderes.length) { selo?.remove(); return; }
+        if (!selo) {
+            selo = document.createElement('span');
+            selo.className = 'item-poder';
+            card.querySelector('.item-nome-input').after(selo);
+        }
+        selo.textContent = poderes.map(([nome]) => nome).join(' · ');
+        selo.title = poderes.map(p => p.join(': ')).join('. ');
+    });
+}
+
+const itensGuardados = new Map(); // item que saiu com o poder, para voltar igual se o poder voltar
+
+/** Pai da Máquina: a Torreta no inventário entra e sai com o poder. `donos`: ids dos cartões do poder. */
+export function sincronizarTorretas(donos) {
+    if (!containerItems) return;
+    const faltam = new Set(donos);
+    containerItems.querySelectorAll('.item-card[data-depende-de]').forEach(card => {
+        const dono = card.dataset.dependeDe;
+        if (faltam.delete(dono)) return;
+        itensGuardados.set(dono, snapshotItem(card));
+        esquecerCartao('item:' + card.dataset.cardId);
+        card.remove();
+        atualizarPesoTotal();
+    });
+    faltam.forEach(dono => {
+        const guardado = itensGuardados.get(dono);
+        const card = criarCardItem(guardado ? null : {
+            nome: 'Torreta', peso: 5, raridade: 'banal', categoria: 'básico',
+            descricao: 'Máquina do poder Pai da Máquina. PV 20, RD 20, tamanho pequeno. Plantar ou retirar custa uma ação protagonista. Plantada, não pesa: ponha o peso em 0.',
+        }, '', guardado || null);
+        card.dataset.dependeDe = dono;
+        containerItems.appendChild(card);
+        reordenarItems();
+        atualizarPesoTotal();
+        atualizarContadoresRaridade();
+    });
+}
+
 export function getInventarioState() {
     const cardsData = [];
     document.querySelectorAll('.item-card').forEach(card => {
@@ -194,7 +325,7 @@ export function getInventarioState() {
         const valor1 = card.querySelector('.item-valor1')?.value || '';
         const valor2 = card.querySelector('.item-valor2')?.value || '';
         const itemSource = card.dataset.itemSource || '';
-        cardsData.push({ id, nome, quantidade, pesoUnit, raridade, estado, categoria, descricao, valor1, valor2, itemSource, equipado: card.dataset.equipado === '1', escolha: card.dataset.escolha || '' });
+        cardsData.push({ id, nome, quantidade, pesoUnit, raridade, estado, categoria, descricao, valor1, valor2, itemSource, equipado: card.dataset.equipado === '1', escolha: card.dataset.escolha || '', ...marcasDePoder(card) });
     });
     return cardsData;
 }
@@ -238,6 +369,7 @@ export function setInventarioState(cardsData) {
             if (data.itemSource) card.dataset.itemSource = data.itemSource;
             if (data.equipado) card.dataset.equipado = '1';
             if (data.escolha) card.dataset.escolha = data.escolha;
+            Object.assign(card.dataset, data.curaExtra && { curaExtra: data.curaExtra }, data.dependeDe && { dependeDe: data.dependeDe });
             card.dispatchEvent(new Event('item-loaded', { bubbles: true }));
         });
         atualizarPesoTotal();
@@ -380,6 +512,8 @@ function criarCardItem(itemData, nomeForcado = '', savedData = null) {
         descTextarea.style.height = 'auto';
         descTextarea.style.height = descTextarea.scrollHeight + 'px';
     };
+    ligarVistaDescricao(descTextarea, 'Descrição do item (editar)');
+    descTextarea.addEventListener('focus', autoResizeItem); // só tem altura para medir depois de aparecer
 
     // Item novo começa fechado; depois vale o que esta pessoa deixou (guardado por pessoa, sem acender "não salvo").
     // Fichas antigas gravavam o estado no item (`collapsed`).
@@ -494,6 +628,7 @@ function snapshotItem(card) {
         valor2: card.querySelector('.item-valor2')?.value || '',
         itemSource: card.dataset.itemSource || '',
         collapsed: card.dataset.collapsed === 'true',
+        ...marcasDePoder(card),
     };
 }
 
@@ -501,6 +636,7 @@ function restaurarItem(data) {
     if (!containerItems || !data) return;
     const card = criarCardItem(null, data.nome, data);
     if (data.itemSource) card.dataset.itemSource = data.itemSource;
+    if (data.curaExtra) card.dataset.curaExtra = data.curaExtra;
     containerItems.appendChild(card);
     reordenarItems();
     atualizarPesoTotal();
@@ -509,6 +645,7 @@ function restaurarItem(data) {
 }
 
 function descartarItem(card) {
+    if (card.dataset.dependeDe) return; // sai com o poder
     const snap = snapshotItem(card);
     const cardId = card.dataset.cardId;
     const cat = card.querySelector('.item-categoria-select')?.value || 'básico';
@@ -624,6 +761,10 @@ export async function initInventory() {
         atualizarPesoTotal();
         atualizarContadoresRaridade();
     });
+
+    // Item de Sucata entrou, saiu ou trocou de item
+    document.addEventListener('incrementos:mudou', atualizarContadoresRaridade);
+    document.addEventListener('incrementos:mudou', () => { if (getPesoExtra() !== pesoExtra) atualizarPesoTotal(); });
 
     // Escutar atualizações de fortuna (herança, nível, checkbox)
     document.addEventListener('fortuna:atualizado', () => {

@@ -8,9 +8,12 @@ import { setupCardMinimize, notifyFichaChanged } from '../core/dom-helpers.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { getFontes, addSpellToFonte, removeSpellFromFonte, validateSpellForFonte, setFonteDeusa, transferSpellBetweenFontes } from '../core/item-effects.js';
 import { fontesCompativeis } from '../core/grimorio-acesso.js';
+import { criarVisor } from './combat.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
-import { getBonusProdutoCaos, getEfeitoAtivo } from '../core/incrementos.js';
+import { getBonusProdutoCaos, getEfeitoAtivo, getBonusAtaque, getBonusDanoMagia, getBonusMagia, getLaDoGrimorio, getDadosCuraMagia, origensDe } from '../core/incrementos.js';
+import { execucaoMaisRapida, alcanceDobrado, montarMagnumOpus, somarNoTextoDaMagia } from '../core/magias-poderes.js';
 import { calcularVitais } from '../core/calculation.js';
+import { formatarDescricao, enfeitarLinha } from '../core/descricao.js';
 
 // ========== Configuração ==========
 const magiasLoader = createDataLoader('/ficha/data/magias.json', 'Magias', 'magias', {
@@ -21,13 +24,50 @@ const magiasLoader = createDataLoader('/ficha/data/magias.json', 'Magias', 'magi
 let cardMagiaCounter = 0;
 
 // ========== Limite Arcano ==========
+const nomeDaMagia = card => card.querySelector('.magic-nome').textContent.trim();
+/** Custo, execução e alcance mostram o valor com os poderes; o escrito, que é o salvo e editado, fica em data-texto. */
+const lerCampo = el => el?.dataset.texto ?? el?.textContent ?? '';
+function pintarCampo(el, final) {
+    const escrito = lerCampo(el);
+    if (final && final !== escrito) { el.dataset.texto = escrito; el.textContent = final; }
+    else escreverCampo(el, escrito);
+}
+function escreverCampo(el, texto) {
+    delete el.dataset.texto;
+    el.textContent = texto;
+}
+const laEscrito = card => parseInt(card.querySelector('.magic-la-input').value, 10) || 0;
+/** LA que a magia ocupa: o escrito no cartão mais o que a Magia Favorita repete. */
+const laDaMagia = card => laEscrito(card) + getBonusMagia(nomeDaMagia(card)).la;
+/** A marca fica no cartão mesmo sem o poder, para voltar com ele; sem o poder a magia gasta o LA do personagem. */
+const estaNoGrimorio = card => card.dataset.noGrimorio === '1' && getLaDoGrimorio() > 0;
+
 function laGastoNaEscola(escola) {
-    const campos = document.querySelectorAll(`[data-magic-sheet="${escola}"] .magic-card .magic-la-input`);
-    return Array.from(campos).reduce((soma, campo) => soma + (parseInt(campo.value, 10) || 0), 0);
+    return Array.from(document.querySelectorAll(`[data-magic-sheet="${escola}"] .magic-card`))
+        .reduce((soma, card) => soma + (estaNoGrimorio(card) ? 0 : laDaMagia(card)), 0);
+}
+
+/** Botão "no grimório" em cada magia de Arcanismo e o LA que o Grimório Arcano já guarda. */
+function atualizarGrimorioArcano() {
+    const total = getLaDoGrimorio();
+    let gasto = 0;
+    document.querySelectorAll('[data-magic-sheet="arcanismo"] .magic-card').forEach(card => {
+        const botao = card.querySelector('.btn-magic-grimorio');
+        botao.hidden = !total;
+        botao.setAttribute('aria-pressed', String(card.dataset.noGrimorio === '1'));
+        if (estaNoGrimorio(card)) gasto += laDaMagia(card);
+    });
+    const texto = document.getElementById('grimorio-arcano-la');
+    if (!texto) return;
+    texto.hidden = !total;
+    texto.classList.toggle('la-excedido', gasto > total);
+    texto.textContent = total ? `Grimório Arcano: ${gasto}/${total} LA${gasto > total ? ' · limite excedido!' : ''}` : '';
 }
 
 function atualizarLaAtual() {
     if (isHydrating()) return;
+    atualizarMagiasAuto();
+    atualizarGrimorioArcano();
     const laAtualInput = document.querySelector('[data-field="la-atual"]');
     if (!laAtualInput) return;
 
@@ -72,6 +112,75 @@ function atualizarProdutoCaos() {
     const bonus = getBonusProdutoCaos();
     texto.hidden = bonus === 0;
     texto.textContent = bonus === 0 ? '' : `Teste de Produto-Caos: ${bonus > 0 ? '+' : ''}${bonus}`;
+}
+
+const pmDaMagia = card => parseInt(lerCampo(card.querySelector('.magic-custo')).match(/\d+/)?.[0], 10) || 0;
+
+/** Todas as magias da ficha, com os números escritos no cartão. */
+export function getMagiasDaFicha() {
+    return Array.from(document.querySelectorAll('[data-magic-sheet] .magic-card'), card => ({
+        nome: nomeDaMagia(card), la: laEscrito(card), custo: pmDaMagia(card), arcana: card.dataset.tipo === 'arcanismo',
+    }));
+}
+
+/** Magias de Arcanismo da ficha, para os poderes que pedem a escolha de uma. */
+export function getMagiasArcanas() {
+    return getMagiasDaFicha().filter(m => m.arcana && m.nome);
+}
+
+/** Linha no corpo do cartão com o que os poderes somam à magia e não cabe em um campo dela. */
+function atualizarLinhaDosPoderes(card, bonus) {
+    const partes = [];
+    if (bonus.teste) partes.push(`benefício em teste +${bonus.teste}`);
+    let linha = card.querySelector('.magic-poderes');
+    const texto = partes.length ? `Pelos poderes: ${partes.join(' · ')}` : '';
+    if (texto === (linha?.textContent || '')) return;
+    if (!texto) { linha.remove(); return; }
+    if (!linha) {
+        linha = document.createElement('p');
+        linha.className = 'magic-poderes';
+        card.querySelector('.magic-info').after(linha);
+    }
+    linha.textContent = texto;
+}
+
+/** Dano e cura de todas as magias (Magia do Saber, Voto Puro, Voto Imundo) e, em cada cartão, o que os poderes mudam nela. */
+function atualizarMagiasAuto() {
+    const comSinal = v => `${v > 0 ? '+' : ''}${v}`;
+    const juntar = (dados, fixo) => [dados && `${comSinal(dados)}d`, fixo && comSinal(fixo)].filter(Boolean).join(' e ');
+    const cura = juntar(getDadosCuraMagia(), getBonusDanoMagia());
+    const doAtaque = getBonusAtaque('magia'); // soma também o que vale para todo dano (Mutação Deísta)
+    const dano = juntar(doAtaque.dados, doAtaque.dano);
+    const texto = document.getElementById('magia-dano-auto');
+    if (texto) {
+        texto.hidden = !dano && !cura;
+        texto.textContent = texto.hidden ? ''
+            : dano === cura ? `Dano e cura de magia: ${dano}`
+                : [dano && `Dano de magia: ${dano}`, cura && `Cura de magia: ${cura}`].filter(Boolean).join(' · ');
+    }
+    const dt = parseInt(document.querySelector('[data-field="dt-sab"]')?.value, 10) || 0;
+    document.querySelectorAll('[data-magic-sheet] .magic-card').forEach(card => {
+        const el = card.querySelector('.magic-custo');
+        const bonus = getBonusMagia(nomeDaMagia(card));
+        const base = pmDaMagia(card);
+        const maisUm = getEfeitoAtivo('custo-pm:mais1') ? 1 : 0; // Alquebrado
+        const custo = base > 0 ? lerCampo(el).replace(/\d+/, Math.max(1, base + bonus.custo) + maisUm) : lerCampo(el);
+        el.title = bonus.dt ? `DT de Sabedoria ${dt} ${bonus.dt > 0 ? '+' : '−'} ${Math.abs(bonus.dt)} de ${origensDe([`magia-dt:${nomeDaMagia(card)}`, 'magia-dt:todas']).join(' e ')}` : '';
+        pintarCampo(el, [custo, bonus.dt && `DT ${dt + bonus.dt}`].filter(Boolean).join(' · '));
+        const la = card.querySelector('[data-visor="la"]');
+        if (la !== document.activeElement) la.value = laDaMagia(card);
+        const info = chave => card.querySelector(`[data-info-key="${chave}"] .magic-info-value`);
+        const execucao = bonus.execucao && execucaoMaisRapida(lerCampo(info('execucao')), bonus.execucao);
+        pintarCampo(info('execucao'), execucao);
+        const alcance = bonus.alcance && alcanceDobrado(lerCampo(info('alcance')));
+        pintarCampo(info('alcance'), alcance);
+        atualizarLinhaDosPoderes(card, bonus);
+        const soma = {
+            dano: { dados: doAtaque.dados + bonus.dado, fixo: doAtaque.dano + bonus.dano },
+            cura: { dados: getDadosCuraMagia() + bonus.dado, fixo: getBonusDanoMagia() + bonus.dano },
+        };
+        card.querySelectorAll('.magic-desc [data-texto]').forEach(desc => pintarTexto(desc, somarNoTextoDaMagia(lerTexto(desc), soma)));
+    });
 }
 
 function bindLaOverflowWatcher() {
@@ -143,6 +252,18 @@ function aprimoramentoVisivel(requisito, nivel) {
     return true;
 }
 
+/** Põe a descrição formatada na tela; o texto como o jogador escreveu fica em data-texto, de onde se edita e salva. */
+function mostrarTexto(el, texto) {
+    if (!el) return;
+    el.dataset.texto = texto;
+    el.classList.add('texto-formatado');
+    pintarTexto(el, texto);
+}
+function pintarTexto(el, texto) {
+    el.innerHTML = formatarDescricao(el.dataset.rotulo ? `**${el.dataset.rotulo}:** ${texto}` : texto);
+}
+const lerTexto = el => el?.dataset.texto || '';
+
 function renderAprimoramentos(aprimoramentos, tipo, editMode = false) {
     if (!aprimoramentos || aprimoramentos.length === 0) return '';
     const nivel = getNivelPersonagem();
@@ -151,7 +272,7 @@ function renderAprimoramentos(aprimoramentos, tipo, editMode = false) {
         const visivel = aprimoramentoVisivel(apr.requisito, nivel);
         const display = visivel ? '' : 'display:none;';
         const custo = apr.custo ? `<span class="apr-custo">${escapeHtml(apr.custo)}</span>` : '';
-        const desc = `<span class="apr-desc">${escapeHtml(apr.descricao || '')}</span>`;
+        const desc = `<span class="apr-desc" data-texto="${escapeHtml(apr.descricao || '')}">${enfeitarLinha(apr.descricao || '')}</span>`;
         const req = apr.requisito ? `<span class="apr-req">${escapeHtml(apr.requisito)}</span>` : '';
         return `<li class="apr-item" data-apr-index="${i}" style="${display}">${custo}${custo && (desc || req) ? ' ' : ''}${desc}${req ? ' ' + req : ''}</li>`;
     }).join('');
@@ -252,11 +373,11 @@ function criarCardMagia(magiaData, tipo, grau, nomeForcado = '', { id, abertoLeg
 
     const descHTML = isFeromancia
         ? `<div class="magic-desc magic-desc--feromancia">
-            ${descricao ? `<p class="magic-desc-efeito">${escapeHtml(descricao)}</p>` : ''}
-            <p class="magic-desc-sucesso"><strong>Sucesso:</strong> ${escapeHtml(descSucesso)}</p>
-            <p class="magic-desc-fracasso"><strong>Fracasso:</strong> ${escapeHtml(descFracasso)}</p>
+            ${descricao ? '<div class="magic-desc-efeito"></div>' : ''}
+            <div class="magic-desc-sucesso" data-rotulo="Sucesso"></div>
+            <div class="magic-desc-fracasso" data-rotulo="Fracasso"></div>
            </div>`
-        : `<div class="magic-desc"><p>${escapeHtml(descricao)}</p></div>`;
+        : '<div class="magic-desc"><div class="magic-desc-unica"></div></div>';
 
     const aprHTML = renderAprimoramentos(aprimoramentos, tipo);
 
@@ -265,9 +386,12 @@ function criarCardMagia(magiaData, tipo, grau, nomeForcado = '', { id, abertoLeg
             <button class="btn-magic-minimize" type="button" title="Minimizar">
                 <span class="material-symbols-outlined">expand_less</span>
             </button>
-            <input type="number" class="magic-la-input" value="${la}" min="0" title="Limite Arcano">
+            <input type="number" class="magic-la magic-la-input" value="${la}" min="0" title="Limite Arcano">
             <span class="magic-nome">${escapeHtml(nome)}</span>
             <span class="magic-custo">${escapeHtml(custo)}</span>
+            ${tipo === 'arcanismo' ? `<button class="btn-magic-grimorio" type="button" title="No Grimório Arcano: gasta o LA do grimório, não o seu" aria-label="Guardar no Grimório Arcano" aria-pressed="false" hidden>
+                <span class="material-symbols-outlined">auto_stories</span>
+            </button>` : ''}
             <button class="btn-magic-edit" type="button" title="Editar">
                 <span class="material-symbols-outlined">edit</span>
             </button>
@@ -280,6 +404,9 @@ function criarCardMagia(magiaData, tipo, grau, nomeForcado = '', { id, abertoLeg
             ${descHTML}
             ${aprHTML ? `<div class="magic-aprimoramentos">${aprHTML}</div>` : ''}
         </div>`;
+    mostrarTexto(card.querySelector('.magic-desc-efeito, .magic-desc-unica'), descricao);
+    mostrarTexto(card.querySelector('.magic-desc-sucesso'), descSucesso);
+    mostrarTexto(card.querySelector('.magic-desc-fracasso'), descFracasso);
 
     // Minimizar
     setupCardMinimize(card, '.btn-magic-minimize', '.magic-card-body', collapsed, {
@@ -289,10 +416,30 @@ function criarCardMagia(magiaData, tipo, grau, nomeForcado = '', { id, abertoLeg
     // LA input -> atualiza total
     const laInput = card.querySelector('.magic-la-input');
     laInput.addEventListener('input', atualizarLaAtual);
+    let vezes = null; // a Magia Favorita multiplica o LA: o valor de quando a edição começou desfaz a conta
+    criarVisor(laInput, {
+        nome: 'la', classe: 'magic-la-input',
+        aoSair() { vezes = null; atualizarMagiasAuto(); },
+        aoEditar(v) {
+            vezes ??= laDaMagia(card) / laEscrito(card) || 1;
+            laInput.value = v && Math.round(Number(v) / vezes);
+            laInput.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+    });
+
+    card.querySelector('.btn-magic-grimorio')?.addEventListener('click', () => {
+        if (card.dataset.noGrimorio) delete card.dataset.noGrimorio; else card.dataset.noGrimorio = '1';
+        atualizarLaAtual();
+        notifyFichaChanged();
+    });
 
     // Remover
     card.querySelector('.btn-magic-remove').addEventListener('click', () => {
         const snap = snapshotMagia(card);
+        // apagar a magia montada limpa as opções do Magnum Opus; senão ela voltaria na mesma hora
+        const dono = card.dataset.dependeDe && document.querySelector(`.card-power[data-card-id="${CSS.escape(card.dataset.dependeDe)}"]`);
+        const opcoesDoDono = dono?.dataset.escolha;
+        if (dono) dono.dataset.escolha = '';
         // Release Fonte capacity if linked
         if (card.dataset.fonteId && card.dataset.fonteFe) {
             removeSpellFromFonte(card.dataset.fonteId, parseInt(card.dataset.fonteFe, 10) || 0, card);
@@ -304,6 +451,7 @@ function criarCardMagia(magiaData, tipo, grau, nomeForcado = '', { id, abertoLeg
         if (sheetEl) atualizarVisibilidadeGraus(sheetEl);
         offerUndo('Magia removida', () => {
             lembrarCartao('magia:' + cardId, !snap.collapsed);
+            if (dono) dono.dataset.escolha = opcoesDoDono;
             inserirMagiaSalva(snap, snap.tipo, { religarFonte: true });
             atualizarLaAtual();
             if (snap.tipo) ativarTab(snap.tipo);
@@ -331,22 +479,22 @@ function abrirEditorMagia(card, tipo) {
 
     // Lê dados atuais do card
     const nome = card.querySelector('.magic-nome')?.textContent || '';
-    const custo = card.querySelector('.magic-custo')?.textContent || '';
+    const custo = lerCampo(card.querySelector('.magic-custo'));
     const laVal = card.querySelector('.magic-la-input')?.value || '1';
     const grauAtual = card.dataset.grau || '1';
 
     function getInfoVal(key) {
-        return card.querySelector(`[data-info-key="${key}"] .magic-info-value`)?.textContent || '';
+        return lerCampo(card.querySelector(`[data-info-key="${key}"] .magic-info-value`));
     }
 
     const descContainer = card.querySelector('.magic-desc');
     let descGeral = '', descSucesso = '', descFracasso = '', descUnica = '';
     if (isFeromancia) {
-        descGeral = descContainer?.querySelector('.magic-desc-efeito')?.textContent || '';
-        descSucesso = descContainer?.querySelector('.magic-desc-sucesso')?.textContent.replace(/^Sucesso:\s*/i, '') || '';
-        descFracasso = descContainer?.querySelector('.magic-desc-fracasso')?.textContent.replace(/^Fracasso:\s*/i, '') || '';
+        descGeral = lerTexto(descContainer?.querySelector('.magic-desc-efeito'));
+        descSucesso = lerTexto(descContainer?.querySelector('.magic-desc-sucesso'));
+        descFracasso = lerTexto(descContainer?.querySelector('.magic-desc-fracasso'));
     } else {
-        descUnica = descContainer?.querySelector('p')?.textContent || '';
+        descUnica = lerTexto(descContainer?.querySelector('.magic-desc-unica'));
     }
 
     // Aprimoramentos atuais
@@ -354,7 +502,7 @@ function abrirEditorMagia(card, tipo) {
     card.querySelectorAll('.apr-item').forEach(item => {
         aprs.push({
             custo: item.querySelector('.apr-custo')?.textContent || '',
-            descricao: item.querySelector('.apr-desc')?.textContent || '',
+            descricao: lerTexto(item.querySelector('.apr-desc')),
             requisito: item.querySelector('.apr-req')?.textContent || ''
         });
     });
@@ -522,7 +670,7 @@ function salvarEdicaoMagia(overlay, card, tipo) {
 
     // Custo
     const novoCusto = overlay.querySelector('.edit-custo')?.value.trim() || '';
-    card.querySelector('.magic-custo').textContent = novoCusto;
+    escreverCampo(card.querySelector('.magic-custo'), novoCusto);
 
     // LA
     const novoLa = overlay.querySelector('.edit-la')?.value || '1';
@@ -579,7 +727,7 @@ function salvarEdicaoMagia(overlay, card, tipo) {
     Object.entries(infoMap).forEach(([key, val]) => {
         const field = card.querySelector(`[data-info-key="${key}"]`);
         if (!field) return;
-        field.querySelector('.magic-info-value').textContent = val;
+        escreverCampo(field.querySelector('.magic-info-value'), val);
         if (key === 'grau') {
             field.style.display = '';
         } else {
@@ -596,12 +744,11 @@ function salvarEdicaoMagia(overlay, card, tipo) {
         const geral = overlay.querySelector('.edit-desc-geral')?.value.trim() || '';
         const sucesso = overlay.querySelector('.edit-desc-sucesso')?.value.trim() || '';
         const fracasso = overlay.querySelector('.edit-desc-fracasso')?.value.trim() || '';
-        if (geralEl) geralEl.textContent = geral;
-        if (sucessoEl) sucessoEl.innerHTML = `<strong>Sucesso:</strong> ${escapeHtml(sucesso)}`;
-        if (fracassoEl) fracassoEl.innerHTML = `<strong>Fracasso:</strong> ${escapeHtml(fracasso)}`;
+        mostrarTexto(geralEl, geral);
+        mostrarTexto(sucessoEl, sucesso);
+        mostrarTexto(fracassoEl, fracasso);
     } else {
-        const p = descContainer?.querySelector('p');
-        if (p) p.textContent = overlay.querySelector('.edit-desc')?.value.trim() || '';
+        mostrarTexto(descContainer?.querySelector('.magic-desc-unica'), overlay.querySelector('.edit-desc')?.value.trim() || '');
     }
 
     // Aprimoramentos
@@ -957,7 +1104,41 @@ function adicionarMagia(inputEl, magiaPronta = null) {
     inputEl.focus();
 }
 
+// ========== Magia montada por um poder (Magnum Opus) ==========
+const magiasGuardadas = new Map(); // poder → a magia que saiu com ele, para o desfazer devolver nome e edições
+
+/**
+ * Deixa na ficha a magia que as opções do poder pedem, e tira a de poder que saiu. A ligação é pelo id do cartão:
+ * mudar o nome da magia não a solta. As edições do jogador só são refeitas quando as opções mudam; o nome, nunca.
+ */
+export function sincronizarMagiaDoPoder(poder, notificar = true) {
+    const receita = poder?.receita.length ? JSON.stringify(poder.receita) : '';
+    let atual = null;
+    let mudou = false;
+    document.querySelectorAll('.magic-card[data-depende-de]').forEach(card => {
+        if (receita && !atual && card.dataset.dependeDe === poder.id) { atual = card; return; }
+        magiasGuardadas.set(card.dataset.dependeDe, snapshotMagia(card));
+        esquecerCartao('magia:' + card.dataset.cardId);
+        card.remove();
+        mudou = true;
+    });
+    if (receita && atual?.dataset.receita !== receita) {
+        const antes = atual ? snapshotMagia(atual) : magiasGuardadas.get(poder.id);
+        const nova = antes?.receita === receita ? antes
+            : { nome: 'Magnum Opus', grau: '1', ...antes, ...montarMagnumOpus(poder.receita), receita, dependeDe: poder.id };
+        const card = inserirMagiaSalva(nova, 'arcanismo');
+        atual?.replaceWith(card);
+        mudou = true;
+    }
+    if (!mudou) return;
+    atualizarVisibilidadeTodosGraus();
+    atualizarLaAtual();
+    if (notificar) notifyFichaChanged();
+}
+
 // ========== Inicialização ==========
+let laPorPoder = '';
+
 export async function initMagias() {
     await magiasLoader.load();
 
@@ -975,9 +1156,14 @@ export async function initMagias() {
 
     // LA overflow watcher
     bindLaOverflowWatcher();
+    document.querySelector('[data-field="dt-sab"]')?.addEventListener('input', atualizarMagiasAuto);
     document.addEventListener('incrementos:mudou', () => {
         atualizarProdutoCaos();
-        verificarLaOverflow();
+        // o total escrito à mão só é refeito quando um poder muda o que as magias ocupam
+        const ocupado = JSON.stringify([getLaDoGrimorio(), ...getMagiasArcanas().map(m => getBonusMagia(m.nome).la)]);
+        if (ocupado !== laPorPoder && (/[1-9]/.test(ocupado) || /[1-9]/.test(laPorPoder))) atualizarLaAtual();
+        else { atualizarMagiasAuto(); verificarLaOverflow(); }
+        laPorPoder = ocupado;
     });
 
     // Autocomplete
@@ -1016,6 +1202,12 @@ export async function initMagias() {
     console.log('[Magias] Inicializado com sucesso');
 }
 
+/** Marcas dos poderes no cartão; só vão para a ficha salva quando existem. */
+const MARCAS_DA_MAGIA = ['noGrimorio', 'dependeDe', 'receita'];
+function marcasDaMagia(card) {
+    return Object.fromEntries(MARCAS_DA_MAGIA.filter(m => card.dataset[m]).map(m => [m, card.dataset[m]]));
+}
+
 export function getMagiasState() {
     const result = {};
     document.querySelectorAll('.magic-sheet').forEach(sheet => {
@@ -1025,22 +1217,22 @@ export function getMagiasState() {
             const grau = card.dataset.grau || '1';
             const la = parseInt(card.querySelector('.magic-la-input')?.value, 10) || 1;
             const nome = card.querySelector('.magic-nome')?.textContent || '';
-            const custo = card.querySelector('.magic-custo')?.textContent || '';
-            const getInfo = key => card.querySelector(`[data-info-key="${key}"] .magic-info-value`)?.textContent || '';
+            const custo = lerCampo(card.querySelector('.magic-custo'));
+            const getInfo = key => lerCampo(card.querySelector(`[data-info-key="${key}"] .magic-info-value`));
             const descFerom = card.querySelector('.magic-desc--feromancia');
             let descricao = '', descricao_sucesso = '', descricao_fracasso = '';
             if (descFerom) {
-                descricao = descFerom.querySelector('.magic-desc-efeito')?.textContent || '';
-                descricao_sucesso = descFerom.querySelector('.magic-desc-sucesso')?.textContent.replace(/^Sucesso:\s*/i, '') || '';
-                descricao_fracasso = descFerom.querySelector('.magic-desc-fracasso')?.textContent.replace(/^Fracasso:\s*/i, '') || '';
+                descricao = lerTexto(descFerom.querySelector('.magic-desc-efeito'));
+                descricao_sucesso = lerTexto(descFerom.querySelector('.magic-desc-sucesso'));
+                descricao_fracasso = lerTexto(descFerom.querySelector('.magic-desc-fracasso'));
             } else {
-                descricao = card.querySelector('.magic-desc p')?.textContent || '';
+                descricao = lerTexto(card.querySelector('.magic-desc-unica'));
             }
             const aprs = [];
             card.querySelectorAll('.apr-item').forEach(item => {
                 aprs.push({
                     custo: item.querySelector('.apr-custo')?.textContent || '',
-                    descricao: item.querySelector('.apr-desc')?.textContent || '',
+                    descricao: lerTexto(item.querySelector('.apr-desc')),
                     requisito: item.querySelector('.apr-req')?.textContent || ''
                 });
             });
@@ -1054,6 +1246,7 @@ export function getMagiasState() {
                 fonteId: card.dataset.fonteId || null,
                 fonteFe: card.dataset.fonteFe ? parseInt(card.dataset.fonteFe, 10) : null,
                 id: card.dataset.cardId,
+                ...marcasDaMagia(card),
             });
         });
     });
@@ -1065,24 +1258,24 @@ function snapshotMagia(card) {
     const grau = card.dataset.grau || '1';
     const la = parseInt(card.querySelector('.magic-la-input')?.value, 10) || 1;
     const nome = card.querySelector('.magic-nome')?.textContent || '';
-    const custo = card.querySelector('.magic-custo')?.textContent || '';
-    const getInfo = key => card.querySelector(`[data-info-key="${key}"] .magic-info-value`)?.textContent || '';
+    const custo = lerCampo(card.querySelector('.magic-custo'));
+    const getInfo = key => lerCampo(card.querySelector(`[data-info-key="${key}"] .magic-info-value`));
     const descFerom = card.querySelector('.magic-desc--feromancia');
     let descricao = '';
     let descricao_sucesso = '';
     let descricao_fracasso = '';
     if (descFerom) {
-        descricao = descFerom.querySelector('.magic-desc-efeito')?.textContent || '';
-        descricao_sucesso = descFerom.querySelector('.magic-desc-sucesso')?.textContent.replace(/^Sucesso:\s*/i, '') || '';
-        descricao_fracasso = descFerom.querySelector('.magic-desc-fracasso')?.textContent.replace(/^Fracasso:\s*/i, '') || '';
+        descricao = lerTexto(descFerom.querySelector('.magic-desc-efeito'));
+        descricao_sucesso = lerTexto(descFerom.querySelector('.magic-desc-sucesso'));
+        descricao_fracasso = lerTexto(descFerom.querySelector('.magic-desc-fracasso'));
     } else {
-        descricao = card.querySelector('.magic-desc p')?.textContent || '';
+        descricao = lerTexto(card.querySelector('.magic-desc-unica'));
     }
     const aprimoramentos = [];
     card.querySelectorAll('.apr-item').forEach(item => {
         aprimoramentos.push({
             custo: item.querySelector('.apr-custo')?.textContent || '',
-            descricao: item.querySelector('.apr-desc')?.textContent || '',
+            descricao: lerTexto(item.querySelector('.apr-desc')),
             requisito: item.querySelector('.apr-req')?.textContent || '',
         });
     });
@@ -1096,6 +1289,7 @@ function snapshotMagia(card) {
         fonteId: card.dataset.fonteId || null,
         fonteFe: card.dataset.fonteFe ? parseInt(card.dataset.fonteFe, 10) : null,
         id: card.dataset.cardId,
+        ...marcasDaMagia(card),
         collapsed: card.dataset.collapsed === 'true', // só para o desfazer; não vai para a ficha
     };
 }
@@ -1119,6 +1313,7 @@ function inserirMagiaSalva(m, tipo, { religarFonte = false } = {}) {
     // Fichas antigas (sem id): o estado vinha no próprio cartão e, sem ele, abria.
     const abertoLegado = m.id ? undefined : m.collapsed !== true;
     const card = criarCardMagia(magiaData, tipo, String(m.grau), '', { id: m.id, abertoLegado });
+    MARCAS_DA_MAGIA.forEach(marca => { if (m[marca]) card.dataset[marca] = m[marca]; });
     if (m.fonteId) {
         card.dataset.fonteId = m.fonteId;
         card.dataset.fonteFe = m.fonteFe || 1;

@@ -1,12 +1,12 @@
 // ui/powers.js
 'use strict';
 
-import { normalizar, escapeHtml } from '../core/utils.js';
+import { normalizar, escapeHtml, marcarTrecho } from '../core/utils.js';
 import { createDataLoader } from '../core/data-loader.js';
 import { completarCusto, recursoDoCusto } from '../core/custo-poder.js';
 import { isHydrating } from '../core/state.js';
-import { getIncrementos } from '../core/incrementos.js';
-import { chaveRepeticaoPoder, linhasDesejadas, normalizarNomePoder } from '../core/efeitos-passivos.js';
+import { getIncrementos, getEfeitoAtivo } from '../core/incrementos.js';
+import { chaveRepeticaoPoder, normalizarNomePoder, partesDoAspecto, PREFIXO_ASPECTO } from '../core/efeitos-passivos.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { setupAccordion, isAccordionOpen, notifyFichaChanged } from '../core/dom-helpers.js';
@@ -25,13 +25,16 @@ const poderesLoader = createDataLoader('/ficha/data/poderes.json', 'Powers', nul
 
 // `origem` do catálogo → subtítulo do cartão, que o jogador pode reescrever
 const ORIGENS = { classe: 'Classe', ramo: 'Ramo', geral: 'Geral', habito: 'Hábito', heranca: 'Herança', aspecto: 'Aspecto', mal: 'Mal' };
+// Cor de cada tipo de poder. Vale enquanto o jogador não escolher outra para o cartão.
+const COR_DO_TIPO = { classe: 'Vermelho', ramo: 'Vermelho escuro', geral: 'Laranja', habito: 'Azul', heranca: 'Verde', aspecto: 'Roxo', mal: 'Roxo' };
+const corDoTipo = tipo => normalizarCor(COR_DO_TIPO[tipo] || 'Vermelho');
 
 let containerCards;
 let inputBusca;
 let ptAtualInput;
 let btnAdicionar;
 let btnCategorySearch;
-let corDaBusca = ''; // cor do próximo cartão; '' segue o tema
+let corDaBusca = ''; // cor do próximo cartão; '' segue o tipo do poder
 let cardCounter = 0;
 
 // ---------- Funções auxiliares ----------
@@ -40,10 +43,20 @@ export function nomeDoPoderNoCartao(card) {
     return card.dataset.nomeCatalogo || card.querySelector('.power-name-input')?.value || '';
 }
 
+/** Linhas do log que este cartão pôs: o id delas começa pelo id dele. */
+export function linhasDoCartao(card) {
+    return getIncrementos().filter(linha => linha.id.startsWith(`poder_${card.dataset.cardId}_`));
+}
+
+/** Poder de monstro nesta aba é do personagem, venha do livro, do Grimório ou da Marca da Maldição; os da Besta ficam na aba dela. */
+export function ehAspectoDoPersonagem(card) {
+    return Boolean(partesDoAspecto(nomeDoPoderNoCartao(card)));
+}
+
 export function fonteDoPoderNoCartao(card) {
     return {
         id: card.dataset.cardId,
-        nome: nomeDoPoderNoCartao(card),
+        nome: (ehAspectoDoPersonagem(card) ? PREFIXO_ASPECTO : '') + nomeDoPoderNoCartao(card),
         escolha: card.dataset.escolha || '',
         tipoFonte: 'poder',
     };
@@ -87,9 +100,16 @@ function adicionarNaColuna(card) {
 
 // ---------- Card ----------
 
+/** Cor do tipo: vale a origem escrita sob o nome; sem ela, a do livro. */
+function corDoTipoNoCartao(card) {
+    const escrito = normalizar(card.querySelector('.power-origem').value).trim().split(/\W/)[0];
+    return corDoTipo(COR_DO_TIPO[escrito] ? escrito
+        : ehAspectoDoPersonagem(card) ? 'aspecto' : localizarPoderCatalogo(nomeDoPoderNoCartao(card))?.origem);
+}
+
 function pintarCard(card, cor) {
     card.dataset.cor = cor;
-    card.style.setProperty('--reacao-cor', corVisivel(cor));
+    card.style.setProperty('--reacao-cor', corVisivel(cor || corDoTipoNoCartao(card)));
 }
 
 /** Ícone com que o livro apresenta o poder. Depois disso o ícone é do cartão: trocar o nome não o muda. */
@@ -144,7 +164,8 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
             </div>
             <span class="reacao-trilho">
                 <label class="reacao-stat-chip power-custo"><input type="text" class="other-costs-input" data-field="${cardId}_other" value="${escapeHtml(completarCusto(otherCosts))}" placeholder="+" title="Custo de uso. Só o número vira PM. Para outro recurso, escreva PV ou FE." aria-label="Custo de uso em PM, PV ou FE"></label>
-                <span class="reacao-stat-chip power-auto-badge" role="img" title="Automático: aplica efeitos no Log de Incrementos" aria-label="Automático: aplica efeitos no Log de Incrementos" hidden><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
+                <span class="reacao-stat-chip power-auto-badge" role="img" title="Automático: já entra nas contas da ficha" aria-label="Automático: já entra nas contas da ficha" hidden><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
+                <span class="reacao-stat-chip power-falta" role="img" title="Falta uma escolha neste poder" aria-label="Falta uma escolha neste poder" hidden><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>
             </span>
             <span class="combat-card__chevron ataque-minimizar btn-summarize material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
@@ -152,6 +173,7 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
             <div class="ataque-notas__linha">
                 <textarea class="combat-textarea power-desc-textarea" data-field="${cardId}_desc" placeholder="Descrição da habilidade…" rows="2" aria-label="Descrição da habilidade">${escapeHtml(descricao)}</textarea>
             </div>
+            <p class="power-situacao texto-formatado" role="status" hidden></p>
         </div>`;
 
     pintarCard(card, cor);
@@ -165,9 +187,12 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
     // o nome é textarea só para quebrar em duas linhas: Enter confirma e texto colado perde as quebras
     const campoNome = card.querySelector('.power-name-input');
     campoNome.addEventListener('input', () => { if (campoNome.value.includes('\n')) campoNome.value = campoNome.value.replace(/\s*\n\s*/g, ' '); });
-    card.querySelectorAll('.power-titulo > *').forEach(campo => campo.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); campo.blur(); }
-    }));
+    card.querySelectorAll('.power-titulo > *').forEach(campo => {
+        campo.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); campo.blur(); }
+        });
+        campo.addEventListener('input', () => pintarCard(card, card.dataset.cor)); // o nome e a origem dizem o tipo
+    });
     mostrarIcone(card, iconeValido(icone) ? icone : iconeDoLivro(nomeCatalogo || nome));
     const btnIcone = card.querySelector('.power-icone');
     btnIcone.addEventListener('click', () => abrirPaleta(btnIcone, card.dataset.cor, nova => {
@@ -176,7 +201,7 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
     }, card.dataset.icone, novo => {
         mostrarIcone(card, novo);
         notifyFichaChanged();
-    }));
+    }, corDoTipoNoCartao(card)));
 
     // Poderes novos abrem; depois vale o que esta pessoa deixou (guardado por pessoa, sem acender "não salvo")
     setupAccordion(card, {
@@ -193,22 +218,33 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
 
 function removerCard(card) {
     const cardId = card.dataset.cardId;
-    const estavaAberto = isAccordionOpen(card);
-    const coluna = card.parentElement;
-    const proximo = card.nextElementSibling;
-    const ids = new Set(linhasDesejadas([fonteDoPoderNoCartao(card)]).map(linha => linha.id));
-    const linhas = getIncrementos().filter(linha => ids.has(linha.id));
-    const adquirida = card.dataset.herancaPower === 'true' && document.querySelector('[data-field="habilidadeAdquirida"]');
+    // o que o cartão trouxe (Hábito Forçado) sai e volta com ele
+    const cartoes = [card, ...getCards().filter(outro => outro.dataset.dependeDe === cardId)];
+    const linhas = cartoes.flatMap(linhasDoCartao);
+    // apagar o hábito trazido limpa a escolha de quem o trouxe; senão ele voltaria na mesma hora
+    const dono = getCards().find(outro => outro.dataset.cardId === card.dataset.dependeDe);
+    const escolhaDoDono = dono?.dataset.escolha;
+    if (escolhaDoDono) dono.dataset.escolha = '';
+    const adquirida = cartoes.some(c => c.dataset.herancaPower === 'true') && document.querySelector('[data-field="habilidadeAdquirida"]');
 
-    esquecerCartao('poder:' + cardId);
-    card.remove();
+    const lugares = cartoes.map(c => {
+        const lugar = { c, coluna: c.parentElement, proximo: c.nextElementSibling, aberto: isAccordionOpen(c) };
+        esquecerCartao('poder:' + c.dataset.cardId);
+        c.remove();
+        return lugar;
+    });
     atualizarTotalPt();
     notifyFichaChanged();
-    offerUndo('Habilidade removida', () => {
+    const outras = cartoes.slice(1).map(nomeDoPoderNoCartao);
+    offerUndo(outras.length ? `${nomeDoPoderNoCartao(card)} e ${outras.join(', ')} removidas` : 'Habilidade removida', () => {
         if (getCards().some(outro => outro.dataset.cardId === cardId)) return;
-        lembrarCartao('poder:' + cardId, estavaAberto);
         if (adquirida) adquirida.checked = true;
-        coluna.insertBefore(card, proximo?.parentElement === coluna ? proximo : null);
+        if (escolhaDoDono) dono.dataset.escolha = escolhaDoDono;
+        // de trás para a frente: o vizinho de um pode ser o outro que saiu
+        lugares.reverse().forEach(({ c, coluna, proximo, aberto }) => {
+            lembrarCartao('poder:' + c.dataset.cardId, aberto);
+            coluna.insertBefore(c, proximo?.parentElement === coluna ? proximo : null);
+        });
         atualizarTotalPt();
         document.dispatchEvent(new CustomEvent('poderes:desfeito', { detail: linhas }));
         notifyFichaChanged();
@@ -259,7 +295,7 @@ export function adicionarPoderCatalogo(powerData, cor = '') {
     }
     atualizarStatusAdicao();
     const nomeCatalogo = localizarPoderCatalogo(powerData.nome)?.nome;
-    // `cor` do catálogo separa os poderes por origem; o cartão usa só a cor que o jogador escolher
+    // sem cor escolhida, o cartão segue a do tipo do poder (COR_DO_TIPO)
     const card = criarCardPower({ ...powerData, nomeCatalogo, cor });
     adicionarNaColuna(card);
     atualizarTotalPt();
@@ -295,6 +331,8 @@ function criarAutocomplete() {
     if (!dropdown) {
         dropdown = document.createElement('div');
         dropdown.className = 'autocomplete-powers-dropdown';
+        dropdown.setAttribute('role', 'listbox');
+        dropdown.setAttribute('aria-label', 'Poderes encontrados');
         const container = inputBusca.closest('.power-container-searcher');
         container.style.position = 'relative';
         container.appendChild(dropdown);
@@ -305,6 +343,22 @@ function criarAutocomplete() {
 function fecharAutocomplete() {
     const dropdown = document.querySelector('.autocomplete-powers-dropdown');
     if (dropdown) dropdown.style.display = 'none';
+}
+
+/** "Ramo · Mão Ampla", "Classe · Certeiro", "Hábito · luta" */
+function origemPorExtenso(poder) {
+    return [ORIGENS[poder.origem], poder.ramo || poder.classe || poder.habito].filter(Boolean).join(' · ');
+}
+
+/** Primeiro os nomes que começam pela busca, depois os que têm uma palavra que começa por ela, depois o resto. */
+function buscarPoderes(qNorm) {
+    const posicao = nome => (nome.startsWith(qNorm) ? 0 : nome.includes(` ${qNorm}`) ? 1 : 2);
+    return poderesLoader.getData()
+        .map(poder => ({ poder, nome: normalizar(poder.nome) }))
+        .filter(({ nome }) => nome.includes(qNorm))
+        .sort((a, b) => posicao(a.nome) - posicao(b.nome) || a.nome.localeCompare(b.nome))
+        .slice(0, 40) // shortcut: uma letra só casa com quase todo o livro; os 40 primeiros bastam
+        .map(({ poder }) => poder);
 }
 
 function mostrarAutocomplete(query) {
@@ -320,9 +374,9 @@ function mostrarAutocomplete(query) {
         return;
     }
     
-    const qNorm = normalizar(query);
-    const resultados = poderesLoader.getData().filter(p => normalizar(p.nome).includes(qNorm)).slice(0, 8);
+    const resultados = buscarPoderes(normalizar(query));
     if (resultados.length === 0) {
+        fecharAutocomplete();
         return;
     }
 
@@ -330,7 +384,15 @@ function mostrarAutocomplete(query) {
     resultados.forEach(p => {
         const item = document.createElement('div');
         item.className = 'autocomplete-item-power';
-        item.innerHTML = `<strong>${escapeHtml(p.nome)}</strong><span>PT: ${p.ptCost}</span>`;
+        item.setAttribute('role', 'option');
+        item.style.setProperty('--reacao-cor', corVisivel(corDaBusca || corDoTipo(p.origem))); // o ícone já sai na cor que o cartão vai ter
+        item.innerHTML = `
+            <span class="power-pt" title="Pontos de Treino"><b>${Number(p.ptCost) || 0}</b></span>
+            <span class="power-icone">${svgIcone(iconeValido(p.icone) ? p.icone : ICONE_PADRAO)}</span>
+            <span class="autocomplete-power__texto">
+                <strong>${marcarTrecho(p.nome, query)}</strong>
+                <small>${escapeHtml(origemPorExtenso(p))}</small>
+            </span>`;
         // mousedown prevents blur; click fills the input (user presses Enter to add)
         item.addEventListener('mousedown', e => e.preventDefault());
         item.addEventListener('click', () => {
@@ -340,11 +402,17 @@ function mostrarAutocomplete(query) {
         dropdown.appendChild(item);
     });
     dropdown.style.display = 'block';
-    dropdown.style.width = inputBusca.offsetWidth + 'px';
+    dropdown.scrollTop = 0;
 }
 
 function setupAutocompleteKeyboard() {
     let currentIndex = -1;
+    const marcar = items => items.forEach((item, i) => {
+        item.classList.toggle('autocomplete-item-power--active', i === currentIndex);
+        item.setAttribute('aria-selected', i === currentIndex);
+        if (i === currentIndex) item.scrollIntoView({ block: 'nearest' });
+    });
+    inputBusca.addEventListener('input', () => { currentIndex = -1; }); // a lista mudou
     inputBusca.addEventListener('keydown', (e) => {
         const dropdown = document.querySelector('.autocomplete-powers-dropdown');
         const isDropdownVisible = dropdown && dropdown.style.display === 'block';
@@ -355,13 +423,13 @@ function setupAutocompleteKeyboard() {
             if (e.key === 'ArrowDown' || e.key === 'Tab') {
                 e.preventDefault();
                 currentIndex = (currentIndex + 1) % items.length;
-                items.forEach((item, i) => item.classList.toggle('autocomplete-item-power--active', i === currentIndex));
+                marcar(items);
                 return;
             }
             if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                currentIndex = (currentIndex - 1 + items.length) % items.length;
-                items.forEach((item, i) => item.classList.toggle('autocomplete-item-power--active', i === currentIndex));
+                currentIndex = (Math.max(currentIndex, 0) - 1 + items.length) % items.length;
+                marcar(items);
                 return;
             }
             if (e.key === 'Enter') {
@@ -480,8 +548,28 @@ export function getPowersState() {
         icone: card.dataset.icone,
         herancaPower: card.dataset.herancaPower === 'true',
         escolha: card.dataset.escolha || '',
+        ...(card.dataset.dependeDe ? { dependeDe: card.dataset.dependeDe } : {}),
+        ...(card.dataset.ptCheio ? { ptCheio: card.dataset.ptCheio } : {}),
         ...(card.dataset.nomeCatalogo ? { nomeCatalogo: card.dataset.nomeCatalogo } : {}),
     }));
+}
+
+// Erros do catálogo já corrigidos: a ficha salva guarda o texto antigo. Só troca o que está igual ao original.
+const CORRECOES_CATALOGO = [
+    { nome: 'Disparo Pesado', campo: 'descricao', de: 'Recebe +1d de dano extra em todos os seus golpes.', para: 'Recebe +1d de dano extra em todos os seus ataques à distância.' },
+    { nome: 'Munição Mágica', campo: 'otherCosts', de: '-4 PM', para: 'Varia PM' },
+    { nome: 'Impacto Inesperado', campo: 'otherCosts', de: '', para: '-8 PM' },
+    { nome: 'Espírito Líder', campo: 'otherCosts', de: '-5 PM', para: '' },
+    { nome: 'Foco', campo: 'otherCosts', de: '', para: '-10 PM' },
+    { nome: 'Homebrew', campo: 'otherCosts', de: '', para: '-6 PM' },
+    { nome: 'Invocar Magia Ancestral', campo: 'otherCosts', de: '', para: '-1 FÉ e -1 PM' },
+    { nome: 'Entregar Alma ao Corpo', campo: 'otherCosts', de: '', para: 'Varia PM da Besta' },
+    { nome: 'Uma Mente, Dois Corpos', campo: 'otherCosts', de: '-4 PM', para: '' },
+];
+
+function corrigirPoderSalvo(p) {
+    const c = CORRECOES_CATALOGO.find(c => c.nome === (p.nomeCatalogo || p.nome) && p[c.campo] === c.de);
+    return c ? { ...p, [c.campo]: c.para } : p;
 }
 
 export function setPowersState(data) {
@@ -490,7 +578,7 @@ export function setPowersState(data) {
     const colunas = getColunas();
     // ficha salva antes das colunas: metade de cada lado
     const semColunas = !data.some(p => Number.isInteger(p.coluna));
-    data.forEach((p, i) => {
+    data.map(corrigirPoderSalvo).forEach((p, i) => {
         const card = criarCardPower({
             nome: p.nome, ptCost: p.ptCost, otherCosts: p.otherCosts,
             descricao: p.descricao, cor: normalizarCor(p.cor), icone: p.icone,
@@ -499,9 +587,114 @@ export function setPowersState(data) {
         }, p.id, typeof p.collapsed === 'boolean' ? !p.collapsed : undefined);
         if (p.herancaPower) card.dataset.herancaPower = 'true';
         if (p.escolha) card.dataset.escolha = p.escolha;
+        if (p.dependeDe) card.dataset.dependeDe = p.dependeDe;
+        if (p.ptCheio) card.dataset.ptCheio = p.ptCheio;
         (colunas[semColunas ? +(i >= data.length / 2) : p.coluna] || colunas[0]).appendChild(card);
     });
+    getCards().forEach(card => pintarCard(card, card.dataset.cor)); // com todos na ficha, os que dependem de outro acham o dono
     atualizarTotalPt();
+}
+
+// ---------- Poderes que trazem outro cartão ----------
+
+const MAO_NO_LEME = 'Mão no Leme';
+const PRUDENTE = 'Distribuição Prudente';
+const temNomeDe = (card, nome) => normalizarNomePoder(nomeDoPoderNoCartao(card)) === normalizarNomePoder(nome);
+
+/**
+ * Mão no Leme com Distribuição Prudente já comprada: o PT dela cai pela metade e a dependência inverte
+ * (Mão no Leme passa a sair com ela). Sem o par, o PT cheio volta.
+ */
+function inverterMaoNoLeme(cards) {
+    const leme = cards.find(c => temNomeDe(c, MAO_NO_LEME));
+    const prudente = cards.find(c => temNomeDe(c, PRUDENTE) && !c.dataset.dependeDe);
+    const metade = cheio => Math.floor(cheio / 2);
+    let mudou = false;
+    if (leme) {
+        if (prudente) leme.dataset.dependeDe = prudente.dataset.cardId;
+        else delete leme.dataset.dependeDe;
+    }
+    cards.filter(c => c.dataset.ptCheio && !(leme && c === prudente)).forEach(c => {
+        const pt = c.querySelector('.pt-cost-input');
+        if (Number(pt.value) === metade(Number(c.dataset.ptCheio))) { pt.value = c.dataset.ptCheio; mudou = true; }
+        delete c.dataset.ptCheio;
+    });
+    if (leme && prudente && !prudente.dataset.ptCheio) {
+        const pt = prudente.querySelector('.pt-cost-input');
+        if (Number(pt.value)) {
+            prudente.dataset.ptCheio = pt.value;
+            pt.value = metade(Number(pt.value));
+            mudou = true;
+        }
+    }
+    return mudou;
+}
+
+/** Uma Mente, Dois Corpos: o Ataque Coordenado mostra a metade do custo. Um custo escrito pelo jogador não muda. */
+export function atualizarCustoCoordenado() {
+    const [de, para] = getEfeitoAtivo('custo-metade:Ataque Coordenado') ? ['-8 PM', '-4 PM'] : ['-4 PM', '-8 PM'];
+    getCards().filter(c => temNomeDe(c, 'Ataque Coordenado')).forEach(card => {
+        const custo = card.querySelector('.other-costs-input');
+        if (custo.value === de) custo.value = para;
+    });
+}
+
+/** Nome do cartão que este poder traz para a ficha; vazio se não traz nenhum. */
+function nomeDoDependente(dono) {
+    if (temNomeDe(dono, MAO_NO_LEME)) return dono.dataset.dependeDe ? '' : PRUDENTE;
+    return ['habito', 'aspecto-bio'].includes(dono.dataset.escolhaTipo) ? dono.dataset.escolha || '' : '';
+}
+
+const esconderExcluir = card => { card.querySelector('.combat-card__excluir').style.display = 'none'; };
+
+/** Texto e custo de um aspecto como estão no livro; lá o grau I leva o número ("Ágil I"). */
+export function aspectoDoLivro(nome) {
+    const { descricao = '', otherCosts = '', icone } = localizarPoderCatalogo(nome) || localizarPoderCatalogo(`${nome} I`) || {};
+    return { nome, descricao, otherCosts, icone };
+}
+
+function dadosDoDependente(dono) {
+    const nome = nomeDoDependente(dono);
+    if (!nome) return null;
+    if (dono.dataset.escolhaTipo === 'aspecto-bio') {
+        return aspectoDoLivro(nome);
+    }
+    const poder = localizarPoderCatalogo(nome);
+    return poder && (nome === PRUDENTE ? { ...poder, ptCost: 0 } : poder);
+}
+
+/** O que Hábito Forçado, Marca da Maldição e Mão no Leme trazem é um cartão próprio, que entra, troca e sai com eles. */
+export function sincronizarDependentes(notificar = true) {
+    if (!containerCards) return;
+    const cards = getCards();
+    let mudou = inverterMaoNoLeme(cards);
+    const donos = new Map(cards.filter(nomeDoDependente).map(c => [c.dataset.cardId, c]));
+    const prontos = new Set();
+    cards.filter(c => c.dataset.dependeDe && !temNomeDe(c, MAO_NO_LEME)).forEach(card => {
+        const dono = donos.get(card.dataset.dependeDe);
+        if (dono && !prontos.has(dono) && nomeDoPoderNoCartao(card) === nomeDoDependente(dono)) {
+            prontos.add(dono);
+            // sem escolha para limpar: este cartão só sai com o Mão no Leme
+            if (temNomeDe(dono, MAO_NO_LEME)) esconderExcluir(card);
+            return;
+        }
+        esquecerCartao('poder:' + card.dataset.cardId);
+        card.remove();
+        mudou = true;
+    });
+    donos.forEach(dono => {
+        const poder = !prontos.has(dono) && dadosDoDependente(dono);
+        if (!poder) return;
+        const card = criarCardPower({ ...poder, nomeCatalogo: poder.nome, cor: '', subtitulo: nomeDoPoderNoCartao(dono) });
+        card.dataset.dependeDe = dono.dataset.cardId;
+        if (temNomeDe(dono, MAO_NO_LEME)) esconderExcluir(card);
+        dono.after(card);
+        pintarCard(card, ''); // já ligado ao dono: o aspecto se reconhece por ele
+        mudou = true;
+    });
+    if (!mudou) return;
+    atualizarTotalPt({ notificar });
+    if (notificar) notifyFichaChanged();
 }
 
 // ---------- Herança power ----------

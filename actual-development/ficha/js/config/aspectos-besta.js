@@ -8,7 +8,7 @@
 export const ASPECTOS_BIO = [
     // ─── Ofensivos ───
     { nome:"Disparo",         nivel:"I",   subtipo:"Ofensivo",
-      desc:"A Besta pode realizar um ataque à alcance curto de um Disparo usando Atirar. O ataque desfere 3d6 de dano de Perfuração e possui crítico x19/x1.5. Atacar um ser em alcance corpo-a-corpo com esse ataque lhe impõe uma desvantagem no teste de ataque." },
+      desc:"A Besta pode realizar um ataque à alcance curto de um Disparo usando Atirar. O ataque desfere 3d6 de dano de Perfuração e possui crítico 19/x1.5. Atacar um ser em alcance corpo-a-corpo com esse ataque lhe impõe uma desvantagem no teste de ataque." },
     { nome:"Disparo II",      nivel:"II",  subtipo:"Ofensivo",
       desc:"O dano passa a somar seu valor de Destreza. Pagando 2 PM você recebe +5 no teste de ataque." },
     { nome:"Disparo III",     nivel:"III", subtipo:"Ofensivo",
@@ -33,7 +33,7 @@ export const ASPECTOS_BIO = [
     { nome:"Mordida II",      nivel:"II",  subtipo:"Ofensivo",
       desc:"Aumenta o dano em +2d8 e aumenta o crítico para x2.5." },
     { nome:"Mordida III",     nivel:"III", subtipo:"Ofensivo",
-      desc:"Um ser que sofrer um acerto crítico fica Sangrando. Além disso, pode realizar um segundo ataque de mordida no mesmo alvo pagando 4 PM." },
+      desc:"(-4 PM) Um ser que sofrer um acerto crítico fica Sangrando. Além disso, pode realizar um segundo ataque de mordida no mesmo alvo pagando 4 PM." },
 
     // ─── Defensivos ───
     { nome:"Ágil",            nivel:"I",   subtipo:"Defensivo",

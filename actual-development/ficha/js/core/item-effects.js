@@ -2,7 +2,7 @@
 'use strict';
 
 import { uid } from './utils.js';
-import { getAtributoBase, getAtributoComBonus } from './radar-service.js';
+import { getAtributoComBonus } from './radar-service.js';
 import { criarCardAtaque, definirAlcance } from '../ui/combat.js';
 import { isHydrating, isExplicitRecalc, isModoLivre, podeSobrescrever } from './state.js';
 import { devePularRecalcProtecao, temBaseRestaurada, aplicarBonusSobreBase } from './bonus-guard.js';
@@ -46,8 +46,8 @@ function resolveEmpunhaduraAttr(empunhadura, alcance) {
     if (!empunhadura) return 'FOR';
     const emp = empunhadura.toLowerCase();
     if (emp === 'leve') {
-        const forca = getAtributoBase('FOR');
-        const destreza = getAtributoBase('DES');
+        const forca = getAtributoComBonus('FOR');
+        const destreza = getAtributoComBonus('DES');
         return destreza > forca ? 'DES' : 'FOR';
     }
     return 'FOR';
@@ -58,17 +58,6 @@ function resolveAlcancePericia(alcance) {
     const alc = alcance.toLowerCase();
     if (alc.includes('corpo')) return { pericia: 'Lutar', attr: 'FOR' };
     return { pericia: 'Atirar', attr: 'DES' };
-}
-
-/** Replace +ATTR tokens (e.g. +FOR, +DES) with the actual numeric bonus. */
-function resolveDanoTokens(danoStr, finalAttr) {
-    if (!danoStr) return danoStr;
-    const ATTRS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
-    return danoStr.replace(/([+-])(FOR|DES|CON|INT|SAB|CAR)/gi, (_, sign, attr) => {
-        const val = getAtributoBase(attr.toUpperCase()) || 0;
-        const signed = sign === '-' ? -val : val;
-        return signed >= 0 ? `+${signed}` : `${signed}`;
-    });
 }
 
 export function onWeaponAdded(cardId, itemData) {
@@ -106,9 +95,8 @@ export function onWeaponAdded(cardId, itemData) {
     const attrSelect = card.querySelector('.ataque-attr');
     if (attrSelect) attrSelect.value = attr;
 
-    // Dano: resolve +ATTR tokens to actual values
-    const danoRaw = itemData.valor2 || itemData.dano || '';
-    const dano = resolveDanoTokens(danoRaw, attr);
+    // Dano: a sigla (+FOR, +DES) fica escrita; o ataque a troca pelo valor atual do atributo
+    const dano = itemData.valor2 || itemData.dano || '';
     const danoInput = card.querySelector('.ataque-dano');
     if (danoInput && dano) danoInput.value = formatarRolagem(dano);
 
@@ -175,7 +163,7 @@ export function onWeaponRemoved(cardId) {
 // PROTEÇÃO — Protection → Defense/RD/Displacement bonuses
 // ════════════════════════════════════════════════════════════════
 
-function getBaseDeslocamento() {
+export function getBaseDeslocamento() {
     const input = document.querySelector('[data-field="deslocamento"]');
     if (!input) return 9;
     const stored = parseFloat(input.dataset.baseValue || input.value) || 9;

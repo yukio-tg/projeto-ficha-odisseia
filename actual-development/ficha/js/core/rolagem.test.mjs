@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatarRolagemAtaque, formatarRolagem, compactarRolagem } from './rolagem.js';
+import { formatarRolagemAtaque, formatarRolagemPericia, formatarRolagem, compactarRolagem } from './rolagem.js';
 
 test('formatarRolagem: dados em minúsculo, sinais espaçados, fixos somados no fim', () => {
     assert.equal(formatarRolagem('1D8+4'), 'd8 + 4');
@@ -32,4 +32,13 @@ test('ataque sem dado ganha o d20', () => {
     assert.equal(formatarRolagemAtaque('0'), 'd20');
     assert.equal(formatarRolagemAtaque('2D20+3'), '2d20 + 3');
     assert.equal(formatarRolagemAtaque(''), '');
+});
+
+test('formatarRolagemPericia: o dado da perícia soma com o d20, não toma o lugar dele', () => {
+    assert.equal(formatarRolagemPericia('1d4+5'), 'd20 + d4 + 5');
+    assert.equal(formatarRolagemPericia('1d4'), 'd20 + d4');
+    assert.equal(formatarRolagemPericia('1d6-2'), 'd20 + d6 − 2');
+    assert.equal(formatarRolagemPericia('-2'), 'd20 − 2');
+    assert.equal(formatarRolagemPericia('+0'), 'd20');
+    assert.equal(formatarRolagemPericia(''), '');
 });

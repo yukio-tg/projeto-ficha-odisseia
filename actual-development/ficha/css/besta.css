@@ -588,7 +588,8 @@
     padding: 1px 0;
 }
 
-.besta-indiv-desc {
+.besta-indiv-desc,
+.reacao-desc-vista:has(+ .besta-indiv-desc) {
     font-family: 'IM Fell English', serif;
     font-size: 10.5px;
     color: var(--ink2);
@@ -713,7 +714,8 @@
     content: ')';
 }
 
-.besta-hab-desc {
+.besta-hab-desc,
+.reacao-desc-vista:has(+ .besta-hab-desc) {
     font-family: 'IM Fell English', serif;
     font-size: 12px;
     color: var(--ink2);
@@ -886,7 +888,8 @@
 .besta-item-list { display: flex; flex-direction: column; }
 
 /* ── Anotações ──────────────────────────────────────── */
-.besta-anotacoes {
+.besta-anotacoes,
+.reacao-desc-vista:has(+ .besta-anotacoes) {
     width: 100%;
     min-height: 80px;
     font-family: 'IM Fell English', serif;
@@ -1024,6 +1027,7 @@
 
 /* Fix hardcoded white backgrounds */
 .besta-indiv-desc,
+.reacao-desc-vista:has(+ .besta-indiv-desc),
 .besta-indiv-val1,
 .besta-indiv-val2 {
     background: color-mix(in srgb, var(--p0) 60%, transparent);
@@ -1045,7 +1049,7 @@
     border-bottom: none;
 }
 
-.besta-anotacoes-section .besta-anotacoes {
+.besta-anotacoes-section :is(.besta-anotacoes, .reacao-desc-vista) {
     border-radius: 0 0 4px 4px;
     margin-top: 0;
 }
@@ -1169,7 +1173,7 @@ body.theme-dark-paper .besta-aspects-searcher .combat-input {
     border-radius: 6px;
     background: linear-gradient(160deg, var(--p1) 0%, var(--p0) 100%);
     overflow: auto;
-    min-height: 0;
+    min-height: 110px; /* as linhas dos aspectos crescem ao lado do radar sem esmagar a janela */
     flex: 1;
 }
 .besta-skills-table-wrap .besta-skill-table th {
@@ -1332,3 +1336,18 @@ body.theme-dark-paper .besta-aspects-searcher .combat-input {
 /* Títulos .sh (padrão das outras abas): o primeiro de cada bloco perde a margem de cima;
    devolve o respiro entre a grade do radar e "Ataques". */
 .besta-combat-section > .sh:first-child { margin-top: 22px; }
+
+/* Números que vêm dos aspectos (painel de incrementos) */
+.besta-pericia-auto { display: block; font-size: 10px; line-height: 1.2; opacity: .8; white-space: nowrap; }
+.besta-pericia-auto:empty { display: none; }
+.besta-atk-nota { font-size: 11px; opacity: .85; }
+.besta-atk-nota:empty { display: none; }
+.combat-card__delete-btn[hidden] { display: none; }
+.besta-caso-auto input { cursor: default; padding-inline: 3px; letter-spacing: -.03em; }
+.besta-instance .cstat-special-row[hidden], .besta-instance .desl-mode-row[hidden] { display: none; }
+.besta-la { margin: 8px 0 0; padding-bottom: 6px; }
+.besta-la[hidden] { display: none; }
+.besta-la p { margin: 0; font: italic 12px 'IM Fell English', serif; color: var(--gold2, #f0d890); text-align: center; }
+.besta-cond-imune:empty { display: none; }
+.besta-cond-imune { font-size: 11px; font-weight: 700; }
+.besta-hab-card .poder-controle[hidden], .besta-del-btn[hidden] { display: none; }

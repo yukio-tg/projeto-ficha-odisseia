@@ -227,34 +227,3 @@ html[data-vidro] .sheet-header {
 .fundo-int input { flex: 1; accent-color: var(--gold2); }
 .fundo-int input:disabled { opacity: 0.35; }
 .fundo-int output { min-width: 3ch; text-align: right; letter-spacing: 0.05em; }
-
-/* Barra de rolagem do painel (o navegador desenharia a dele) */
-.theme-panel, .cp-grid { scrollbar-width: auto; scrollbar-color: auto; }
-
-.theme-panel::-webkit-scrollbar,
-.cp-grid::-webkit-scrollbar { width: 10px; }
-
-.theme-panel::-webkit-scrollbar-track,
-.cp-grid::-webkit-scrollbar-track {
-    margin: 4px 0;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid color-mix(in srgb, var(--gold1) 25%, transparent);
-    border-radius: 6px;
-}
-
-.theme-panel::-webkit-scrollbar-thumb,
-.cp-grid::-webkit-scrollbar-thumb {
-    background: linear-gradient(90deg, var(--gold1), var(--gold0));
-    border: 2px solid transparent;
-    background-clip: padding-box;
-    border-radius: 6px;
-}
-
-.theme-panel::-webkit-scrollbar-thumb:hover,
-.cp-grid::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, var(--gold2), var(--gold1)); background-clip: padding-box; }
-
-.theme-panel::-webkit-scrollbar-corner { background: transparent; }
-
-@supports not selector(::-webkit-scrollbar) {
-    .theme-panel, .cp-grid { scrollbar-width: thin; scrollbar-color: var(--gold1) rgba(0, 0, 0, 0.3); }
-}

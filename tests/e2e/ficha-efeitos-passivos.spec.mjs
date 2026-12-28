@@ -222,7 +222,7 @@ test('ataque, RD por tipo, DT e desligar linha no painel', async ({ page }) => {
   const ataque = page.locator('#ataques-container .combat-card--ataque:not([data-is-porrada])');
   await ataque.locator('.combat-card__header').click();
   await ataque.locator('.ataque-pericia').selectOption('Atirar');
-  await ataque.locator('.ataque-dano').evaluate((e) => {
+  await ataque.locator('[data-visor="dano"]').evaluate((e) => {
     e.value = '1d8+4';
     e.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -245,7 +245,10 @@ test('ataque, RD por tipo, DT e desligar linha no painel', async ({ page }) => {
   await expect(conexao.locator('.power-auto-badge')).toBeHidden();
   await expect.poll(dt).toBe(dt0 + 2);
   await irPara(page, 'geral');
-  await expect(page.locator('#rd-auto')).toContainText('queda +2');
+  const rd = Number(await page.locator('[data-field="rd"]').inputValue());
+  const rdQueda = page.locator('#rd-specials .cstat-special-row--auto', { has: page.getByLabel('RD +2, queda') });
+  await expect(rdQueda.locator('.cstat-type-input')).toHaveValue('Queda');
+  await expect(rdQueda.locator('.cstat-val-input')).toHaveValue(String(rd + 2));
 
   await expect(linhasDoPoder(page, 'Conexão Premeditada')).toHaveCount(0);
   const linhaMira = linhasDoPoder(page, 'Mira Boa');

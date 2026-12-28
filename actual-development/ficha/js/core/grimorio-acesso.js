@@ -143,6 +143,11 @@ function habitoPermitido(habito, classe) {
     return lista.some(c => igual(c, classe));
 }
 
+/** Poderes de Hábito do catálogo que a classe pode ter (Hábito Forçado). */
+export function habitosAcessiveis(catalogo, classe) {
+    return catalogo.filter(p => p.origem === 'habito' && habitoPermitido(p.habito, classe));
+}
+
 function ptCabe(custo, perfil) {
     return (Number(custo) || 0) <= (Number(perfil.ptRestante) || 0);
 }
@@ -156,7 +161,8 @@ function avaliarPoder(entrada, perfil) {
 
     if (prereqFalha(entrada.prereq, perfil)) return escondido();
 
-    const nivel = parseInt(perfil.nivel, 10) || 0;
+    // vagas da evolução de Classe: Evolução Consagrada as adianta um nível
+    const nivel = parseInt(perfil.nivelEvolucao ?? perfil.nivel, 10) || 0;
     const gastos = perfil.gastos || {};
 
     if (origem === 'habito') {

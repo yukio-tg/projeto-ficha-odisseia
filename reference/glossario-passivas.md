@@ -32,7 +32,7 @@ Custo PT é o preço do poder. Não altera a ficha.
 | Poder | Origem | Efeito fixo | Custo PT | Tipo |
 |---|---|---|---|---|
 | Mira Boa | Certeiro | Dano de ataques à distância +2 | 3 | fixo |
-| Disparo Pesado | Certeiro | Dano +1d em todos os golpes | 16 | fixo |
+| Disparo Pesado | Certeiro | Dano +1d nos ataques à distância | 16 | fixo |
 | Benefício da Distância | Certeiro (ramo) | Testes de ataque à distância +5; alcance das armas à distância +1 passo | 24 | fixo |
 | Coronhar | Certeiro (ramo) | Dano corpo a corpo +DES (arma Leve: +2 x DES) | 9 | fórmula |
 | Vigor Flecha | Certeiro (ramo) | PV máximo +2 x nível | 16 | escala por nível |
@@ -40,7 +40,7 @@ Custo PT é o preço do poder. Não altera a ficha.
 | Treino de Resistência | Coração | PV +2 por nível, acumulado | 13 | escala por nível |
 | Ataque Pesado | Terrível | Dano corpo a corpo +1d | 16 | fixo |
 | Recuperação Rápida | Coração | Em cena de Descanso: PV e PM recuperados +2d12 | 3 | regeneração por descanso |
-| Parede de Carne | Coração (ramo) | Tamanho Grande (o +20 PV exige Fisiculturismo, fica fora) | 10 | fixo (tamanho) |
+| Parede de Carne | Coração (ramo) | Tamanho Grande; +20 PV com Fisiculturismo | 10 | fixo |
 | Concessão por Mérito | Teurgista | FÉ +1 ao fim de cada cena | 22 | regeneração por cena |
 | Movimento Tático | Geral | Resistência +5 contra efeitos do chão; ignora terreno difícil | 10 | fixo |
 | Magia do Saber | Arcanista | Dano e cura de magias +SAB ou +INT (escolha) | 18 | escala por atributo |
@@ -186,15 +186,15 @@ Armas são perfis de ataque (dado, atributo, crítico, alcance). Não entram com
 ## 5. Notas
 
 - A Prática Supera a Teoria dá PV +8 e PM +5. O custo é 5 PT. A ideia de "+4 PM" não confere com a lista.
-- Os poderes que escalam (Treino de Resistência, Calejado, Vigor Flecha, Volátil, Apático) precisam de regra de nível na ficha para virar número.
+- Os poderes que escalam (Treino de Resistência, Calejado, Vigor Flecha, Volátil, Apático) acompanham o nível sozinhos no log de incrementos.
 - Cultura Própria depende de `herancas.js`. Esse arquivo não foi expandido aqui.
 - O índice completo abaixo mostra o status de cada entrada do JSON.
 
 ## 6. Índice completo
 
-Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário. "Fora" quer dizer condicional, ativo, único ou sem efeito fixo em status.
+Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário ou que a ficha já aplica sozinha (os 6 lotes da revisão dos poderes). "Fora" quer dizer condicional, ativo, único ou sem efeito fixo em status.
 
-### 6.1 Poderes (336 entradas, 96 dentro)
+### 6.1 Poderes (336 entradas, 131 dentro)
 
 | Nº | Nome | Origem | Status |
 |---|---|---|---|
@@ -261,7 +261,7 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 60 | Sorte da Deusa | classe | Dentro |
 | 61 | Provação da Deusa | classe | Dentro |
 | 62 | Mutação Deísta | classe | Dentro |
-| 63 | Fé Saudável | classe | Fora |
+| 63 | Fé Saudável | classe | Dentro |
 | 64 | Súplica Final | classe | Fora |
 | 65 | Preparar Santuário | classe | Fora |
 | 66 | Abolir Heresia | classe | Fora |
@@ -276,13 +276,13 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 75 | Produtivo | classe | Fora |
 | 76 | Consertador | classe | Fora |
 | 77 | Médico de Guerra | classe | Fora |
-| 78 | Item de Sucata | classe | Fora |
+| 78 | Item de Sucata | classe | Dentro |
 | 79 | A Arte da Distração | classe | Fora |
 | 80 | Autêntico Curador | classe | Fora |
 | 81 | Ensino Rápido | classe | Fora |
 | 82 | Bons Olhos | classe | Fora |
 | 83 | Montagem Rápida | classe | Fora |
-| 84 | Aproximação por Instinto | classe | Fora |
+| 84 | Aproximação por Instinto | classe | Dentro |
 | 85 | Descanso por Canalização | classe | Dentro |
 | 86 | Analista de Brecha | classe | Fora |
 | 87 | Ameaçar | classe | Fora |
@@ -295,12 +295,12 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 94 | Ação Gatilho | classe | Fora |
 | 95 | A Teoria Supera a Prática | geral | Dentro |
 | 96 | Acrescento | geral | Dentro |
-| 97 | Fundo de Reserva | geral | Fora |
+| 97 | Fundo de Reserva | geral | Dentro |
 | 98 | Esconder Magia | geral | Fora |
 | 99 | Inventário por Tamanho | geral | Dentro |
 | 100 | A Prática Supera a Teoria | geral | Dentro |
 | 101 | Treinamento de Perícia | geral | Dentro |
-| 102 | Hábito Forçado | geral | Fora |
+| 102 | Hábito Forçado | geral | Dentro |
 | 103 | Afortunado | geral | Fora |
 | 104 | Carismático | geral | Fora |
 | 105 | Movimento Tático | geral | Dentro |
@@ -308,19 +308,19 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 107 | Aumento Mágico Inatural | geral | Fora |
 | 108 | Esforço sob Ataque | geral | Fora |
 | 109 | Estilo de Duas Armas | geral | Fora |
-| 110 | Arte Marcial | habito | Fora |
+| 110 | Arte Marcial | habito | Dentro |
 | 111 | Fisiculturismo | habito | Dentro |
 | 112 | Iniciativa Aprimorada | habito | Fora |
 | 113 | Monitoramento Físico | habito | Fora |
 | 114 | Multi Alcance | habito | Dentro |
 | 115 | Perder o Controle | habito | Fora |
-| 116 | Sangue Quente | habito | Fora |
+| 116 | Sangue Quente | habito | Dentro |
 | 117 | Atrair Mana | habito | Dentro |
 | 118 | Auto-arcano | habito | Dentro |
 | 119 | Bolso Mágico | habito | Dentro |
 | 120 | Ler Aura | habito | Dentro |
 | 121 | Mana Sensível | habito | Dentro |
-| 122 | Olhos da Magia | habito | Fora |
+| 122 | Olhos da Magia | habito | Dentro |
 | 123 | Potência Mágica | habito | Dentro |
 | 124 | Atributo Extra | habito | Dentro |
 | 125 | Auto-análise | habito | Dentro |
@@ -330,13 +330,13 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 129 | Passo Largo | habito | Dentro |
 | 130 | Recuperação Acelerada | habito | Dentro |
 | 131 | Tratamentos Rápidos | habito | Fora |
-| 132 | Marca da Maldição | heranca | Fora |
+| 132 | Marca da Maldição | heranca | Dentro |
 | 133 | Impulso Criativo | heranca | Fora |
 | 134 | Fugaz e Letal | heranca | Fora |
 | 135 | Celebração Canibal | heranca | Fora |
 | 136 | Enjaular | heranca | Fora |
 | 137 | Cozinha Perfeita | heranca | Fora |
-| 138 | Contrabando | heranca | Fora |
+| 138 | Contrabando | heranca | Dentro |
 | 139 | Diplomacia | heranca | Dentro |
 | 140 | Parceria Animal | heranca | Dentro |
 | 141 | Aula Prática | heranca | Fora |
@@ -352,11 +352,11 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 151 | Orgulho dos Achados | heranca | Fora |
 | 152 | Lucro | heranca | Dentro |
 | 153 | Enfermaria | heranca | Fora |
-| 154 | Mão no Leme | heranca | Fora |
+| 154 | Mão no Leme | heranca | Dentro |
 | 155 | Atlético | heranca | Fora |
 | 156 | Casca Grossa | heranca | Dentro |
-| 157 | Filho da Deusa | heranca | Fora |
-| 158 | Podre de Rico | heranca | Fora |
+| 157 | Filho da Deusa | heranca | Dentro |
+| 158 | Podre de Rico | heranca | Dentro |
 | 159 | Instinto de Sobrevivência | heranca | Fora |
 | 160 | Rumores | heranca | Fora |
 | 161 | Evolução Consagrada | heranca | Dentro |
@@ -379,13 +379,13 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 178 | Falar da Mãe | ramo | Fora |
 | 179 | Suspiro de Vida | ramo | Fora |
 | 180 | Corpo Fechado | ramo | Fora |
-| 181 | Em Guarda | ramo | Fora |
+| 181 | Em Guarda | ramo | Dentro |
 | 182 | Parede de Carne | ramo | Dentro |
 | 183 | Tente denovo | ramo | Fora |
 | 184 | Espírito Líder | ramo | Fora |
 | 185 | Distribuição Prudente | ramo | Fora |
 | 186 | Dor do Flagelo | ramo | Fora |
-| 187 | Fúria dos Caídos | ramo | Fora |
+| 187 | Fúria dos Caídos | ramo | Dentro |
 | 188 | Ataque em Curva | ramo | Fora |
 | 189 | Fúria | ramo | Fora |
 | 190 | Taumaturgia | ramo | Fora |
@@ -398,18 +398,18 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 197 | Fluxo de Ações | ramo | Fora |
 | 198 | Transcendência Mágica | ramo | Fora |
 | 199 | Homebrew | ramo | Fora |
-| 200 | Magnum Opus | ramo | Fora |
+| 200 | Magnum Opus | ramo | Dentro |
 | 201 | Copiar | ramo | Fora |
-| 202 | Limite Técnico | ramo | Fora |
-| 203 | Ecleticidade do Mago | ramo | Fora |
-| 204 | Cetro Especial | ramo | Fora |
-| 205 | Magia Favorita | ramo | Fora |
-| 206 | Arcabouço da Magia | ramo | Fora |
-| 207 | Grimório Arcano | ramo | Fora |
+| 202 | Limite Técnico | ramo | Dentro |
+| 203 | Ecleticidade do Mago | ramo | Dentro |
+| 204 | Cetro Especial | ramo | Dentro |
+| 205 | Magia Favorita | ramo | Dentro |
+| 206 | Arcabouço da Magia | ramo | Dentro |
+| 207 | Grimório Arcano | ramo | Dentro |
 | 208 | Overclock | ramo | Fora |
 | 209 | Em 2 Décimos de Segundo | ramo | Fora |
 | 210 | Mestre do Inanimado | ramo | Fora |
-| 211 | Bolso Místico | ramo | Fora |
+| 211 | Bolso Místico | ramo | Dentro |
 | 212 | Selo de Alma | ramo | Fora |
 | 213 | Jóia da Alma | ramo | Fora |
 | 214 | Exército de Mortos | ramo | Fora |
@@ -427,7 +427,7 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 226 | Presença Marcante | ramo | Fora |
 | 227 | Voto Imundo | ramo | Dentro |
 | 228 | Expurgo Final | ramo | Fora |
-| 229 | Banir Trevas | ramo | Fora |
+| 229 | Banir Trevas | ramo | Dentro |
 | 230 | Conselho | ramo | Fora |
 | 231 | Pacto de Poder | ramo | Fora |
 | 232 | Invocar Técnica | ramo | Fora |
@@ -436,7 +436,7 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 235 | Discurso Motivador | ramo | Fora |
 | 236 | Leitura Fria | ramo | Fora |
 | 237 | Truque de Mestre | ramo | Fora |
-| 238 | Pai da Máquina | ramo | Fora |
+| 238 | Pai da Máquina | ramo | Dentro |
 | 239 | Máquina Retida | ramo | Fora |
 | 240 | Aprimorar Torreta | ramo | Fora |
 | 241 | Inovação Congênita | ramo | Fora |
@@ -453,21 +453,21 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 252 | Canalizar Besta | ramo | Fora |
 | 253 | Entregar Alma e Corpo | ramo | Fora |
 | 254 | Proteção do Guardião | ramo | Fora |
-| 255 | Uma Mente, Dois Corpos | ramo | Fora |
+| 255 | Uma Mente, Dois Corpos | ramo | Dentro |
 | 256 | Brecha Exposta | ramo | Fora |
 | 257 | Ação Coordenada | ramo | Fora |
-| 258 | Disparo | aspecto | Fora |
+| 258 | Disparo | aspecto | Dentro |
 | 259 | Disparo II | aspecto | Dentro |
 | 260 | Disparo III | aspecto | Dentro |
-| 261 | Ferrão | aspecto | Fora |
-| 262 | Ferrão II | aspecto | Fora |
+| 261 | Ferrão | aspecto | Dentro |
+| 262 | Ferrão II | aspecto | Dentro |
 | 263 | Ferrão III | aspecto | Dentro |
-| 264 | Garras | aspecto | Fora |
+| 264 | Garras | aspecto | Dentro |
 | 265 | Garras II | aspecto | Dentro |
 | 266 | Garras III | aspecto | Dentro |
-| 267 | Mordida | aspecto | Fora |
+| 267 | Mordida | aspecto | Dentro |
 | 268 | Mordida II | aspecto | Dentro |
-| 269 | Mordida III | aspecto | Fora |
+| 269 | Mordida III | aspecto | Dentro |
 | 270 | Ágil I | aspecto | Dentro |
 | 271 | Ágil II | aspecto | Dentro |
 | 272 | Ágil III | aspecto | Fora |
@@ -492,8 +492,8 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 291 | Curioso I | aspecto | Dentro |
 | 292 | Curioso II | aspecto | Dentro |
 | 293 | Curioso III | aspecto | Dentro |
-| 294 | Cavo I | aspecto | Fora |
-| 295 | Cavo II | aspecto | Fora |
+| 294 | Cavo I | aspecto | Dentro |
+| 295 | Cavo II | aspecto | Dentro |
 | 296 | Cavo III | aspecto | Fora |
 | 297 | Corrida I | aspecto | Dentro |
 | 298 | Corrida II | aspecto | Dentro |
@@ -509,7 +509,7 @@ Cada entrada da fonte aparece aqui. "Dentro" quer dizer que entra no glossário.
 | 308 | Adepto de Magia III | aspecto | Dentro |
 | 309 | Alterar Forma I | aspecto | Fora |
 | 310 | Alterar Forma II | aspecto | Fora |
-| 311 | Alterar Forma III | aspecto | Fora |
+| 311 | Alterar Forma III | aspecto | Dentro |
 | 312 | Físico Espectro I | aspecto | Dentro |
 | 313 | Físico Espectro II | aspecto | Fora |
 | 314 | Físico Espectro III | aspecto | Fora |

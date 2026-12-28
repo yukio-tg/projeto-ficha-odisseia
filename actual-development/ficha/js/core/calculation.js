@@ -1,7 +1,7 @@
-import { getNivel, getAtributoTotal } from './radar-service.js';
+import { getNivel, getNivelEvolucao, getAtributoComBonus } from './radar-service.js';
 import { autoCalcEnabled, isHydrating, isExplicitRecalc, isScopedRecalc, isModoRegras, podeSobrescrever } from './state.js';
 import { refreshAllBars } from '../ui/vitals.js';
-import { aplicarIncremento, getBonusMod, getEfeitoAtivo, getIncrementos, incrementar, somarIncrementos } from './incrementos.js';
+import { aplicarIncremento, getEfeitoAtivo, getIncrementos, incrementar, somarIncrementos, getTroca, CAMPOS_DE_TROCA } from './incrementos.js';
 import { getGrauPericia } from '../ui/skills.js';
 
 export const INERTIDAO_TAMANHO = {
@@ -19,7 +19,7 @@ export function sincronizarTamanhoPassivo() {
     if (getEfeitoAtivo('tamanho:grande')) {
         campo.dataset.tamanhoBase ??= campo.value;
         campo.value = 'tam-grande';
-        campo.title = 'Grande por Fisiculturismo. Desative o efeito para voltar ao tamanho escolhido.';
+        campo.title = 'Grande por um poder da ficha (Fisiculturismo ou Parede de Carne). Desative o efeito para voltar ao tamanho escolhido.';
     } else if (campo.dataset.tamanhoBase !== undefined) {
         campo.value = campo.dataset.tamanhoBase;
         delete campo.dataset.tamanhoBase;
@@ -66,10 +66,12 @@ export function atualizarDtSab() {
     if (!calculoPodeEscrever()) return;
     if (!podeSobrescrever('dt-sab')) return;
     const nivel = getNivel();
-    const sab = getAtributoTotal('SAB');
+    const sab = getAtributoComBonus('SAB');
     const valor = incrementar('dt', 10 + Math.floor(nivel / 2) + sab);
     const input = document.querySelector('[data-field="dt-sab"]');
-    if (input) input.value = valor;
+    if (!input || Number(input.value) === valor) return;
+    input.value = valor;
+    input.dispatchEvent(new Event('input', { bubbles: true })); // as magias mostram a DT delas a partir desta
 }
 
 const FORMULAS = {
@@ -164,7 +166,7 @@ function bindPtOverflowWatcher() {
 
 // ========== FUNÇÕES DE VISIBILIDADE ==========
 export function updateVisibilityByLevel() {
-    const nivel = getNivel();
+    const nivel = getNivelEvolucao();
     const ramoFieldset = document.querySelector('fieldset:has([data-field="ramo-nome"])');
     const indivFieldset = document.querySelector('fieldset:has([data-field="individualidade-nome"])');
     if (ramoFieldset) ramoFieldset.style.display = nivel >= 2 ? '' : 'none';
@@ -205,12 +207,12 @@ export function calcularVitais() {
     if (!formulas) return null;
 
     const nivel = getNivel();
-    const con = getAtributoTotal(getEfeitoAtivo('formula-pv:SAB') ? 'SAB' : 'CON');
-    // O MOD automático (Macabro) vale só nos testes: não baixa PM nem Fé.
-    const car = getAtributoTotal('CAR') - getBonusMod('CAR');
-    const int = getAtributoTotal('INT');
-    const sab = getAtributoTotal('SAB');
-    const forca = getAtributoTotal('FOR');
+    // O MOD vale só nos testes: não entra em nenhum status.
+    const con = getAtributoComBonus(getEfeitoAtivo('formula-pv:SAB') ? 'SAB' : 'CON');
+    const car = getAtributoComBonus('CAR');
+    const int = getAtributoComBonus('INT');
+    const sab = getAtributoComBonus('SAB');
+    const forca = getAtributoComBonus('FOR');
 
     const base = {};
     const final = {};
@@ -228,7 +230,7 @@ export function calcularVitais() {
     }
     const laSemRequintes = incrementar('la', base.la);
     if (getEfeitoAtivo('la-pericia:Magia')) base.la += getGrauPericia('Magia');
-    base.inv = invBaseDaClasse(classe, forca);
+    base.inv = invBaseDaClasse(classe, getEfeitoAtivo('formula-inv:SAB') ? sab : forca);
 
     // Incrementos do modo Livre: camada sobre a base do livro, campo a campo.
     final.pv = incrementar('pv', base.pv);
@@ -265,7 +267,17 @@ export function calcularVitais() {
         final.fe = 0;
     }
 
-    return { base, final, feAtivo, isMonstro, laExtraArcanismo: Math.max(0, final.la - laSemRequintes) };
+    const laExtraArcanismo = Math.max(0, final.la - laSemRequintes);
+
+    // Troca 1 por 1 (Fé Saudável, Ecleticidade, Arcabouço): depois das porcentagens, para nenhum ponto se perder.
+    // `antesDaTroca` é o que há para trocar; Fé null = sem deusa.
+    const antesDaTroca = { ...final, fe: feAtivo ? final.fe : null };
+    CAMPOS_DE_TROCA.forEach(campo => {
+        const pontos = getTroca(campo);
+        if (pontos && antesDaTroca[campo] !== null) final[campo] = Math.max(0, final[campo] + pontos);
+    });
+
+    return { base, final, antesDaTroca, feAtivo, isMonstro, laExtraArcanismo };
 }
 
 export function calcStats() {

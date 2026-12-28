@@ -1,5 +1,5 @@
 // Aparência livre dos cartões: a cor (paleta da ficha, cores criadas pelo jogador e a do tema) e, nas habilidades, o ícone.
-// O cartão guarda a cor escolhida ('#rrggbb', ou '' para seguir o tema); o que se vê é essa cor
+// O cartão guarda a cor escolhida ('#rrggbb', ou '' para seguir o tipo do poder); o que se vê é essa cor
 // clareada ou escurecida até ficar legível no papel do tema atual (legivelNoPapel).
 
 import { isHex6 } from '../../../js/theme-palette.js';
@@ -24,11 +24,12 @@ let criadas = [];
 let painel = null;
 let ancora = null;
 let corAtual = '';
+let corPadrao = ''; // o que a opção '' mostra
 let aoEscolher = null;
 let aoEscolherIcone = null;
 let pendente = ''; // cor nova ainda em ajuste no seletor do navegador
 
-/** Cor salva (hex, nome antigo ou nada) em hex, ou '' para a cor do tema. */
+/** Cor salva (hex, nome antigo ou nada) em hex, ou '' quando não há cor escolhida. */
 export function normalizarCor(cor) {
     return isHex6(cor) ? cor.toLowerCase() : PALETA[cor] || '';
 }
@@ -56,14 +57,14 @@ function guardarPendente() {
 
 function amostra(cor, nome) {
     const marcada = cor === corAtual;
-    return `<button type="button" class="paleta-cor" data-cor="${cor}" style="--amostra:${corVisivel(cor)}"
+    return `<button type="button" class="paleta-cor" data-cor="${cor}" style="--amostra:${corVisivel(cor || corPadrao)}"
         title="${nome}" aria-label="${nome}" aria-pressed="${marcada}"></button>`;
 }
 
 function desenhar() {
     painel.querySelector('.paleta-cores__cores').innerHTML = `
         <div class="paleta-cores__grade" role="group" aria-label="Cores da ficha">
-            ${amostra('', 'Cor do tema')}
+            ${amostra('', 'Cor do tipo do poder')}
             ${Object.entries(PALETA).map(([nome, cor]) => amostra(cor, nome)).join('')}
         </div>
         ${criadas.length ? `<div class="paleta-cores__grade" role="group" aria-label="Suas cores">
@@ -141,13 +142,14 @@ function criarPainel() {
 }
 
 /**
- * Abre a paleta junto de `alvo`. `escolher(cor)` recebe o hex, ou '' para a cor do tema, também enquanto se cria uma cor.
+ * Abre a paleta junto de `alvo`. `escolher(cor)` recebe o hex, ou '' para a cor do tipo do poder (`padrao`), também enquanto se cria uma cor.
  * Com `escolherIcone(id)`, a paleta mostra também os ícones, com `icone` marcado.
  */
-export function abrirPaleta(alvo, cor, escolher, icone = '', escolherIcone = null) {
+export function abrirPaleta(alvo, cor, escolher, icone = '', escolherIcone = null, padrao = '') {
     if (!painel) criarPainel();
     ancora = alvo;
     corAtual = cor;
+    corPadrao = padrao;
     aoEscolher = escolher;
     aoEscolherIcone = escolherIcone;
     painel.classList.toggle('paleta-cores--icones', !!escolherIcone);

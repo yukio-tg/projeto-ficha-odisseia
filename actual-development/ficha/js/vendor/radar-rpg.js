@@ -15,7 +15,7 @@ const RadarRPG = (() => {
 
   // ─── CSS ────────────────────────────────────────────────────────────────────
   const styles = `
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&display=swap');
 
     .radar-rpg {
       --gold:            var(--gold1, ${DEFAULT_THEME.gold});
@@ -151,6 +151,20 @@ const RadarRPG = (() => {
         inset 0 0 calc(var(--b) * 14px) color-mix(in srgb, var(--cor) calc(var(--b) * 80%), transparent),
         0 0 calc(var(--b) * 22px) calc(var(--b) * 3px) color-mix(in srgb, var(--cor) calc(var(--b) * 85%), transparent);
     }
+    .radar-rpg .attr-input.com-bonus:not(:focus) { color: transparent; text-shadow: none; }
+    .radar-rpg .attr-input:focus + .attr-total { visibility: hidden; }
+    .radar-rpg .attr-total {
+      position: absolute;
+      width: var(--med, 44px);
+      line-height: var(--med, 44px);
+      text-align: center;
+      pointer-events: none;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: calc(var(--med, 44px) * 0.36);
+      font-weight: 700;
+    }
+    .radar-rpg .attr-total[hidden] { display: none; }
     .radar-rpg .attr-input.ofuscante {
       border-color: color-mix(in srgb, var(--cor), #fff 45%) !important;
       animation: radar-ofusca 2.4s ease-in-out infinite;
@@ -451,6 +465,7 @@ const RadarRPG = (() => {
       this.levelVal = options.level || 1;
       this.maxPoints = 10 + this.levelVal;
       this.values = options.values || Array(this.N).fill(0);
+      this.bonus = Array(this.N).fill(0); // soma automática: entra no desenho e no número, não nos pontos gastos
       this.modValues = options.modValues || Array(this.N).fill('');
       this.mode = options.mode || 'percent';
 
@@ -512,6 +527,7 @@ const RadarRPG = (() => {
     initCanvas() {
       this.ctx = this.canvas.getContext('2d');
       this.DPR = window.devicePixelRatio || 1;
+      this.createInputs(); // já aqui, mesmo com a aba escondida: quem cria o radar liga os campos logo em seguida
       this.resize();
     }
 
@@ -557,7 +573,6 @@ const RadarRPG = (() => {
       this.ctx.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
       // medalhão proporcional ao radar, não à janela
       this.container.style.setProperty('--med', Math.round(Math.max(30, Math.min(46, side * 0.125))) + 'px');
-      if (this.inputWraps.length === 0) this.createInputs();
       const w = this.inputWraps[0].wrap;
       this.unit = { w: w.offsetWidth, h: w.offsetHeight };
       this.draw();
@@ -591,12 +606,22 @@ const RadarRPG = (() => {
       return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), angle: a };
     }
 
+    /** Pontos digitados mais o bônus automático. */
+    total(i) { return this.values[i] + this.bonus[i]; }
+
+    setBonus(bonus) {
+      if (bonus.every((b, i) => b === this.bonus[i])) return;
+      this.bonus = bonus;
+      this.draw();
+    }
+
     getDisplayValues() {
+      const totais = this.values.map((_, i) => Math.max(0, Math.min(this.MAX, this.total(i))));
       if (this.mode === 'percent') {
-        const maxRaw = Math.max(...this.values, 1);
-        return this.values.map(v => (v / maxRaw) * this.MAX);
+        const maxRaw = Math.max(...totais, 1);
+        return totais.map(v => (v / maxRaw) * this.MAX);
       }
-      return [...this.values];
+      return totais;
     }
 
     // ── Main draw ─────────────────────────────────────────────────────────────
@@ -608,6 +633,7 @@ const RadarRPG = (() => {
       const cx = W / 2;
       const cy = H / 2;
       const R = this.unit ? this.raioQueCabe(Math.min(W, H)) : Math.min(W, H) / 2 - 76;
+      if (R <= 0) return; // aba escondida: o gráfico não tem tamanho
       const minR = R * minRadiusFactor;
       const raio = v => this.raioDoValor(v, R, minR);
 
@@ -712,7 +738,7 @@ const RadarRPG = (() => {
         const v = this.vertex(cx, cy, r, i);
         const ac = attrs[i].color;
 
-        const b = this.brilho(this.values[i]);
+        const b = this.brilho(this.total(i));
         if (b > 0) {
           // halo na cor do atributo; no máximo ganha um núcleo branco
           const halo = ctx.createRadialGradient(v.x, v.y, 0, v.x, v.y, 6 + 22 * b);
@@ -861,27 +887,39 @@ const RadarRPG = (() => {
         modWrap.appendChild(modInp);
         wrap.appendChild(lbl);
         wrap.appendChild(inp);
+        const totalEl = document.createElement('span');
+        totalEl.className = 'attr-total';
+        totalEl.setAttribute('aria-hidden', 'true');
+        totalEl.hidden = true;
+        wrap.appendChild(totalEl);
         wrap.appendChild(modWrap);
         cont.appendChild(wrap);
-        this.inputWraps.push({ wrap, inp, modInp });
+        this.inputWraps.push({ wrap, inp, modInp, totalEl });
       });
     }
 
     placeInputs() {
-      if (this.inputWraps.length === 0) this.createInputs();
       for (let i = 0; i < this.N; i++) {
         const { x, y, angle } = this.cssVertices[i];
         const d = this.unit ? this.distBloco(angle) : 44;
-        const { wrap, inp } = this.inputWraps[i];
-        const b = this.brilho(this.values[i]);
+        const { wrap, inp, totalEl } = this.inputWraps[i];
+        const b = this.brilho(this.total(i));
         inp.style.setProperty('--brilho', b.toFixed(3));
-        inp.classList.toggle('ofuscante', this.values[i] >= this.MAX);
+        inp.classList.toggle('ofuscante', this.total(i) >= this.MAX);
         wrap.style.left = x + d * Math.cos(angle) + 'px';
         wrap.style.top = y + d * Math.sin(angle) + 'px';
         // nome sempre do lado do radar; a aba do modificador fica na borda de fora
         const baixo = Math.sin(angle) > 0.1;
         wrap.style.flexDirection = baixo ? 'column' : 'column-reverse';
         wrap.dataset.lado = baixo ? 'baixo' : 'cima';
+        // com bônus, o medalhão mostra o total; ao focar, volta o número digitado, que é o que se edita
+        const bonus = this.bonus[i];
+        inp.classList.toggle('com-bonus', bonus !== 0);
+        totalEl.hidden = bonus === 0;
+        totalEl.textContent = this.total(i);
+        totalEl.style.top = inp.offsetTop + 'px';
+        totalEl.style.left = inp.offsetLeft + 'px';
+        inp.title = bonus ? `Total ${this.total(i)}: ${this.values[i]} em pontos ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)} automático (veja Incrementos)` : '';
       }
     }
 

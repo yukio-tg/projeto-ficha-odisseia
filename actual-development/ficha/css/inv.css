@@ -599,7 +599,8 @@
 }
 
 /* ── Textarea (center) ───────────────────────────────────────── */
-.item-desc-textarea {
+.item-desc-textarea,
+.reacao-desc-vista:has(+ .item-desc-textarea) {
     flex: 1;
     min-width: 0;
     min-height: 50px;
@@ -615,15 +616,13 @@
     resize: vertical;
     transition: border-color 0.15s, background 0.15s;
 }
+.reacao-desc-vista:has(+ .item-desc-textarea) { max-height: none; }
 .item-desc-textarea:focus {
     outline: none;
     border-color: var(--gold1);
     background: color-mix(in srgb, var(--p0) 60%, transparent);
 }
 .item-desc-textarea::placeholder { font-style: italic; color: var(--ink3); opacity: 0.4; }
-.item-desc-textarea::-webkit-scrollbar { width: 3px; }
-.item-desc-textarea::-webkit-scrollbar-track { background: var(--p1); }
-.item-desc-textarea::-webkit-scrollbar-thumb { background: var(--p3); border-radius: 2px; }
 
 /* ── Right column (cat + values) ─────────────────────────────── */
 .item-body-right {
@@ -782,9 +781,6 @@
     display: none;
     box-shadow: 0 6px 18px rgba(0,0,0,0.18);
 }
-.autocomplete-itens-dropdown::-webkit-scrollbar { width: 3px; }
-.autocomplete-itens-dropdown::-webkit-scrollbar-track { background: var(--p1); }
-.autocomplete-itens-dropdown::-webkit-scrollbar-thumb { background: var(--p3); border-radius: 2px; }
 
 .autocomplete-item-item {
     display: flex;
@@ -880,3 +876,10 @@
     .item-nome-input { min-width: 80px; }
     .raridade-counters-panel { gap: 6px; padding: 8px 10px; }
 }
+
+/* Item que um poder mudou (Aplicação Correta) ou trouxe (Pai da Máquina) */
+.item-poder {
+    flex: none; padding: 1px 6px; border: 1px solid currentColor; border-radius: 999px;
+    font-size: 10px; line-height: 1.5; white-space: nowrap; opacity: .85;
+}
+.item-card[data-depende-de] .btn-item-remove { visibility: hidden; }

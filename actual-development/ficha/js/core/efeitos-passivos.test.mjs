@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reconciliar, reconciliarLinhas, linhasDesejadas, linhasAspectosBesta, chaveRepeticaoPoder } from './efeitos-passivos.js';
+import { reconciliar, reconciliarLinhas, linhasDesejadas, oQueFalta, partesDoAspecto, linhasAspectosBesta, chaveRepeticaoPoder, raridadesDeSucata, PREFIXO_ASPECTO } from './efeitos-passivos.js';
+import { calcPvAnimal, derivadosBesta, casosDaBesta, custoTreino, custoDaHabilidade, extrasDoAtaque, ataquesDosAspectos, notaDoVeneno, bonusPericiaBesta } from './besta-regras.js';
+import { habitosAcessiveis } from './grimorio-acesso.js';
 import {
-    setIncrementos, getIncrementos, incrementar, registrarAjusteManual, normalizarLog,
+    setIncrementos, getIncrementos, incrementar, registrarAjusteManual, normalizarLog, getDadoPorrada, getItensSemRaridade, getDeslCasosEspeciais, getBonusDinheiro, getItensRaridadeMenor, getDanoCoronhar,
 } from './incrementos.js';
 import { somarNoTextoMod } from './radar-service.js';
 import { setSheetMode, MODO_REGRAS, MODO_LIVRE } from './state.js';
@@ -70,8 +72,7 @@ test('renomear o cartão troca as linhas; nome fora da tabela não cria nada', (
     reset();
     let r = reconciliar([], [cartao('c1', 'Patrulha')]);
     r = reconciliar(r.log, [cartao('c1', 'Mana Sensível')]);
-    assert.equal(r.log.length, 1);
-    assert.equal(r.log[0].valor, 2);
+    assert.deepEqual(r.log.map(l => [l.campo, l.valor]), [['def', 2], ['imune:Desprevenido', 1]]);
     assert.deepEqual(linhasDesejadas([cartao('c2', 'Poder Inventado')]), []);
     reset();
 });
@@ -128,7 +129,7 @@ test('Volátil: grau pelo nome, maior grau vale, não soma graus', () => {
     assert.equal(juntos.length, 1);
     assert.equal(juntos[0].valor, 10);
     assert.equal(v([{ nome: 'Volátil', nivel: 'II' }], 2)[0].valor, 6);
-    assert.equal(v([{ nome: 'Ágil' }], 2).length, 0);
+    assert.equal(v([{ nome: 'Guloso' }], 2).length, 0);
     assert.equal(v([], 2).length, 0);
 });
 
@@ -321,12 +322,12 @@ test('Mira Boa: +2 de dano só nos ataques à distância', () => {
     reset();
 });
 
-test('Disparo Pesado soma +1d em todos os ataques; Ataque Pesado +1d só no corpo a corpo', () => {
+test('Disparo Pesado soma +1d só à distância; Ataque Pesado, só no corpo a corpo', () => {
     reset();
     setIncrementos(reconciliar([], [cartao('a', 'Disparo Pesado'), cartao('b', 'Ataque Pesado')]).log);
     assert.equal(getBonusAtaque('distancia').dados, 1);
-    assert.equal(getBonusAtaque('corpo').dados, 2);
-    assert.equal(getBonusAtaque('magia').dados, 1);
+    assert.equal(getBonusAtaque('corpo').dados, 1);
+    assert.equal(getBonusAtaque('magia').dados, 0);
     reset();
 });
 
@@ -583,12 +584,12 @@ test('deslocamento: Caído limita a 1,5m e Imóvel zera', () => {
     reset();
 });
 
-import { getAvisosPericia, getDefDistancia } from './incrementos.js';
+import { getAvisosPericia } from './incrementos.js';
 
 test('Caído: a Defesa contra distância fica separada da total', () => {
     reset();
     setIncrementos(reconciliar([], fontesDaCondicao('Caído')).log);
-    assert.equal(getDefDistancia(), 5);
+    assert.equal(getDefCasosEspeciais().distância, 5);
     assert.equal(incrementar('def', 10), 10);
     reset();
 });
@@ -612,4 +613,430 @@ test('`agrava` aponta para condições que existem e não anda em círculo', () 
             assert.ok(achar(atual.agrava), atual.agrava);
         }
     });
+});
+
+// ── Lote 1 da planilha de poderes ───────────────────────────────────────────
+import { getDefCasosEspeciais, getBonusReacao, getBonusDanoMagia, getBonusMagia, getEfeitoAtivo } from './incrementos.js';
+
+const poder = (id, nome, extra) => ({ id, nome, tipoFonte: 'poder', ...extra });
+
+test('Defesa contra longe e contra perto são casos à parte, fora da Defesa total', () => {
+    reset();
+    setIncrementos(reconciliar([], [poder('a', 'Proteção da Distância'), poder('b', 'Atenção Máxima')]).log);
+    assert.deepEqual(getDefCasosEspeciais(), { 'além de curto': 3, 'até curto': 5 });
+    assert.equal(incrementar('def', 10), 10);
+    reset();
+});
+
+test('Treino da Armadura só vale com armadura no inventário', () => {
+    reset();
+    const com = reconciliar([], [poder('a', 'Treino da Armadura', { semArmadura: false })]).log;
+    assert.deepEqual(com.map(l => [l.campo, l.valor]), [['rd:mundano', 2]]);
+    assert.deepEqual(reconciliar(com, [poder('a', 'Treino da Armadura', { semArmadura: true })]).log, []);
+});
+
+test('Magia do Saber vale o atributo escolhido e acompanha a mudança dele', () => {
+    reset();
+    const p = (escolha, SAB, INT) => [poder('a', 'Magia do Saber', { escolha, atributos: { SAB, INT } })];
+    setIncrementos(reconciliar([], p('SAB', 4, 2)).log);
+    assert.equal(getBonusDanoMagia(), 4);
+    assert.equal(getBonusAtaque('magia').dano, 4);
+    setIncrementos(reconciliar(getIncrementos(), p('SAB', 5, 2)).log);
+    assert.equal(getBonusDanoMagia(), 5);
+    setIncrementos(reconciliar(getIncrementos(), p('INT', 5, 2)).log);
+    assert.equal(getBonusDanoMagia(), 2);
+    assert.deepEqual(reconciliar(getIncrementos(), p('INT', 5, 2)).campos, []);
+    // atributo 0 não deixa linha nem fica entrando de novo a cada conferência
+    const zerado = reconciliar(getIncrementos(), p('INT', 5, 0)).log;
+    assert.deepEqual(zerado, []);
+    assert.deepEqual(reconciliar(zerado, p('INT', 5, 0)).campos, []);
+    reset();
+});
+
+test('Arcanismo Especializado muda só a magia escolhida e pode ser pego uma vez por magia', () => {
+    reset();
+    const p = (id, escolha) => poder(id, 'Arcanismo Especializado', { escolha });
+    setIncrementos(reconciliar([], [p('a', 'Corte'), p('b', 'Corte'), p('c', 'Aura'), p('d', '')]).log);
+    assert.deepEqual([getBonusMagia('Corte')].map(b => [b.custo, b.dt]), [[-2, 2]]);
+    assert.deepEqual([getBonusMagia('Aura')].map(b => [b.custo, b.dt]), [[-2, 2]]);
+    assert.deepEqual([getBonusMagia('Cura')].map(b => [b.custo, b.dt]), [[0, 0]]);
+    assert.equal(chaveRepeticaoPoder('Arcanismo Especializado'), null);
+    reset();
+});
+
+test('Conjuração Inerte não gera linha: a escolha dela muda o custo em PT', () => {
+    assert.deepEqual(linhasDesejadas([poder('a', 'Conjuração Inerte', { escolha: 'Corte' })]), []);
+    assert.equal(chaveRepeticaoPoder('Conjuração Inerte'), null);
+});
+
+test('Proteção Aprimorada, Desvio e te Mato e Motor Imóvel entram no log e saem com o poder', () => {
+    reset();
+    setIncrementos(reconciliar([], [poder('a', 'Proteção Aprimorada'), poder('b', 'Desvio e te Mato'), poder('c', 'Motor Imóvel')]).log);
+    assert.equal(getBonusReacao('Proteção Mágica'), 2);
+    assert.ok(getEfeitoAtivo('contra-ataque:completo'));
+    assert.ok(getEfeitoAtivo('consciente:Morrendo'));
+    setIncrementos(reconciliar(getIncrementos(), []).log);
+    assert.equal(getBonusReacao('Proteção Mágica'), 0);
+    assert.ok(!getEfeitoAtivo('contra-ataque:completo'));
+    assert.ok(!getEfeitoAtivo('consciente:Morrendo'));
+    reset();
+});
+
+test('Morrendo não traz mais os efeitos de Inconsciente', () => {
+    assert.deepEqual(fontesDaCondicao('Morrendo').map(f => f.nome), ['Morrendo']);
+});
+
+// ── Lote 2 ──────────────────────────────────────────────────────────────────
+
+const camposDe = (fonte, nivel = 1) => Object.fromEntries(linhasDesejadas([{ id: 'c1', tipoFonte: 'poder', ...fonte }], nivel).map(l => [l.campo, l.valor]));
+
+test('Mutação Deísta segue o alinhamento e só a partir do nível 7', () => {
+    const nome = 'Mutação Deísta';
+    assert.deepEqual(camposDe({ nome, alinhamento: 'Agni' }, 6), {});
+    assert.deepEqual(camposDe({ nome, alinhamento: 'nenhum' }, 7), {});
+    assert.deepEqual(camposDe({ nome, alinhamento: ' agni ' }, 7), { 'rd:Fogo': 10 });
+    assert.deepEqual(camposDe({ nome, alinhamento: 'Zephyra' }, 7), { 'rd:Vento': 10, 'imune:queda': 1 });
+    assert.deepEqual(camposDe({ nome, alinhamento: 'Aurorya' }, 7), { rd: 10, 'rd:Trevas': 10 });
+    assert.deepEqual(camposDe({ nome, alinhamento: 'Nixya' }, 7), { 'dano:todos': 10, 'rd:Radiante': 10 });
+});
+
+test('Arte Marcial: Porrada d8, d12 no nível 10, e o aviso em Lutar', () => {
+    reset();
+    const cartoes = [cartao('c1', 'Arte Marcial')];
+    const log = reconciliar([], cartoes, 9).log;
+    setIncrementos(log);
+    assert.equal(getDadoPorrada(), 8);
+    assert.deepEqual(getAvisosPericia('Lutar'), ['Vantagem em Manobra']);
+    setIncrementos(reconciliar(getIncrementos(), cartoes, 10).log);
+    assert.equal(getDadoPorrada(), 12);
+    setIncrementos(reconciliar(getIncrementos(), [], 10).log);
+    assert.equal(getDadoPorrada(), 4);
+    reset();
+});
+
+test('Inventário por Tamanho acompanha CON; CON 0 não gera linha', () => {
+    const nome = 'Inventário por Tamanho';
+    assert.deepEqual(camposDe({ nome, atributos: { CON: 3 } }), { inv: 3 });
+    assert.deepEqual(camposDe({ nome, atributos: { CON: 0 } }), {});
+});
+
+test('Item de Sucata, Aproximação e Fundo de Reserva viram linhas', () => {
+    reset();
+    setIncrementos(linhasDesejadas([
+        { id: 'a', nome: 'Item de Sucata', escolha: 'Espada: a Velha' }, { id: 'b', nome: 'Aproximação por Instinto' },
+        { id: 'c', nome: 'Fundo de Reserva' },
+    ]));
+    assert.deepEqual(getItensSemRaridade(), ['Espada: a Velha']);
+    assert.deepEqual(getDeslCasosEspeciais(), { 'Em direção à Besta': 'x1.5' });
+    assert.equal(getBonusDinheiro(), 10);
+    reset();
+    assert.deepEqual([1, 7, 12].map(n => raridadesDeSucata(n).at(-1)), ['comum', 'incomum', 'raro']);
+});
+
+test('Hábito Forçado pode repetir, não gera linha e só oferece hábitos da classe', () => {
+    assert.equal(chaveRepeticaoPoder('Hábito Forçado', 'Ler Aura'), null);
+    assert.deepEqual(camposDe({ nome: 'Hábito Forçado', escolha: 'Ler Aura' }), {});
+    const catalogo = [{ nome: 'L', origem: 'habito', habito: 'luta' }, { nome: 'M', origem: 'habito', habito: 'magia' }, { nome: 'G', origem: 'habito', habito: 'geral' }, { nome: 'X', origem: 'geral' }];
+    assert.deepEqual(habitosAcessiveis(catalogo, 'Certeiro').map(p => p.nome), ['L', 'G']);
+    assert.deepEqual(habitosAcessiveis(catalogo, 'Arcanista').map(p => p.nome), ['M', 'G']);
+});
+
+// ── Lote 3 ──────────────────────────────────────────────────────────────────
+
+test('Sangue Quente só conta com Machucado no quadro', () => {
+    const nome = 'Sangue Quente';
+    assert.deepEqual(camposDe({ nome }), {});
+    assert.deepEqual(camposDe({ nome, condicoes: ['Caído'] }), {});
+    assert.deepEqual(camposDe({ nome, condicoes: ['Machucado'] }), { 'pericias:FOR': 2, 'pericias:DES': 2, 'pericias:CON': 2 });
+});
+
+test('Filho da Deusa pede alinhamento de uma deusa', () => {
+    const nome = 'Filho da Deusa';
+    assert.deepEqual(camposDe({ nome, alinhamento: 'nenhum' }), {});
+    assert.deepEqual(camposDe({ nome, alinhamento: '' }), {});
+    assert.deepEqual(camposDe({ nome, alinhamento: 'gaya' }), { fe: 5 });
+});
+
+test('Coronhar soma DES no corpo a corpo e 4,5 m depois de atacar', () => {
+    reset();
+    setIncrementos(linhasDesejadas([{ id: 'a', nome: 'Coronhar', atributos: { DES: 4 } }]));
+    assert.equal(getDanoCoronhar(), 4);
+    assert.deepEqual(getDeslCasosEspeciais(), { 'Depois de atacar': '+4,5 m' });
+    reset();
+    assert.equal(getDanoCoronhar(), 0);
+});
+
+test('Evolução Consagrada só vale com a condição escolhida', () => {
+    const nome = 'Evolução Consagrada';
+    assert.deepEqual(camposDe({ nome }), {});
+    assert.deepEqual(camposDe({ nome, escolha: 'Fraco' }), { 'condicao:Fraco': 1, 'evolucao:adiantada': 1 });
+    assert.deepEqual(camposDe({ nome, escolha: 'Frustrado' }), { 'condicao:Frustrado': 1, 'evolucao:adiantada': 1 });
+});
+
+test('Contrabando guarda o nome da arma escolhida', () => {
+    reset();
+    setIncrementos(linhasDesejadas([{ id: 'a', nome: 'Contrabando', escolha: 'Arco: longo' }]));
+    assert.deepEqual(getItensRaridadeMenor(), ['Arco: longo']);
+    reset();
+});
+
+test('Marca da Maldição oferece só aspectos de grau I e o número vale só no cartão dela', () => {
+    const opcoes = opcoesEscolha('aspecto-bio');
+    assert.ok(opcoes.includes('Ágil') && opcoes.includes('Mordida'));
+    assert.deepEqual(camposDe({ nome: 'Marca da Maldição', escolha: 'Ágil' }), {});
+    assert.deepEqual(camposDe({ nome: 'Ágil' }), {});
+    assert.deepEqual(camposDe({ nome: `${PREFIXO_ASPECTO}Ágil` }), { def: 5 });
+    assert.deepEqual(camposDe({ nome: `${PREFIXO_ASPECTO}Volátil` }, 5), { pv: 10 });
+    reset();
+    setIncrementos(linhasDesejadas([{ id: 'a', nome: `${PREFIXO_ASPECTO}Voo` }]));
+    assert.deepEqual(getDeslCasosEspeciais(), { Voo: '6 m' });
+    reset();
+});
+
+test('efeitos só estruturais do Lote 3 sobrevivem a salvar e carregar', () => {
+    const nomes = ['Olhos da Magia', 'Cultura Própria', 'Parceria Animal', 'Podre de Rico', 'Cuidado Onde Pisa!', 'Mana Sensível'];
+    const log = linhasDesejadas(nomes.map((nome, i) => ({ id: `c${i}`, nome })));
+    assert.equal(normalizarLog(JSON.parse(JSON.stringify(log))).length, log.length);
+    assert.ok(log.length >= nomes.length);
+});
+
+test('PV do animal aliado: 10 + CON, mais 2 + CON/2 por nível', () => {
+    assert.equal(calcPvAnimal(1, 0), 12);
+    assert.equal(calcPvAnimal(3, 3), 23);
+});
+
+// ── Lote 4 ──────────────────────────────────────────────────────────────────
+import { getTroca, getLaDoGrimorio, getPesoExtra, getRdCasosEspeciais } from './incrementos.js';
+import { beneficioFavorita, execucaoMaisRapida, alcanceDobrado, lerReceitaOpus, montarMagnumOpus, somarNoTextoDaMagia } from './magias-poderes.js';
+
+const linhasDe = (fonte, nivel = 1) => Object.fromEntries(linhasDesejadas([{ id: 'x', ...fonte }], nivel).map(l => [l.campo, l.valor]));
+const MAGIAS = [{ nome: 'Corte', la: 2, custo: 4, arcana: true }, { nome: 'Cura', la: 4, custo: 8, arcana: true }, { nome: 'Bênção', la: 1, custo: 0, arcana: false }];
+
+test('troca 1 por 1: para quando a origem zera, e sem deusa não há Fé para receber', () => {
+    const fe = (escolha, vitais) => linhasDe({ nome: 'Fé Saudável', escolha, vitais });
+    assert.deepEqual(fe('5', { pm: 12, fe: 10 }), { 'troca:pm': -5, 'troca:fe': 5 });
+    assert.deepEqual(fe('30', { pm: 12, fe: 10 }), { 'troca:pm': -12, 'troca:fe': 12 });
+    assert.deepEqual(fe('5', { pm: 12, fe: null }), {});
+    assert.deepEqual(fe('-5', { pm: 12, fe: 10 }), {});
+    assert.deepEqual(fe('', { pm: 12, fe: 10 }), {});
+    assert.deepEqual(fe('5', undefined), {});
+    assert.deepEqual(linhasDe({ nome: 'Ecleticidade do Mago', escolha: '9', vitais: { la: 4, pt: 2 } }), { 'troca:la': -4, 'troca:pt': 4 });
+    assert.deepEqual(linhasDe({ nome: 'Arcabouço da Magia', escolha: '3', vitais: { la: 4, pt: 20 } }), { 'troca:pt': -3, 'troca:la': 3 });
+});
+
+test('a linha da troca acompanha o valor e a origem, e some com o poder', () => {
+    reset();
+    const fonte = { id: 'x', nome: 'Fé Saudável', escolha: '8', vitais: { pm: 20, fe: 5 } };
+    setIncrementos(reconciliar([], [fonte]).log);
+    assert.deepEqual([getTroca('pm'), getTroca('fe')], [-8, 8]);
+    setIncrementos(reconciliar(getIncrementos(), [{ ...fonte, vitais: { pm: 3, fe: 5 } }]).log);
+    assert.deepEqual([getTroca('pm'), getTroca('fe')], [-3, 3]);
+    setIncrementos(reconciliar(getIncrementos(), []).log);
+    assert.equal(getIncrementos().length, 0);
+});
+
+test('Limite Técnico vale com até 3 magias e cresce nos níveis 5, 10 e 15', () => {
+    const com = (magias, nivel) => linhasDe({ nome: 'Limite Técnico', magias, atributos: { SAB: 4 } }, nivel);
+    assert.deepEqual(com(MAGIAS, 1), { 'magia-dano:todas': 4, 'magia-dt:todas': 3 });
+    assert.deepEqual(com(MAGIAS, 15), { 'magia-dano:todas': 4, 'magia-dt:todas': 3, 'magia-custo:todas': -1, 'magia-dado:todas': 2, 'magia-execucao:todas': 1 });
+    assert.deepEqual(com([...MAGIAS, MAGIAS[0]], 15), {});
+    assert.deepEqual(com([], 15), {});
+});
+
+test('Cetro Especial: até duas magias diferentes, só de Arcanismo e só as que estão na ficha', () => {
+    const com = lista => linhasDe({ nome: 'Cetro Especial', escolha: JSON.stringify(lista), magias: MAGIAS });
+    assert.deepEqual(com(['Corte', 'Cura']), { 'magia-custo:Corte': -2, 'magia-custo:Cura': -2 });
+    assert.deepEqual(com(['Corte', 'Corte']), { 'magia-custo:Corte': -2 });
+    assert.deepEqual(com(['Bênção', 'Sumiu']), {});
+    assert.deepEqual(linhasDe({ nome: 'Cetro Especial', escolha: 'não é lista', magias: MAGIAS }), {});
+});
+
+test('Magia Favorita: os benefícios se somam do x2 ao x5', () => {
+    const com = escolha => linhasDe({ nome: 'Magia Favorita', escolha, magias: MAGIAS });
+    assert.deepEqual(com('Corte|2'), { 'magia-la:Corte': 2, 'magia-dado:Corte': 2 });
+    assert.deepEqual(com('Cura|5'), { 'magia-la:Cura': 16, 'magia-dado:Cura': 1, 'magia-alcance:Cura': 1, 'magia-custo:Cura': -4, 'magia-execucao:Cura': 1 });
+    ['Corte|', 'Corte|6', 'Bênção|2', ''].forEach(e => assert.deepEqual(com(e), {}));
+});
+
+test('curadoria da Magia Favorita bate com o catálogo', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { magias = [] } = JSON.parse(await readFile(new URL('../../data/magias.json', import.meta.url), 'utf8'));
+    const cabem = magias.filter(m => m.tipo === 'arcanismo' && beneficioFavorita(m.nome));
+    assert.equal(cabem.length, 16);
+    cabem.filter(m => beneficioFavorita(m.nome) !== 'teste').forEach(m => assert.match(m.descricao, /\d+d\d+/, m.nome));
+    assert.equal(beneficioFavorita('Bola de Fogo'), 'dano');
+    assert.equal(beneficioFavorita('Azarar'), null);
+});
+
+test('execução um passo mais rápida e alcance dobrado seguem o livro', () => {
+    assert.equal(execucaoMaisRapida('ação complexa', 1), 'protagonista');
+    assert.equal(execucaoMaisRapida('protagonista', 1), 'coesão');
+    assert.equal(execucaoMaisRapida('coesão', 1), 'reação complexa');
+    assert.equal(execucaoMaisRapida('reação complexa', 2), 'livre');
+    assert.equal(execucaoMaisRapida('reação simples', 1), '');
+    assert.equal(alcanceDobrado('Curto'), '18 m');
+    assert.equal(alcanceDobrado('médio'), '36 m');
+    assert.equal(alcanceDobrado('7,5m'), '15 m');
+    assert.equal(alcanceDobrado('toque'), '');
+});
+
+test('Magnum Opus: um efeito custa LA 2, dois custam LA 4; receita estranha é limpa', () => {
+    const uma = montarMagnumOpus(lerReceitaOpus('[{"tipo":"dano","alvo":"Fogo","resist":"Reflexos"}]'));
+    assert.deepEqual([uma.la, uma.custo, uma.resistencia, uma.aprimoramentos.length], [2, '4 PM', 'Reflexos reduz à metade', 1]);
+    assert.match(uma.descricao, /3d6\+3 pontos de dano de Fogo/);
+    const duas = montarMagnumOpus(lerReceitaOpus('[{"tipo":"cura"},{"tipo":"ruim","alvo":"Lento"}]'));
+    assert.deepEqual([duas.la, duas.custo, duas.aprimoramentos.length], [4, '8 PM', 2]);
+    assert.deepEqual(lerReceitaOpus('[{"tipo":"cura"},{"tipo":"cura"},{"tipo":"toString"},null]'), [{ tipo: 'cura' }]);
+    assert.deepEqual(lerReceitaOpus('[{"tipo":"dano","alvo":"Trevas"}]'), [{ tipo: 'dano' }]);
+    assert.deepEqual(lerReceitaOpus('quebrado'), []);
+});
+
+test('Em Guarda, Parede de Carne, Fúria dos Caídos, Bolso Místico e Grimório Arcano', () => {
+    reset();
+    assert.deepEqual(linhasDe({ nome: 'Parede de Carne', poderes: ['Parede de Carne'] }), { 'tamanho:grande': 1 });
+    assert.deepEqual(linhasDe({ nome: 'Parede de Carne', poderes: ['Fisiculturismo'] }), { 'tamanho:grande': 1, pv: 20 });
+    assert.deepEqual(linhasDe({ nome: 'Fúria dos Caídos', condicoes: [] }), {});
+    setIncrementos(linhasDesejadas([
+        { id: 'a', nome: 'Em Guarda' }, { id: 'b', nome: 'Fúria dos Caídos', condicoes: ['Machucado'] },
+        { id: 'c', nome: 'Bolso Místico' }, { id: 'd', nome: 'Grimório Arcano' },
+    ]));
+    assert.deepEqual(getRdCasosEspeciais(), { 'Protegendo aliado': 10 });
+    assert.deepEqual(['corpo', 'distancia', 'magia'].map(c => getBonusAtaque(c).dados), [1, 1, 1]);
+    assert.ok(getEfeitoAtivo('formula-inv:SAB'));
+    assert.deepEqual([getLaDoGrimorio(), getPesoExtra()], [20, 1]);
+    assert.equal(normalizarLog(getIncrementos()).length, 5);
+    reset();
+});
+
+// Besta com os aspectos já calculados, como a tela faz
+const besta = (nomes, extra = {}) => {
+    const b = { nivel: 4, attrs: {}, pericias: {}, periciaBonus: {}, ataques: [], hab: { bio: [], treino: [] }, ...extra };
+    b.hab.bio = nomes.map((n, i) => (typeof n === 'string' ? { id: `h${i}`, nome: n } : { id: `h${i}`, ...n }));
+    b.incrementos = reconciliarLinhas([], linhasAspectosBesta(b.hab.bio, b.nivel, {
+        ataques: b.ataques.map(a => a.id), treinos: b.hab.treino.map(x => x.id),
+    })).log;
+    return b;
+};
+
+test('Besta: o maior grau do aspecto vale e não soma com o menor', () => {
+    const base = derivadosBesta(besta([]));
+    assert.equal(derivadosBesta(besta(['Ágil'])).defesa, base.defesa + 5);
+    const agil = derivadosBesta(besta(['Ágil', 'Ágil II']));
+    assert.equal(agil.defesa, base.defesa + 7);
+    assert.equal(agil.desl, 9);
+    const apatico = derivadosBesta(besta(['Apático III']));
+    assert.deepEqual([apatico.rd, apatico.pmMax - base.pmMax, apatico.defesa - base.defesa], [4, 4, 4]);
+    assert.equal(derivadosBesta(besta(['Adepto de Magia', 'Adepto de Magia III'])).la, 30);
+});
+
+test('Besta: Corrida troca o deslocamento base, só se for maior, e o Ágil soma por cima', () => {
+    assert.equal(derivadosBesta(besta(['Corrida'])).desl, 9);
+    assert.equal(derivadosBesta(besta(['Corrida'], { deslocamento: 12 })).desl, 12);
+    const b = besta(['Corrida III', 'Ágil II']);
+    assert.equal(derivadosBesta(b).desl, 21);
+    assert.deepEqual(casosDaBesta(b).defesa, [['Correndo', derivadosBesta(b).defesa + 6]]);
+});
+
+test('Besta: Cascudo, Físico Espectro, Voo, Nado e Cavo viram casos especiais', () => {
+    const casos = casosDaBesta(besta(['Apático', 'Cascudo III', 'Físico Espectro', 'Voo II', 'Nado', 'Cavo']));
+    assert.deepEqual(casos.rd, [['mundano', 24], ['mágico', 14], ['não mágico', '½']]); // RD 4 do Apático + a do tipo
+    assert.deepEqual(Object.fromEntries(casos.desl), { Voo: 12, Nado: 9, Cavar: 4 });
+});
+
+test('Besta: Cruel I só no ataque escolhido; Cruel II em todos, sem somar de novo', () => {
+    const ataques = [{ id: 'a' }, { id: 'b' }];
+    const um = besta([{ nome: 'Cruel', escolha: 'a' }], { ataques });
+    assert.deepEqual(ataques.map(a => extrasDoAtaque(um, a).dano), [4, 0]);
+    const dois = besta([{ nome: 'Cruel', escolha: 'a' }, 'Cruel II'], { ataques });
+    assert.deepEqual(ataques.map(a => extrasDoAtaque(dois, a).dano), [4, 4]);
+    // o ataque escolhido foi apagado
+    assert.equal(besta([{ nome: 'Cruel', escolha: 'x' }], { ataques }).incrementos.length, 0);
+});
+
+test('Besta: Curioso e Apaixonado baixam o custo até o mínimo', () => {
+    const treino = [{ id: 't1', custo: '10' }, { id: 't2', custo: '2' }, { id: 't3', custo: '30' }];
+    const custos = nomes => { const b = besta(nomes, { hab: { bio: [], treino } }); return treino.map(x => custoTreino(b, x)); };
+    assert.deepEqual(custos([]), [10, 2, 30]);
+    assert.deepEqual(custos(['Curioso']), [9, 1, 29]);
+    assert.deepEqual(custos(['Curioso', 'Curioso II']), [7, 0, 27]);
+    assert.deepEqual(custos([{ nome: 'Curioso III', escolha: 't3' }]), [7, 0, 7]);
+    assert.deepEqual(custoDaHabilidade(besta(['Apaixonado II']), '(-4 PM) Morde'), { de: 4, para: 2 });
+    assert.deepEqual(custoDaHabilidade(besta(['Apaixonado II']), '(-2 PM) Morde'), { de: 2, para: 1 });
+    assert.equal(custoDaHabilidade(besta(['Apaixonado II']), '(-1 PM) Morde'), null);
+    assert.equal(custoDaHabilidade(besta(['Apaixonado II']), 'Sem custo'), null);
+});
+
+test('Besta: Membros Extras não repete membro e respeita o grau', () => {
+    const cabeca = { membro: 'Cabeça extra' }, aux = { membro: 'Auxiliares extras', pericia: 'Trabalho' };
+    const b = besta([{ nome: 'Membros Extras', membros: [aux, cabeca] }, { nome: 'Membros Extras II', membros: [aux, cabeca] }]);
+    assert.equal(derivadosBesta(b).desl, 9);
+    assert.equal(bonusPericiaBesta(b, 'Trabalho', 'FOR'), 2);
+    assert.equal(b.incrementos.filter(l => l.campo.startsWith('vantagem:')).length, 0); // só 1 vaga em cada cartão
+});
+
+test('Besta: um ataque por aspecto ofensivo, com o dado do maior grau', () => {
+    const ataques = ataquesDosAspectos(besta(['Garras', 'Garras III', 'Mordida', 'Voo']));
+    assert.deepEqual(ataques.map(a => a.aspecto).sort(), ['Garras', 'Mordida']);
+    assert.match(ataques.find(a => a.aspecto === 'Garras').dano, /^4d8/);
+});
+
+test('Votos, Banir Trevas e Confiança Cordial', () => {
+    const linhas = (nome, extra = {}) => linhasDesejadas([{ id: 'c', nome, ...extra }], 1).map(l => [l.campo, l.valor]);
+    assert.deepEqual(linhas('Confiança Cordial', { temBesta: false }), []);
+    assert.deepEqual(linhas('Confiança Cordial', { temBesta: true }), [['rd', 3]]);
+    assert.deepEqual(linhas('Banir Trevas'), [['rd-caso:Sombras e Monstros', 10]]);
+    assert.deepEqual(linhas('Banir Trevas', { escolha: 'Maligna' }), [['rd-caso:Não-monstros', 10]]);
+    assert.equal(linhas('Voto Puro').length, 2);
+    assert.equal(linhas('Voto Imundo').length, 2);
+});
+
+test('Texto da magia mostra dano e cura já somados e não mexe no resto', () => {
+    const nixya = { dano: { dados: 0, fixo: 10 }, cura: { dados: 0, fixo: 0 } };
+    assert.equal(somarNoTextoDaMagia('sofrem 2d6 pontos de dano Mágico.', nixya), 'sofrem **2d6 + 10** pontos de dano Mágico.');
+    assert.equal(somarNoTextoDaMagia('desfere 4d6+4 pontos de dano', nixya), 'desfere **4d6 + 14** pontos de dano');
+    assert.equal(somarNoTextoDaMagia('o dano aumenta para 2d10.', nixya), 'o dano aumenta para **2d10 + 10**.');
+    assert.equal(somarNoTextoDaMagia('recupera 2d8+3 PV, role 1d6', nixya), 'recupera 2d8+3 PV, role 1d6');
+    const voto = { dano: { dados: -1, fixo: 0 }, cura: { dados: 1, fixo: 4 } };
+    assert.equal(somarNoTextoDaMagia('Cura 2d6+2 pontos de vida e causa 2d6 de dano', voto), 'Cura **3d6 + 6** pontos de vida e causa **1d6** de dano');
+});
+
+test('oQueFalta diz por que o poder ainda não vale, e se cala quando nada falta', () => {
+    const falta = (nome, fonte = {}, nivel = 1) => oQueFalta({ nome, ...fonte }, nivel);
+    assert.match(falta('Fúria dos Caídos', { condicoes: [] }), /Machucado/);
+    assert.equal(falta('Fúria dos Caídos', { condicoes: ['Machucado'] }), '');
+    assert.match(falta('Limite Técnico', { magias: [1, 2, 3, 4] }), /Você tem 4/);
+    assert.equal(falta('Limite Técnico', { magias: [1] }), '');
+    assert.match(falta('Mutação Deísta', { alinhamento: '' }, 8), /deusa/);
+    assert.match(falta('Mutação Deísta', { alinhamento: 'Nixya' }, 3), /nível 7/);
+    assert.equal(falta('Mutação Deísta', { alinhamento: 'Nixya' }, 7), '');
+    assert.match(falta('Magia do Saber', { escolha: 'INT', atributos: { INT: 0 } }), /INT está em 0/);
+    assert.match(falta('Confiança Cordial', { temBesta: false }), /Besta/);
+    assert.equal(falta('Patrulha'), '');
+});
+
+test('poder de monstro do personagem: vale o maior grau, uma vez, e a vida da Besta vira PV', () => {
+    const fonte = (id, nome) => ({ id, nome: PREFIXO_ASPECTO + nome, deslBase: 6 });
+    const campos = (fontes, nivel) => Object.fromEntries(linhasDesejadas(fontes, nivel).map(l => [l.campo, l.valor]));
+    assert.deepEqual(campos([fonte('a', 'Ágil I'), fonte('b', 'Ágil II')]), { def: 7, desl: 3 });
+    assert.deepEqual(campos([fonte('a', 'Volátil III')], 4), { pv: 20 });
+    assert.deepEqual(campos([fonte('a', 'Cascudo III')]), { 'rd:mundano': 20, 'rd:mágico': 10 });
+    assert.deepEqual(campos([fonte('a', 'Corrida II')]), { desl: 8 });
+    assert.deepEqual(campos([fonte('a', 'Curioso II'), fonte('b', 'Apaixonado I'), fonte('c', 'Cruel I')]), {});
+    // cada grau de Membros Extras é mais um membro; Cruel I soma o nível no ataque escolhido
+    const comEscolha = (id, nome, escolha) => ({ ...fonte(id, nome), escolha });
+    assert.deepEqual(campos([comEscolha('a', 'Membros Extras I', 'Auxiliares extras: Atirar'), comEscolha('b', 'Membros Extras II', 'Cabeça extra')]),
+        { 'pericia:Atirar': 2, desl: 3, 'vantagem:Perspicácia': 1, 'vantagem:Poder': 1, 'vantagem:Ameaçar': 1, 'vantagem:Acrobacia': -1, 'vantagem:Reflexos': -1, 'vantagem:Quietude': -1 });
+    assert.deepEqual(campos([comEscolha('a', 'Cruel I', 'Garras')], 6), { 'dano-ataque:Garras': 6 });
+    assert.match(oQueFalta({ ...fonte('a', 'Corrida I'), deslBase: 9 }), /já é 9 m/);
+    assert.deepEqual(partesDoAspecto('Garras III'), { base: 'Garras', grau: 3 });
+    assert.equal(partesDoAspecto('Camuflagem Perfeita'), null);
+});
+
+test('Venenoso escreve no cartão do ataque o que o veneno faz, e no Ferrão ele também enfraquece', () => {
+    assert.equal(notaDoVeneno('Ferrão', 0), '');
+    assert.equal(notaDoVeneno('Garras', 1), 'No crítico: Envenenado (2d6 de dano de magia por 1d4 rodadas)');
+    assert.equal(notaDoVeneno('Ferrão', 2), 'No crítico: Envenenado (2d6+6 de dano de magia por 1d4 rodadas) e Fraco · Em alvo agarrado: Envenenado');
+    assert.equal(notaDoVeneno('Ferrão', 3), 'No crítico: Envenenado (3d6+6 de dano de magia por 1d4 rodadas) e Fraco até o fim do dia · Em alvo agarrado: Envenenado e Fraco');
+    const [ferrao] = ataquesDosAspectos({ attrs: {}, pericias: {}, hab: { bio: [{ nome: 'Ferrão III' }, { nome: 'Venenoso' }] } });
+    assert.match(ferrao.nota, /^Ignora RD · No crítico: Envenenado/);
 });

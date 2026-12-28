@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
     somarDadosNaExpressao,
+    somarNaExpressao,
+    baseDaRolagem,
     aplicarIncremento,
     somarIncrementos,
     valorComIncrementos,
@@ -22,6 +24,7 @@ import {
     editarIncremento,
     ehManual,
 } from './incrementos.js';
+import { compactarRolagem, formatarRolagem } from './rolagem.js';
 import { basesBesta, derivadosBesta, calcPmMax, CAMPOS_BESTA } from './besta-regras.js';
 import { setSheetMode, MODO_LIVRE, MODO_REGRAS, podeSobrescrever, manualOverrides, beginScopedRecalc, endScopedRecalc } from './state.js';
 
@@ -340,4 +343,24 @@ test('+1d sem dado na expressão mantém o aviso em sufixo; dado negativo que ze
     assert.equal(somarDadosNaExpressao('FOR+2', 1), 'FOR+2 +1d');
     assert.equal(somarDadosNaExpressao('2d6', -1), '1d6');
     assert.equal(somarDadosNaExpressao('1d6', -1), '1d6 -1d');
+});
+
+test('baseDaRolagem: o que se escreve por cima do valor final volta a ele quando os poderes somam de novo', () => {
+    const somar = (base, { fixo = 0, dados = 0, valorSiglas = 0 }) =>
+        formatarRolagem(somarDadosNaExpressao(somarNaExpressao(compactarRolagem(base).replace('+FOR', `+${valorSiglas}`), fixo), dados));
+    const casos = [
+        ['2d8 + 8', { fixo: 8, dados: 1 }, 'd8'],
+        ['2d8 + 6', { fixo: 2, dados: 1 }, 'd8 + 4'],
+        ['d8 + 1', { fixo: 8, dados: 1 }, '0d8 − 7'], // escreveu menos do que o poder dá
+        ['d8', { dados: 2 }, '−d8'],
+        ['d20 + d4 + 7', { fixo: 2 }, 'd20 + d4 + 5'],
+        ['d8 + 7', { fixo: 2, siglas: '+FOR', valorSiglas: 3 }, 'd8 + FOR + 2'], // segue ligado à Força
+        ['d8 + 1', { siglas: '+FOR', valorSiglas: 3 }, 'd8 + 1'],                // número abaixo da Força: vale o escrito
+    ];
+    casos.forEach(([final, soma, base]) => {
+        assert.equal(baseDaRolagem(final, soma), base);
+        assert.equal(somar(base, soma), final);
+    });
+    assert.equal(baseDaRolagem('5 +1d', { dados: 1 }), '5');
+    assert.equal(baseDaRolagem('', { fixo: 3 }), '');
 });

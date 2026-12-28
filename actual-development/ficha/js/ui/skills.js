@@ -2,7 +2,7 @@ import { getNivel, getRadarAttrWrap } from '../core/radar-service.js';
 import { ligarArrasteCards } from './arraste-cards.js';
 import { autoCalcEnabled, manualOverrides, isHydrating } from '../core/state.js';
 import { atualizarInertidao, calcStats } from '../core/calculation.js';
-import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo, getAvisosPericia } from '../core/incrementos.js';
+import { incrementar, getBonusAtributo, getBonusPericia, getGrauExtra, getVantagem, getEfeitoAtivo, getAvisosPericia, origensDe } from '../core/incrementos.js';
 let afterSkillsUpdate = null;
 
 const D20_TEXT = 'd20';
@@ -145,14 +145,20 @@ export function renderizarTabelaPericias() {
 
         const setGrau = (newVal) => {
             pericia.proficiencia = Math.max(0, Math.min(5, newVal));
+            const par = parDoMultiAlcance(pericia);
+            if (par) par.proficiencia = Math.min(par.proficiencia, pericia.proficiencia); // só desce junto: sem o poder, ela volta ao que tinha
+            pintarGraus();
+            atualizarPericias();
+        };
+        tr._pintarGrau = () => {
+            const pontos = pontosComprados(pericia);
             pipsDiv.querySelectorAll('.prof-pip').forEach(p => {
                 const pl = parseInt(p.dataset.level);
-                p.classList.toggle('active', pl > 0 && pl <= pericia.proficiencia);
+                p.classList.toggle('active', pl > 0 && pl <= pontos);
             });
             pintarLabel();
-            menosBtn.disabled = pericia.proficiencia <= 0;
-            maisBtn.disabled = pericia.proficiencia >= 5;
-            atualizarPericias();
+            menosBtn.disabled = pontos <= 0;
+            maisBtn.disabled = pontos >= 5;
         };
 
         // Celular: botões − / + no lugar das bolinhas (CSS escolhe qual aparece)
@@ -161,18 +167,18 @@ export function renderizarTabelaPericias() {
         menosBtn.className = 'prof-step prof-step-menos material-symbols-outlined';
         menosBtn.textContent = 'chevron_left';
         menosBtn.setAttribute('aria-label', `Diminuir grau de ${pericia.nome}`);
-        menosBtn.addEventListener('click', () => setGrau(pericia.proficiencia - 1));
+        menosBtn.addEventListener('click', () => setGrau(pontosComprados(pericia) - 1));
         const maisBtn = document.createElement('button');
         maisBtn.type = 'button';
         maisBtn.className = 'prof-step prof-step-mais material-symbols-outlined';
         maisBtn.textContent = 'chevron_right';
         maisBtn.setAttribute('aria-label', `Aumentar grau de ${pericia.nome}`);
-        maisBtn.addEventListener('click', () => setGrau(pericia.proficiencia + 1));
+        maisBtn.addEventListener('click', () => setGrau(pontosComprados(pericia) + 1));
 
         for (let lvl = 0; lvl <= 5; lvl++) {
             const pip = document.createElement('button');
             pip.type = 'button';
-            pip.className = 'prof-pip' + (pericia.proficiencia >= lvl && lvl > 0 ? ' active' : '');
+            pip.className = 'prof-pip';
             pip.dataset.level = lvl;
             pip.title = lvl === 0 ? 'Sem proficiência' : `Grau ${lvl} — ${diceLabels[lvl]}`;
             if (lvl === 0) pip.style.display = 'none';
@@ -181,23 +187,21 @@ export function renderizarTabelaPericias() {
                 pip.innerHTML = svgDado(lvl);
                 pip.setAttribute('aria-label', `${pericia.nome}: ${pip.title}`);
             }
-            pip.addEventListener('click', () => setGrau(pericia.proficiencia === lvl ? 0 : lvl));
+            pip.addEventListener('click', () => setGrau(pontosComprados(pericia) === lvl ? 0 : lvl));
             pipsDiv.appendChild(pip);
         }
         const labelSpan = document.createElement('span');
         labelSpan.className = 'prof-label';
         // Celular: o grau atual aparece como o mesmo dado das bolinhas
         const pintarLabel = () => {
-            const g = pericia.proficiencia;
+            const g = pontosComprados(pericia);
             labelSpan.classList.toggle('prof-dado', g > 0);
             labelSpan.classList.toggle('active', g > 0);
             labelSpan.dataset.level = g;
             labelSpan.innerHTML = g > 0 ? svgDado(g) : '—';
             labelSpan.setAttribute('aria-label', g > 0 ? diceLabels[g] : 'Sem proficiência');
         };
-        pintarLabel();
-        menosBtn.disabled = pericia.proficiencia <= 0;
-        maisBtn.disabled = pericia.proficiencia >= 5;
+        tr._pintarGrau();
         pipsDiv.appendChild(menosBtn);
         pipsDiv.appendChild(labelSpan);
         pipsDiv.appendChild(maisBtn);
@@ -260,8 +264,24 @@ export function getTetoPericias() {
     return Math.max(0, incrementar('skill', getNivel()));
 }
 
+/** Com Multi Alcance, Lutar e Atirar têm sempre os mesmos pontos: devolve a outra perícia do par. */
+function parDoMultiAlcance(pericia) {
+    if (!['Lutar', 'Atirar'].includes(pericia.nome) || !getEfeitoAtivo('vinculo-grau:Lutar-Atirar')) return null;
+    return periciasEstado.find(p => p.nome === (pericia.nome === 'Lutar' ? 'Atirar' : 'Lutar'));
+}
+
+/** Pontos de proficiência que a perícia mostra e cobra. */
+function pontosComprados(pericia) {
+    return Math.max(pericia.proficiencia, parDoMultiAlcance(pericia)?.proficiencia || 0);
+}
+
+function pintarGraus() {
+    document.querySelectorAll('#pericias-cards tr[data-idx]').forEach(tr => tr._pintarGrau?.());
+}
+
 export function atualizarContadorProficiencia() {
-    const totalGasto = periciasEstado.reduce((sum, p) => sum + p.proficiencia, 0);
+    // Multi Alcance: Lutar e Atirar custam um valor só, então Atirar fica de fora da soma
+    const totalGasto = periciasEstado.reduce((sum, p) => sum + (p.nome === 'Atirar' && parDoMultiAlcance(p) ? 0 : pontosComprados(p)), 0);
     const maxPontos = getTetoPericias();
 
     const gastoEl = document.getElementById('proficiencia-gasto');
@@ -326,6 +346,7 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
     }
 
     // Tabela de perícias
+    pintarGraus();
     const diceMap = { 0: '', 1: '1d4', 2: '1d6', 3: '1d8', 4: '1d10', 5: '1d12' };
 
     periciasEstado.forEach(pericia => {
@@ -361,7 +382,8 @@ export function atualizarPericias(force = false, { somenteTabela = false } = {})
         }
 
         const bonusCell = row.querySelector('.pericia-bonus')?.parentElement;
-        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr), getAvisosPericia(pericia.nome));
+        if (bonusCell) atualizarChipAuto(bonusCell, bonusAuto, getGrauExtra(pericia.nome), getVantagem(pericia.nome, pericia.attr), getAvisosPericia(pericia.nome),
+            origensDe(['pericia', 'grau', 'vantagem', 'pericias'].flatMap(p => [`${p}:${pericia.nome}`, `${p}:${pericia.attr}`, `${p}:todas`])));
 
         // Opacidade para não treinadas
         if (grauEf === 0) {
@@ -389,11 +411,8 @@ function grauSemVinculo(pericia) {
 
 /** Multi Alcance usa o maior grau já obtido nos dois tipos de ataque, sem cobrar pontos duas vezes. */
 export function grauEfetivo(pericia) {
-    const grau = grauSemVinculo(pericia);
-    if (pericia.nome !== 'Lutar' && pericia.nome !== 'Atirar') return grau;
-    if (!getEfeitoAtivo('vinculo-grau:Lutar-Atirar')) return grau;
-    const outra = periciasEstado.find(p => p.nome === (pericia.nome === 'Lutar' ? 'Atirar' : 'Lutar'));
-    return Math.max(grau, grauSemVinculo(outra));
+    const par = parDoMultiAlcance(pericia);
+    return par ? Math.max(grauSemVinculo(pericia), grauSemVinculo(par)) : grauSemVinculo(pericia);
 }
 
 export function getGrauPericia(nome) {
@@ -402,7 +421,7 @@ export function getGrauPericia(nome) {
 }
 
 /** Marca ao lado do campo de bônus: o que vem do log, separado do que o jogador digitou. */
-function atualizarChipAuto(td, bonus, grau, vantagem = 0, avisos = []) {
+function atualizarChipAuto(td, bonus, grau, vantagem = 0, avisos = [], origens = []) {
     let chip = td.querySelector('.pericia-auto');
     if (!bonus && !grau && !vantagem && !avisos.length) { chip?.remove(); return; }
     if (!chip) {
@@ -415,9 +434,16 @@ function atualizarChipAuto(td, bonus, grau, vantagem = 0, avisos = []) {
     if (bonus) partes.push(`${bonus > 0 ? '+' : ''}${bonus}`);
     if (grau) partes.push(`grau ${grau > 0 ? '+' : ''}${grau}`);
     if (vantagem) partes.push(vantagem > 0 ? 'vantagem' : 'desvantagem');
-    partes.push(...avisos);
     chip.textContent = partes.join(' · ');
-    chip.title = 'Automático (poderes, itens e condições). Veja o painel de incrementos.';
+    if (avisos.length) {
+        // texto curto embaixo do bônus: não empurra a coluna
+        const linha = document.createElement('span');
+        linha.className = 'pericia-aviso';
+        linha.style.display = 'block';
+        linha.textContent = avisos.join(' · ');
+        chip.append(linha);
+    }
+    chip.title = `Automático: ${origens.join(', ') || 'aviso de um poder ou condição'}`;
 }
 
 export function getTotalPericia(nomePericia, attrOverride = null) {

@@ -1,6 +1,6 @@
 import './config/classes.js';
 import './config/herancas.js';
-import { initRadar, updateRadarTheme } from './core/radar-service.js';
+import { adoptRadarInputs, initRadar, updateRadarTheme } from './core/radar-service.js';
 import { initAutocomplete } from './ui/autocomplete.js';
 import { initSuggest } from './ui/suggest.js';
 import { initIdentidade } from './ui/identidade.js';
@@ -16,7 +16,7 @@ import { initHerancaToggle } from './ui/heranca-toggle.js';
 import { atualizarHeranca } from './core/heranca-logic.js';
 import { autoCalcEnabled, setSheetMode, isModoRegras, MODO_LIVRE, MODO_REGRAS, addManualOverride, isHydrating, consumeSheetRestored, beginExplicitRecalc, endExplicitRecalc, liberarDerivadosParaRecalculo } from './core/state.js';
 import { atualizarInertidao, calcStats, updateVisibilityByLevel, updateFeVisibility, atualizarDtSab } from './core/calculation.js';
-import { initPowers } from './ui/powers.js';
+import { initPowers, getPoderesCatalogo, setPowersState } from './ui/powers.js';
 import { initMagias } from './ui/magias.js';
 import { initInventory } from './ui/inventory.js';
 import { initItemEffects, reaplicarBonusProtecao } from './core/item-effects.js';
@@ -603,6 +603,7 @@ async function iniciarFichaMock() {
         const input = wrap.querySelector('.attr-input');
         if (input) input.value = '2';
     });
+    adoptRadarInputs();
     // Como no carregamento de uma ficha salva: valores postos sem evento, depois a tabela e o teto de perícias.
     atualizarPericias(true);
     refreshHeader();
@@ -657,6 +658,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         marcarEtapa('dados');
         marcarEtapa('calculos');
         ligarOverlayMock();
+        // revisão visual: ?mock=1&poderes=todos põe o livro inteiro na ficha, na ordem do catálogo
+        if (params.get('poderes') === 'todos') {
+            setPowersState(getPoderesCatalogo().map((p, i) => ({ ...p, cor: '', id: `livro_${i}`, coluna: i % 2 })));
+        }
         return;
     }
 

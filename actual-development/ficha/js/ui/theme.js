@@ -117,8 +117,8 @@ function marcarCouroClaro(root) {
     root.dataset.couroClaro = '';
 }
 
-// Cores assinatura dos recursos, as mesmas das barras de Vida, Mana e Fé; os verdes são do PT.
-const COR_RECURSO = { pt: '#2e9e4f', 'pt-claro': '#8aa81c', pm: '#4f6bf0', pv: '#ea4545', fe: '#f05fae' };
+// Cores assinatura dos recursos, as mesmas das barras de Vida, Mana e Fé; os verdes são do PT, o azul claro do LA e o laranja queimado da RD.
+const COR_RECURSO = { pt: '#2e9e4f', 'pt-claro': '#8aa81c', pm: '#4f6bf0', pv: '#ea4545', fe: '#f05fae', la: '#2fa8e0', rd: '#b5651d' };
 
 // Cores do tema clareadas ou escurecidas até contrastar com o pergaminho: molduras do Combate (Fundo)
 // e ícones dos campos (Detalhes, que em temas como o Nixya some no papel).

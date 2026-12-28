@@ -2,6 +2,22 @@
    Dashboard, ficha e wiki importam este arquivo.
    Tons de couro, ouro, pergaminho, tinta e acentos de regra. */
 
+/* Algarismos da IM Fell English na altura das maiúsculas (ficha/fonts/fell/gerar.py); as letras vêm do Google Fonts.
+   Tem de carregar depois do <link> do Google: na mesma família, vale o último @font-face. */
+@font-face {
+    font-family: 'IM Fell English';
+    src: url('/ficha/fonts/fell/numeros.woff2') format('woff2');
+    unicode-range: U+30-39;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IM Fell English';
+    font-style: italic;
+    src: url('/ficha/fonts/fell/numeros-italico.woff2') format('woff2');
+    unicode-range: U+30-39;
+    font-display: swap;
+}
+
 :root {
     --p0: #f7ecd4;
     --p1: #eedcb2;

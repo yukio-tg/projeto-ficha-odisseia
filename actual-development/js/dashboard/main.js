@@ -7,6 +7,7 @@ import { molde, fundo, iniciarLivros, girarRoda } from './livros-3d.js';
 import { iniciarCapas2d } from './capas-2d.js';
 import { pedirTexto, confirmar, avisar } from '../popup.js';
 import { criarCriacao, MAX_NOME } from './criacao.js';
+import { bonusAtributoEm } from '../../ficha/js/core/incrementos.js';
 
 /* global firebase */
 
@@ -81,7 +82,7 @@ function resumo(id, doc, extra) {
     stats: { pv: num(f['pv-total']), pm: num(f['mana-total']), fe: num(f['fe-total']), def: num(f.defesa), rd: num(f.rd), desl: /^\d+$/.test(desl) ? desl + 'm' : (desl || '0m') },
     atuais: { pv: num(f['pv-atual']), pm: num(f['mana-atual']), fe: num(f['fe-atual']) },
     retrato: String(f['retrato-url'] || '').trim(),
-    attrs: ATTRS.map((k) => ({ k, v: num(radar.attrs?.[k]) })),
+    attrs: ATTRS.map((k) => ({ k, v: num(radar.attrs?.[k]) + bonusAtributoEm(doc.data?.incrementos, k) })),
     cores: coresDoTema(doc.theme),
     compartilhada: false,
     ...extra,

@@ -166,7 +166,7 @@
 }
 
 /* LA input no header */
-.magic-la-input {
+.magic-la {
     font-family: 'Cinzel', serif;
     width: 44px;
     min-width: 38px;
@@ -186,19 +186,19 @@
 
 /* Em fundo escuro (dark paper), mana1 (#1c108a) fica invisível —
    usa azul claro legível em vez disso */
-body.theme-dark-paper .magic-la-input {
+body.theme-dark-paper .magic-la {
     color: hsl(220, 80%, 75%);
     background: color-mix(in srgb, hsl(220, 80%, 75%) 12%, transparent);
     border-color: color-mix(in srgb, hsl(220, 80%, 75%) 35%, transparent);
 }
 
-.magic-la-input::-webkit-outer-spin-button,
-.magic-la-input::-webkit-inner-spin-button {
+.magic-la::-webkit-outer-spin-button,
+.magic-la::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-.magic-la-input:focus {
+.magic-la:focus {
     outline: none;
     border-color: var(--ink2);
 }
@@ -223,6 +223,40 @@ body.theme-dark-paper .magic-la-input {
     white-space: nowrap;
     flex-shrink: 0;
     font-style: italic;
+}
+
+#magia-dano-auto,
+#grimorio-arcano-la {
+    margin: 0 0 8px;
+    text-align: center;
+}
+
+/* O que os poderes somam à magia (Limite Técnico, Magia Favorita) */
+.magic-poderes {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink0);
+}
+
+/* Marca do Grimório Arcano */
+.btn-magic-grimorio:not([hidden]) {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink3);
+    opacity: 0.55;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-magic-grimorio .material-symbols-outlined { font-size: 18px; }
+
+.btn-magic-grimorio[aria-pressed="true"] {
+    color: var(--gold0);
+    opacity: 1;
 }
 
 /* Botões de editar e remover */
@@ -304,7 +338,7 @@ body.theme-dark-paper .magic-la-input {
 }
 
 /* ── Descrições ── */
-.magic-desc p,
+.magic-desc .magic-desc-unica,
 .magic-desc .magic-desc-efeito,
 .magic-desc .magic-desc-sucesso,
 .magic-desc .magic-desc-fracasso {
@@ -314,22 +348,21 @@ body.theme-dark-paper .magic-la-input {
     margin: 0 0 0.3rem 0;
 }
 
-.magic-desc p:last-child,
+.magic-desc .magic-desc-unica,
 .magic-desc .magic-desc-fracasso {
     margin-bottom: 0;
 }
 
-.magic-desc--feromancia .magic-desc-sucesso strong,
-.magic-desc--feromancia .magic-desc-fracasso strong {
+.magic-desc--feromancia :is(.magic-desc-sucesso, .magic-desc-fracasso) p:first-child strong:first-child {
     color: var(--ink0);
     font-weight: 700;
 }
 
-.magic-desc--feromancia .magic-desc-sucesso strong {
+.magic-desc--feromancia .magic-desc-sucesso p:first-child strong:first-child {
     color: var(--green0);
 }
 
-.magic-desc--feromancia .magic-desc-fracasso strong {
+.magic-desc--feromancia .magic-desc-fracasso p:first-child strong:first-child {
     color: var(--blood1);
 }
 
