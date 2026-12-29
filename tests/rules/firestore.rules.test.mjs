@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -85,4 +85,29 @@ test('wiki: leitura aberta; comunidade exige login; canônico exige admin', asyn
   await assertSucceeds(setDoc(doc(as('bia'), 'wiki_docs/d3'), { authorId: 'bia', status: 'community' }));
   await assertFails(setDoc(doc(as('bia'), 'wiki_docs/d4'), { authorId: 'bia', status: 'canonical' }));
   await assertSucceeds(setDoc(doc(as('root'), 'wiki_docs/d5'), { authorId: 'root', status: 'canonical' }));
+});
+
+test('sugestões: cada um envia em seu nome e vê só as próprias; quem recebe vê todas e muda só o status', async () => {
+  const comEmail = (uid) => env.authenticatedContext(uid, { email: `${uid}@x.com` }).firestore();
+  const recebe = comEmail('YRuyyb0ToUQp0wPxhgzv6W2GUB93');
+  const nova = (uid, extra) => ({ uid, email: `${uid}@x.com`, texto: 'Oi', pagina: 'Dashboard', status: 'nao-lida', criadaEm: serverTimestamp(), ...extra });
+  const ana = comEmail('ana');
+  await assertSucceeds(setDoc(doc(ana, 'sugestoes/a'), nova('ana')));
+  await assertFails(setDoc(doc(anon(), 'sugestoes/b'), nova('ana')));
+  for (const extra of [{ uid: 'bia' }, { email: 'outra@x.com' }, { texto: '' }, { texto: 'x'.repeat(2001) }, { pagina: 'x'.repeat(201) }, { status: 'feita' }, { criadaEm: new Date(0) }, { sobra: 1 }]) {
+    await assertFails(setDoc(doc(ana, 'sugestoes/b'), nova('ana', extra)));
+  }
+
+  await assertSucceeds(getDocs(query(collection(ana, 'sugestoes'), where('uid', '==', 'ana'))));
+  await assertFails(getDocs(collection(ana, 'sugestoes')));
+  await assertFails(getDoc(doc(comEmail('bia'), 'sugestoes/a')));
+  await assertSucceeds(getDocs(collection(recebe, 'sugestoes')));
+
+  await assertFails(updateDoc(doc(ana, 'sugestoes/a'), { texto: 'Outro' }));
+  await assertFails(updateDoc(doc(ana, 'sugestoes/a'), { status: 'feita' }));
+  await assertSucceeds(updateDoc(doc(recebe, 'sugestoes/a'), { status: 'andamento' }));
+  await assertFails(updateDoc(doc(recebe, 'sugestoes/a'), { status: 'qualquer' }));
+  await assertFails(updateDoc(doc(recebe, 'sugestoes/a'), { texto: 'Outro' }));
+  await assertFails(deleteDoc(doc(ana, 'sugestoes/a')));
+  await assertFails(deleteDoc(doc(recebe, 'sugestoes/a')));
 });

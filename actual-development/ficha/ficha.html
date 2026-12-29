@@ -17,7 +17,7 @@
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Habibi&family=Jost:ital,wght@0,100..900;1,100..900&family=UnifrakturCook:wght@700&display=swap"
         rel="stylesheet">
     <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,apparel,arrow_back,arrow_drop_down,arrow_drop_up,arrow_right,auto_awesome,auto_stories,backpack,block,bookmark,calculate,category_search,check,check_circle,chevron_left,chevron_right,close,cloud_alert,cloud_sync,content_copy,crown,delete,delete_forever,download,drag_indicator,earthquake,edit,edit_note,expand_less,expand_more,format_align_center,format_align_left,format_align_right,format_bold,format_clear,format_italic,format_list_bulleted,format_list_numbered,format_strikethrough,format_underlined,fullscreen,fullscreen_exit,group_add,groups,help,home,info,keyboard_arrow_down,link,lock,lock_open,logout,menu_book,more_horiz,palette,person,person_add,person_remove,pets,photo_library,progress_activity,redo,refresh,remove,restart_alt,save,search,shield,shopping_bag,star,stat_1,stat_minus_1,subject,swords,text_fields,title,trending_down,trending_up,tune,undo,visibility,warning"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,add_photo_alternate,apparel,arrow_back,arrow_drop_down,arrow_drop_up,arrow_right,auto_awesome,auto_stories,backpack,block,bookmark,calculate,category_search,chat,check,check_circle,chevron_left,chevron_right,close,cloud_alert,cloud_sync,content_copy,crown,delete,delete_forever,download,drag_indicator,earthquake,edit,edit_note,expand_less,expand_more,format_align_center,format_align_left,format_align_right,format_bold,format_clear,format_italic,format_list_bulleted,format_list_numbered,format_strikethrough,format_underlined,fullscreen,fullscreen_exit,group_add,groups,help,home,info,keyboard_arrow_down,link,lock,lock_open,logout,menu_book,more_horiz,palette,person,person_add,person_remove,pets,photo_library,progress_activity,redo,refresh,remove,restart_alt,save,search,shield,shopping_bag,star,stat_1,stat_minus_1,subject,swords,text_fields,title,trending_down,trending_up,tune,undo,visibility,warning"
         rel="stylesheet" />
     <!-- fonte dos dados: sem preload, as rolagens ficam em branco até ela chegar (font-display: block) -->
     <link rel="preload" href="./fonts/dados/odisseia-dados.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="./css/suggest.css">
     <link rel="stylesheet" href="./css/identidade.css">
     <link rel="stylesheet" href="./css/retrato.css">
+    <link rel="stylesheet" href="/css/sugestoes.css">
     <link rel="icon" type="image/x-icon" href="/favicon.ico" id="page-favicon">
     <style>
         /* Tela de carregamento: cobre a ficha até todos os dados estarem na página (js/ui/carga.js).
@@ -241,6 +242,9 @@
                     <div class="header-autosave" role="none"><button id="autosave-switch" class="mi active" type="button" role="menuitem"
                             title="Auto-save ativado"><span class="material-symbols-outlined"
                                 aria-hidden="true">cloud_sync</span><span class="mi-txt">Auto-save: ligado</span></button></div>
+                    <div role="none"><button class="mi" type="button" role="menuitem" data-sugestao
+                            title="Enviar uma sugestão sobre o site"><span class="material-symbols-outlined"
+                                aria-hidden="true">chat</span><span class="mi-txt">Sugestão</span></button></div>
                 </div>
                 <div id="theme-panel" class="theme-panel" hidden>
                     <div class="cp-view" id="cp-themes">
@@ -1151,6 +1155,7 @@
 
     <script src="./js/vendor/radar-rpg.js"></script>
     <script type="module" src="./js/main.js"></script>
+    <script type="module" src="/js/sugestoes.js"></script>
 </body>
 
 </html>

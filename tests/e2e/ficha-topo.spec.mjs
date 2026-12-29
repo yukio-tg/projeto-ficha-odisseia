@@ -109,7 +109,7 @@ test('menu ⋯: itens com texto, Esc, clique fora e escolher fecham; teclado nav
   await botao.click();
   await expect(menu).toBeVisible();
   await expect(botao).toHaveAttribute('aria-expanded', 'true');
-  const itens = ['Compartilhar', 'Overlay para live', 'Recalcular', 'Auto-save: ligado'];
+  const itens = ['Compartilhar', 'Overlay para live', 'Recalcular', 'Auto-save: ligado', 'Sugestão'];
   await expect(menu.locator('.mi-txt')).toHaveText(itens);
   for (const t of itens) {
     await expect(menu.getByRole('menuitem', { name: t })).toBeVisible();

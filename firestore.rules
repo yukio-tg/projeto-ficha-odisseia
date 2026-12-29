@@ -56,6 +56,35 @@ service cloud.firestore {
           && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
+    // ── sugestoes collection ──────────────────────────────────────────────
+    // Cada pessoa envia em seu nome e vê só as próprias. A conta que recebe (o uid
+    // abaixo, o mesmo de js/sugestoes-firebase.js) vê todas e muda só o status.
+    // O texto nunca muda depois de enviado, e ninguém apaga.
+    match /sugestoes/{id} {
+      function recebe() {
+        return request.auth.uid == 'YRuyyb0ToUQp0wPxhgzv6W2GUB93';
+      }
+
+      allow read: if request.auth != null
+          && (resource.data.uid == request.auth.uid || recebe());
+
+      allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'texto', 'pagina', 'status', 'criadaEm'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.texto is string
+          && request.resource.data.texto.size() > 0
+          && request.resource.data.texto.size() <= 2000
+          && request.resource.data.pagina is string
+          && request.resource.data.pagina.size() <= 200
+          && request.resource.data.status == 'nao-lida'
+          && request.resource.data.criadaEm == request.time;
+
+      allow update: if request.auth != null && recebe()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['nao-lida', 'andamento', 'feita', 'recusada'];
+    }
+
     // ── users collection ──────────────────────────────────────────────────
     // Leitura: qualquer autenticado (lookup email→uid).
     // Escrita geral: só o próprio perfil.

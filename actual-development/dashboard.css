@@ -2,7 +2,7 @@
    Fundo de couro com o círculo mágico dourado, carrossel de livros (desenhados em WebGL por
    js/dashboard/livros-3d.js), lista flutuante, botão fixo de nova ficha, login e tela de carregamento. */
 @import url('./css/palette.css');
-@import url('./css/popup.css');
+@import url('./css/sugestoes.css'); /* já traz o popup.css */
 
 @font-face { font-family: 'KHScala'; src: url('/ficha/fonts/KHScala.otf') format('opentype'); font-display: swap; }
 
@@ -82,6 +82,9 @@ button:disabled { cursor: default; }
 .dash-user { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--gold1); }
 .dash-user button { padding: 6px 14px; font-size: 12px; letter-spacing: .1em; background: rgba(20, 10, 2, .5); color: var(--gold2); border: 1px solid var(--gold0); border-radius: 2px; }
 .dash-user button:hover { background: rgba(232, 184, 74, .14); }
+.dash-user .dash-sugestao { display: flex; align-items: center; gap: 7px; }
+.dash-sugestao svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 1000px) { .dash-sugestao span { display: none; } }
 
 /* carrossel: o HTML só guarda a área de clique e os botões, por cima do livro 3D */
 .dash-stage { position: absolute; inset: 0; outline: none; touch-action: pan-y; z-index: 10; }

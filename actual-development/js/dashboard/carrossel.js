@@ -14,6 +14,7 @@ export function criarCarrossel(raiz, { molde, aoAgir, email, aoMudar }) {
         <span class="dash-wiki-seta">→</span>
       </a>
       <div class="dash-user">
+        <button type="button" class="dash-sugestao" data-sugestao aria-label="Sugestão"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zm2 5v2h12V7zm0 4v2h8v-2z"/></svg><span>Sugestão</span></button>
         <button type="button" class="dash-qualidade" role="switch" aria-checked="false" data-act="qualidade"><span class="dash-qualidade-trilho" aria-hidden="true"><i></i></span><span class="dash-qualidade-txt">Modo leve</span></button>
         <span class="dash-user-email"></span><button type="button" class="dash-sair" data-act="sair">Sair</button>
       </div>

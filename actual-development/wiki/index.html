@@ -19,6 +19,7 @@
 
     <!-- Wiki CSS -->
     <link rel="stylesheet" href="css/wiki-main.css">
+    <link rel="stylesheet" href="/css/sugestoes.css">
 </head>
 <body>
 
@@ -46,6 +47,8 @@
                     <span class="material-symbols-outlined" style="font-size:15px">add</span>
                     Novo Artigo
                 </a>
+
+                <button type="button" class="wiki-btn wiki-btn-primary" data-sugestao><span class="material-symbols-outlined" aria-hidden="true">chat</span>Sugestão</button>
 
                 <div id="wiki-user-area"></div>
             </div>
@@ -110,5 +113,6 @@
 <div id="wiki-toast" class="wiki-toast"></div>
 
 <script type="module" src="js/wiki-list.js"></script>
+<script type="module" src="/js/sugestoes.js"></script>
 </body>
 </html>

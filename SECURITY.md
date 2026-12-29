@@ -64,5 +64,8 @@ As Security Rules implementam o seguinte modelo:
 | Ler perfil de usuário | Qualquer usuário autenticado (necessário para busca por e-mail no compartilhamento) |
 | Editar perfil | Apenas o próprio usuário |
 | Registrar presença | Apenas o próprio usuário no seu documento de presença |
+| Enviar sugestão | Qualquer usuário autenticado, em seu nome |
+| Ler sugestão | Quem enviou (só as próprias) e a conta que recebe |
+| Mudar o status da sugestão | Apenas a conta que recebe; o texto não muda e ninguém apaga |
 
 O arquivo `firestore.rules` é a fonte de verdade para essas regras.

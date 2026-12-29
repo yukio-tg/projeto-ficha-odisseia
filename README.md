@@ -39,6 +39,7 @@ actual-development/                 ← o que o Hosting publica
 ├── dashboard.css
 ├── css/palette.css                 # Cores compartilhadas
 ├── js/theme-palette.js             # Geradores de tema (ficha, wiki, ícone do dashboard)
+├── js/sugestoes.js                 # Pop-up de sugestões, em todas as páginas (sugestoes-firebase.js lê e grava)
 ├── firebase-config.example.js
 ├── ficha/
 │   ├── ficha.html                  # Ficha (rota /ficha)

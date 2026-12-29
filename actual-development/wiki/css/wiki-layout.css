@@ -716,6 +716,9 @@
     .wiki-doc-header-bar-inner,
     .wiki-editor-header-inner { padding: 10px 14px; gap: 10px; }
     .wiki-doc-crest { width: 46px; height: 46px; }
+    /* Só o ícone, para os três botões do artigo caberem; o nome segue no leitor de tela. */
+    :is(.wiki-doc-header-actions, .wiki-editor-header-nav) .wiki-btn { gap: 0; padding: 8px; font-size: 0; }
+    :is(.wiki-doc-header-actions, .wiki-editor-header-nav) .wiki-btn .material-symbols-outlined { font-size: 18px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════

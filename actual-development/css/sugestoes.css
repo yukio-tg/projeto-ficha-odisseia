@@ -1,0 +1,44 @@
+/* sugestoes.css — pop-up de sugestões (js/sugestoes.js), no mesmo pergaminho das janelas próprias. */
+@import url('./popup.css');
+
+.sugest { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 24px)); height: fit-content; max-height: calc(100dvh - 24px);
+    box-sizing: border-box; border: 0; transform: none; transition: none; text-align: left; overflow: hidden; }
+.sugest[open] { display: flex; flex-direction: column; }
+.sugest::backdrop { background: rgba(10, 5, 2, .62); }
+.sugest [hidden] { display: none; }
+.sugest .pp-titulo { margin: 0; text-align: center; }
+.sugest .pp-orn { flex: none; }
+.sugest p { margin: 0; }
+.sugest .pp-erro { margin-top: 6px; }
+.sugest-fechar { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; padding: 0; font: 24px/1 Georgia, serif; color: var(--ink2, #4a3410); background: none; border: 0; cursor: pointer; }
+.sugest-aviso { font: 15px/1.5 Georgia, serif; color: var(--ink1, #2a1e08); text-align: center; }
+.sugest-aviso:not(:empty) { margin-bottom: 10px; }
+.sugest-aviso a { color: var(--blood1, #8a1810); }
+
+.sugest-abas { display: flex; flex: none; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid rgba(122, 92, 40, .5); }
+.sugest-abas button { padding: 8px 10px; font: 600 12px 'Cinzel', serif; letter-spacing: .06em; color: var(--ink2, #4a3410); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.sugest-abas button[aria-current="true"] { color: var(--ink0, #120d04); border-bottom-color: var(--blood1, #8a1810); }
+
+.sugest-form textarea { display: block; box-sizing: border-box; width: 100%; padding: 11px 14px; font: 400 16px/1.45 Georgia, serif; color: var(--ink0, #120d04);
+    background: color-mix(in srgb, var(--p0, #f7ecd4) 80%, transparent); border: 1px solid rgba(122, 92, 40, .55); border-radius: 3px; outline: none; resize: vertical; }
+.sugest-form textarea:focus { border-color: var(--blood1, #8a1810); box-shadow: 0 0 0 3px rgba(138, 24, 16, .15); }
+.sugest-form .pp-ok { flex: none; margin-left: auto; padding-inline: 28px; }
+.sugest-form .pp-ok:disabled { opacity: .6; }
+.sugest-origem, .sugest-meta { font: italic 13px/1.4 Georgia, serif; color: var(--ink2, #4a3410); overflow-wrap: anywhere; }
+.sugest .sugest-origem { margin-top: 8px; }
+
+.sugest-lista { overflow-y: auto; min-height: 0; display: grid; gap: 10px; }
+.sugest-vazio { padding: 20px 0; font: italic 15px Georgia, serif; text-align: center; color: var(--ink2, #4a3410); }
+.sugest-grupo { margin: 6px 0 0; font: 700 13px 'Cinzel', serif; letter-spacing: .06em; color: var(--ink1, #2a1e08); }
+.sugest-cartao { padding: 10px 12px; border: 1px solid rgba(122, 92, 40, .45); border-radius: 3px; background: color-mix(in srgb, var(--p0, #f7ecd4) 65%, transparent); }
+.sugest-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sugest-pagina { font: 600 12px/1.5 'Cinzel', serif; color: var(--ink1, #2a1e08); overflow-wrap: anywhere; min-width: 0; }
+.sugest .sugest-texto { margin: 6px 0; font: 15px/1.5 Georgia, serif; color: var(--ink0, #120d04); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* O status tem cor própria e fixa: o texto claro lê bem em qualquer tema. */
+.sugest .sugest-status { flex: none; width: auto; height: auto; padding: 4px 9px; font: 600 12px/1.3 Georgia, serif; color: #fff; background-color: #5c4a2c; border: 0; border-radius: 3px; }
+.sugest select.sugest-status { cursor: pointer; }
+.sugest [data-status="andamento"] .sugest-status { background-color: #7a4b00; }
+.sugest [data-status="feita"] .sugest-status { background-color: #2c5a2a; }
+.sugest [data-status="recusada"] .sugest-status { background-color: #8a1810; }
+.sugest :is(button, select, a):focus-visible { outline: 2px solid var(--blood1, #8a1810); outline-offset: 2px; }
