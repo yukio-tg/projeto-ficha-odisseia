@@ -10,6 +10,14 @@
         letter-spacing: 0;
     }
 
+    #mobile-tabs .aba-img,
+    .mobile-more-sheet .aba-img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .mobile-more-sheet .aba-img { background: var(--gold1); }
+
     #mobile-tabs .mobile-tab-icone {
         font-size: 22px;
         line-height: 1;
@@ -143,6 +151,12 @@
 .barra-ed__linha .material-symbols-outlined {
     font-size: 22px;
     color: var(--gold1);
+}
+
+.barra-ed__linha .aba-img {
+    width: 22px;
+    height: 22px;
+    background: var(--gold1);
 }
 
 .barra-ed__nome {

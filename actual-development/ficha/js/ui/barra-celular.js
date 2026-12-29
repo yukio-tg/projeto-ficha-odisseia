@@ -6,15 +6,16 @@ export const MAX_ATALHOS = 4;
 export const PADRAO = ['mesa', 'combate', 'magias', 'habilidades'];
 
 // Todas as abas que podem ser atalho (nome curto cabe na barra).
+// Sem `icone`, o desenho é o mesmo da lateral do desktop (css/base-visual.css).
 export const ABAS = {
-    mesa:        { nome: 'Ficha',       icone: 'person' },
-    pericias:    { nome: 'Perícias',    icone: 'tune' },
-    combate:     { nome: 'Combate',     icone: 'swords' },
-    habilidades: { nome: 'Habilidades', icone: 'star' },
-    magias:      { nome: 'Magia',       icone: 'auto_stories' },
-    inventario:  { nome: 'Inventário',  icone: 'backpack' },
-    besta:       { nome: 'Besta',       icone: 'pets' },
-    anotacoes:   { nome: 'Notas',       icone: 'edit_note' },
+    mesa:        { nome: 'Ficha' },
+    pericias:    { nome: 'Perícias' },
+    combate:     { nome: 'Combate', icone: 'swords' },
+    habilidades: { nome: 'Habilidades' },
+    magias:      { nome: 'Magia' },
+    inventario:  { nome: 'Inventário' },
+    besta:       { nome: 'Besta' },
+    anotacoes:   { nome: 'Notas' },
 };
 
 export function ler() {
