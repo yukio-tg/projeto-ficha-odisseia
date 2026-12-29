@@ -10,6 +10,14 @@ function icone(nome) {
     return s;
 }
 
+function iconeAba(id) {
+    if (ABAS[id].icone) return icone(ABAS[id].icone);
+    const s = document.createElement('span');
+    s.className = 'aba-img';
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+}
+
 export function initTabs() {
     const tabs = document.querySelectorAll('#tabs li');
     const moreSheet = document.getElementById('mobile-more-sheet');
@@ -48,7 +56,7 @@ export function initTabs() {
         atalhos.forEach(id => {
             const li = document.createElement('li');
             li.dataset.tab = id;
-            li.append(icone(ABAS[id].icone));
+            li.append(iconeAba(id));
             const nome = document.createElement('span');
             nome.className = 'mobile-tab-nome';
             nome.textContent = ABAS[id].nome;
@@ -72,7 +80,7 @@ export function initTabs() {
             const b = document.createElement('button');
             b.type = 'button';
             b.dataset.tab = id;
-            b.append(icone(ABAS[id].icone));
+            b.append(iconeAba(id));
             b.append(document.createTextNode(ABAS[id].nome));
             moreSheet.append(b);
         });
@@ -142,7 +150,7 @@ export function initTabs() {
         const li = document.createElement('li');
         li.className = 'barra-ed__linha';
         li.dataset.aba = id;
-        li.append(icone(ABAS[id].icone));
+        li.append(iconeAba(id));
         const nome = document.createElement('span');
         nome.className = 'barra-ed__nome';
         nome.textContent = ABAS[id].nome;

@@ -294,6 +294,25 @@ export function magiasDoCetro(escolha) {
     } catch { return []; }
 }
 
+/** Magia que mudou de nome: a escolha do poder vai junto. Escolha de outra coisa volta igual. */
+export function renomearNaEscolha(tipo, escolha, antes, depois) {
+    const trocar = nome => (nome === antes ? depois : nome);
+    if (tipo === 'magia-arcana') return trocar(escolha);
+    if (tipo === 'duas-magias') return escolha && JSON.stringify(magiasDoCetro(escolha).map(trocar));
+    if (tipo === 'magia-favorita') return escolha && partesDaFavorita(escolha).map((p, i) => (i ? p : trocar(p))).join('|');
+    return escolha;
+}
+
+/** As linhas da magia no log acompanham o nome novo, com o id que o poder vai pedir: a que estava desligada continua desligada. */
+export function renomearMagiaNoLog(log, antes, depois) {
+    return log.map(l => {
+        const [prefixo, ...resto] = l.campo.split(':');
+        if (!prefixo.startsWith('magia-') || resto.join(':') !== antes) return l;
+        const campo = `${prefixo}:${depois}`;
+        return { ...l, campo, id: l.id.endsWith(l.campo) ? l.id.slice(0, -l.campo.length) + campo : l.id };
+    });
+}
+
 /** O custo em PT deste poder é o LA da magia escolhida? */
 export function custaLaDaMagia(nome) {
     return Boolean(POR_NOME.get(normalizarNomePoder(nome))?.efeitos.some(e => e.custoPt));

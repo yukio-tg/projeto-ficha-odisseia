@@ -86,6 +86,7 @@
         box-shadow: none !important;
     }
 
+    .sheet::before,
     .sidebar,
     .sidebar-mobile-nav,
     .sheet-header,

@@ -52,6 +52,13 @@ export function enfeitarLinha(texto) {
         });
 }
 
+/** A ficha guarda uma cópia do texto da magia: se a cópia só difere do livro na formatação (negrito, tópicos, linhas), vale a do livro. */
+export function comFormatoDoLivro(salvo, livro) {
+    const semMarcas = t => (t || '').replace(/\*\*|^[ \t]*- /gm, '').replace(/\s+/g, ' ').trim();
+    const formatado = /\*\*|^[ \t]*[-•*] /m.test(salvo || ''); // o que o jogador formatou fica como está
+    return livro && !formatado && semMarcas(salvo) === semMarcas(livro) ? livro : salvo;
+}
+
 /** Texto de descrição em HTML: linhas "- texto" (ou "• texto", "* texto") viram tópicos com recuo; o resto, parágrafos. */
 export function formatarDescricao(texto) {
     let html = '';

@@ -1,12 +1,13 @@
 // fundos.js — Fundos decorativos atrás da ficha, escolhidos numa aba do painel de cores.
 // Cada padrão é um ladrilho SVG usado como máscara: a cor vem do tema (--gold2),
 // então qualquer tema pinta o desenho sozinho. Para criar um tipo novo, basta incluir
-// um item em PADROES. Além deles, imagens por link no fundo da página, no pergaminho
-// e no vidro do cabeçalho e da barra lateral.
+// um item em PADROES. Além deles, imagens por link no fundo da página, no pergaminho,
+// no pergaminho da aba Magias e no vidro do cabeçalho e da barra lateral.
 
 const CHAVE = 'odisseia-fundo-v1';
 const INTENSIDADE_PADRAO = 16;
 const IMAGEM_INT_PADRAO = 35;
+const MAGIA_INT_PADRAO = 60;
 
 // Só http(s). O href normalizado já vem com aspas e quebras de linha codificadas, então cabe em url("...").
 function linkSeguro(texto) {
@@ -208,6 +209,7 @@ function urlDoPadrao(p) {
 // ── Estado ─────────────────────────────────────────────────────────────
 // pagina: o que fica atrás da ficha (padrão desenhado ou imagem por link)
 // pergaminho: imagem por link pintada na folha, por baixo do papel
+// magia: imagem por link no lugar da página arcana, o pergaminho próprio da aba Magias
 // vidro: imagem por link, borrada e vista através de vidro no cabeçalho e na barra lateral
 // Toda imagem é só por link (aceita GIF animado): só o link vai para a ficha.
 // Cada imagem pode cobrir o espaço ('cobrir') ou repetir no tamanho original ('repetir').
@@ -247,6 +249,9 @@ function normalizar(s) {
         pergImg: linkSeguro(s?.pergImg) || antigoPerg,
         pergInt: limitar(s?.pergInt ?? (antigoPerg ? s.imgInt : undefined), 0, 100, IMAGEM_INT_PADRAO),
         pergModo: modo(s?.pergModo),
+        magiaImg: linkSeguro(s?.magiaImg),
+        magiaInt: limitar(s?.magiaInt, 0, 100, MAGIA_INT_PADRAO),
+        magiaModo: modo(s?.magiaModo),
         vidroImg: linkSeguro(s?.vidroImg),
         vidroBlur: limitar(s?.vidroBlur, 0, 40, 14),
         vidroModo: modo(s?.vidroModo),
@@ -257,7 +262,7 @@ function gravar(s) {
     try { localStorage.setItem(chaveCache, JSON.stringify(s)); } catch (e) { /* sem localStorage */ }
 }
 
-function aplicarEstado() { aplicarPagina(estado); aplicarPergaminho(estado); aplicarVidro(estado); marcar(); }
+function aplicarEstado() { aplicarPagina(estado); aplicarPergaminho(estado); aplicarMagia(estado); aplicarVidro(estado); marcar(); }
 
 /** Escolha feita aqui: aplica, guarda no cache e grava na ficha (o slider gera muitos eventos: espera parar). */
 function mudou() {
@@ -315,6 +320,26 @@ function aplicarPergaminho(s) {
     raiz.style.setProperty('--perg-int', s.pergInt / 100);
 }
 
+function aplicarMagia(s) {
+    marcarModo('data-magia-repetir', s.magiaModo);
+    if (!s.magiaImg) { delete raiz.dataset.magiaImg; return; }
+    raiz.dataset.magiaImg = '';
+    raiz.style.setProperty('--magia-img', urlCss(s.magiaImg));
+    raiz.style.setProperty('--magia-int', s.magiaInt / 100);
+}
+
+// A página arcana só é baixada e desenhada na primeira vez que aparece (aba Magias aberta, sem imagem escolhida).
+function ligarPaginaArcana() {
+    const folha = document.querySelector('.pagina-arcana');
+    if (!folha) return;
+    const olho = new ResizeObserver(() => {
+        if (!folha.clientWidth) return;
+        olho.disconnect();
+        import('./arcano/pagina.js').then(m => m.montarPaginaArcana(folha)).catch(e => console.warn('[Fundo] Página arcana:', e));
+    });
+    olho.observe(folha);
+}
+
 // O vidro é uma camada (.vidro-camada) dentro do cabeçalho e da barra lateral; o borrão é CSS,
 // então um GIF continua animado (css/fundos.css).
 function aplicarVidro(s) {
@@ -361,6 +386,7 @@ export function initFundos(sheetId = null) {
     chaveCache = sheetId ? `${CHAVE}-${sheetId}` : CHAVE;
     estado = ler();
     aplicarEstado();
+    ligarPaginaArcana();
     document.querySelectorAll('.sidebar, .sheet-header').forEach(el => {
         if (!el.querySelector(':scope > .vidro-camada')) el.insertAdjacentHTML('afterbegin', '<span class="vidro-camada" aria-hidden="true"></span>');
     });
@@ -387,11 +413,19 @@ export function initFundos(sheetId = null) {
         </section>
         <section class="fundo-secao" id="fundo-perg">
             <div class="cp-title">Fundo do pergaminho</div>
-            <p class="fundo-desc">Uma imagem por baixo do papel da ficha. A intensidade diz quanto dela atravessa o pergaminho.</p>
+            <p class="fundo-desc">Uma imagem por baixo do papel da ficha. A intensidade diz quanto dela atravessa o pergaminho. A aba Magias tem o seu próprio, logo abaixo.</p>
             ${htmlPrevia}
             ${htmlLink('fundo-perg-url')}
             ${htmlModo('pergModo')}
             ${htmlSlider('fundo-perg-int', 'Intensidade', 100)}
+        </section>
+        <section class="fundo-secao" id="fundo-magia">
+            <div class="cp-title">Pergaminho de magia</div>
+            <p class="fundo-desc">O fundo da aba Magias, na cor de Fundo do tema. Sem imagem, é o diário do arcanista, com letras que brilham perto do mouse.</p>
+            ${htmlPrevia}
+            ${htmlLink('fundo-magia-url')}
+            ${htmlModo('magiaModo')}
+            ${htmlSlider('fundo-magia-int', 'Intensidade', 100)}
         </section>
         <section class="fundo-secao" id="fundo-vidro">
             <div class="cp-title">Cabeçalho e barra lateral</div>
@@ -442,15 +476,18 @@ export function initFundos(sheetId = null) {
     const slPag = vFundos.querySelector('#fundo-int');
     slPag.addEventListener('input', () => { estado[estado.id === 'imagem' ? 'paginaImgInt' : 'int'] = Number(slPag.value); aplicarTudo(); });
 
-    // ── Pergaminho e vidro: link, prévia com Remover e slider ──
+    // ── Pergaminhos e vidro: link, prévia com Remover e slider ──
     const secPerg = vFundos.querySelector('#fundo-perg');
+    const secMagia = vFundos.querySelector('#fundo-magia');
     const secVidro = vFundos.querySelector('#fundo-vidro');
-    [[secPerg, 'pergImg'], [secVidro, 'vidroImg']].forEach(([sec, chave]) => {
+    [[secPerg, 'pergImg'], [secMagia, 'magiaImg'], [secVidro, 'vidroImg']].forEach(([sec, chave]) => {
         const link = formLink(sec.querySelector('.fundo-url'), estado[chave], href => { estado[chave] = href; aplicarTudo(); });
         sec.querySelector('.fundo-remover').addEventListener('click', () => { estado[chave] = null; link.limpar(); aplicarTudo(); });
     });
     const slPerg = secPerg.querySelector('#fundo-perg-int');
     slPerg.addEventListener('input', () => { estado.pergInt = Number(slPerg.value); aplicarTudo(); });
+    const slMagia = secMagia.querySelector('#fundo-magia-int');
+    slMagia.addEventListener('input', () => { estado.magiaInt = Number(slMagia.value); aplicarTudo(); });
     const slVidro = secVidro.querySelector('#fundo-vidro-blur');
     slVidro.addEventListener('input', () => { estado.vidroBlur = Number(slVidro.value); aplicarTudo(); });
 
@@ -470,7 +507,7 @@ export function initFundos(sheetId = null) {
     };
     marcar = () => {
         // fundo vindo da ficha (outra pessoa mudou): os campos de link mostram o atual
-        [['fundo-pagina-url', 'paginaImg'], ['fundo-perg-url', 'pergImg'], ['fundo-vidro-url', 'vidroImg']].forEach(([id, chave]) => {
+        [['fundo-pagina-url', 'paginaImg'], ['fundo-perg-url', 'pergImg'], ['fundo-magia-url', 'magiaImg'], ['fundo-vidro-url', 'vidroImg']].forEach(([id, chave]) => {
             const campo = vFundos.querySelector('#' + id);
             if (document.activeElement !== campo) campo.value = estado[chave] || '';
         });
@@ -482,9 +519,11 @@ export function initFundos(sheetId = null) {
         slider(slPag, img ? estado.paginaImgInt : estado.int, estado.id !== 'liso');
         previa(secPerg, estado.pergImg);
         slider(slPerg, estado.pergInt, !!estado.pergImg);
+        previa(secMagia, estado.magiaImg);
+        slider(slMagia, estado.magiaInt, !!estado.magiaImg);
         previa(secVidro, estado.vidroImg);
         slider(slVidro, estado.vidroBlur, !!estado.vidroImg);
-        const ativos = { paginaModo: img, pergModo: !!estado.pergImg, vidroModo: !!estado.vidroImg };
+        const ativos = { paginaModo: img, pergModo: !!estado.pergImg, magiaModo: !!estado.magiaImg, vidroModo: !!estado.vidroImg };
         vFundos.querySelectorAll('.fundo-modo').forEach(g => {
             g.classList.toggle('inativo', !ativos[g.dataset.modo]);
             g.querySelectorAll('button').forEach(b => {

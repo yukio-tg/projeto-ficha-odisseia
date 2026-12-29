@@ -4,7 +4,7 @@
    ============================================== */
 
 
-/* Graus e sheets: visibilidade controlada 100% pelo JS via style.display */
+/* Graus e sheets: visibilidade controlada 100% pelo JS via style.display. Os cartões: carta-magia.css */
 
 /* ── Container geral das sheets ── */
 .magics-container, .page {
@@ -12,64 +12,42 @@
     min-height: 85%;
 }
 
-.magic-sheet {
-    width: 100%;
-    height: 100%;
-    background: var(--sheet-bg);
-    border: 1px solid var(--p3);
-    padding: 1rem;
-    box-sizing: border-box;
+.magic-sheet { width: 100%; }
+
+/* Escola sem magia não mostra o cartão vazio */
+.magic-sheet:not(:has(.magic-card)) { display: none !important; }
+
+/* Textos soltos sobre o diário: uma sombra da cor do papel atrás deles */
+#tab-magias .sheet-empty-hint,
+#tab-magias .magic-sheet h2 {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sheet-bg) 85%, transparent);
 }
 
 /* ── Tabs ── */
-.magic-sub-tabs {
-    display: flex;
-    gap: 0;
-    margin-bottom: 0;
-    position: relative;
-    padding-bottom: 0;
-}
+.magic-sub-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
 
 .magic-tab-btn {
-    flex: 1;
-    padding: 0.5rem 1rem;
-    background: var(--p1);
-    border: 1px solid var(--p3);
-    border-right: none;
-    border-bottom: none;
+    padding: 7px 20px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: color-mix(in srgb, var(--sheet-bg) 82%, transparent);
     color: var(--ink2);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font: 700 17px/1.4 'Cinzel', serif;
     cursor: pointer;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    transition: background 0.15s, color 0.15s;
-    position: relative;
-    top: 2px;
-    border-radius: 0;
-    font-family: 'IM Fell English';
+    transition: color 0.15s, border-color 0.15s;
 }
-
-.magic-tab-btn:first-child {
-    border-radius: 6px 0 0 0;
-}
-
-.magic-tab-btn:last-child {
-    border-radius: 0 6px 0 0;
-    border-right: 1px solid var(--p3);
-}
-
-.magic-tab-btn:hover {
-    background-color: var(--p0);
-    color: var(--ink1);
-}
-
-.magic-tab-btn.active {
-    background: var(--sheet-bg);
-    color: var(--ink0);
-    border-bottom: 2px solid var(--sheet-bg);
-    z-index: 1;
-    box-shadow: none;
+.magic-tab-btn:hover { color: var(--ink0); }
+.magic-tab-btn.active { color: var(--gold1); border-color: currentColor; }
+@media (max-width: 760px) { .magic-tab-btn { padding: 7px 10px; font-size: 15px; } }
+/* no celular a busca fica em cima e os quadros dividem a linha de baixo */
+@media (max-width: 760px) {
+    #tab-magias .container-big-infos { flex-flow: row wrap; gap: 8px; }
+    #tab-magias .magic-container-searcher { flex: 1 0 100%; }
+    #tab-magias .total-pt { flex: 1 1 auto; padding-inline: 8px; }
+    #tab-magias .total-pt input { width: 44px; }
+    #tab-magias .total-pt h1 { letter-spacing: .08em; white-space: nowrap; }
 }
 
 /* ── Seção de grau ── */
@@ -81,395 +59,140 @@
     margin-bottom: 1.25rem;
 }
 
-.grau1 > h2,
-.grau2 > h2,
-.grau3 > h2,
-.grau4 > h2,
-.grauS > h2 {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink3);
-    border-bottom: 1px solid var(--p2);
-    padding-bottom: 0.3rem;
-    margin: 0 0 0.6rem 0;
-}
-
-/* Containers internos de grau 1 (existem no HTML) */
-.card-arcanismo,
-.card-feromancia,
-.card-teurgia {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-/* ── Card de magia ── */
-.magic-card {
-    border: 1px solid var(--p2);
-    border-radius: 6px;
-    background: var(--sheet-bg);
-    overflow: hidden;
-    transition: box-shadow 0.15s;
-}
-
-.magic-card:hover {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-}
-
-/* Acento lateral por tipo */
-.magic-card--arcanismo {
-    border-left: 3px solid var(--mana2);
-}
-
-.magic-card--feromancia {
-    border-left: 3px solid var(--blood2);
-}
-
-.magic-card--teurgia {
-    border-left: 3px solid var(--magic-teurgia-color, var(--tunic2));
-}
-
-/* ── Header do card ── */
-.magic-card-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.6rem;
-    background: var(--p1);
-    border-bottom: 1px solid var(--p2);
-    flex-wrap: nowrap;
-    min-height: 36px;
-}
-
-/* Botão minimizar */
-.btn-magic-minimize {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    color: var(--ink3);
-    flex-shrink: 0;
-    transition: color 0.15s;
-}
-
-.btn-magic-minimize:hover {
-    color: var(--ink0);
-}
-
-.btn-magic-minimize .material-symbols-outlined {
-    font-size: 18px;
-    transition: transform 0.2s;
-}
-
-/* LA input no header */
-.magic-la {
-    font-family: 'Cinzel', serif;
-    width: 44px;
-    min-width: 38px;
-    padding: 0.15rem 0.3rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
-    border-radius: 4px;
-    color: var(--mana1);
-    flex-shrink: 0;
-    appearance: textfield;
-    -moz-appearance: textfield;
-    /* Garante visibilidade mesmo em pergaminhos claros */
-    background: color-mix(in srgb, hsl(220, 80%, 90%) 20%, transparent);
-    border: 1px solid color-mix(in srgb, var(--mana1) 30%, transparent);
-}
-
-/* Em fundo escuro (dark paper), mana1 (#1c108a) fica invisível —
-   usa azul claro legível em vez disso */
-body.theme-dark-paper .magic-la {
-    color: hsl(220, 80%, 75%);
-    background: color-mix(in srgb, hsl(220, 80%, 75%) 12%, transparent);
-    border-color: color-mix(in srgb, hsl(220, 80%, 75%) 35%, transparent);
-}
-
-.magic-la::-webkit-outer-spin-button,
-.magic-la::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.magic-la:focus {
-    outline: none;
-    border-color: var(--ink2);
-}
-
-/* Nome da magia */
-.magic-nome {
-    flex: 1;
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--ink0);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: 0.01em;
-}
-
-/* Custo base */
-.magic-custo {
-    font-family: 'Cinzel', serif;
-    font-size: 0.9rem;
+.magic-sheet h2 {
+    width: fit-content;
+    margin: 0 0 0.6rem;
+    font: italic 400 19px/1.3 'IM Fell English', serif;
     color: var(--ink2);
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-style: italic;
 }
+.magic-sheet :is(.grau2, .grau3, .grau4, .grauS) > h2 { margin-bottom: 0; } /* aqui o vão é o da grade */
 
-#magia-dano-auto,
-#grimorio-arcano-la {
-    margin: 0 0 8px;
-    text-align: center;
-}
-
-/* O que os poderes somam à magia (Limite Técnico, Magia Favorita) */
-.magic-poderes {
-    margin: 0 0 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--ink0);
-}
-
-/* Marca do Grimório Arcano */
-.btn-magic-grimorio:not([hidden]) {
-    display: flex;
-    align-items: center;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--ink3);
-    opacity: 0.55;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.btn-magic-grimorio .material-symbols-outlined { font-size: 18px; }
-
-.btn-magic-grimorio[aria-pressed="true"] {
-    color: var(--gold0);
-    opacity: 1;
-}
-
-/* Botões de editar e remover */
-.btn-magic-edit,
-.btn-magic-remove {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    transition: color 0.15s;
-}
-
-.btn-magic-edit {
-    color: var(--ink3);
-}
-
-.btn-magic-edit:hover {
-    color: var(--gold0);
-}
-
-.btn-magic-remove {
-    color: var(--ink3);
-}
-
-.btn-magic-remove:hover {
-    color: var(--blood2);
-}
-
-.btn-magic-edit .material-symbols-outlined,
-.btn-magic-remove .material-symbols-outlined {
-    font-size: 16px;
-}
-
-/* ── Body do card ── */
-.magic-card-body {
-    padding: 0.6rem 0.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-
-/* ── Info grid ── */
-.magic-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.5rem;
-}
-
-.magic-info-field {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.78rem;
-    background: var(--p1);
-    border: 1px solid var(--p2);
-    border-radius: 4px;
-    padding: 0.15rem 0.4rem;
-    align-items: baseline;
-}
-
-.magic-info-label {
-    font-weight: 700;
-    color: var(--ink2);
-    text-transform: uppercase;
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-}
-
-.magic-info-label::after {
-    content: ':';
-}
-
-.magic-info-value {
-    color: var(--ink0);
-    font-size: 0.78rem;
-}
-
-/* ── Descrições ── */
-.magic-desc .magic-desc-unica,
-.magic-desc .magic-desc-efeito,
-.magic-desc .magic-desc-sucesso,
-.magic-desc .magic-desc-fracasso {
-    font-size: 0.82rem;
-    color: var(--ink1);
-    line-height: 1.5;
-    margin: 0 0 0.3rem 0;
-}
-
-.magic-desc .magic-desc-unica,
-.magic-desc .magic-desc-fracasso {
-    margin-bottom: 0;
-}
-
-.magic-desc--feromancia :is(.magic-desc-sucesso, .magic-desc-fracasso) p:first-child strong:first-child {
-    color: var(--ink0);
-    font-weight: 700;
-}
-
-.magic-desc--feromancia .magic-desc-sucesso p:first-child strong:first-child {
-    color: var(--green0);
-}
-
-.magic-desc--feromancia .magic-desc-fracasso p:first-child strong:first-child {
-    color: var(--blood1);
-}
-
-/* ── Aprimoramentos ── */
-.magic-aprimoramentos {
-    border-top: 1px solid var(--p2);
-    padding-top: 0.45rem;
-}
-
-.aprimoramentos-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    counter-reset: apr-counter;
-}
-
-.apr-item {
-    font-size: 0.78rem;
-    color: var(--ink1);
-    line-height: 1.4;
-    counter-increment: apr-counter;
-    padding-left: 1.2em;
-    position: relative;
-}
-
-.apr-item::before {
-    content: counter(apr-counter) '.';
-    position: absolute;
-    left: 0;
-    font-weight: 700;
-    color: var(--ink3);
-    font-size: 0.7rem;
-}
-
-.apr-custo {
-    font-weight: 700;
-    color: var(--gold0);
-    margin-right: 0.3em;
-}
-
-.apr-desc {
-    color: var(--ink1);
-}
-
-.apr-req {
-    color: var(--ink3);
-    font-style: italic;
-    font-size: 0.73rem;
-    margin-left: 0.3em;
-}
-
+/* ── Topo: Limite Arcano e "+" no azul da Mana, DT SAB no verde da Sabedoria ── */
+#tab-magias .total-pt { --tom: var(--mana1); --brilho: color-mix(in srgb, var(--mana2) 50%, #fff); --seta: var(--brilho); }
+#tab-magias .total-dt-sab { --tom: #3a8a5c; --brilho: color-mix(in srgb, #3a8a5c 55%, #fff); } /* o SAB de attrColors, em skills.js */
 #tab-magias .total-pt {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--tom) 25%, #000) 0%, color-mix(in srgb, var(--tom) 18%, #000) 100%);
+    border-color: var(--brilho);
+}
+#tab-magias .total-pt h1 { color: #fff; }
+#tab-magias .total-pt::before { background: linear-gradient(90deg, transparent, var(--brilho), transparent); }
+#tab-magias .total-pt :is(input, .separator, b) { color: var(--brilho); }
+/* Grimório Arcano e Produto-Caos: só com o poder, e cada um só na escola dele */
+#tab-magias .total-pt b { padding: 2px 4px; font: 700 20px/1.25 'Cinzel', serif; text-align: center; white-space: nowrap; }
+#tab-magias #magia-produto-caos { --tom: var(--blood1); --brilho: color-mix(in srgb, var(--blood2) 45%, #fff); }
+#tab-magias .total-pt[hidden],
+#tab-magias:not([data-escola="arcanismo"]) #grimorio-arcano-la,
+#tab-magias:not([data-escola="feromancia"]) #magia-produto-caos { display: none; }
+
+.btn-add-magic {
     background: linear-gradient(135deg, color-mix(in srgb, var(--mana1) 25%, #000) 0%, color-mix(in srgb, var(--mana1) 18%, #000) 100%);
-    border: 1px solid color-mix(in srgb, var(--mana2) 50%, #fff);
+    border-color: color-mix(in srgb, var(--mana2) 50%, #fff);
+    color: color-mix(in srgb, var(--mana2) 50%, #fff);
 }
-
-#tab-magias .total-pt h1 {
+.btn-add-magic:hover {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--mana1) 35%, #000) 0%, color-mix(in srgb, var(--mana1) 22%, #000) 100%);
+    border-color: color-mix(in srgb, var(--mana2) 50%, #fff);
     color: #fff;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--mana2) 12%, transparent);
 }
 
-#tab-magias .total-pt::before {
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mana2) 50%, #fff), transparent);
+/* ── Busca: a barra é uma tira de pergaminho com as quinas cavadas do Arcanismo ── */
+#tab-magias .magic-container-searcher { --q: 11px; --fio: var(--gold1); min-height: 60px; padding: 0 14px 0 20px; border: 0; background: none; box-shadow: none; }
+#tab-magias .magic-container-searcher:focus-within { --fio: color-mix(in srgb, var(--gold1) 55%, var(--ink1)); }
+.magic-container-searcher::before {
+    content: ''; position: absolute; inset: 0;
+    --canto: #0000 calc(var(--q) - .5px), var(--fio) var(--q) calc(var(--q) + 1px), #0000 calc(var(--q) + 1.5px);
+    --corte: #0000 calc(var(--q) - .5px), #000 var(--q);
+    background:
+        radial-gradient(circle at 0 0, var(--canto)) 0 0 / 20px 20px,
+        radial-gradient(circle at 100% 0, var(--canto)) 100% 0 / 20px 20px,
+        radial-gradient(circle at 0 100%, var(--canto)) 0 100% / 20px 20px,
+        radial-gradient(circle at 100% 100%, var(--canto)) 100% 100% / 20px 20px,
+        linear-gradient(var(--fio) 0 0) 50% 0 / calc(100% - 2 * var(--q)) 1.5px,
+        linear-gradient(var(--fio) 0 0) 50% 100% / calc(100% - 2 * var(--q)) 1.5px,
+        linear-gradient(var(--fio) 0 0) 0 50% / 1.5px calc(100% - 2 * var(--q)),
+        linear-gradient(var(--fio) 0 0) 100% 50% / 1.5px calc(100% - 2 * var(--q)),
+        linear-gradient(100deg, var(--p1), var(--p0));
+    background-repeat: no-repeat;
+    -webkit-mask: radial-gradient(circle at 0 0, var(--corte)) 0 0, radial-gradient(circle at 100% 0, var(--corte)) 100% 0, radial-gradient(circle at 0 100%, var(--corte)) 0 100%, radial-gradient(circle at 100% 100%, var(--corte)) 100% 100%;
+    mask: radial-gradient(circle at 0 0, var(--corte)) 0 0, radial-gradient(circle at 100% 0, var(--corte)) 100% 0, radial-gradient(circle at 0 100%, var(--corte)) 0 100%, radial-gradient(circle at 100% 100%, var(--corte)) 100% 100%;
+    -webkit-mask-size: 51% 51%; mask-size: 51% 51%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
+.magic-container-searcher > :is(.material-symbols-outlined, .magic-searchbox, .btn-add-magic) { position: relative; } /* acima da tira */
+#tab-magias .magic-container-searcher > .material-symbols-outlined { font-size: 22px; color: var(--gold1); opacity: 1; }
+#tab-magias .magic-searchbox input { border: 0; font-size: 20px; }
 
-#tab-magias .total-pt input {
-    color: color-mix(in srgb, var(--mana2) 40%, #fff);
+/* ── Resultados: cada um é um pedaço do próprio cartão. O selo, chapado, já vem na cor da magia;
+   a linha escolhida fica toda nessa cor. As cores são as de coresDaCarta (theme.js). ── */
+.autocomplete-magias-dropdown {
+    --papel-la: var(--recurso-la); --papel-fe: var(--recurso-fe); /* legíveis no papel da lista; dentro do achado, as da carta */
+    display: none;
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 5px);
+    inset-inline: 0;
+    max-height: min(458px, 60vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1.5px solid var(--gold1);
+    border-radius: 3px;
+    background: linear-gradient(100deg, var(--p1), var(--p0));
+    box-shadow: 0 14px 30px rgb(0 0 0 / .5);
 }
-
-#tab-magias .total-pt input:focus {
-    outline: none;
-    color: color-mix(in srgb, var(--mana2) 50%, #fff);
+.achado {
+    --letra: 'Cinzel Decorative', serif;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 57px;
+    padding: 5px 16px 5px 12px;
+    cursor: pointer;
 }
-
-#tab-magias .total-pt input[data-field="pt-total"], #tab-magias .total-pt input[data-field="la-total"], #tab-magias .total-pt input[data-field="dt-sab"] {
-    color: color-mix(in srgb, var(--mana2) 50%, #fff);
+.achado--feromancia { --letra: 'Grenze Gotisch', serif; }
+.achado--teurgia { --letra: 'Uncial Antiqua', serif; }
+.achado + .achado { border-top: 1px solid color-mix(in srgb, var(--p4) 45%, transparent); }
+.achado:is(:hover, .achado--ativo) {
+    background: url(/image/arcano/pergaminho-leve.webp) center / 1100px auto, var(--face);
+    background-blend-mode: soft-light;
+    box-shadow: inset 0 0 0 1.5px var(--detalhe), inset 0 0 26px color-mix(in srgb, var(--detalhe) 38%, transparent);
 }
+.achado > * { pointer-events: none; }
 
-#tab-magias .total-pt .separator {
-    color: color-mix(in srgb, var(--mana2) 50%, #fff);
+.achado-custo { flex: none; width: 34px; text-align: center; color: var(--papel-la); }
+.achado-custo--fe { color: var(--papel-fe); }
+.achado-custo b { display: block; font: 700 23px/1 'Cinzel', serif; }
+.achado-custo small { font: 700 11px/1.1 'Cinzel', serif; }
+.achado:is(:hover, .achado--ativo) .achado-custo { color: var(--recurso-la); }
+.achado:is(:hover, .achado--ativo) .achado-custo--fe { color: var(--recurso-fe); }
+
+.achado-selo {
+    flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--face); color: var(--detalhe);
+    box-shadow: inset 0 0 0 1.5px var(--detalhe), 0 2px 5px rgb(0 0 0 / .45);
 }
+.achado--feromancia .achado-selo { border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%; } /* pingo de cera */
+.achado-selo .icone-poder { width: 27px; height: 27px; }
 
-#tab-magias .total-pt.pt-over-limit ,#tab-magias .total-pt.la-over-limit{
+.achado-texto { display: grid; gap: 1px; min-width: 0; }
+.achado-texto strong { font: 700 17px/1.2 var(--letra); color: var(--ink0); }
+.achado--feromancia .achado-texto strong { font-size: 20px; line-height: 1; }
+.achado-texto small { font: italic 400 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.achado:is(:hover, .achado--ativo) strong { color: var(--tinta); }
+.achado:is(:hover, .achado--ativo) .achado-texto small { color: var(--suave); }
+.achado mark { background: none; color: inherit; text-decoration: underline 1.5px; text-underline-offset: .2em; } /* onde a busca casou */
+
+#tab-magias .total-pt.la-over-limit {
     border-color: var(--blood1);
     background: linear-gradient(135deg, color-mix(in srgb, var(--blood0) 45%, #000) 0%, color-mix(in srgb, var(--blood0) 65%, #000) 100%);
     color: var(--blood2);
 }
 
-#tab-magias .total-pt.pt-over-limit::before ,#tab-magias .total-pt.la-over-limit::before{
+#tab-magias .total-pt.la-over-limit { --brilho: #ffe1d6; }
+
+#tab-magias .total-pt.la-over-limit::before {
     background: linear-gradient(90deg, transparent, var(--blood1), var(--blood2), var(--blood1), transparent);
     color: var(--blood2);
-}
-
-/* Botão Adicionar */
-.btn-add-magic{
-    background: linear-gradient(135deg, color-mix(in srgb, var(--mana1) 25%, #000) 0%, color-mix(in srgb, var(--mana1) 18%, #000) 100%);
-    border: 1px solid color-mix(in srgb, var(--mana2) 50%, #fff);
-    color: color-mix(in srgb, var(--mana2) 50%, #fff);
-}
-
-.btn-add-magic:hover{
-    background: linear-gradient(135deg, color-mix(in srgb, var(--mana1) 35%, #000) 0%, color-mix(in srgb, var(--mana1) 22%, #000) 100%);
-    border: 1px solid color-mix(in srgb, var(--mana2) 50%, #fff);
-    color: color-mix(in srgb, var(--mana2) 50%, #fff);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--mana2) 12%, transparent);
 }
 
 .la-excedido {
@@ -477,72 +200,6 @@ body.theme-dark-paper .magic-la {
     font-weight: 700;
     color: #ffe1d6;
     text-align: center;
-}
-
-/* ── Autocomplete dropdown ── */
-.autocomplete-magias-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--p0);
-    border: 1px solid var(--p3);
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-    max-height: 220px;
-    overflow-y: auto;
-    z-index: 200;
-    display: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-}
-
-.autocomplete-item-magia {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.6rem;
-    cursor: pointer;
-    font-size: 0.82rem;
-    border-bottom: 1px solid var(--p1);
-    transition: background 0.1s;
-}
-
-.autocomplete-item-magia:last-child {
-    border-bottom: none;
-}
-
-.autocomplete-item-magia:hover,
-.autocomplete-item-magia--active {
-    background: var(--p1);
-}
-
-.autocomplete-magia-la {
-    font-family: 'Cinzel', serif;
-    font-size: 0.72rem;
-    font-weight: 700;
-    border-radius: 3px;
-    padding: 0.05rem 0.35rem;
-    color: var(--mana1);
-    min-width: 22px;
-    text-align: center;
-    flex-shrink: 0;
-}
-
-body.theme-dark-paper .autocomplete-magia-la {
-    color: hsl(220, 80%, 75%);
-}
-
-.autocomplete-magia-nome {
-    flex: 1;
-    color: var(--ink0);
-    font-weight: 600;
-}
-
-.autocomplete-magia-tipo {
-    font-size: 0.7rem;
-    color: var(--ink3);
-    font-style: italic;
-    flex-shrink: 0;
 }
 
 /* ── Editor flutuante (overlay) ── */
@@ -657,124 +314,6 @@ body.theme-dark-paper .autocomplete-magia-la {
     line-height: 1.45;
 }
 
-/* Linha de dois/três campos */
-.edit-row-two {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0.6rem;
-}
-
-/* Grid de infos técnicas */
-.edit-infos-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-}
-
-.edit-required {
-    color: var(--blood2);
-    font-style: normal;
-    margin-left: 0.2em;
-}
-
-/* Seção de aprimoramentos no editor */
-.edit-aprimoramentos-section {
-    border-top: 1px solid var(--p2);
-    padding-top: 0.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.edit-aprimoramentos-section h4 {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink2);
-    margin: 0;
-}
-
-.edit-aprs-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.apr-edit-row {
-    display: grid;
-    grid-template-columns: 90px 1fr 130px 28px;
-    gap: 0.4rem;
-    align-items: center;
-}
-
-.apr-edit-row input {
-    padding: 0.28rem 0.4rem;
-    font-size: 0.8rem;
-    background: var(--p0);
-    border: 1px solid var(--p3);
-    border-radius: 4px;
-    color: var(--ink0);
-    font-family: inherit;
-    box-sizing: border-box;
-    width: 100%;
-}
-
-.apr-edit-row input:focus {
-    outline: none;
-    border-color: var(--ink2);
-}
-
-.btn-apr-remove-edit {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--ink3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 4px;
-    transition: background 0.15s, color 0.15s;
-}
-
-.btn-apr-remove-edit:hover {
-    background: color-mix(in srgb, var(--blood1) 12%, var(--p0));
-    color: var(--blood2);
-}
-
-.btn-apr-remove-edit .material-symbols-outlined {
-    font-size: 16px;
-}
-
-.btn-apr-add-edit {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: var(--p1);
-    border: 1px dashed var(--p3);
-    border-radius: 4px;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.78rem;
-    color: var(--ink2);
-    cursor: pointer;
-    align-self: flex-start;
-    transition: background 0.15s, color 0.15s;
-    font-family: inherit;
-}
-
-.btn-apr-add-edit:hover {
-    background: var(--p2);
-    color: var(--ink0);
-}
-
-.btn-apr-add-edit .material-symbols-outlined {
-    font-size: 15px;
-}
-
-/* Footer do editor */
 .magic-editor-footer {
     padding: 0.65rem 1rem;
     background: var(--p1);
@@ -991,21 +530,6 @@ body.theme-dark-paper .autocomplete-magia-la {
 .fonte-spell-fe {
     color: var(--gold0);
     font-size: 8px;
-}
-
-/* Fonte badge on teurgia magic card */
-.magic-fonte-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    font-family: 'Cinzel', serif;
-    font-size: 8px;
-    color: var(--gold0);
-    background: color-mix(in srgb, var(--gold1) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--gold1) 25%, transparent);
-    border-radius: 3px;
-    padding: 1px 5px;
-    margin-left: auto;
 }
 
 /* Fonte selector in magic editor (for teurgia spells) */

@@ -15,7 +15,7 @@
     transition: font-variation-settings .2s;
 }
 
-.tab-list li .aba-img {
+.aba-img {
     flex: none;
     width: 19px;
     height: 19px;
@@ -23,13 +23,14 @@
     -webkit-mask: var(--ico) center / contain no-repeat;
     mask: var(--ico) center / contain no-repeat;
 }
-.tab-list li[data-tab="geral"] { --ico: url(/image/abas/geral.svg); }
-.tab-list li[data-tab="pericias"] { --ico: url(/image/abas/pericias.svg); }
-.tab-list li[data-tab="habilidades"] { --ico: url(/image/abas/habilidades.svg); }
-.tab-list li[data-tab="magias"] { --ico: url(/image/abas/magias.svg); }
-.tab-list li[data-tab="inventario"] { --ico: url(/image/abas/inventario.svg); }
-.tab-list li[data-tab="besta"] { --ico: url(/image/abas/besta.svg); }
-.tab-list li[data-tab="anotacoes"] { --ico: url(/image/abas/anotacoes.svg); }
+/* Os mesmos desenhos na lateral, na barra do celular, no menu "Mais" e no editor da barra (mesa = Geral). */
+:is([data-tab="geral"], [data-tab="mesa"], [data-aba="mesa"]) > .aba-img { --ico: url(/image/abas/geral.svg); }
+:is([data-tab="pericias"], [data-aba="pericias"]) > .aba-img { --ico: url(/image/abas/pericias.svg); }
+:is([data-tab="habilidades"], [data-aba="habilidades"]) > .aba-img { --ico: url(/image/abas/habilidades.svg); }
+:is([data-tab="magias"], [data-aba="magias"]) > .aba-img { --ico: url(/image/abas/magias.svg); }
+:is([data-tab="inventario"], [data-aba="inventario"]) > .aba-img { --ico: url(/image/abas/inventario.svg); }
+:is([data-tab="besta"], [data-aba="besta"]) > .aba-img { --ico: url(/image/abas/besta.svg); }
+:is([data-tab="anotacoes"], [data-aba="anotacoes"]) > .aba-img { --ico: url(/image/abas/anotacoes.svg); }
 
 .tab-list li.active .aba-ico { font-variation-settings: 'FILL' 1; }
 

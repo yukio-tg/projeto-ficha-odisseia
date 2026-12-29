@@ -1,0 +1,998 @@
+[
+ {
+  "id": "fer_adaga_mental",
+  "tipo": "feromancia",
+  "nome": "Adaga Mental",
+  "la": 2,
+  "execucao": "protagonista",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "descricao_geral": "Você perfura a mente de seu alvo, infringindo dano psicológico.",
+  "descricao_sucesso": "Você desfere 4d6 pontos de dano mental.",
+  "descricao_fracasso": "Você sofre 4d6 pontos de dano mental.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Você aumenta o dano em +6.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "Além disso, deixa o alvo Alquebrado.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Além disso, deixa o alvo Abalado.",
+    "requisito": null
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "fer_clivar",
+  "tipo": "feromancia",
+  "nome": "Clivar",
+  "la": 2,
+  "execucao": "protagonista",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "descricao_geral": "Você encosta na alma de seu oponente desferindo diversos cortes que fragmentam seu alvo de dentro para fora.",
+  "descricao_sucesso": "O alvo sofre 3d6+2 pontos de dano de Corte.",
+  "descricao_fracasso": "Você sofre 1d6 pontos de dano de Corte.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumenta o dano em +1d6+1. Esse aprimoramento pode ser pego uma quantidade de vezes igual aos Graus Mágicos que você possui acesso (até 2x em Grau 2, 3x em Grau 3, 4x em Grau 4).",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Em Sucesso, o alvo fica Sangrando.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "O ataque tem dano máximo garantido.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "fer_mao_lamina",
+  "tipo": "feromancia",
+  "nome": "Mão-Lâmina",
+  "la": 2,
+  "execucao": "protagonista",
+  "alvo": "você",
+  "duracao": "cena",
+  "descricao_geral": "Você transforma sua mão numa arma.",
+  "descricao_sucesso": "Uma de suas mãos torna-se uma arma de até raridade Comum que pode ser utilizada para desferir ataques. A mão não pode empunhar objetos. A magia pode ser liberada com uma ação livre.",
+  "descricao_fracasso": "Sua mão é deformada, tornando-se incapaz de empunhar objetos. Esse efeito dura uma cena e não pode ser segurada.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "A arma em sua mão sofre uma modificação extra.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Você torna sua mão uma arma de até raridade Incomum.",
+    "requisito": null
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "fer_ruina",
+  "tipo": "feromancia",
+  "nome": "Ruína",
+  "la": 4,
+  "execucao": "protagonista",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "descricao_geral": "Você toca a alma de um ser e desfere uma lesão poderosa, que aumenta a cada vez que a magia é repetida.",
+  "descricao_sucesso": "O alvo sofre 2d8+1 pontos de dano mágico, aumentando em +1d8+1 para cada vez que o alvo sofrer do uso dessa magia na cena.",
+  "descricao_fracasso": "O acúmulo de dano reseta.",
+  "aprimoramentos": [
+   {
+    "custo": "+3 PM",
+    "descricao": "Execução torna-se Coesão.",
+    "requisito": null
+   },
+   {
+    "custo": "+5 PM",
+    "descricao": "O aumento de dano aumenta para +2d8+2 durante esta conjuração.",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "fer_transfusao",
+  "tipo": "feromancia",
+  "nome": "Transfusão",
+  "la": 4,
+  "execucao": "protagonista",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "descricao_geral": "Você pode transferir Pontos de Vida ou Pontos de Mana entre você e um ser voluntário.",
+  "descricao_sucesso": "Os pontos são transferidos livremente.",
+  "descricao_fracasso": "Ambos os envolvidos no processo perdem 10 PV ou PM e a troca não funciona.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "Você pode realizar a troca de pontos entre dois alvos voluntários.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você pode forçar a transição de pontos de um inimigo igual a até 20. Em Fracasso o ser fica imune a transfusões não voluntárias até o fim do dia.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "Essa magia permite passar condições (desde que não permanentes) entre os alvos da magia.",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "fer_deformar",
+  "tipo": "feromancia",
+  "nome": "Deformar",
+  "la": 5,
+  "execucao": "protagonista",
+  "alvo": "1 ser",
+  "duracao": "cena",
+  "descricao_geral": "Você provoca alterações violentas e repulsivas no corpo de um ser, causando danos internos e deixando sequelas graves na aparência. Um alvo desta magia não pode sofrê-la de novo na mesma cena, exceto por dano.",
+  "descricao_sucesso": "O alvo sofre 2d4 pontos de dano mágico, além de ficar impossibilitado de usar um dos braços, uma das pernas (fica Lento) ou um dos olhos (fica Ofuscado). A mudança se mantém até o fim da cena e ainda deixa o alvo com -5 em testes de Carisma.",
+  "descricao_fracasso": "O efeito tem um chicote em você, te imputando o mesmo ônus do inimigo (exceto o dano).",
+  "aprimoramentos": [
+   {
+    "custo": "+3 PM",
+    "descricao": "A autoestima do indivíduo é ferida e o medo toma sua alma; sua Inertidão reduz em 5.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "A deformação provoca 4d4 pontos de dano e afeta até 2 membros distintos.",
+    "requisito": null
+   },
+   {
+    "custo": "+5 PM",
+    "descricao": "Em Fracasso, o ônus não se aplicará a você, mas em troca você sofre o dobro do dano que o alvo sofreria por essa magia.",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "fer_hemomancia",
+  "tipo": "feromancia",
+  "nome": "Hemomancia",
+  "la": 5,
+  "execucao": "protagonista",
+  "alvo": "você",
+  "duracao": "cena",
+  "descricao_geral": "Essa magia te permite a manipulação da mana contida em seu sangue, podendo adaptar sua forma para até três benefícios distintos. Para conjurá-la você perde 2d8 pontos de Vida (em Sucesso). Em Fracasso, a manipulação não acontece como devido e você fica Sangrando.\n\nArma de Sangue: Seu sangue é projetado em formas pontiagudas usáveis como arma. Desfere 2d6 de dano de Perfuração, crítico 19/x2.\n\nAprimoramento Sanguíneo: Você fica imune a Sangrando até o fim da cena e recebe +2 em testes de Destreza, Força ou Constituição.\n\nDescarnar: Duração torna-se instantânea e alvo 1 ser. Você puxa o sangue do inimigo, desferindo 2d8+2 de dano Trevas.",
+  "descricao_sucesso": "Escolha um dos três benefícios acima e o aplique normalmente.",
+  "descricao_fracasso": "A manipulação falha e você fica Sangrando.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Você reduz o dano recebido na conjuração à zero.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você pode como ação de Coesão mover um inimigo que já tenha sofrido de Descarnar até 3m em qualquer direção.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "A Arma de Sangue tem seu crítico aumentado para 18/x2.5; o Descarnar deixa o alvo Sangrando; ou o Aprimoramento Sanguíneo te oferece 5 RD a dano.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "fer_fusao",
+  "tipo": "feromancia",
+  "nome": "Fusão",
+  "la": 13,
+  "execucao": "complexa",
+  "alvo": "1 ser e você",
+  "duracao": "cena",
+  "descricao_geral": "Você torna-se capaz de fundir-se a um alvo voluntário. Ambos tornam-se apenas um ser, somando PV, PM e Fé. Todo dano ou efeito que afetar um é aplicado aos dois. Nos testes, utilize o maior valor de perícia entre as duas fichas. A fusão possui duas ações protagonistas (uma por indivíduo). Habilidades, hábitos e magias não são compartilhados. A fusão só pode ser desfeita no fim da cena.",
+  "descricao_sucesso": "A fusão ocorre normalmente.",
+  "descricao_fracasso": "Fracasso >25%: Algo terrível acontece no meio do processo, a decidir pelo Cronista. Fracasso <25%: Ambos os indivíduos morrem.",
+  "aprimoramentos": [
+   {
+    "custo": "+3 PM",
+    "descricao": "Permite que a fusão seja desfeita como ação livre em qualquer ponto da cena.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Você funde alvos que não sejam você. Ainda precisam ser voluntários.",
+    "requisito": null
+   },
+   {
+    "custo": "+10 PM",
+    "descricao": "Você se torna capaz de fundir até 3 indivíduos, recebendo uma ação protagonista extra respectiva ao terceiro ser.",
+    "requisito": null
+   }
+  ],
+  "grau": "S"
+ },
+ {
+  "id": "teu_aspecto_flamejante",
+  "tipo": "teurgia",
+  "nome": "Aspecto Flamejante",
+  "fe": 1,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "toque",
+  "alvo": "1 arma",
+  "duracao": "cena",
+  "descricao": "Ao ser invocada a bênção de Agni sobre uma arma, ela se tornará incandescente até o fim da cena. A chama não queimará seu portador, mas aumentará o dano da arma em +2d6 de Fogo. Todo alvo que sofrer mais de 10 pontos de dano de fogo fica Em Chamas.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumentará os dados de dano em +2.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Reduzirá a margem de crítico em 1 e o multiplicador de crítico em 0.5.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "O dano passará a usar d10 como dado base.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Aumentará o alcance para curto e alternará o alvo para armas à sua escolha.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_chama_viva",
+  "tipo": "teurgia",
+  "nome": "Chama-Viva",
+  "fe": 1,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "alvo": "1 ser",
+  "area": "esfera raio de 4.5m",
+  "duracao": "instantânea",
+  "resistencia": "Reflexos anula",
+  "descricao": "Uma pequena e calorosa chama flui de suas mãos, partindo vorazmente contra um inimigo no alcance, queimando-o em 2d10 pontos de dano de Fogo. Logo em seguida a chama parte para o inimigo mais próximo desde que esteja a até 4.5m do anterior. A reação continua em cadeia, nunca afetando o mesmo alvo mais de duas vezes. Todos têm direito a um teste de Reflexos para evitar a chama.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "A resistência muda para 'Reflexos reduz à metade'.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Todos que falharem no teste de Resistência ficam Em Chamas.",
+    "requisito": null
+   },
+   {
+    "custo": "+8 PM",
+    "descricao": "O dano da chama aumenta em +2d10 e seu raio de alcance aumenta para 9m.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_combustao_espontanea",
+  "tipo": "teurgia",
+  "nome": "Combustão Espontânea",
+  "fe": 2,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "médio",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "resistencia": "Esforço reduz à metade e ignora condição",
+  "descricao": "Uma chama se expande do peito do alvo, queimando-o através de uma explosão interna. O alvo é acometido de 4d6+6 pontos de dano de Fogo e fica Em Chamas.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumenta o dano em +2d6+6.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "A explosão se espalha, desferindo o mesmo dano e condição contra todo ser adjacente ao inimigo. Estes também fazem o teste de Resistência, porém usando Reflexos.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+7 PM",
+    "descricao": "Muda o alvo para seres à sua escolha.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_dobra_de_fogo",
+  "tipo": "teurgia",
+  "nome": "Dobra de Fogo",
+  "fe": 3,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "médio",
+  "alvo": "1 chama",
+  "duracao": "instantânea",
+  "descricao": "Você altera a forma do fogo e faz as labaredas se dobrarem à sua vontade. Escolha um dos 4 efeitos dentro de uma chama no alcance:\n\nPuxar: Você move uma chama por até 9m. Caso atravesse um ser, este sofre 3d8 de Fogo (Reflexos anula).\nModelar: Aumenta ou reduz de tamanho uma chama em uma categoria (chamas maiores causam +1d de dano; menores, -1d; se chegar a 0, se extingue).\nExtinguir: A chama se extingue.\nEsquentar: O alvo torna-se um Objeto ardente. Quem o segurar deve fazer Esforço para não largá-lo, sofrendo 1d8 de Fogo.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 FE",
+    "descricao": "Parte do efeito torna-se a ignição de uma chama de tamanho médio, não necessitando alterar apenas chamas pré-existentes.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Lança-chamas: Você transforma uma chama em uma rajada flamejante que avança contra um inimigo, desferindo 4d8 de Fogo e deixando-o Em Chamas. Reflexos reduz o dano à metade e ignora a condição. A chama se extingue ao fim da rajada.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM e +1 FE",
+    "descricao": "Círculo de Fogo: Um círculo de chamas te rodeia. Todo ser a menos de 3m deve fazer Esforço ou sofrer 2d6 de Fogo. Você recebe +2 de Defesa contra ataques a distância vindos de fora do círculo. Sustentado com 1 FE por rodada.",
+    "requisito": "Requer Grau 2."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_vinganca_do_fogo",
+  "tipo": "teurgia",
+  "nome": "Vingança do Fogo",
+  "fe": 3,
+  "divindade": "Agni",
+  "execucao": "reação complexa",
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "descricao": "Ao ser alvo de um ataque, você pode conjurar essa magia para retornar o mesmo dano que sofrer em dano de Fogo contra o inimigo.",
+  "aprimoramentos": [
+   {
+    "custo": "+5 FE",
+    "descricao": "O dano flui em retorno sob seu valor integral — ou seja, todo o dano do ataque e não apenas o que você sofreu.",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "teu_explosao",
+  "tipo": "teurgia",
+  "nome": "Explosão",
+  "fe": 4,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "médio",
+  "alvo": "seres",
+  "area": "esfera com 1.5m de raio",
+  "duracao": "instantânea",
+  "resistencia": "Reflexos reduz à metade e não voa",
+  "descricao": "Você impele uma explosão em um alvo no seu campo de visão. Os alvos no alcance sofrem 6d8 pontos de dano de Fogo e voam na direção oposta a você (3m para cada 10 pontos de dano sofridos).",
+  "aprimoramentos": [
+   {
+    "custo": "+3 PM",
+    "descricao": "Aumenta o raio da explosão para 3m.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Aumenta o dano em +24 do mesmo tipo.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 FE e +2 PM",
+    "descricao": "A execução torna-se complexa e a explosão é múltipla, atacando até 3 seres em alcance curto com 3 explosões diferentes.",
+    "requisito": null
+   },
+   {
+    "custo": "+1 FE e +4 PM",
+    "descricao": "Muda o alvo para seres à sua escolha, podendo escolher quem é afetado pela área.",
+    "requisito": "Requer Grau 3."
+   },
+   {
+    "custo": "+2 FE",
+    "descricao": "Reduz o alcance para toque e o alvo para 1 ser, área torna-se nula. Você toca no alvo e causa 8d8 de Fogo; a resistência não pode ignorar o voo.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "teu_chuva_de_meteoros",
+  "tipo": "teurgia",
+  "nome": "Chuva de Meteoros",
+  "fe": 6,
+  "divindade": "Agni",
+  "execucao": "protagonista",
+  "alcance": "longo",
+  "alvo": "até 10 seres",
+  "area": "1m de raio por meteoro",
+  "duracao": "instantânea",
+  "descricao": "Você invoca uma nuvem de meteoros a 70m acima do chão. Marque 10 pontos no alcance onde os meteoros cairão (raio 1m cada). Os meteoros caem no início do seu próximo turno, dando chance de reorganização. Um ser nos espaços marcados sofre 4d4×2 de dano de Fogo e fica Atordoado por uma rodada. O dano dos meteoros não se acumula em um mesmo ser.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "A magia muda para uma rajada instantânea de meteoros que acerta tudo em 6m de raio, desferindo 4d10 de dano de Fogo (Reflexos reduz à metade). Não se acumula com outros aprimoramentos.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 FE",
+    "descricao": "A magia muda para apenas um grande meteoro com raio de 10m, causando 10d4×2 de dano de Fogo e deixando todos Atordoados e Em Chamas no alcance.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 FE",
+    "descricao": "Os meteoros só atingem o solo no início da segunda rodada. Isso dobra o raio individual dos meteoros e aumenta o multiplicador de dano para ×3.",
+    "requisito": null
+   }
+  ],
+  "grau": 3
+ },
+ {
+  "id": "teu_inferno",
+  "tipo": "teurgia",
+  "nome": "Inferno",
+  "fe": 10,
+  "divindade": "Agni",
+  "execucao": "complexa",
+  "alcance": "pessoal",
+  "alvo": "seres",
+  "area": "círculo (14m de raio)",
+  "duracao": "cena",
+  "resistencia": "Poder reduz à metade",
+  "descricao": "A terra grita, monólitos se erguem, dentes nascem do chão e lava borbulha entre fissuras. Todos na área (exceto você) sofrem 4d10 de dano de Fogo e ficam Em Chamas e Vulneráveis a dano de Fogo. Essas condições não podem ser retiradas por nenhum efeito — apenas ao ficar duas rodadas fora da área. Sobrepõe a magia Furacão de Zephyra. Só pode ser conjurada uma vez por dia.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 FE",
+    "descricao": "Todo ser que entrar em Morrendo na área do Inferno sofre 60 de Fogo por turno que permanecer em Morrendo.",
+    "requisito": null
+   },
+   {
+    "custo": "+1 FE",
+    "descricao": "Essa magia afeta qualquer ser voando, nadando ou enterrado dentro ou sobre a área, sendo puxado se necessário.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 FE",
+    "descricao": "Aumenta a área em +4m de raio.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 FE",
+    "descricao": "Escolha até 3 seres para serem imunes aos efeitos de Em Chamas e ao dano.",
+    "requisito": null
+   }
+  ],
+  "grau": 4
+ },
+ {
+  "id": "teu_sono_profundo",
+  "tipo": "teurgia",
+  "nome": "Sono Profundo",
+  "fe": 1,
+  "divindade": "Gaya",
+  "execucao": "complexa",
+  "alcance": "toque",
+  "alvo": "1 ser",
+  "duracao": "cena",
+  "resistencia": "Poder anula",
+  "descricao": "Essa magia atribui ao alvo a condição Inconsciente, colocando-o dentro de um sonho elegido por você. O alvo tem direito a um teste de Poder todo turno para forçar o despertar; após dois sucessos acorda e fica imune ao Sono Profundo até o fim do dia. Sofrer dano concede bônus no teste de despertar igual ao valor do dano.",
+  "aprimoramentos": [
+   {
+    "custo": "Truque",
+    "descricao": "Coloca um alvo voluntário sob o efeito da magia.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "Reduz a execução a protagonista.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Torna necessários dois sucessos consecutivos para despertar do sono.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumenta o alcance para curto.",
+    "requisito": "Requer Grau 2."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_criar_golem",
+  "tipo": "teurgia",
+  "nome": "Criar Golem",
+  "fe": 5,
+  "divindade": "Gaya",
+  "execucao": "complexa",
+  "alcance": "curto",
+  "duracao": "cena",
+  "descricao": "Você imbui a terra de energia, trazendo à vida um Golem que te obedece. O Golem possui 30 PV, 20 RD a dano, +5 em testes de Constituição/Força, +2 em Sabedoria, 0 em Inteligência/Destreza, tamanho Grande, nível 4 e deslocamento 6m. Possui 2 ataques: Marretada (4d8 de dano Terra) e Rolar (investida de 6m em linha, derruba e 2d8 de dano Terra). Máximo de 2 Golens por cena.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "Os bônus do Golem aumentam em +2 (nível +1).",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "A vida do Golem aumenta em +20 (nível +1).",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "O dano e ataque do Golem aumentam num valor igual ao dado-modificador de Magia (ex.: Magia III = +1d8 no ataque e dano; nível +2).",
+    "requisito": null
+   },
+   {
+    "custo": "+1 FE",
+    "descricao": "O Golem recupera 2 PV todo início de rodada e a duração muda para 1 dia (nível +1).",
+    "requisito": null
+   },
+   {
+    "custo": "+4 FE",
+    "descricao": "O Golem torna-se Enorme, deslocamento 9m, bônus +2, PV +20, dano +2d6 (nível +3).",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "teu_laminas_de_gelo",
+  "tipo": "teurgia",
+  "nome": "Lâminas de Gelo",
+  "fe": 2,
+  "divindade": "Thalasya",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "alvo": "até 3 seres",
+  "duracao": "instantânea",
+  "resistencia": "Reflexos anula",
+  "descricao": "Você conjura 3 estalagmites de gelo puro disparadas contra até 3 inimigos. Cada Lâmina desfere 1d8 de dano de Água. Um único teste de Reflexos por alvo — em falha sofre todas as lâminas direcionadas a ele. Se as 3 lâminas forem contra um só alvo, Reflexos reduz apenas à metade.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumenta o número de lâminas para 5 e o número de alvos para até 5 seres.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+5 PM",
+    "descricao": "Aumenta o número de lâminas para 8 e o número de alvos para até 8 seres.",
+    "requisito": "Requer Grau 3."
+   },
+   {
+    "custo": "+10 PM",
+    "descricao": "Aumenta o número de lâminas para 15 e o número de alvos para até 15 seres.",
+    "requisito": "Requer Grau 4."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_tsunami",
+  "tipo": "teurgia",
+  "nome": "Tsunami",
+  "fe": 10,
+  "divindade": "Thalasya",
+  "execucao": "complexa",
+  "alcance": "pessoal",
+  "alvo": "seres",
+  "area": "círculo (25m de raio)",
+  "duracao": "cena",
+  "resistencia": "Poder reduz à metade",
+  "descricao": "Um mar repentino alaga o ambiente em cascatas de água. Tudo na área é Terreno Difícil e todos ficam Vulneráveis a dano de Água — condições não removíveis até o Tsunami encerrar. A cada duas rodadas (a partir da inicial) uma onda gigantesca desfere 4d10 de dano de Água e deixa todos Caídos e Asfixiados (Esforço DT SAB reduz dano à metade e evita Asfixiado). Para sair de Asfixiado/Caído: Trabalho DT SAB+2 por onda passada. Sobrepõe o Inferno de Agni. Uma vez por dia. Você é imune a todos os efeitos negativos desta magia.",
+  "aprimoramentos": [
+   {
+    "custo": "+0 FE",
+    "descricao": "Um ser Inconsciente sob o Tsunami é movido 10m em direção aleatória.",
+    "requisito": null
+   },
+   {
+    "custo": "+1 FE",
+    "descricao": "Afeta qualquer ser voando, nadando ou enterrado dentro ou sobre a área, sendo puxado se necessário.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 FE",
+    "descricao": "Escolha até 3 seres para serem imunes aos danos e condições desta magia.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 FE",
+    "descricao": "Reduz o intervalo das ondas para toda rodada.",
+    "requisito": null
+   }
+  ],
+  "grau": 4
+ },
+ {
+  "id": "teu_levitacao",
+  "tipo": "teurgia",
+  "nome": "Levitação",
+  "fe": 1,
+  "divindade": "Zephyra",
+  "execucao": "reação simples",
+  "alcance": "curto",
+  "alvo": "até 2 objetos",
+  "duracao": "cena",
+  "descricao": "Você levita até dois objetos de peso 2 dentro do alcance. Para fins mecânicos eles são considerados empunhados (mas não podem realizar ataques).",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "A duração muda para instantânea e você realiza uma manobra Desarmar contra um ser em alcance curto, podendo usar Magia como perícia base.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "A magia levita objetos de até peso 5.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "A magia levita até 5 objetos de uma vez.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 FE",
+    "descricao": "A magia levita um ser de até tamanho médio em alcance curto por 4.5m (Poder anula).",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "É possível atacar com objetos que estejam levitando.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "teu_vulto",
+  "tipo": "teurgia",
+  "nome": "Vulto",
+  "fe": 5,
+  "divindade": "Zephyra",
+  "execucao": "protagonista",
+  "alcance": "pessoal",
+  "alvo": "você",
+  "duracao": "cena",
+  "descricao": "Seu corpo se move a uma velocidade sobrenatural, tornando-se instável. Você recebe +5 em testes de resistência e em testes baseados em Destreza, +10 de Defesa e tem seu deslocamento dobrado. Enquanto sob o efeito, fica Vulnerável a todo tipo de dano. Pode desfazer a magia todo início ou final de turno.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 FE",
+    "descricao": "Você recebe uma ação protagonista extra. Isso torna a duração Sustentada (2 FE).",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "arc_ilusao",
+  "tipo": "arcanismo",
+  "nome": "Ilusão",
+  "la": 1,
+  "custo": "2 PM",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "area": null,
+  "alvo": "seres à sua escolha",
+  "duracao": "cena",
+  "resistencia": "Perspicácia desacredita",
+  "descricao": "Você projeta uma ilusão visual (uma pessoa, uma parede...) ou sonora (um grito de socorro, um uivo assustador...). A magia projeta apenas imagens ou sons simples, com volume equivalente à voz de uma pessoa. Não é possível criar cheiros, texturas ou temperaturas, nem sons complexos, como uma música ou diálogo. Seres e objetos atravessam uma ilusão sem sofrer dano, mas a magia pode, por exemplo, esconder uma armadilha ou emboscada. A ilusão é dissipada se você sair do alcance.",
+  "aprimoramentos": [
+   {
+    "custo": "0 PM",
+    "descricao": "A ilusão é simplificada ao máximo sendo utilizada para criar imagens borradas ou pouco nítidas que surgem e desaparecem em instantes, esse efeito pode ser usado para causar paranóia ou sobrepor rapidamente um texto ou imagem.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "A magia é realizada para tornar um ser mais poderoso e ameaçador, aumentando em +3 todos os testes de Carisma realizado contra inimigos que estejam à mais de 3m de você.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Muda o efeito para até 12m e a duração para sustentada. Você pode criar ilusões de imagem e sons combinados, e pode criar sons complexos, odores e sensações térmicas. Também pode criar sensações táteis, como texturas; objetos ainda atravessam a ilusão, mas seres não conseguem atravessá-la sem passar em um teste de Vontade. A cada rodada, você pode usar uma ação livre para mover a imagem ou alterar o som, como aumentar o volume ou fazer com que pareça se afastar ou se aproximar, ainda dentro dos limites do efeito. Você pode, por exemplo, criar a ilusão de um fantasma que anda pela sala, controlando seus movimentos. A ilusão ainda é incapaz de causar ou sofrer dano. Quando você para de sustentar a magia, a imagem ou som persistem por mais uma rodada antes da magia se dissipar.",
+    "requisito": "Requer 2º Grau."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "arc_raio_magico",
+  "tipo": "arcanismo",
+  "nome": "Raio Mágico",
+  "la": 1,
+  "custo": "2 PM",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "area": "linha",
+  "alvo": "seres",
+  "duracao": "instantânea",
+  "resistencia": "Reflexos anula",
+  "descricao": "Você dispara um feixe mágico que perfura tudo em seu caminho. Seres que estiverem na área sofrem 2d6 pontos de dano Mágico.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "O alcance aumenta para médio.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "O dano aumenta em +2d6.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "O efeito se altera para parar ao acertar o primeiro inimigo na linha. Além disso, para cada dado de dano que a magia é capaz de desferir, você pode reparti-lo entre alvos diferentes. Por exemplo, se a magia estiver desferindo 4d6 pontos de dano de mágico, você pode escolher atacar dois alvos diferentes dentro do alcance, cada um sofrendo apenas 2d6 pontos de dano mágico. Nessa lógica, você é capaz de repartir um feixe poderoso, em vários feixes fracos.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "A magia demora 2 turnos para ser conjurada, no segundo turno ela custa uma ação complexa que desfere 10d8 pontos de dano Mágico em seu alvo.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+1 PM",
+    "descricao": "O dano aumenta em +2d6.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "arc_corte",
+  "tipo": "arcanismo",
+  "nome": "Corte",
+  "la": 2,
+  "custo": "4 PM",
+  "execucao": "protagonista",
+  "alcance": "médio",
+  "area": null,
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "resistencia": "Reflexos anula",
+  "descricao": "Você desfere um corte de magia que avança em linha reta. A magia desfere 2d6 pontos de dano de Corte contra o primeiro alvo que for atingido. Caso o ser esteja a alcance curto o dano aumenta para 2d10.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "Aumenta o dano em +6.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Aumenta o dano em +1d.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Muda a área para Linha Reta e o corte alcança todos os seres ali dentro, não parando no primeiro alvo.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Muda o alcance para pessoal, agora a magia afeta todos os seres dentro de uma esfera (raio 3m). Todos no alcance sofrem 3d10 pontos de dano de Corte e a resistência muda para Esforço.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Aumenta o dano em +2d+6.",
+    "requisito": "Requer Grau 2."
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Muda a execução para Complexa, te permitindo escolher aumentar o dado base de dano (longo) para d8 e (curto) para d12 ou aumentar o alcance da magia para longo.",
+    "requisito": "Requer Grau 3."
+   }
+  ],
+  "grau": 1
+ },
+ {
+  "id": "arc_bola_de_elemento",
+  "tipo": "arcanismo",
+  "nome": "Bola de (Elemento)",
+  "la": 4,
+  "custo": "8 PM",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "area": null,
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "resistencia": "reflexos reduz à metade e evita condição",
+  "descricao": "Você imbui mana elemental à um constructo de sua feitoria. Ao escolher essa magia, defina dentre um dos 4 elementos naturais, qual você aprendeu a imbuir nesse feitiço. A magia cria uma bola de (elemento) que avança em linha reta e desfere 4d6+4 pontos de dano de (elemento). Dependendo do elemento, ela ainda causa uma condição. Fogo: deixa o alvo Em Chamas; Água: deixa o alvo Lento; Terra: deixa o alvo Fraco; Ar: deixa o alvo Desprevenido. A condição dura no máximo 2 rodadas.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "Você aumenta o alcance para longo.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você aumenta o dano em +2d6+2.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você imbui a magia com outro efeito natural, que não, a sua.",
+    "requisito": null
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "arc_cura",
+  "tipo": "arcanismo",
+  "nome": "Cura",
+  "la": 4,
+  "custo": "8 PM",
+  "execucao": "protagonista",
+  "alcance": "toque",
+  "area": null,
+  "alvo": "1 ser",
+  "duracao": "instantânea",
+  "resistencia": null,
+  "descricao": "A magia costura carne, acalma a pele, estanca sangramentos e além de todos os efeitos essenciais para uma recuperação, ela regenera o corpo através de cicatrização acelerada. Você recupera 2d8+3 PV.",
+  "aprimoramentos": [
+   {
+    "custo": "+1 PM",
+    "descricao": "Aumenta a recuperação em +1d8+3.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "Aumenta o alcance para curto.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "A magia muda sua duração para cena, e passa a recuperar 1d8 PV por rodada. Dessa maneira, a magia só pode recuperar um máximo de 19 PV.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "A execução muda para coesão.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "O alvo muda para seres à sua escolha.",
+    "requisito": "Requer Grau 3"
+   }
+  ],
+  "grau": 2
+ },
+ {
+  "id": "arc_barreira",
+  "tipo": "arcanismo",
+  "nome": "Barreira",
+  "la": 6,
+  "custo": "12 PM",
+  "execucao": "protagonista",
+  "alcance": "curto",
+  "area": "linha 6m",
+  "alvo": "área",
+  "duracao": "cena",
+  "resistencia": null,
+  "descricao": "Você ergue um muro de mana de até 6m de largura e 3m de altura, esse muro oferece cobertura parcial quando nas bordas e total quando totalmente coberto. O muro possui 60 PV e 15 RD a dano.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "O muro é usado de maneira criativa para oferecer obstáculos aos inimigos, tornando uma área de até 6m de raio em terreno dificil.",
+    "requisito": null
+   },
+   {
+    "custo": "+2 PM",
+    "descricao": "O muro é usado de maneira criativa para facilitar escaladas ou construir atalhos, oferecendo +5 em testes de Acrobacia.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "O muro aumenta em mais 12m para serem distribuídos entre altura e largura.",
+    "requisito": null
+   },
+   {
+    "custo": "+4 PM",
+    "descricao": "Esse aprimoramento pode ser usado desde que esteja adjacente ao muro, pois restaura a vida dele completamente em troca dos PM deste aprimoramento e uma ação protagonista.",
+    "requisito": null
+   },
+   {
+    "custo": "+5 PM",
+    "descricao": "Os PV e a RD do muro dobram.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Você transforma o muro numa jaula cubica trancada de 3x3m. Ela é capaz de conter até 9 seres dentro dela. Para prender um ser, basta com que ele esteja no alcance da magia. O alvo ainda tem direito à um teste de Reflexos para evitar com que seja preso, caso tenha sucesso, ele foge antes da jaula se fechar.",
+    "requisito": null
+   }
+  ],
+  "grau": 3
+ },
+ {
+  "id": "arc_teletransporte",
+  "tipo": "arcanismo",
+  "nome": "Teletransporte",
+  "la": 10,
+  "custo": "20 PM",
+  "execucao": "coesão",
+  "alcance": "longo",
+  "area": null,
+  "alvo": "você",
+  "duracao": "instantânea",
+  "resistencia": null,
+  "descricao": "Você pode se teletransportar para qualquer espaço que consiga enxergar em até alcance longo. Caso se teletransportar e atacar um inimigo no mesmo turno, ele é considerado Desprevenido.",
+  "aprimoramentos": [
+   {
+    "custo": "+2 PM",
+    "descricao": "Você faz um selo num ambiente que esteja, tornando aquele ponto um marco que poderá ser teletransportado independentemente da distância como uma ação complexa. O teletransporte de longas distâncias se mantém livre, desde que o selo ou o ambiente em que este esteja não seja mudado drasticamente e que nem você e nem o selo estejam separados por uma barreira de inibição mágica.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você conjura a magia como reação complexa, se for alvo de um ataque enquanto faz isso, o ataque tem 50% de chance de pegar em um ser adjacente a você.",
+    "requisito": null
+   },
+   {
+    "custo": "+3 PM",
+    "descricao": "Você pode deslocar qualquer ser que esteja te tocando com o teleporte.",
+    "requisito": null
+   }
+  ],
+  "grau": 4
+ },
+ {
+  "id": "arc_tecnica_suprema",
+  "tipo": "arcanismo",
+  "nome": "Técnica Suprema",
+  "la": 12,
+  "custo": "24 PM",
+  "execucao": "complexa",
+  "alcance": "pessoal",
+  "area": "esfera 12m raio",
+  "alvo": "você",
+  "duracao": "sustentada",
+  "resistencia": null,
+  "descricao": "Você gasta uma quantia exacerbada de mana ao redor de você, construindo uma nuvem de essencial invisível que aprimora suas magias e capacidades ao limite. Enquanto você e o alvo estiverem dentro do raio de efeito, ninguém pode resistir à uma DT sua e você recebe +10 em todos os testes que realizar. Caso alguém utilize essa magia sobre a sua, ambas são canceladas.",
+  "aprimoramentos": [
+   {
+    "custo": "+5 PM",
+    "descricao": "A técnica recorta uma barreira na borda de seu alcance, impedindo que qualquer ser saia, apenas entre. A barreira pode ser quebrada por alguém do lado de fora, tendo em si 100 PV e 10 RD.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Suas magias desferem dano dobrado.",
+    "requisito": null
+   },
+   {
+    "custo": "+6 PM",
+    "descricao": "Você conjura a técnica em uma forma reduzida, em conjunto com alguma outra magia. A execução torna-se livre e a duração torna-se instantânea, dobrando o dano de uma magia que esteja conjurando ou garantindo que o alvo falhe no teste de resistência.",
+    "requisito": null
+   }
+  ],
+  "grau": "S"
+ }
+]

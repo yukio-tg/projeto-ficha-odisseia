@@ -165,8 +165,8 @@ function descricaoMagia(m) {
     if (m.custo) partes.push(`Custo: ${m.custo}`);
     if (m.descricao) partes.push(m.descricao);
     if (m.descricao_geral) partes.push(m.descricao_geral);
-    if (m.descricao_sucesso) partes.push('Sucesso: ' + m.descricao_sucesso);
-    if (m.descricao_fracasso) partes.push('Fracasso: ' + m.descricao_fracasso);
+    if (m.descricao_sucesso) partes.push((m.descricao_sucesso.startsWith('- ') ? 'Sucesso:\n' : 'Sucesso: ') + m.descricao_sucesso);
+    if (m.descricao_fracasso) partes.push((m.descricao_fracasso.startsWith('- ') ? 'Fracasso:\n' : 'Fracasso: ') + m.descricao_fracasso);
     (m.aprimoramentos || []).forEach(a => partes.push(`${a.custo || ''} ${a.descricao || ''}`.trim()));
     return partes.filter(Boolean);
 }
@@ -563,7 +563,7 @@ function textoContexto(perfil) {
 
 // ── Colocar na ficha ──────────────────────────────────────────────────────────
 
-function colocar(e) {
+async function colocar(e) {
     if (!e.podeAdicionar || leitura()) return;
     if (e.grupo === 'monstro') {
         pendente = e.key;
@@ -571,7 +571,7 @@ function colocar(e) {
         return;
     }
     if (e.kind === 'poder') adicionarPoderCatalogo(e.raw);
-    else if (e.kind === 'magia') adicionarMagiaCatalogo(e.raw, { exigirFonteCompativel: true });
+    else if (e.kind === 'magia') await adicionarMagiaCatalogo(e.raw, { exigirFonteCompativel: true });
     else if (e.kind === 'item') adicionarItemCatalogo(e.raw);
     else if (e.kind === 'aspecto') {
         const id = bestaId || listarBestasConsulta()[0]?.id;

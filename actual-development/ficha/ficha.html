@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Grenze+Gotisch:wght@700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap"
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Habibi&family=Jost:ital,wght@0,100..900;1,100..900&family=UnifrakturCook:wght@700&display=swap"
@@ -22,6 +22,7 @@
     <!-- fonte dos dados: sem preload, as rolagens ficam em branco até ela chegar (font-display: block) -->
     <link rel="preload" href="./fonts/dados/odisseia-dados.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./css/style-main.css">
+    <link rel="stylesheet" href="./css/pagina-arcana.css">
     <link rel="stylesheet" href="./css/fundos.css">
     <link rel="stylesheet" href="./css/base-visual.css">
     <link rel="stylesheet" href="./css/suggest.css">
@@ -159,6 +160,8 @@
         </nav>
 
         <main class="sheet">
+            <!-- pergaminho da aba Magias (js/ui/fundos.js) -->
+            <div class="pagina-arcana" aria-hidden="true"></div>
             <header class="sheet-header">
                 <div class="header-body">
                     <div class="header-crest">⚜</div>
@@ -885,7 +888,6 @@
 
                 <!-- MAGIAS -->
                 <div class="page" id="tab-magias">
-                    <div class="sh">Magias</div>
                     <div class="container-big-infos">
                         <div class="magic-container-searcher">
                             <span class="material-symbols-outlined">search</span>
@@ -910,10 +912,16 @@
                                 <input type="number" data-field="dt-sab" value="10" min="0">
                             </div>
                         </div>
+                        <div class="total-pt" id="grimorio-arcano-la" role="status" title="LA das magias guardadas no Grimório Arcano" hidden>
+                            <h1>Grimório</h1>
+                            <b></b>
+                        </div>
+                        <div class="total-pt" id="magia-produto-caos" role="status" title="Bônus no teste de produto-caos" hidden>
+                            <h1>Produto-Caos</h1>
+                            <b></b>
+                        </div>
                     </div>
 
-                    <p id="magia-dano-auto" role="status" hidden></p>
-                    <p id="grimorio-arcano-la" role="status" hidden></p>
                     <div class="magic-sub-tabs">
                         <button class="magic-tab-btn active" data-magic-tab="arcanismo">Arcanismo</button>
                         <button class="magic-tab-btn" data-magic-tab="feromancia">Feromancia</button>
@@ -943,7 +951,6 @@
                             </div>
                         </div>
                         <div class="sheet-feromancia magic-sheet" data-magic-sheet="feromancia">
-                            <p id="magia-produto-caos" role="status" hidden></p>
                             <div class="list-card-feromancia">
                                 <div class="grau1">
                                     <h2>1° Grau</h2>

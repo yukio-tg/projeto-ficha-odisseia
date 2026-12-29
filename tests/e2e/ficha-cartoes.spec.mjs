@@ -212,13 +212,13 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await expect(poderes).toHaveCount(2);
     await poderes.nth(0).locator('.btn-summarize').click(); // fecha o primeiro
 
-    // Magia (nasce fechada): abrimos
+    // Magia escrita do zero: já nasce aberta para preencher
     await irPara(page, 'magias');
     await page.locator('.magic-searchbox input').fill('Minha magia');
     await page.click('#btn-add-magic');
     const magias = page.locator('.magic-card');
     await expect(magias).toHaveCount(1);
-    await magias.first().locator('.btn-magic-minimize').click(); // abre
+    await expect(magias.first().locator('.magic-card-body')).toBeVisible();
 
     // Item (nasce fechado): abrimos um, outro fica fechado
     await irPara(page, 'inventario');
@@ -260,6 +260,108 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await irPara(page, 'magias');
     await page.locator('.magic-card .btn-magic-minimize').first().click();
     expect(await naoSalvoVisivel(page)).toBe(false);
+  });
+
+  test('Feromancia: a Inertidão anotada vale no lugar de tamanho e nível, soma o LA e não suja a ficha', async ({ page }) => {
+    await abrirFichaNova(page, 'Inertidao');
+    await irPara(page, 'magias');
+    await page.locator('.magic-searchbox input').fill('Clivar');
+    await page.click('#btn-add-magic');
+    const clivar = page.locator('.magic-card--feromancia');
+    await clivar.locator('.btn-magic-minimize').click();
+    const conta = (dt, pm) => Promise.all([
+      expect(clivar.locator('.carta-miolo .carta-dt')).toHaveText(dt),
+      expect(clivar.locator('.magic-custo')).toHaveText(pm),
+    ]);
+    await conta('10', '3 PM'); // médio 7 + nível 1 + LA 2; um terço em PM
+    await salvar(page);
+    await clivar.locator('.carta-inertidao').fill('28');
+    await conta('30', '10 PM');
+    await clivar.locator('.apr-item label').first().click(); // +2 PM pesa no custo e na DT
+    await conta('32', '12 PM');
+    await clivar.locator('.carta-inertidao').fill('');
+    await conta('12', '5 PM');
+    expect(await naoSalvoVisivel(page)).toBe(false);
+  });
+
+  test('Arcanismo: com Truque marcado a magia gasta 1 PM', async ({ page }) => {
+    await abrirFichaNova(page, 'Truque');
+    await irPara(page, 'magias');
+    await page.locator('.magic-searchbox input').fill('Ilusão');
+    await page.click('#btn-add-magic');
+    const ilusao = page.locator('.magic-card--arcanismo');
+    await expect(ilusao.locator('.magic-custo')).toHaveText('2 PM');
+    await ilusao.locator('.btn-magic-minimize').click();
+    await ilusao.locator('.apr-item', { hasText: 'simplificada' }).locator('label').click();
+    await expect(ilusao.locator('.magic-custo')).toHaveText('1 PM');
+  });
+
+  test('nome da magia aparece inteiro no cartão fechado, no celular e em janela estreita', async ({ page }) => {
+    await abrirFichaNova(page, 'Nomes');
+    await irPara(page, 'magias');
+    await page.locator('.magic-searchbox input').fill('Aprimoramento Forçado');
+    await page.click('#btn-add-magic');
+    const nome = page.locator('.magic-card[data-collapsed="true"] .magic-nome');
+    await expect(nome).toHaveText('Aprimoramento Forçado');
+    for (const width of [360, 861, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await nome.evaluate(el => el.scrollWidth <= el.clientWidth && getComputedStyle(el).whiteSpace !== 'nowrap'), `${width}px`).toBe(true);
+    }
+  });
+
+  test('magia: clicar no campo edita ali mesmo, salva como foi escrito e só exclui com dois cliques', async ({ page }) => {
+    await abrirFichaNova(page, 'EditaMagia');
+    await irPara(page, 'magias');
+    await page.locator('.magic-searchbox input').fill('Raio Mágico');
+    await page.click('#btn-add-magic');
+    const raio = page.locator('.magic-card--arcanismo');
+    await raio.locator('.btn-magic-minimize').click();
+    await salvar(page);
+
+    // a descrição formatada mostra o texto cru para editar, e volta formatada
+    const descricao = raio.locator('.magic-desc-unica');
+    await descricao.click();
+    await expect(descricao).toContainText('2d6');
+    await descricao.fill('Queima **tudo** em 3d6.');
+    expect(await naoSalvoVisivel(page)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(descricao.locator('strong')).toHaveText('tudo');
+
+    // a bolinha marca, o texto edita: mexer no texto não desmarca, e o custo novo pesa na hora
+    const segundo = raio.locator('.apr-item').nth(1);
+    await segundo.locator('label').click();
+    await expect(raio.locator('.magic-custo')).toHaveText('4 PM');
+    await segundo.locator('.apr-desc').click();
+    await segundo.locator('.apr-custo').fill('+5 PM');
+    await expect(raio.locator('.magic-custo')).toHaveText('7 PM');
+    await page.keyboard.press('Enter');
+    await expect(segundo.locator('input')).toBeChecked();
+
+    // sem custo escrito, vale o do livro: LA × 2
+    await segundo.locator('label').click();
+    await raio.locator('.magic-custo').click();
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Enter');
+    await expect(raio.locator('.magic-custo')).toHaveText('2 PM');
+    // o símbolo atrás do custo é o do grau: trocar o grau troca o símbolo na hora
+    const basico = await raio.locator('.carta-simbolo').innerHTML();
+    await raio.getByLabel('Grau', { exact: true }).selectOption('3');
+    expect((await raio.locator('.carta-simbolo').innerHTML()).length).toBeGreaterThan(basico.length);
+
+    await salvar(page);
+    await recarregar(page);
+    await irPara(page, 'magias');
+    await expect(page.locator('.grau3 .magic-card--arcanismo')).toHaveCount(1);
+    await expect(raio.locator('.magic-desc-unica strong')).toHaveText('tudo');
+    await expect(raio.locator('.apr-custo').nth(1)).toHaveText('+5 PM');
+
+    const excluir = raio.locator('.combat-card__excluir');
+    await excluir.click();
+    await expect(raio).toHaveCount(1);
+    await excluir.click();
+    await expect(raio).toHaveCount(0);
+    await page.getByRole('button', { name: 'Desfazer' }).click();
+    await expect(raio.locator('.magic-nome')).toHaveText('Raio Mágico');
   });
 
   test('o estado fechado sobrevive ao recarregar sem salvar à mão (salvamento silencioso)', async ({ page }) => {
@@ -357,4 +459,42 @@ test('restaura o efeito visual da condição ao reabrir a ficha', async ({ page 
   await reabrir();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(efeito).toHaveCSS('backdrop-filter', 'none');
+});
+
+test('Alquebrado soma 1 PM direto no custo de magias e poderes, sem mudar o que é salvo', async ({ page }) => {
+  await abrirFichaNova(page, 'Alquebrado');
+  await irPara(page, 'habilidades');
+  await page.click('#btn-add-power');
+  const visor = page.locator('.card-power [data-visor="custo"]'), base = page.locator('.card-power .other-costs-input');
+  await visor.fill('-8');
+  await visor.blur();
+  await irPara(page, 'magias');
+  await page.locator('.magic-searchbox input').fill('Ilusão');
+  await page.click('#btn-add-magic');
+  const magia = page.locator('.magic-card--arcanismo .magic-custo');
+  await expect(magia).toHaveText('2 PM');
+
+  await irPara(page, 'combate');
+  await page.locator('#add-condicao-btn').click();
+  await page.getByLabel('Nome da condição', { exact: true }).fill('Alquebrado');
+  await page.getByLabel('Nome da condição', { exact: true }).blur(); // a condição vale ao sair do campo
+  await expect(magia).toHaveText('3 PM');
+  await expect(visor).toHaveValue('-9 PM');
+  await expect(base).toHaveValue('-8 PM');
+
+  await salvar(page);
+  await recarregar(page);
+  await expect(visor).toHaveValue('-9 PM');
+  await expect(base).toHaveValue('-8 PM');
+  await irPara(page, 'habilidades');
+  await visor.focus(); // ao editar, aparece o custo escrito
+  await expect(visor).toHaveValue('-8 PM');
+  await visor.blur();
+  await expect(visor).toHaveValue('-9 PM');
+
+  await irPara(page, 'combate');
+  await page.getByLabel('Nome da condição', { exact: true }).fill('');
+  await page.getByLabel('Nome da condição', { exact: true }).blur();
+  await expect(visor).toHaveValue('-8 PM');
+  await expect(magia).toHaveText('2 PM');
 });

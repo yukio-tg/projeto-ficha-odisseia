@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página arcana — fundo para as magias</title>
+<link rel="stylesheet" href="../css/palette.css">
+<link rel="stylesheet" href="../ficha/css/pagina-arcana.css">
+<style>
+@font-face { font-family: KHScala; src: url(../ficha/fonts/KHScala.otf); }
+
+body { margin: 0; background: var(--leath0); }
+
+.pagina-arcana { position: fixed; inset: 0; }
+
+.cores { position: fixed; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; max-width: calc(100vw - 48px); padding: 10px 12px; border-radius: 8px; background: rgb(0 0 0 / .82); color: #fff; font: 13px system-ui, sans-serif; }
+.cores label { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="pagina-arcana" aria-hidden="true"></div>
+
+<script type="module">
+import { montarPaginaArcana } from '../ficha/js/ui/arcano/pagina.js';
+import { PALETTE, SHEET_THEME_PRESETS, buildThemeVars, colorsFromHex } from '../js/theme-palette.js';
+
+const folha = document.querySelector('.pagina-arcana'), url = new URLSearchParams(location.search);
+
+/* Só para experimentar: ?tema=nixya aplica um tema da ficha, &base=pergaminho usa o papel dele em vez do couro, e ?cores mostra os controles. */
+const CORES = ['papel', 'tinta', 'destaque'], BASES = { couro: ['--leath0', '--gold2', '--blood2'], pergaminho: ['--sheet-bg', '--ink1', '--blood2'] };
+function aplica(slug, base) {
+    const t = SHEET_THEME_PRESETS.find(p => p.slug === slug), acha = id => PALETTE.find(c => c.id === id);
+    const trio = t.hex ? colorsFromHex({ fundo: t.hex[0], metalico: t.hex[1], pergaminho: t.hex[2] }) : [t.f, t.m, t.p].map(acha);
+    for (const [nome, cor] of Object.entries(buildThemeVars(...trio))) document.documentElement.style.setProperty(nome, cor);
+    CORES.forEach((v, i) => folha.style.setProperty('--' + v, `var(${BASES[base][i]})`));
+}
+if (url.has('tema')) aplica(url.get('tema'), url.get('base') || 'couro');
+
+montarPaginaArcana(folha);
+
+if (url.has('cores')) {
+    document.body.insertAdjacentHTML('beforeend', `<form class="cores">
+        <label>Tema <select name="tema">${SHEET_THEME_PRESETS.map(t => `<option value="${t.slug}">${t.name}</option>`).join('')}</select></label>
+        <label>Base <select name="base"><option>couro</option><option>pergaminho</option></select></label>
+        ${CORES.map(v => `<label><input type="color" name="${v}">${v}</label>`).join('')}</form>`);
+    const painel = document.querySelector('.cores'), mostra = () => CORES.forEach(v => painel[v].value = getComputedStyle(folha).getPropertyValue('--' + v).trim());
+    if (url.has('tema')) painel.tema.value = url.get('tema');
+    painel.base.value = url.get('base') || 'couro';
+    mostra();
+    painel.addEventListener('input', e => {
+        const { name, value, form } = e.target;
+        if (e.target.type === 'color') folha.style.setProperty('--' + name, value);
+        else { aplica(form.tema.value, form.base.value); mostra(); }
+    });
+}
+</script>
+</body>
+</html>

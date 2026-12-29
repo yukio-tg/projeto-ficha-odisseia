@@ -18,6 +18,7 @@ import { autoCalcEnabled, setSheetMode, isModoRegras, MODO_LIVRE, MODO_REGRAS, a
 import { atualizarInertidao, calcStats, updateVisibilityByLevel, updateFeVisibility, atualizarDtSab } from './core/calculation.js';
 import { initPowers, getPoderesCatalogo, setPowersState } from './ui/powers.js';
 import { initMagias } from './ui/magias.js';
+import { initSetasNumero } from './ui/setas-numero.js';
 import { initInventory } from './ui/inventory.js';
 import { initItemEffects, reaplicarBonusProtecao } from './core/item-effects.js';
 import { initBesta } from './ui/besta.js';
@@ -407,6 +408,7 @@ async function initAllModules() {
     popularReacoesPreset();
     initHerancaToggle();
     initItemEffects();
+    initSetasNumero();
     await Promise.all([initPowers(), initMagias(), initInventory(), initBesta()]);
     initGrimorio();
     initAnotacoes();
@@ -517,8 +519,8 @@ function wireCalculations() {
         CALC_FIELDS.forEach(field => {
             document.querySelectorAll(`[data-field="${field}"]`).forEach(el => {
                 el.addEventListener('input', (e) => {
-                    // e.isTrusted = true only for real user interactions (not programmatic dispatches)
-                    if (e.isTrusted) addManualOverride(field);
+                    // e.isTrusted = true only for real user interactions (not programmatic dispatches); `manual` são as setas
+                    if (e.isTrusted || e.detail?.manual) addManualOverride(field);
                 });
             });
         });

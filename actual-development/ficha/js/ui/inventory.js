@@ -644,19 +644,20 @@ function restaurarItem(data) {
     document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
 }
 
-function descartarItem(card) {
+async function descartarItem(card) {
     if (card.dataset.dependeDe) return; // sai com o poder
     const snap = snapshotItem(card);
     const cardId = card.dataset.cardId;
     const cat = card.querySelector('.item-categoria-select')?.value || 'básico';
-    onItemRemoved(cardId, cat, getCardItemData(card));
+    const resposta = onItemRemoved(cardId, cat, getCardItemData(card));
     esquecerCartao('item:' + cardId);
     card.remove();
     atualizarPesoTotal();
     atualizarContadoresRaridade();
     salvarInventarioLocal();
-    offerUndo('Item removido', () => restaurarItem(snap));
     document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
+    await resposta; // o desfazer dura pouco: só aparece depois que o livro da Fonte fecha
+    offerUndo('Item removido', () => restaurarItem(snap));
 }
 
 function colocarItem(itemData, nomeForcado) {

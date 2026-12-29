@@ -23,6 +23,9 @@ import {
     luminanciaRGB,
     rgbToHsl,
     corLegivel,
+    coresDaMagia,
+    coresDaCarta,
+    CORES_DEUSA,
 } from '../../../js/theme-palette.js';
 
 const STORAGE_KEY = 'odisseia-theme-v1';
@@ -117,8 +120,10 @@ function marcarCouroClaro(root) {
     root.dataset.couroClaro = '';
 }
 
-// Cores assinatura dos recursos, as mesmas das barras de Vida, Mana e Fé; os verdes são do PT, o azul claro do LA e o laranja queimado da RD.
-const COR_RECURSO = { pt: '#2e9e4f', 'pt-claro': '#8aa81c', pm: '#4f6bf0', pv: '#ea4545', fe: '#f05fae', la: '#2fa8e0', rd: '#b5651d' };
+// Cores assinatura dos recursos, as mesmas das barras de Vida e Fé; os verdes são do PT, o azul claro do LA e o laranja queimado da RD.
+// O PM escrito é um royal mais escuro que o da barra, que segue no brilho.
+const BRILHO_PM = '#4f6bf0';
+const COR_RECURSO = { pt: '#2e9e4f', 'pt-claro': '#8aa81c', pm: '#1f3bc4', pv: '#ea4545', fe: '#f05fae', la: '#2fa8e0', rd: '#b5651d' };
 
 // Cores do tema clareadas ou escurecidas até contrastar com o pergaminho: molduras do Combate (Fundo)
 // e ícones dos campos (Detalhes, que em temas como o Nixya some no papel).
@@ -131,8 +136,28 @@ function definirCoresLegiveis(root) {
     root.style.setProperty('--detalhe-legivel', rgbToHex(corLegivel(cor('--gold1'), cor('--p0'), 3)));
     for (const [recurso, hex] of Object.entries(COR_RECURSO)) {
         root.style.setProperty(`--recurso-${recurso}`, legivelNoPapel(hex));
-        root.style.setProperty(`--brilho-${recurso}`, hex);
+        root.style.setProperty(`--brilho-${recurso}`, recurso === 'pm' ? BRILHO_PM : hex);
     }
+    pintarMagias(cor);
+}
+
+// A aba Magias usa o Fundo como papel: as mesmas variáveis, com outro valor só dentro dela, na aba lateral
+// que a abre e no editor de magia. Fora da tela não vale: a impressão é sempre em papel branco.
+const ACENTOS_MAGIA = ['--gold0', '--gold1', '--mana1', '--mana2', '--blood1', '--blood2', '--green0', '--tunic2'];
+function pintarMagias(cor) {
+    const acentos = Object.fromEntries(ACENTOS_MAGIA.map(v => [v, cor(v)]));
+    for (const [recurso, hex] of Object.entries(COR_RECURSO)) acentos[`--recurso-${recurso}`] = hexToRgb(hex);
+    acentos['--detalhe-legivel'] = acentos['--gold1'];
+    const vars = Object.entries(coresDaMagia(cor('--leath0'), acentos)).map(([v, hex]) => `${v}: ${hex};`).join(' ');
+    let estilo = document.getElementById('cores-magias');
+    if (!estilo) document.head.append(estilo = Object.assign(document.createElement('style'), { id: 'cores-magias' }));
+    const tema = { couro: cor('--leath0'), papel: cor('--sheet-bg'), tinta: cor('--ink1'), detalhe: cor('--gold1') };
+    const cartas = ['arcanismo', 'feromancia', 'teurgia', ...Object.keys(CORES_DEUSA)].map(qual => {
+        const deusa = qual in CORES_DEUSA ? qual : '', tipo = deusa ? 'teurgia' : qual;
+        const cores = Object.entries(coresDaCarta(tipo, deusa, tema, COR_RECURSO)).map(([v, hex]) => `${v}: ${hex};`).join(' ');
+        return `:is(.magic-card--${tipo}, .achado--${tipo}, .folha--${tipo})${deusa && `[data-deusa="${deusa}"]`} { ${cores} }`; // .achado: o resultado da busca; .folha: o livro das Fontes
+    }).join('\n');
+    estilo.textContent = `@media screen { #tab-magias, .tab-list li.active[data-tab="magias"], .magic-editor { ${vars} color: var(--ink1); }\n${cartas} }`;
 }
 
 /** Uma cor livre ('#rrggbb') no tom mais próximo que se lê bem no papel do tema atual. */

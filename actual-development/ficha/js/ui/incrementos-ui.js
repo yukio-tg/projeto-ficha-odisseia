@@ -554,7 +554,7 @@ function criarPainel() {
     });
 
     painel.append(head, body);
-    document.body.appendChild(painel);
+    document.body.insertBefore(painel, document.getElementById('popup-condicao')); // antes dele: o CSS afasta a pilha com ~
     return painel;
 }
 

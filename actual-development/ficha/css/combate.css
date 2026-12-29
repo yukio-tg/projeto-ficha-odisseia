@@ -1417,8 +1417,8 @@ textarea[data-brecha-notes]:focus {
 }
 /* sobra no fim da página, para rolar o conteúdo até acima da pilha */
 .page-wrap::after { content: ''; display: block; height: var(--alertas-altura, 0px); }
-/* o painel de Incrementos (306px) mora no mesmo canto até ser arrastado */
-body:has(.incr-panel:not([hidden]):not([style*="left"])) #popup-condicao { right: 338px; }
+/* o painel de Incrementos (306px) mora no mesmo canto até ser arrastado. Com body:has(), cada mudança na página custava 8 ms */
+.incr-panel:not([hidden]):not([style*="left"]) ~ #popup-condicao { right: 338px; }
 .condicao-alerta {
     display: flex;
     flex: none;
@@ -1450,7 +1450,7 @@ body.mode-readonly .condicao-alerta .condicao-menos { display: none; }
 @media (max-width: 600px) {
     /* acima da barra de abas e abaixo do "Desfazer" (80) e do painel de Incrementos (90) */
     #popup-condicao { right: 8px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 79; max-height: 40vh; }
-    body:has(.incr-panel:not([hidden]):not([style*="left"])) #popup-condicao { right: 8px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
+    .incr-panel:not([hidden]):not([style*="left"]) ~ #popup-condicao { right: 8px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
     .condicao-alerta { padding: 3px 6px; font-size: 12px; }
     .condicao-alerta .condicao-menos { width: 40px; height: 34px; }
 }

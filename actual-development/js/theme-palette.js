@@ -250,6 +250,71 @@ export function corLegivel(rgb, papel, minimo = 4.5) {
 }
 
 /**
+ * Papel da aba Magias: a cor de Fundo no lugar do pergaminho. Os tons dos cartões vão do couro para a tinta,
+ * e as tintas e os acentos são clareados ou escurecidos até se lerem nos cartões.
+ * @param {number[]} couro  rgb do Fundo (--leath0).
+ * @param {Record<string, number[]>} acentos  variável → rgb de cada cor usada como texto na aba.
+ */
+export function coresDaMagia(couro, acentos) {
+    const { h, s } = rgbToHsl(couro), escuro = luminanciaRGB(couro) < 0.18;
+    const tintas = Object.entries(genInk(h, s, escuro))
+        .map(([v, cor]) => { const [mh, ms, ml] = cor.match(/[\d.]+/g).map(Number); return [v, hslToRgb({ h: mh, s: ms, l: ml })]; });
+    const rumo = hslToRgb({ h, s: s * 0.6, l: escuro ? 85 : 10 }), papel = k => couro.map((c, i) => c + (rumo[i] - c) * k);
+    const tons = { '--sheet-bg': couro, '--p0': papel(0.04), '--p1': papel(0.1), '--p2': papel(0.2), '--p3': papel(0.34), '--p4': papel(0.52) };
+    const legiveis = [...tintas, ...Object.entries(acentos)].map(([v, cor]) => [v, corLegivel(cor, tons['--p1'])]);
+    return Object.fromEntries([...Object.entries(tons), ...legiveis].map(([v, cor]) => [v, rgbToHex(cor)]));
+}
+
+/** Cores próprias dos cartões de cada Deusa: papel, detalhe e tinta da gravura. Os outros cartões seguem o tema. */
+export const CORES_DEUSA = {
+    agni:     ['#2b1310', '#ff9d5c', '#e8743a'],
+    thalasya: ['#0f2636', '#9ad3dc', '#6fb3c2'],
+    gaya:     ['#222b1f', '#c2d08f', '#93a56c'],
+    zephyra:  ['#e4e9e6', '#2f6072', '#4b6b7a'],
+    nixya:    ['#131218', '#c3bcdc', '#8f87ab'],
+    aurorya:  ['#f7eed6', '#99690c', '#b98f3e'],
+};
+
+/**
+ * Cores de um cartão de magia. Arcanismo e Teurgia usam o Pergaminho do tema; Feromancia, um couro na cor de Fundo.
+ * @param {string} tipo  arcanismo, feromancia ou teurgia.
+ * @param {string} deusa  chave de CORES_DEUSA, ou vazio.
+ * @param {{couro: number[], papel: number[], tinta: number[], detalhe: number[]}} tema  rgb de --leath0, --sheet-bg, --ink1 e --gold1.
+ * @param {Record<string, string>} recursos  sigla → hex da cor do recurso.
+ */
+export function coresDaCarta(tipo, deusa, tema, recursos) {
+    const mistura = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), preto = [0, 0, 0];
+    const couro = tipo === 'feromancia', [papel, metal, tintaGravura] = (CORES_DEUSA[deusa] || []).map(hexToRgb);
+    const face = papel || (couro ? couroDeSangue(tema.couro) : tema.papel), escura = luminanciaRGB(face) < 0.18;
+    const tinta = corLegivel(papel || couro ? hexToRgb(escura ? '#f3e8d2' : '#2a2010') : tema.tinta, face, 9);
+    const detalhe = corLegivel(metal || tema.detalhe, face, 3.4);
+    const cores = {
+        '--face': face,
+        '--tinta': tinta,
+        '--detalhe': detalhe,
+        '--suave': corLegivel(mistura(tinta, face, 0.28), face, 5),
+        '--traco': mistura(detalhe, face, 0.45),
+        '--gravura': tintaGravura || (escura ? mistura(detalhe, face, 0.45) : mistura(detalhe, tinta, 0.35)),
+        '--beirada': escura ? mistura(face, preto, 0.34) : mistura(face, detalhe, 0.16),
+        '--linha': mistura(tinta, detalhe, 0.3),
+        '--corte': mistura(face, preto, 0.72),
+        '--ferida': corLegivel(hexToRgb('#e8492c'), face, 4.5),
+    };
+    for (const [r, hex] of Object.entries(recursos)) cores[`--recurso-${r}`] = corLegivel(hexToRgb(hex), face, 4.5);
+    return Object.fromEntries(Object.entries(cores).map(([v, cor]) => [v, rgbToHex(cor)]));
+}
+
+/** O Fundo do tema como couro: matiz puxado até 22 graus para o vermelho, claro ou escuro como o original. */
+function couroDeSangue(rgb) {
+    const { h, s } = rgbToHsl(rgb), volta = (4 - h + 540) % 360 - 180;
+    return hslToRgb({
+        h: (h + clamp(volta, -22, 22) + 360) % 360,
+        s: s < 12 ? s : clamp(s, 34, 66),
+        l: luminanciaRGB(rgb) > 0.3 ? 78 : 17,
+    });
+}
+
+/**
  * Converte uma cor livre (RGB) na entrada dos geradores (inverso de swatchColor).
  * O resultado é um tom DERIVADO pelas regras da ficha, não a cor exata escolhida.
  * Pergaminho: escuro ou claro conforme a luminância da cor (limite 0,18).

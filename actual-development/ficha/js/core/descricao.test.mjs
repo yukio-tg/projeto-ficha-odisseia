@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatarDescricao } from './descricao.js';
+import { formatarDescricao, comFormatoDoLivro } from './descricao.js';
 
 test('formatarDescricao: parágrafos e tópicos com hífen', () => {
     assert.equal(
@@ -54,4 +54,12 @@ test('dados: o sinal da conta fica colado, sem mexer no travessão', () => {
     assert.equal(texto('5 - 1d6, - 1d8'), '5-d6, -d8');
     assert.equal(texto('Golpe - 1d6 de dano'), 'Golpe - d6 de dano');
     assert.match(formatarDescricao('+1d4'), /\+<span class="dado-fonte dado-cola-antes" data-level="1">d4/);
+});
+
+test('comFormatoDoLivro: cópia antiga ganha o formato do livro; texto mexido pelo jogador fica', () => {
+    const livro = 'Intro.\n\n- **A:** um\n- **B:** dois';
+    assert.equal(comFormatoDoLivro('Intro.\n\nA: um\n\nB: dois', livro), livro);
+    assert.equal(comFormatoDoLivro('Intro. A: três B: dois', livro), 'Intro. A: três B: dois');
+    assert.equal(comFormatoDoLivro('Intro. **A:** um B: dois', livro), 'Intro. **A:** um B: dois');
+    assert.equal(comFormatoDoLivro(undefined, livro), undefined);
 });

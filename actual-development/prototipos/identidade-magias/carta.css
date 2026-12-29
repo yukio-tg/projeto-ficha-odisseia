@@ -1,0 +1,68 @@
+@font-face { font-family: 'Odisseia Dados'; src: url('../../ficha/fonts/dados/odisseia-dados.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #17110d; color: #e9dcc3; font: 17px/1.5 'IM Fell English', serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1320px; margin: auto; padding: 40px 28px 80px; }
+.cena { padding: 30px 0 40px; } .cena > h2 { font: 400 32px/1.1 'IM Fell English', serif; margin: 0 0 6px; } .cena > p { max-width: 74ch; margin: 0 0 24px; color: #cbb999; }
+.pares { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 48px 28px; align-items: start; }
+.passo { margin: 0; } .passo figcaption { font-size: 19px; margin: 0 0 10px; color: #f0e2c6; }
+
+/* ═══ O coringa ═══ */
+.carta { position: relative; container-type: inline-size; color: var(--tinta); filter: drop-shadow(0 6px 12px rgb(0 0 0 / .38)); }
+.carta :is(h3, h4, p, ul, dl, dd) { margin: 0; padding: 0; } .carta ul { list-style: none; } .carta label { cursor: pointer; } .carta p + p { margin-top: .5em; }
+.carta .corpo { position: relative; padding: 22px 28px 24px; background: url('../../image/arcano/pergaminho-leve.webp') center / 1100px auto, var(--face); background-blend-mode: soft-light; }
+.carta .corpo > .esfera { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; fill: none; stroke: var(--detalhe); stroke-width: 1; opacity: .24; }
+.carta .corpo > :not(canvas, .esfera) { position: relative; z-index: 1; } .carta canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.fio { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--detalhe); } .fio .beira { stroke-width: 1.5; }
+.carta header { display: flex; align-items: center; gap: 14px; } .carta header > div:not(.custo) { flex: 1; min-width: 0; }
+.carta h3 { font: 700 30px/1.1 var(--letra, 'Cinzel', serif); text-wrap: balance; } .sub { color: var(--suave); font-style: italic; line-height: 1.3; }
+.selo { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--detalhe); } .selo svg { width: 40px; height: 40px; fill: currentColor; } .selo img { width: 42px; height: 42px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.custo { position: relative; flex: none; min-width: 74px; text-align: center; line-height: 1; } .custo b { display: block; font: 700 32px/1 'Cinzel', serif; } .custo small { font: 700 13px/1.2 'Cinzel', serif; color: var(--suave); }
+.carta dl { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 16px 0 14px; padding: 11px 0; border: solid var(--traco); border-width: 1px 0; } .carta dt { font-style: italic; font-size: 14.5px; line-height: 1.25; color: var(--suave); } .carta dd { line-height: 1.3; }
+.texto { font-size: 18px; text-wrap: pretty; }
+.carta h4 { font: 700 17px/1.2 var(--letra, 'Cinzel', serif); color: var(--detalhe); }
+.apr { margin-top: 18px; } .apr ul { display: grid; gap: 8px; margin-top: 8px; } .apr label { display: grid; grid-template-columns: 15px 74px 1fr; gap: 10px; line-height: 1.38; font-size: 16px; } .apr i { width: 14px; height: 14px; margin-top: 4px; border: 1.3px solid var(--detalhe); border-radius: 50%; } .apr :checked + i { background: var(--detalhe); box-shadow: inset 0 0 0 2px var(--face); } .apr em { color: var(--suave); } .preco { font-weight: 700; } .preco .recurso { white-space: nowrap; }
+.carta input { position: absolute; opacity: 0; width: 1px; height: 1px; } .carta :is(input:focus-visible + i, button:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.dado-fonte { font: 1.4em/0 'Odisseia Dados'; vertical-align: -.1em; color: var(--detalhe); margin: 0 -.02em; } .dado-fonte[data-level="1"] { --encosta: -.29em; } .dado-fonte[data-level="2"] { --encosta: -.17em; } .dado-fonte[data-level="3"] { --encosta: -.12em; } .dado-fonte[data-level="4"] { --encosta: -.16em; } .dado-fonte[data-level="5"] { --encosta: -.15em; }
+.dado-mult { font: 700 .72em 'Cinzel', serif; vertical-align: .12em; margin-right: var(--encosta, -.13em); } .recurso { font-weight: 700; } .recurso .dado-fonte { color: inherit; } .dado-fonte, .dado-mult { text-shadow: none; }
+.pm, [data-recurso=pm] { color: var(--pm); } .fe, [data-recurso=fe] { color: var(--fe); } .la, [data-recurso=la] { color: var(--la); } [data-recurso=pv] { color: var(--pv); } [data-recurso=rd] { color: var(--rd); } [data-recurso=pt] { color: var(--pt); }
+.fechada .corpo { padding: 11px 18px; } .fechada h3 { font-size: 20px; } .fechada .sub { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fechada .custo { min-width: 44px; } .fechada .custo b { font-size: 22px; } .fechada .custo small { font-size: 11px; } .fechada .selo { width: 34px; height: 34px; } .fechada .selo :is(svg, img) { width: 32px; height: 32px; }
+
+/* o anel do custo mora na camada do tipo, sempre no mesmo lugar */
+.anel { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; translate: -50% -50%; fill: none; stroke: var(--detalhe); stroke-width: .8; } .carta:not(.fechada) .custo:has(.anel) { width: 92px; height: 92px; margin: -6px 0; display: grid; place-content: center; } .custo > :is(b, small) { position: relative; }
+
+/* ═══ Camada 1: o tipo ═══ */
+.arcanismo { --letra: 'Cinzel Decorative', serif; } .arcanismo .dentro { stroke-width: .8; } .arcanismo .ponto { fill: var(--detalhe); stroke: none; } .arcanismo .anel { opacity: .9; stroke-width: .9; } .arcanismo .custo:has(.anel) b { font-size: 27px; } .arcanismo .custo:has(.anel) small { font-size: 11px; }
+.feromancia { --letra: 'Grenze Gotisch', serif; } .feromancia h3 { font-size: 40px; line-height: .95; } .feromancia h4 { font-size: 23px; } .feromancia .fio { display: none; } .feromancia .corpo { background: url('../../image/arcano/pergaminho.webp') center / cover, var(--face); background-blend-mode: overlay; padding: 28px 36px 30px; }
+.fenda { display: grid; grid-template-columns: 1fr 122px 1fr; align-items: center; gap: 22px; margin: 10px 0 6px; min-height: 168px; } .fenda section { padding: 14px; margin: 0 -14px; background: radial-gradient(farthest-side, color-mix(in srgb, color-mix(in srgb, var(--face) 95%, var(--tinta)) 66%, transparent) 45%, transparent); text-shadow: 0 0 5px var(--face), 0 0 9px var(--face), 0 0 14px var(--face), 0 0 18px var(--face); } .sucesso { text-align: right; } .feromancia .fracasso h4 { color: var(--ferida); } .feromancia .sucesso h4 { color: var(--tinta); }
+.miolo { justify-self: center; display: grid; place-content: center; text-align: center; border-radius: 50%; } .fenda .miolo { width: 112px; height: 112px; background: radial-gradient(circle, var(--corte) 55%, transparent 74%); } .miolo .dt { font: 700 58px/.9 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; color: #fff6e4; } .miolo small { color: #e8d8ba; line-height: 1; }
+.quem { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 18px; } .quem fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: end; } .quem legend { padding: 0 0 4px; font-style: italic; color: var(--suave); } .quem label { width: 60px; text-align: center; font-size: 13.5px; line-height: 1.2; color: var(--suave); } .quem label i { display: block; width: calc(7px + var(--g) * 1.3px); height: calc(7px + var(--g) * 1.3px); margin: 0 auto 4px; border: 1.4px solid var(--linha); border-radius: 50%; } .quem :checked + i { background: var(--tinta); } .quem label:has(:checked) { color: var(--tinta); }
+/* anotou a Inertidão: tamanho e nível saem da conta e apagam */
+.quem fieldset, .nivel { transition: opacity .2s; } .anotada :is(fieldset, .nivel) { opacity: .38; }
+.quem label.base { flex: none; width: auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; font-size: inherit; text-align: left; } .base span:first-child { grid-column: 1 / -1; font-style: italic; } .base input[type=number] { position: static; opacity: 1; width: 62px; height: 38px; padding: 0; border: 0; border-bottom: 1.6px solid var(--linha); background: none; color: var(--tinta); text-align: center; font: 700 26px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; appearance: textfield; } .base input::placeholder { color: var(--suave); opacity: .55; } .base input::-webkit-inner-spin-button { appearance: none; } .base input:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; } .base small { font: 700 17px/1 'IM Fell English', serif; white-space: nowrap; }
+.nivel { display: flex; align-items: center; gap: 8px; } .nivel b { min-width: 22px; text-align: center; font: 700 26px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; } .nivel button { width: 28px; height: 28px; border: 1.2px solid var(--linha); border-radius: 50%; background: none; color: inherit; font: 18px/1 serif; cursor: pointer; }
+.feromancia.fechada .corpo { padding: 10px 20px; } .feromancia.fechada h3 { font-size: 25px; } .feromancia.fechada .selo { color: var(--tinta); }
+.teurgia { --letra: 'Uncial Antiqua', serif; } .teurgia :is(h3, h4) { font-weight: 400; } .teurgia .dentro { stroke-width: .8; opacity: .75; }
+.teurgia .corpo { overflow: clip; padding: 30px 34px 30px; background: radial-gradient(120% 100% at 60% 0, transparent 40%, var(--beirada) 120%), url('../../image/arcano/pergaminho-leve.webp') center / 1100px auto, var(--face); background-blend-mode: normal, soft-light; } .teurgia.fechada .corpo { padding: 13px 20px; }
+.teurgia .anel { stroke-width: 2.6; stroke-linecap: round; } .teurgia .apagada { opacity: .34; stroke-width: 1.4; } .teste { margin-top: 12px !important; } .teste b { font: 400 1em 'Uncial Antiqua', serif; color: var(--detalhe); }
+/* a gravura nasce do custo e se apaga antes de chegar no texto; a cor é do cartão, o desenho é só máscara */
+.gravura { position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(var(--gl) * var(--escala, 1)); translate: calc(-1 * var(--gx)) calc(-1 * var(--gy)); pointer-events: none; background: var(--gravura); mask: var(--arte) center / 100% 100% no-repeat, radial-gradient(ellipse calc(470px * var(--escala, 1)) calc(330px * var(--escala, 1)) at var(--gx) var(--gy), #000 30%, rgb(0 0 0 / .62) 46%, rgb(0 0 0 / .2) 68%, rgb(0 0 0 / .1) 84%, transparent); mask-composite: intersect; } .gravura img { display: block; width: 100%; visibility: hidden; }
+.teurgia .custo::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(circle, var(--face) 52%, transparent 71%); } .fechada.teurgia .custo::before { inset: -14px -10px; }
+.teurgia.fechada .gravura { --escala: .6; }
+.teurgia .texto { text-wrap: wrap; } .teurgia .texto > p:first-child::first-letter { font: 400 3.05em/.78 'Uncial Antiqua', serif; color: var(--detalhe); float: left; padding: .06em .03em 0 0; text-shadow: none; }
+.teurgia :is(h3, .sub, dl, .texto, .teste) { text-shadow: 0 0 3px var(--face), 0 0 6px var(--face), 0 0 11px var(--face); } .teurgia .dado-fonte, .teurgia .dado-mult { text-shadow: none; }
+
+@container (max-width: 760px) { .quem label.base { display: flex; width: 100%; margin-top: 4px; } }
+@container (max-width: 560px) {
+    .carta:not(.fechada) .gravura { --escala: .74; }
+    .fenda { grid-template-columns: 1fr; gap: 8px; } .fenda .miolo { grid-row: 1; } .sucesso { text-align: left; } .quem fieldset { width: 100%; } .quem label { flex: 1; width: auto; min-width: 0; font-size: 11px; }
+    .carta:not(.fechada) h3 { font-size: 25px; } .feromancia:not(.fechada) h3 { font-size: 34px; } .carta .corpo > header { gap: 10px; } .apr label { grid-template-columns: 15px 60px 1fr; }
+}
+
+@container (max-width: 440px) { .teurgia:not(.fechada) .gravura { --escala: .6; } }
+
+/* ── A aba, com o diário da ficha por baixo ── */
+.tema { position: relative; padding: 26px 27px 32px; } .tema > .pagina-arcana { position: absolute; inset: 0; border-radius: 4px; } .tema > :not(.pagina-arcana) { position: relative; } .aba { width: 873px; max-width: 100%; margin: 0 auto; }
+.aba nav { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; } .aba nav span { padding: 7px 20px; font: 700 17px/1.4 'Cinzel', serif; background: color-mix(in srgb, var(--leath0) 82%, transparent); color: var(--gold2); border-bottom: 2px solid transparent; } .aba nav .atual { border-color: var(--gold2); }
+.lista { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 19px; align-items: start; } .lista > :not(.fechada) { grid-column: 1 / -1; }
+.temas { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 22px; } .temas .tema > .carta + .carta { margin-top: 16px; }
+@media (max-width: 900px) { .temas { grid-template-columns: 1fr; } } @media (max-width: 760px) { .lista { grid-template-columns: 1fr; } .tema { padding-inline: 10px; } main { padding-inline: 14px; } .aba nav span { padding: 7px 10px; font-size: 15px; } }

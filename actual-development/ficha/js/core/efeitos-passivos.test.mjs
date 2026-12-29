@@ -874,8 +874,8 @@ test('execução um passo mais rápida e alcance dobrado seguem o livro', () => 
     assert.equal(execucaoMaisRapida('coesão', 1), 'reação complexa');
     assert.equal(execucaoMaisRapida('reação complexa', 2), 'livre');
     assert.equal(execucaoMaisRapida('reação simples', 1), '');
-    assert.equal(alcanceDobrado('Curto'), '18 m');
-    assert.equal(alcanceDobrado('médio'), '36 m');
+    assert.equal(alcanceDobrado('Curto'), 'médio');
+    assert.equal(alcanceDobrado('médio'), 'longo');
     assert.equal(alcanceDobrado('7,5m'), '15 m');
     assert.equal(alcanceDobrado('toque'), '');
 });
@@ -1039,4 +1039,81 @@ test('Venenoso escreve no cartão do ataque o que o veneno faz, e no Ferrão ele
     assert.equal(notaDoVeneno('Ferrão', 3), 'No crítico: Envenenado (3d6+6 de dano de magia por 1d4 rodadas) e Fraco até o fim do dia · Em alvo agarrado: Envenenado e Fraco');
     const [ferrao] = ataquesDosAspectos({ attrs: {}, pericias: {}, hab: { bio: [{ nome: 'Ferrão III' }, { nome: 'Venenoso' }] } });
     assert.match(ferrao.nota, /^Ignora RD · No crítico: Envenenado/);
+});
+
+import { renomearNaEscolha, renomearMagiaNoLog } from './efeitos-passivos.js';
+import { linhasDaFavorita, PODERES_DA_CONJURACAO, poderesDaConjuracao, somaDaConjuracao, pedeResistencia, mudancasDosAprimoramentos } from './magias-poderes.js';
+
+test('Magia que muda de nome leva a escolha do poder e as linhas, ligadas ou não', () => {
+    const muda = (tipo, escolha) => renomearNaEscolha(tipo, escolha, 'Corte', 'Talho | 2');
+    assert.equal(muda('magia-arcana', 'Corte'), 'Talho | 2');
+    assert.equal(muda('magia-arcana', 'Cura'), 'Cura');
+    assert.equal(muda('duas-magias', '["Cura","Corte"]'), '["Cura","Talho | 2"]');
+    assert.equal(muda('magia-favorita', 'Corte|3'), 'Talho | 2|3');
+    assert.equal(muda('pericia', 'Corte'), 'Corte');
+    [undefined, ''].forEach(e => ['magia-arcana', 'duas-magias', 'magia-favorita'].forEach(t => assert.equal(muda(t, e), e)));
+
+    const cartao = escolha => [{ id: 'c1', nome: 'Arcanismo Especializado', escolha, magias: [] }];
+    const { log } = reconciliar([], cartao('Corte'));
+    const desligado = log.map(l => ({ ...l, ativo: false }));
+    const novo = renomearMagiaNoLog(desligado, 'Corte', 'Talho');
+    assert.deepEqual(reconciliar(novo, cartao('Talho')).campos, [], 'o id novo é o que o poder pede');
+    assert.ok(novo.every(l => l.campo.endsWith(':Talho') && l.ativo === false));
+    assert.deepEqual(linhasDaFavorita({ nome: 'Talho', livro: 'Corte', la: 2, custo: 4 }, 2).map(l => l.campo), ['magia-la:Talho', 'magia-dado:Talho']);
+});
+
+test('Texto da magia: dano pelo tipo e bônus em teste', () => {
+    const bonus = { dano: { dados: 1, fixo: 2 }, cura: { dados: 1, fixo: 0 }, teste: 3 };
+    assert.equal(somarNoTextoDaMagia('você perde 2d8 pontos de Vida e recupera 2d8 PV', bonus), 'você perde 2d8 pontos de Vida e recupera **3d8** PV');
+    assert.equal(somarNoTextoDaMagia('sofre 3d8 de Fogo (Reflexos anula)', bonus), 'sofre **4d8 + 2** de Fogo (Reflexos anula)');
+    assert.equal(somarNoTextoDaMagia('aumenta o dano da arma em +2d6 de Fogo', bonus), 'aumenta o dano da arma em +2d6 de Fogo');
+    assert.equal(somarNoTextoDaMagia('+5 em testes de Perspicácia, +2 em todos os testes, +5 na DT', bonus), '**+8** em testes de Perspicácia, **+5** em todos os testes, +5 na DT');
+});
+
+test('Poderes da conjuração: existem no livro, com o custo dele, e só entram na magia em que cabem', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const livro = JSON.parse(await readFile(new URL('../../data/poderes.json', import.meta.url), 'utf8'));
+    const custoFixo = c => c?.match(/^-(\d+) PM$/)?.[1];
+    PODERES_DA_CONJURACAO.forEach(p => {
+        const poder = livro.find(x => x.nome === p.nome);
+        assert.ok(poder, p.nome);
+        if (custoFixo(poder.otherCosts)) assert.equal(p.custo, `+${custoFixo(poder.otherCosts)} PM`, p.nome);
+    });
+    const ficha = { nivel: 5, sab: 3 };
+    const todos = PODERES_DA_CONJURACAO.map(p => p.nome);
+    const cabem = magia => poderesDaConjuracao(todos, { resistencia: false, execucao: 'coesão', alcance: '', duracao: 'cena', ...magia }, ficha).map(p => p.nome);
+    assert.ok(!cabem({ tipo: 'arcanismo' }).includes('Magia Intensa'), 'sem dano nem cura');
+    assert.ok(!cabem({ tipo: 'feromancia', dano: true, alcance: 'toque' }).includes('Expurgar O Mal'));
+    assert.ok(cabem({ tipo: 'feromancia', dano: true, alcance: 'toque' }).includes('Expansão de Domínio'));
+    assert.ok(cabem({ tipo: 'arcanismo', alcance: 'Médio' }).includes('Magia Parabólica'));
+    assert.deepEqual(poderesDaConjuracao(['Aposta Alta'], { tipo: 'feromancia', dano: true }, { nivel: 5, sab: 0 }), []);
+
+    const soma = somaDaConjuracao([{ nome: 'Magia Intensa' }, { nome: 'Expurgo Final' }, { nome: 'Aposta Alta', pontos: 9 }], ficha);
+    assert.deepEqual([soma.dadoDano, soma.dadoCura, soma.dano, soma.cura, soma.pontos], [2, 1, 3 + 9, 9, 3]);
+});
+
+test('DT só em magia que pede teste do alvo', () => {
+    assert.equal(pedeResistencia('arcanismo', 'Reflexos anula', ''), true);
+    assert.equal(pedeResistencia('teurgia', '', 'Reflexos DT SAB'), true);
+    assert.equal(pedeResistencia('arcanismo', '', 'O alvo têm +2 em todos os testes de perícia.'), false);
+    assert.equal(pedeResistencia('feromancia', 'Poder', 'direito a um teste'), false);
+});
+
+test('Aprimoramentos marcados mudam o dano e a cura do texto', () => {
+    const com = (texto, ...apr) => {
+        const { dano, cura } = mudancasDosAprimoramentos(apr, 3);
+        return somarNoTextoDaMagia(texto, { dano: { dados: 0, ...dano }, cura: { dados: 0, ...cura } });
+    };
+    const corte = 'desfere 2d6 pontos de dano';
+    assert.equal(com(corte, 'Aumenta o dano em +6.', 'Aumenta o dano em +1d.'), 'desfere **3d6 + 6** pontos de dano');
+    assert.equal(com(corte, 'Aumenta o dano em +2d+6.'), 'desfere **4d6 + 6** pontos de dano');
+    assert.equal(com(corte, 'Aumenta o dano em +1d8.'), 'desfere **2d6 + 1d8** pontos de dano', 'outro dado fica à parte');
+    assert.equal(com(corte, 'Aumenta o dano do disparo em um valor equivalente à sua Sabedoria.'), 'desfere **2d6 + 3** pontos de dano');
+    assert.equal(com('desfere 3d8+8 de dano de Água', 'O dano aumenta para 5d8+14, mas aumenta o custo de sustentação para 2 FE.'), 'desfere **5d8 + 14** de dano de Água');
+    assert.equal(com('sofre 6d8+20 de dano de Água', 'O efeito muda para área de 4.5m de raio, mas reduz o dano em -(1d8+10).'), 'sofre **5d8 + 10** de dano de Água');
+    assert.equal(com('recupera 2d8+3 PV', 'Aumenta a recuperação em +1d8+3.'), 'recupera **3d8 + 6** PV');
+    assert.equal(com('Recupera 2d8 PV', 'Aumenta a cura/dano para 4d8+4.'), 'Recupera **4d8 + 4** PV');
+    assert.equal(com('sofre 50 de dano de Fogo', 'Aumenta o dano para 100.'), 'sofre **100** de dano de Fogo');
+    ['Em Sucesso, o dano desferido ignora RD.', 'O aumento de dano aumenta para +2d8+2.', 'passa a recuperar 1d8 PV por rodada', '']
+        .forEach(t => assert.equal(com(corte, t), corte, t));
 });
