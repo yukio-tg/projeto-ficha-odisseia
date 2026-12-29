@@ -296,6 +296,19 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await expect(ilusao.locator('.magic-custo')).toHaveText('1 PM');
   });
 
+  test('nome da magia aparece inteiro no cartão fechado, no celular e em janela estreita', async ({ page }) => {
+    await abrirFichaNova(page, 'Nomes');
+    await irPara(page, 'magias');
+    await page.locator('.magic-searchbox input').fill('Aprimoramento Forçado');
+    await page.click('#btn-add-magic');
+    const nome = page.locator('.magic-card[data-collapsed="true"] .magic-nome');
+    await expect(nome).toHaveText('Aprimoramento Forçado');
+    for (const width of [360, 861, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await nome.evaluate(el => el.scrollWidth <= el.clientWidth && getComputedStyle(el).whiteSpace !== 'nowrap'), `${width}px`).toBe(true);
+    }
+  });
+
   test('magia: clicar no campo edita ali mesmo, salva como foi escrito e só exclui com dois cliques', async ({ page }) => {
     await abrirFichaNova(page, 'EditaMagia');
     await irPara(page, 'magias');

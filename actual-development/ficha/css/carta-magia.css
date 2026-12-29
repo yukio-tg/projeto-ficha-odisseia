@@ -170,7 +170,7 @@
 
 /* ── Fechado ── */
 .magic-card[data-collapsed="true"] .carta-corpo { padding: 11px 18px; }
-.magic-card[data-collapsed="true"] .magic-nome { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.magic-card[data-collapsed="true"] .magic-nome { font-size: clamp(14px, 5.3cqi, 20px); }
 .magic-card[data-collapsed="true"] .carta-sub { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .magic-card[data-collapsed="true"] .carta-custo { min-width: 44px; }
 .magic-card[data-collapsed="true"] .magic-custo b { font-size: 22px; }
@@ -182,10 +182,10 @@
 .magic-card[data-collapsed="true"] .carta-acoes { right: 96px; top: 0; bottom: 0; align-items: center; padding: 0 4px; opacity: 0; transition: opacity .15s; }
 .magic-card[data-collapsed="true"]:hover .carta-acoes,
 .magic-card[data-collapsed="true"] .carta-acoes:focus-within { opacity: 1; }
-/* o nome comprido abre espaço para os botões, em vez de passar por baixo deles */
-.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)) .carta-titulo { padding-right: 52px; }
-.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)):has(.btn-magic-grimorio:not([hidden])) .carta-titulo { padding-right: 84px; }
-@media (hover: none) { .magic-card[data-collapsed="true"] .carta-acoes { display: none; } .magic-card[data-collapsed="true"] .carta-titulo { padding-right: 0 !important; } }
+/* o texto some sob os botões, sem mudar de linha ao passar o mouse */
+.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)) .carta-titulo { --botoes: 52px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - var(--botoes) - 16px), transparent calc(100% - var(--botoes))); mask: linear-gradient(90deg, #000 calc(100% - var(--botoes) - 16px), transparent calc(100% - var(--botoes))); }
+.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)):has(.btn-magic-grimorio:not([hidden])) .carta-titulo { --botoes: 84px; }
+@media (hover: none) { .magic-card[data-collapsed="true"] .carta-acoes { display: none; } .magic-card[data-collapsed="true"] .carta-titulo { -webkit-mask: none !important; mask: none !important; } }
 
 /* ═══ Arcanismo: a folha de estudo, traçada a compasso ═══ */
 .magic-card--arcanismo { --letra: 'Cinzel Decorative', serif; --simbolo: url(/image/arcanista.svg); }
@@ -217,7 +217,7 @@
 .magic-card--feromancia[data-collapsed="true"] .carta-corpo { padding: 10px 20px; }
 .magic-card--feromancia .carta-fio { display: none; }
 .magic-card--feromancia .magic-nome { font-size: 40px; line-height: .95; }
-.magic-card--feromancia[data-collapsed="true"] .magic-nome { font-size: 23px; line-height: 1.1; }
+.magic-card--feromancia[data-collapsed="true"] .magic-nome { font-size: clamp(15px, 5.7cqi, 23px); line-height: 1.1; }
 .magic-card--feromancia[data-collapsed="true"] .carta-selo { color: var(--tinta); }
 .magic-card--feromancia[data-collapsed="true"] .carta-acoes { right: 150px; }
 .magic-card--feromancia h4 { font-size: 23px; }
@@ -342,7 +342,7 @@
     .magic-card:not([data-collapsed="true"]) .carta-corpo { padding-inline: 20px; }
     .magic-card:not([data-collapsed="true"]) .carta-gravura { --escala: .6; }
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) { /* abaixo disso, dois cartões por linha partem o nome no meio da palavra */
     .card-arcanismo, .card-feromancia, .card-teurgia, .grau2, .grau3, .grau4, .grauS { grid-template-columns: minmax(0, 1fr); }
 }
 
