@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { completarCusto, recursoDoCusto } from './custo-poder.js';
+import { comPmAMais, completarCusto, recursoDoCusto } from './custo-poder.js';
 
 test('custo perde os parênteses e ganha PM só quando não diz o recurso', () => {
     const casos = {
@@ -23,6 +23,15 @@ test('a cor vem do primeiro recurso citado', () => {
     assert.equal(recursoDoCusto('-1 FÉ'), 'fe');
     assert.equal(recursoDoCusto('1 FE'), 'fe');
     assert.equal(recursoDoCusto('-10 PM máx; -10 PV máx'), 'pm');
+});
+
+test('Alquebrado soma 1 só em gasto de PM do personagem', () => {
+    const casos = {
+        '-8 PM': '-9 PM', '9 PM': '10 PM', '-1 FÉ e -1 PM': '-1 FÉ e -2 PM', '2 PM por alvo': '3 PM por alvo',
+        '-2 PV': '-2 PV', '-1 FÉ': '-1 FÉ', 'Varia PM': 'Varia PM', '0 PM': '0 PM', '+15 PM': '+15 PM',
+        '-10 PM máx; -10 PV máx': '-10 PM máx; -10 PV máx', '-12 PM da Besta': '-12 PM da Besta', '': '',
+    };
+    for (const [entra, sai] of Object.entries(casos)) assert.equal(comPmAMais(entra), sai);
 });
 
 test('os custos do catálogo já estão no formato da ficha', () => {

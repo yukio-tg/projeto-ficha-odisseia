@@ -8,6 +8,11 @@ export function completarCusto(texto) {
     return !custo || RECURSO.test(custo) ? custo : `${custo} PM`;
 }
 
+/** Alquebrado: o primeiro gasto de PM do texto fica 1 maior. Ganho ("+5 PM"), PM máximo e PM da Besta não são gasto do personagem. */
+export function comPmAMais(texto) {
+    return String(texto ?? '').replace(/(?<![+\d]\s*)([1-9]\d*)(?=\s*PM(?!\p{L}|\s+(?:m[áa]x|da Besta)))/iu, n => Number(n) + 1);
+}
+
 /** 'pm', 'pv' ou 'fe': o primeiro recurso citado no custo (PM se nenhum). Dá a cor da etiqueta. */
 export function recursoDoCusto(texto) {
     return (String(texto ?? '').match(RECURSO)?.[1] || 'pm').toLowerCase().replace('é', 'e');

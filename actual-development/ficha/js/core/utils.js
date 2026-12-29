@@ -28,6 +28,20 @@ export function marcarTrecho(nome, busca) {
 }
 
 /**
+ * Itens do livro cujo nome contém a busca: primeiro os que começam por ela, depois os que têm uma palavra que começa, depois o resto.
+ */
+export function buscarPorNome(lista, busca) {
+    const q = normalizar(busca);
+    const posicao = nome => (nome.startsWith(q) ? 0 : nome.includes(` ${q}`) ? 1 : 2);
+    return lista
+        .map(item => ({ item, nome: normalizar(item.nome) }))
+        .filter(({ nome }) => nome.includes(q))
+        .sort((a, b) => posicao(a.nome) - posicao(b.nome) || a.nome.localeCompare(b.nome))
+        .slice(0, 40) // shortcut: uma letra só casa com quase todo o livro; os 40 primeiros bastam
+        .map(({ item }) => item);
+}
+
+/**
  * Escapes HTML special characters to prevent XSS in template literals.
  * Covers &, <, >, ", ' — the full set needed for attribute and content contexts.
  */

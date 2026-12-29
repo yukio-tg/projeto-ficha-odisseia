@@ -6,6 +6,7 @@ import { GRUPOS_ICONES, ICONE_PADRAO, OFICIAIS, iconeValido } from './icones-pod
 import { MALS_MONSTRO } from '../core/grimorio-acesso.js';
 
 const poderes = JSON.parse(readFileSync(new URL('../../data/poderes.json', import.meta.url), 'utf8'));
+const { magias } = JSON.parse(readFileSync(new URL('../../data/magias.json', import.meta.url), 'utf8'));
 const desenhos = readFileSync(new URL('../../../image/poderes/icones.svg', import.meta.url), 'utf8');
 const comIcone = [...poderes, ...MALS_MONSTRO];
 
@@ -19,6 +20,12 @@ test('nenhum ícone serve a mais de 3 poderes', () => {
     const usos = Object.groupBy(comIcone, p => p.icone);
     const demais = Object.entries(usos).filter(([, lista]) => lista.length > 3).map(([icone, lista]) => `${icone}: ${lista.length}`);
     assert.deepEqual(demais, []);
+});
+
+test('toda magia tem um ícone que existe, e nenhum se repete entre as magias', () => {
+    assert.deepEqual(magias.filter(m => !iconeValido(m.icone)).map(m => m.nome), []);
+    const usos = Object.groupBy(magias, m => m.icone);
+    assert.deepEqual(Object.values(usos).filter(lista => lista.length > 1).map(lista => lista.map(m => m.nome)), []);
 });
 
 test('a lista do pop-up e os desenhos são os mesmos', () => {

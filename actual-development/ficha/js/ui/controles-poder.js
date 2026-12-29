@@ -62,11 +62,11 @@ const CONTROLES = {
 
     'magia-favorita': {
         html(card) {
-            const nomes = nomesArcanos().filter(beneficioFavorita);
+            const magias = getMagiasArcanas().filter(m => beneficioFavorita(m.livro)), nomes = [...new Set(magias.map(m => m.nome))];
             const [salva, vezesSalvas] = partesDaFavorita(card.dataset.escolha);
             const [nome, vezes] = nomes.includes(salva) ? [salva, vezesSalvas] : ['', '']; // a magia saiu da ficha: nada vale até ela voltar
             const botoes = MULTIPLICADORES_LA.map(n => `<button type="button" data-vezes="${n}" aria-pressed="${String(n) === vezes}"${nome ? '' : ' disabled'}>x${n}</button>`);
-            const beneficio = nome && { dano: 'dano +2d', cura: 'cura +1d', teste: 'benefício em teste +3' }[beneficioFavorita(nome)];
+            const beneficio = nome && { dano: 'dano +2d', cura: 'cura +1d', teste: 'benefício em teste +3' }[beneficioFavorita(magias.find(m => m.nome === nome).livro)];
             const passos = [beneficio, 'alcance dobrado', 'metade do PM', 'execução 1 passo mais rápida'].slice(0, Math.max(0, vezes - 1));
             return seletor('magia', 'Magia favorita', nomes, nome, nomes.length ? undefined : '— nenhuma magia da ficha cabe neste poder —')
                 + `<div class="poder-controle__vezes" role="group" aria-label="Quantas vezes o LA da magia é gasto"><span>LA gasto</span>${botoes.join('')}</div>`

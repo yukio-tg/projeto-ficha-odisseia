@@ -389,7 +389,7 @@ test('Magias de Feromancia mostram o bônus de Produto-Caos enquanto ligado', as
   await tab(page, 'magias');
   await page.locator('.magic-tab-btn[data-magic-tab="feromancia"]').click();
   const aviso = page.locator('#magia-produto-caos');
-  await expect(aviso).toHaveText('Teste de Produto-Caos: +2');
+  await expect(aviso.locator('b')).toHaveText('+2');
   await expect(aviso).toBeVisible();
   await noPainelDeIncrementos(page, () => row(page, 'Potência Mágica').filter({ hasText: 'Produto-Caos' }).locator('.incr-row__ativo').uncheck());
   await expect(aviso).toBeHidden();
@@ -493,10 +493,14 @@ test('poder que escolhe uma magia guarda a escolha, muda o PT e não altera o cu
  await expect(card(page,'Conjuração Inerte').locator('.pt-cost-input')).toHaveValue('2');
  await (await power(page,'Arcanismo Especializado')).locator('.power-escolha').selectOption('Corte');
  const custo=page.locator('.magic-card .magic-custo');
- await expect(custo).toHaveText(`2 PM · DT ${await value(page,'dt-sab')+2}`);
+ const conferir=async()=>{
+  await expect(custo).toHaveText('2 PM');
+  await expect(page.locator('.magic-card [data-info-key="resistencia"] .magic-info-value')).toHaveText(`Reflexos anula, DT ${await value(page,'dt-sab')+2}`);
+ };
+ await conferir();
  await save(page);
  await page.reload();
- await expect(custo).toHaveText(`2 PM · DT ${await value(page,'dt-sab')+2}`);
+ await conferir();
  await expect(custo).toHaveAttribute('data-texto','4 PM');
  await expect(card(page,'Conjuração Inerte').locator('.power-escolha')).toHaveValue('Corte');
  await expect(card(page,'Conjuração Inerte').locator('.pt-cost-input')).toHaveValue('2');
@@ -699,9 +703,9 @@ test('Magnum Opus monta a magia, que muda de nome sem se soltar e sai com o pode
  await opus.getByLabel('Tipo de dano').selectOption('Fogo');
  await expect(magia(page,'Magnum Opus').locator('.magic-desc')).toContainText('3d6+3 pontos de dano de Fogo');
  await tab(page,'magias');
- await magia(page,'Magnum Opus').locator('.btn-magic-edit').click();
- await page.locator('.magic-editor-overlay .edit-nome').fill('Sol Menor');
- await page.locator('.magic-editor-overlay').getByRole('button',{name:/salvar/i}).click();
+ await magia(page,'Magnum Opus').locator('.magic-nome').click();
+ await page.locator('.magic-nome[contenteditable]').fill('Sol Menor');
+ await page.keyboard.press('Enter');
  await expect(magia(page,'Sol Menor')).toHaveCount(1);
  await tab(page,'habilidades');
  await opus.getByLabel('2º efeito').selectOption('cura');
@@ -712,6 +716,36 @@ test('Magnum Opus monta a magia, que muda de nome sem se soltar e sai com o pode
  await abrirCartao(page,'Magnum Opus');
  await excluir(page,'Magnum Opus');
  await expect(page.locator('.magic-card')).toHaveCount(0);
+});
+
+test('aprimoramento marcado troca campos e texto com um lampejo, e o que repete soma as vezes',async({page})=>{
+ await open(page,'Arcanista');
+ await adicionarMagia(page,'Corte');
+ await adicionarMagia(page,'Ilusão Viva');
+ const corte=magia(page,'Corte'),ilusao=magia(page,'Ilusão Viva');
+ for(const m of [corte,ilusao]) if(await m.getAttribute('data-collapsed')==='true') await m.locator('.btn-magic-minimize').click();
+ const campo=c=>corte.locator(`[data-info-key="${c}"] .magic-info-value`),toque=corte.locator('.magic-aprimoramentos .apr-item').nth(3).locator('label');
+ const brilhou=page.evaluate(()=>new Promise(ok=>new MutationObserver((_,o)=>{const n=document.querySelectorAll('.lampejo').length;if(n){o.disconnect();ok(n);}}).observe(document.querySelector('#tab-magias'),{childList:true,subtree:true})));
+ // o aprimoramento pede Grau 2: a marca é feita direto, sem subir o nível
+ await toque.locator('input').evaluate(i=>i.click());
+ expect(await brilhou).toBeGreaterThan(3);
+ await expect(campo('alcance')).toHaveText('pessoal');
+ await expect(campo('area')).toHaveText('esfera (raio 3m)');
+ await expect(corte.locator('.magic-desc')).toContainText('Todos os seres na esfera (raio 3m) sofrem 3d10');
+ await expect(page.locator('.lampejo')).toHaveCount(0);
+ await expect(corte.locator('.apr-vezes')).toHaveCount(0);
+ const vezes=ilusao.locator('.apr-vezes').first(),mais=vezes.getByLabel('Uma vez a mais');
+ await mais.click();await mais.click();
+ await expect(vezes).toContainText('2 de 3');
+ await expect(ilusao.locator('.magic-desc')).toContainText('Você projeta 3 constructos');
+ const custo=await ilusao.locator('.magic-custo').innerText();
+ await mais.click();
+ await expect(mais).toHaveAttribute('aria-disabled','true');
+ expect(parseInt(await ilusao.locator('.magic-custo').innerText())).toBe(parseInt(custo)+2);
+ await save(page);
+ await page.reload();
+ await expect(campo('alcance')).toHaveText('médio');
+ await expect(corte.locator('.magic-desc')).toContainText('avança em linha reta');
 });
 
 test('Magia Favorita ocupa mais LA, e o Grimório Arcano guarda a magia fora do LA do personagem',async({page})=>{
@@ -727,12 +761,12 @@ test('Magia Favorita ocupa mais LA, e o Grimório Arcano guarda a magia fora do 
  await power(page,'Grimório Arcano');
  await tab(page,'magias');
  await magia(page,'Corte').getByRole('button',{name:'Guardar no Grimório Arcano'}).click();
- await expect(page.locator('#grimorio-arcano-la')).toHaveText('Grimório Arcano: 8/20 LA');
+ await expect(page.locator('#grimorio-arcano-la b')).toHaveText('8 / 20');
  await expect(field(page,'la-atual')).toHaveValue('3');
  await expect(field(page,'inv-atual')).toHaveValue('1');
  await save(page);
  await page.reload();
- await expect(page.locator('#grimorio-arcano-la')).toHaveText('Grimório Arcano: 8/20 LA');
+ await expect(page.locator('#grimorio-arcano-la b')).toHaveText('8 / 20');
  await expect(field(page,'la-atual')).toHaveValue('3');
 });
 
@@ -741,13 +775,73 @@ test('Limite Técnico para com a quarta magia, e o Cetro Especial não repete a 
  for(const nome of ['Corte','Azarar','Ilusão']) await adicionarMagia(page,nome);
  await power(page,'Limite Técnico');
  const custo=magia(page,'Corte').locator('.magic-custo');
- await expect(custo).toHaveText(`4 PM · DT ${await value(page,'dt-sab')+3}`);
- await adicionarMagia(page,'Proteção');
+ const resistencia=magia(page,'Corte').locator('[data-info-key="resistencia"] .magic-info-value');
+ const dt=await value(page,'dt-sab');
  await expect(custo).toHaveText('4 PM');
+ await expect(resistencia).toHaveText(`Reflexos anula, DT ${dt+3}`);
+ await adicionarMagia(page,'Proteção');
+ await expect(resistencia).toHaveText(`Reflexos anula, DT ${dt}`);
  const cetro=await poderAberto(page,'Cetro Especial');
  await cetro.getByLabel('1ª magia').selectOption('Corte');
  await expect(custo).toHaveText('2 PM');
  await expect(cetro.getByLabel('2ª magia').locator('option')).not.toContainText(['Corte']);
+});
+
+test('Magia que muda de nome continua presa aos poderes que a escolheram, também depois de salvar',async({page})=>{
+ await open(page,'Arcanista');
+ await adicionarMagia(page,'Corte');
+ const especial=await poderAberto(page,'Arcanismo Especializado');
+ await especial.locator('.power-escolha').selectOption('Corte');
+ const favorita=await poderAberto(page,'Magia Favorita');
+ await favorita.getByLabel('Magia favorita').selectOption('Corte');
+ await favorita.getByRole('button',{name:'x2'}).click();
+ const texto=nome=>magia(page,nome).locator('.magic-desc');
+ await expect(texto('Corte')).toContainText('4d6');
+ const la=await value(page,'la-atual'), custo=await magia(page,'Corte').locator('.magic-custo').textContent();
+ await tab(page,'magias');
+ await magia(page,'Corte').locator('.btn-magic-minimize').click();
+ await magia(page,'Corte').locator('.magic-nome').click();
+ await page.locator('.magic-nome[contenteditable]').fill('Talho Lunar');
+ await page.keyboard.press('Enter');
+ const conferir=async()=>{
+  await expect(texto('Talho Lunar')).toContainText('4d6');
+  await expect(magia(page,'Talho Lunar').locator('.magic-custo')).toHaveText(custo);
+  await expect(field(page,'la-atual')).toHaveValue(String(la));
+  await expect(especial.locator('.power-escolha')).toHaveValue('Talho Lunar');
+  await expect(favorita.getByLabel('Magia favorita')).toHaveValue('Talho Lunar');
+ };
+ await conferir();
+ await save(page);
+ await page.reload();
+ await conferir();
+});
+
+test('Poder de conjurar entra no cartão da magia, muda os números enquanto marcado e não é salvo',async({page})=>{
+ await open(page,'Arcanista');
+ await adicionarMagia(page,'Corte');
+ const corte=magia(page,'Corte'), lista=corte.locator('.carta-poderes');
+ await expect(lista).toBeEmpty();
+ for(const nome of ['Magia Intensa','Força Sobrenatural','Expurgar O Mal']) await power(page,nome);
+ await tab(page,'magias');
+ await corte.locator('.btn-magic-minimize').click();
+ await expect(lista.locator('.apr-texto b')).toHaveText(['Magia Intensa.','Força Sobrenatural.']);
+ const resistencia=corte.locator('[data-info-key="resistencia"] .magic-info-value');
+ const dt=await value(page,'dt-sab');
+ await expect(corte.locator('.magic-custo')).toHaveText('4 PM');
+ for(const nome of ['Magia Intensa','Força Sobrenatural']) await lista.locator(`[data-poder="${nome}"] label`).click();
+ await expect(corte.locator('.magic-custo')).toHaveText('12 PM');
+ await expect(corte.locator('.magic-desc')).toContainText('3d6');
+ await expect(resistencia).toHaveText(`Reflexos anula, DT ${dt+2}`);
+ await corte.locator('.magic-aprimoramentos .apr-item').first().locator('label').click();
+ await expect(corte.locator('.magic-custo')).toHaveText('13 PM');
+ await expect(corte.locator('.magic-desc')).toContainText('3d6+6');
+ await save(page);
+ await page.reload();
+ await expect(corte.locator('.magic-custo')).toHaveText('4 PM');
+ await expect(resistencia).toHaveText(`Reflexos anula, DT ${dt}`);
+ await abrirCartao(page,'Magia Intensa');
+ await excluir(page,'Magia Intensa');
+ await expect(lista.locator('li')).toHaveCount(1);
 });
 
 test('Aplicação Correta muda o dado do item de cura, uma vez só, e volta ao normal',async({page})=>{

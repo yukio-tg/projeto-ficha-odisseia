@@ -218,21 +218,31 @@ test('Teurgia requer Fonte no inventário e sugere primeiro a Fonte do alinhamen
   await aba(page, 'Magias').click();
   await expect(lista.getByRole('heading', { name: /Teurgia/ })).toBeVisible();
 
-  const colocarMagia = async (nome, opcao) => {
-    const prompt = page.waitForEvent('dialog').then(async dialog => {
-      const dados = { mensagem: dialog.message(), padrao: dialog.defaultValue() };
-      await dialog.accept(opcao ?? dados.padrao);
-      return dados;
-    });
+  const livro = page.getByRole('dialog', { name: 'Onde ela cabe?' });
+  const abrirLivro = async (nome) => {
     await busca.fill(nome);
     await lista.getByRole('button', { name: `Colocar ${nome} na ficha` }).click();
-    return prompt;
+    await expect(livro).toBeVisible();
   };
-  await colocarMagia('Chama-Viva', '2');
-  const prompt = await colocarMagia('Aspecto Flamejante');
-  expect(prompt.padrao).toBe('1');
-  expect(prompt.mensagem).toMatch(/^1\).* · Agni /m);
-  expect(prompt.mensagem).toMatch(/^2\)(?!.* · Agni )/m);
+  // desistir não deixa a magia na ficha
+  await abrirLivro('Chama-Viva');
+  await page.keyboard.press('Escape');
+  await expect(livro).toHaveCount(0);
+  await expect(page.locator('.magic-card')).toHaveCount(0);
+
+  await abrirLivro('Chama-Viva');
+  await livro.getByRole('radio').nth(1).check({ force: true });
+  await expect(livro.locator('.virando')).toHaveCount(0); // a página que vira é uma cópia, com o mesmo botão
+  await livro.getByRole('button', { name: 'Guardar nesta Fonte' }).click();
+  await expect(livro).toHaveCount(0);
+
+  // a Fonte que já é de Agni vem primeiro e marcada, com a magia nova espremida depois da que está lá
+  await abrirLivro('Aspecto Flamejante');
+  await expect(livro.locator('.livro-fontes label').first()).toContainText('de Agni');
+  await expect(livro.locator('.livro-fontes label').nth(1)).not.toContainText('de Agni');
+  await expect(livro.getByRole('radio').first()).toBeChecked();
+  await expect(livro.locator('.livro-linhas li')).toHaveText([/Chama-Viva/, /Aspecto Flamejante/]);
+  await livro.getByRole('button', { name: 'Guardar nesta Fonte' }).click();
   await expect(page.locator('.magic-card .magic-nome', { hasText: 'Aspecto Flamejante' })).toBeAttached();
 });
 

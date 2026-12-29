@@ -1,0 +1,10 @@
+Gravuras do Wikimedia Commons (https://commons.wikimedia.org), todas em domínio público. Convertidas em tinta sobre fundo transparente por gerar.py.
+Formato: imagem gerada <- nome curto na pasta de originais = arquivo no Commons (no máximo 1920 px de largura).
+
+teurgia.webp <- flammarion.img = "Flammarion.jpg" (gravura de Camille Flammarion, L'atmosphère, 1888)
+agni.webp <- agni.img = "Kircherearthfires.jpg" (Athanasius Kircher, Mundus Subterraneus, 1665: os fogos dentro da Terra)
+thalasya.webp <- medusa43.img = "Haeckel Discomedusae 8.jpg" (Ernst Haeckel, Kunstformen der Natur, 1904)
+gaya.webp <- amonite.img = "Haeckel Ammonitida.jpg" (Ernst Haeckel, Kunstformen der Natur, 1904)
+zephyra.webp <- asa.img = "Albrecht Dürer - Der Flügel einer Blauracke (ca. 1500).jpg"
+nixya.webp <- noite26.img = "Utriusque cosmi majoris scilicet et minoris metaphysica pg 58 plate01.tif" (Robert Fludd, 1617)
+aurorya.webp <- rosa.img = "Paradiso Canto 31 (no caption).jpg" (Gustave Doré, Dante, Paradiso)

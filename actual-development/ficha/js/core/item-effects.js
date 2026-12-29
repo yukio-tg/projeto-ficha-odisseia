@@ -4,6 +4,8 @@
 import { uid } from './utils.js';
 import { getAtributoComBonus } from './radar-service.js';
 import { criarCardAtaque, definirAlcance } from '../ui/combat.js';
+import { perguntarMagiasDaFonte } from '../ui/livro-fontes.js';
+import { notifyFichaChanged } from './dom-helpers.js';
 import { isHydrating, isExplicitRecalc, isModoLivre, podeSobrescrever } from './state.js';
 import { devePularRecalcProtecao, temBaseRestaurada, aplicarBonusSobreBase } from './bonus-guard.js';
 import { incrementar, limitarDeslocamento } from './incrementos.js';
@@ -337,56 +339,22 @@ export function onFonteNomeChanged(cardId, newNome) {
     saveItemEffectsState();
 }
 
-/** Move a spell's capacity tracking from one Fonte to another. */
-export function transferSpellBetweenFontes(oldFonteId, newFonteId, spellFe, spellGrau, spellNome, cardEl) {
-    if (oldFonteId === newFonteId) return;
-    // Remove from old
-    const old = activeFontes.get(oldFonteId);
-    if (old) {
-        old.usedLa = Math.max(0, old.usedLa - spellFe);
-        const idx = old.spells.findIndex(s => s.cardRef?.deref?.() === cardEl);
-        if (idx !== -1) old.spells.splice(idx, 1);
-    }
-    // Add to new
-    const next = activeFontes.get(newFonteId);
-    if (next) {
-        next.usedLa += spellFe;
-        next.spells.push({ cardRef: cardEl ? new WeakRef(cardEl) : null, nome: spellNome, fe: spellFe, grau: spellGrau });
-    }
-    renderFonteUI();
-    saveItemEffectsState();
-}
-
-export function onFonteRemoved(cardId) {
-    if (!activeFontes.has(cardId)) return;
+export async function onFonteRemoved(cardId) {
     const fonte = activeFontes.get(cardId);
+    if (!fonte) return;
     const displayName = getFonteDisplayName(cardId);
-
-    // Ask whether to cascade-remove linked spells
-    const hasSpells = fonte.spells && fonte.spells.length > 0;
-    let removeSpells = false;
-    if (hasSpells) {
-        removeSpells = confirm(
-            `A Fonte "${displayName}" foi removida do inventário.\n\nDeseja remover também as ${fonte.spells.length} magia(s) armazenada(s) nela?`
-        );
-    }
-
-    if (removeSpells) {
-        fonte.spells.forEach(s => {
-            const card = s.cardRef?.deref?.();
-            if (card && card.isConnected) card.remove();
-        });
-        // Trigger LA recalc
-        document.querySelectorAll('.magic-sheet').forEach(sheet => {
-            const { atualizarVisibilidadeGraus } = window.__magiasFns__ || {};
-            if (typeof atualizarVisibilidadeGraus === 'function') atualizarVisibilidadeGraus(sheet);
-        });
-        document.dispatchEvent(new Event('magias:recalc-la'));
-    }
-
     activeFontes.delete(cardId);
     renderFonteUI();
     saveItemEffectsState();
+
+    // pelo id no cartão: a referência guardada na Fonte some quando a ficha é recarregada
+    const cards = document.querySelectorAll(`.magic-card[data-fonte-id="${CSS.escape(cardId)}"]`);
+    if (!cards.length) return;
+    const magias = Array.from(cards, card => ({ nome: card.querySelector('.magic-nome').textContent, fe: Number(card.dataset.fonteFe) || 1 }));
+    if (!await perguntarMagiasDaFonte({ displayName, deusa: fonte.deusa }, magias)) return;
+    cards.forEach(card => card.remove());
+    document.dispatchEvent(new Event('magias:recalc-la'));
+    notifyFichaChanged();
 }
 
 export function getFontes() {
@@ -584,10 +552,11 @@ export function onItemCategoryChanged(cardId, oldCategory, newCategory, itemData
     if (newCategory === 'fonte') onFonteAdded(cardId, itemData);
 }
 
+/** Promessa só na Fonte com magias, que pergunta ao jogador o que fazer com elas. */
 export function onItemRemoved(cardId, category, itemData) {
     if (category === 'arma') onWeaponRemoved(cardId);
     if (category === 'proteção') onProtectionRemoved(cardId);
-    if (category === 'fonte') onFonteRemoved(cardId);
+    if (category === 'fonte') return onFonteRemoved(cardId);
 }
 
 export function onItemAdded(cardId, category, itemData) {

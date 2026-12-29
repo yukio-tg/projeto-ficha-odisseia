@@ -133,7 +133,7 @@ test('habilidade guarda coluna, ícone, custo, cor escolhida e a paleta criada',
   await expect(page.locator('.paleta-criada')).toHaveCount(1);
   await page.locator('.paleta-busca').fill('dragão');
   await page.locator('.paleta-icone[data-icone="dragon-head"]').click();
-  const custos = colunas.nth(1).locator('.other-costs-input');
+  const custos = colunas.nth(1).locator('[data-visor="custo"]');
   await custos.first().fill('(8)');
   await custos.last().fill('2 PV');
   await custos.last().blur();

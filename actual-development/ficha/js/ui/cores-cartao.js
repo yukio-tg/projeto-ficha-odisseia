@@ -1,4 +1,4 @@
-// Aparência livre dos cartões: a cor (paleta da ficha, cores criadas pelo jogador e a do tema) e, nas habilidades, o ícone.
+// Aparência livre dos cartões: a cor (paleta da ficha, cores criadas pelo jogador e a do tema) e, nas habilidades e magias, o ícone.
 // O cartão guarda a cor escolhida ('#rrggbb', ou '' para seguir o tipo do poder); o que se vê é essa cor
 // clareada ou escurecida até ficar legível no papel do tema atual (legivelNoPapel).
 
@@ -143,7 +143,7 @@ function criarPainel() {
 
 /**
  * Abre a paleta junto de `alvo`. `escolher(cor)` recebe o hex, ou '' para a cor do tipo do poder (`padrao`), também enquanto se cria uma cor.
- * Com `escolherIcone(id)`, a paleta mostra também os ícones, com `icone` marcado.
+ * Com `escolherIcone(id)`, a paleta mostra também os ícones, com `icone` marcado; com `escolher` nulo, só os ícones.
  */
 export function abrirPaleta(alvo, cor, escolher, icone = '', escolherIcone = null, padrao = '') {
     if (!painel) criarPainel();
@@ -155,7 +155,9 @@ export function abrirPaleta(alvo, cor, escolher, icone = '', escolherIcone = nul
     painel.classList.toggle('paleta-cores--icones', !!escolherIcone);
     if (escolherIcone) desenharIcones(icone);
     else painel.querySelector('.paleta-icones').replaceChildren();
-    desenhar();
+    painel.querySelector('.paleta-cores__cores').hidden = !escolher;
+    if (escolher) desenhar();
+    else painel.querySelector('.paleta-cores__cores').replaceChildren();
     painel.showPopover();
     const r = alvo.getBoundingClientRect();
     painel.style.top = `${Math.max(8, Math.min(r.bottom + 6, innerHeight - painel.offsetHeight - 8))}px`;

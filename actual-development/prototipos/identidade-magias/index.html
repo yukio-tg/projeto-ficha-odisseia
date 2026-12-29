@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Cartão coringa das magias</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=Grenze+Gotisch:wght@400;700&family=IM+Fell+English:ital@0;1&family=Uncial+Antiqua&display=swap">
+<link rel="stylesheet" href="../../css/palette.css"><link rel="stylesheet" href="../../ficha/css/pagina-arcana.css"><link rel="stylesheet" href="carta.css">
+</head>
+<body>
+<main></main>
+<script type="module">
+import { carta, aplicarTema, animar } from './carta.js';
+const M = Object.fromEntries((await (await fetch('magias.json')).json()).map(m => [m.id, m])), f = { fechada: true };
+// Nixya e Aurorya ainda não têm magia no livro: o texto diz isso
+const exemplo = d => ({ id: d, tipo: 'teurgia', nome: 'Magia de exemplo', divindade: d, fe: 3, execucao: 'complexa', alcance: 'curto', alvo: 'seres', duracao: 'cena', grau: 1, descricao: `O livro ainda não tem magias de ${d}. Este cartão mostra só o desenho.`, aprimoramentos: [{ custo: '+2 PM', descricao: 'Texto de exemplo.' }] });
+const passo = (legenda, html) => `<figure class="passo"><figcaption>${legenda}</figcaption>${html}</figure>`;
+const aba = (atual, cartas) => `<div class="tema aba"><div class="pagina-arcana"></div><nav>${['Arcanismo', 'Feromancia', 'Teurgia'].map(n => `<span class="${n === atual ? 'atual' : ''}">${n}</span>`).join('')}</nav><div class="lista">${cartas.join('')}</div></div>`;
+const tema = (slug, nome) => passo(nome, `<div class="tema" data-tema="${slug}"><div class="pagina-arcana"></div>${carta(M.arc_cura)}${carta(M.fer_clivar)}</div>`);
+const cenas = {
+    coringa: ['O cartão coringa', 'Toda magia cabe nele, sempre na mesma ordem: nome, custo, ficha técnica, texto, aprimoramentos.', `<div class="pares">${passo('Coringa', carta(M.arc_barreira, { camada: 0 }))}${passo('Coringa com Arcanismo', carta(M.arc_barreira))}</div>`],
+    tipos: ['Coringa e tipo', 'O tipo muda a beira, a letra, o símbolo e um único elemento especial.', `<div class="pares">${passo('Feromancia', carta(M.fer_ruina))}${passo('Teurgia, ainda sem Deusa', carta(M.teu_combustao_espontanea, { camada: 1 }))}</div>`],
+    deusas: ['Coringa, Teurgia e Deusa', 'A Deusa muda a cor, o símbolo e a gravura que nasce do custo.', `<div class="pares">${['teu_combustao_espontanea', 'teu_laminas_de_gelo', 'teu_sono_profundo', 'teu_vulto'].map(i => carta(M[i])).join('')}${carta(exemplo('Nixya'))}${carta(exemplo('Aurorya'))}</div>`],
+    temas: ['Nos temas da ficha', 'Arcanismo usa o Pergaminho e os Detalhes. Feromancia usa o Fundo.', `<div class="temas">${tema('classico', 'Pergaminho clássico')}${tema('escudeiro', 'Escudeiro')}${tema('floresta-encantada', 'Floresta Encantada')}${tema('tormenta', 'Tormenta')}</div>`],
+    'aba-arcanismo': ['Na aba: Arcanismo', '', aba('Arcanismo', [carta(M.arc_ilusao, f), carta(M.arc_raio_magico, f), carta(M.arc_corte), carta(M.arc_cura, f), carta(M.arc_bola_de_elemento, f), carta(M.arc_teletransporte, f), carta(M.arc_tecnica_suprema, f)])],
+    'aba-feromancia': ['Na aba: Feromancia', '', aba('Feromancia', [carta(M.fer_adaga_mental, f), carta(M.fer_mao_lamina, f), carta(M.fer_clivar), carta(M.fer_ruina, f), carta(M.fer_transfusao, f), carta(M.fer_hemomancia, f), carta(M.fer_fusao, f)])],
+    'aba-teurgia': ['Na aba: Teurgia', '', aba('Teurgia', [carta(M.teu_chama_viva, f), carta(M.teu_laminas_de_gelo, f), carta(M.teu_explosao), carta(M.teu_sono_profundo, f), carta(M.teu_vulto, f), carta(exemplo('Nixya'), f), carta(exemplo('Aurorya'), f)])],
+};
+const so = new URLSearchParams(location.search).get('so');
+document.querySelector('main').innerHTML = Object.entries(cenas).filter(([id]) => !so || so === id).map(([id, [t, p, h]]) => `<section class="cena" id="${id}"><h2>${t}</h2><p>${p}</p>${h}</section>`).join('');
+document.querySelectorAll('.cena').forEach(c => aplicarTema(c));
+document.querySelectorAll('[data-tema]').forEach(e => aplicarTema(e, e.dataset.tema));
+await document.fonts.ready;
+document.querySelectorAll('.carta').forEach(animar);
+const { montarPaginaArcana } = await import('../../ficha/js/ui/arcano/pagina.js');
+document.querySelectorAll('.pagina-arcana').forEach(e => montarPaginaArcana(e));
+</script>
+</body>
+</html>

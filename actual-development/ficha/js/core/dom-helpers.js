@@ -69,6 +69,7 @@ export function notifyFichaChanged() {
  * @param {boolean} [startMinimized] Whether to start minimized (default: false)
  * @param {object} [options]
  * @param {Function} [options.onUserToggle]  Called with (minimized) only when the user clicks
+ * @param {Function} [options.animar]        On click, called as (setMinimized, minimize) and must end with setMinimized(minimize)
  * @returns {{ setMinimized: Function, isMinimized: Function }}
  */
 export function setupCardMinimize(card, btnSelector, bodySelector, startMinimized = false, options = {}) {
@@ -87,8 +88,9 @@ export function setupCardMinimize(card, btnSelector, bodySelector, startMinimize
     setMinimized(startMinimized);
 
     btn.addEventListener('click', () => {
-        setMinimized(!minimizado);
-        if (typeof options.onUserToggle === 'function') options.onUserToggle(minimizado);
+        const fechar = !minimizado;
+        if (options.animar) options.animar(setMinimized, fechar); else setMinimized(fechar);
+        if (typeof options.onUserToggle === 'function') options.onUserToggle(fechar);
     });
 
     return { setMinimized, isMinimized: () => minimizado };

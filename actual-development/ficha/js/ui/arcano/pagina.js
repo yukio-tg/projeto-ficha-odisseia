@@ -1,5 +1,6 @@
 // Monta a página do diário: escolhe as peças que cabem na folha e escreve em todo o resto.
 // O desenho não tem cor própria: papel, tinta e destaque são o background-color, o color e o outline-color do elemento.
+// Quem desenha é o processo em segundo plano (pagina-worker.js): leva até 1 s, e a ficha não pode parar para isso.
 import { TINTA, SEPIA, RUBRO, GRAFITE, RUNA, MIUDA, AGUDA, GOTICA, TITULO, FRAKTUR, criarPena, sorte, grau } from './pena.js';
 import * as desenhos from './desenhos.js';
 import { ENTRADAS, CONTAS, MARGENS, RESMUNGO, RECADOS, RECADOS_SELO, LEGENDAS, ROTULOS } from './diario.js';
@@ -130,7 +131,7 @@ let regua;
 function largura(texto, fonte) {
     const chave = fonte + texto;
     if (!larguras.has(chave)) {
-        regua ||= document.createElement('canvas').getContext('2d');
+        regua ||= new OffscreenCanvas(1, 1).getContext('2d');
         regua.font = fonte;
         larguras.set(chave, regua.measureText(texto).width);
     }
@@ -241,7 +242,7 @@ function enfeita(p, linha, y) {
 /* ── Desenho ── */
 
 function lona(l, a, escala, opcoes) {
-    const tela = Object.assign(document.createElement('canvas'), { width: Math.ceil(l * escala), height: Math.ceil(a * escala) }), ctx = tela.getContext('2d', opcoes);
+    const tela = new OffscreenCanvas(Math.ceil(l * escala), Math.ceil(a * escala)), ctx = tela.getContext('2d', opcoes);
     ctx.scale(escala, escala);
     return { tela, ctx, l, a };
 }
@@ -251,7 +252,7 @@ function anotaLetras(ctx) {
     const letras = [];
     ctx.fillText = (t, x, y) => {
         letras.push({ t, x, y, fonte: ctx.font, alinha: ctx.textAlign, cor: ctx.fillStyle, m: ctx.getTransform() });
-        CanvasRenderingContext2D.prototype.fillText.call(ctx, t, x, y);
+        OffscreenCanvasRenderingContext2D.prototype.fillText.call(ctx, t, x, y);
     };
     return letras;
 }
@@ -468,8 +469,8 @@ function desenhaFolha(ctx, W, H, plano, acervo, cores, grao) {
 }
 
 /** Só as letras da página, acesas: claras no papel escuro, na própria tinta no papel claro, com o halo na cor dos detalhes. */
-function acendeLetras(tela, letras, cores, escala) {
-    const { tela: so, ctx } = lona(tela.width, tela.height, 1), { tela: luz, ctx: final } = lona(tela.width, tela.height, 1);
+function acendeLetras({ l, a, letras, cores, escala }) {
+    const { tela: so, ctx } = lona(l, a, 1), { tela: luz, ctx: final } = lona(l, a, 1);
     for (const q of letras) {
         ctx.setTransform(q.m);
         ctx.font = q.fonte;
@@ -479,14 +480,45 @@ function acendeLetras(tela, letras, cores, escala) {
     }
     final.shadowColor = cores.halo;
     for (const raio of [14, 5]) { final.shadowBlur = raio * escala; final.drawImage(so, 0, 0); }
-    luz.style.width = tela.style.width;
     return luz;
 }
 
-/* ── Ligação com a página ── */
+/* ── Em segundo plano ── */
 
 const IMAGENS = new URL('../../../../image/', import.meta.url);
-const FONTES = 'https://fonts.googleapis.com/css2?family=Jim+Nightshade&family=Kings&family=Meddon&family=Mrs+Saint+Delafield&family=UnifrakturMaguntia&display=swap';
+const GOOGLE = 'https://fonts.googleapis.com/css2?family=Jim+Nightshade&family=Kings&family=Meddon&family=Mrs+Saint+Delafield&family=UnifrakturMaguntia&display=swap';
+
+/** As fontes da ficha não chegam ao segundo plano: aqui ele carrega as dele. Sem internet, a página sai com as que houver. */
+async function carregaFontes() {
+    const css = await fetch(GOOGLE).then(r => r.text()).catch(() => '');
+    const pega = (regra, nome) => regra.match(new RegExp(`${nome}:\\s*([^;]+);`))?.[1];
+    for (const [regra] of css.matchAll(/@font-face\s*{[^}]+}/g)) self.fonts.add(new FontFace(pega(regra, 'font-family').replace(/['"]/g, ''), pega(regra, 'src'), { unicodeRange: pega(regra, 'unicode-range') || 'U+0-10FFFF' }));
+    self.fonts.add(new FontFace(RUNA, `url(${new URL('../../../fonts/KHScala.otf', import.meta.url)})`));
+    await Promise.allSettled([MIUDA, AGUDA, GOTICA, TITULO, FRAKTUR, RUNA].map(f => self.fonts.load(`20px ${f}`, 'Maçã')));
+}
+
+/** Desenha a folha e, quando pedem, as letras acesas da última. Guarda imagens, fontes e peças de um pedido para o outro. */
+export function criarPintor() {
+    const pedidas = new Map(), imagens = new Map();
+    const carrega = nome => pedidas.get(nome) || pedidas.set(nome, fetch(new URL(nome, IMAGENS)).then(r => r.blob()).then(createImageBitmap)
+        .then(img => imagens.set(nome, img), () => {})).get(nome); // sem a gravura, o lugar dela vira escrita
+    let fontes, acervo, chave, folha;
+    return {
+        async pinta({ W, H, escala, cores, emblema }) {
+            const plano = compor(W, H), nova = JSON.stringify([escala, cores]);
+            imagens.set('arcanista.svg', emblema);
+            await Promise.all([fontes ||= carregaFontes(), carrega('arcano/ossos.webp'), ...plano.pecas.filter(q => q.nome in LEGENDAS).map(q => carrega(`arcano/${q.nome}.webp`))]);
+            plano.pecas = plano.pecas.filter(q => !(q.nome in LEGENDAS) || imagens.has(`arcano/${q.nome}.webp`));
+            if (nova !== chave) { acervo = criarAcervo(imagens, cores, escala); chave = nova; }
+            const { tela, ctx } = lona(W, H, escala);
+            folha = { l: tela.width, a: tela.height, letras: desenhaFolha(ctx, W, H, plano, acervo, cores, criarGrao(ctx)), cores, escala };
+            return tela.transferToImageBitmap();
+        },
+        acende: () => acendeLetras(folha).transferToImageBitmap(),
+    };
+}
+
+/* ── Ligação com a página ── */
 
 function rgb(css) {
     if (css.startsWith('rgb')) return css.match(/[\d.]+/g).slice(0, 3).map(Number);
@@ -505,55 +537,71 @@ function coresDe(el) {
     return { tinta: rgbToHex(tinta), sepia: dilui(.2), grafite: dilui(.35), rubro: rgbToHex(rubro), aceso: acende(tinta, .6), rubroAceso: acende(rubro, .45), halo: css.color };
 }
 
+/** O brasão é SVG, que o segundo plano não sabe abrir: vai já em pontos, no tamanho em que o selo o usa. */
+async function pontosDoBrasao(img, escala) {
+    const { tela, ctx } = lona(84, 84, escala * 2, LEITURA);
+    if (img.naturalWidth) ctx.drawImage(img, 0, 0, 84, 84);
+    return createImageBitmap(tela);
+}
+
 /** Preenche `el`, acompanha o tamanho e as cores dele e acende as letras em volta do mouse. */
 export async function montarPaginaArcana(el) {
-    const tela = document.createElement('canvas'), ctx = tela.getContext('2d'), pedidas = new Map(), imagens = new Map();
-    const carrega = nome => pedidas.get(nome) || pedidas.set(nome, new Promise(pronto => {
-        const img = new Image();
-        img.onload = () => { imagens.set(nome, img); pronto(); };
-        img.onerror = pronto; // sem a gravura, o lugar dela vira escrita
-        img.src = new URL(nome, IMAGENS);
-    })).get(nome);
+    const tela = document.createElement('canvas'), luz = document.createElement('canvas'), brasao = new Image();
     const lume = Object.assign(document.createElement('div'), { className: 'lume' });
-    let acervo, chave, vez = 0, quadro, folha, feita, luz;
+    lume.append(luz);
+    const mostra = (canvas, imagem, l, a) => {
+        canvas.style.width = l + 'px';
+        canvas.style.height = a + 'px';
+        canvas.getContext('bitmaprenderer').transferFromImageBitmap(imagem);
+    };
+    let quadro, feita, pintando = false, denovo = false, acendendo = false, acesa = null; // `acesa`: de qual folha são as letras da luz
 
+    const pintor = new Worker(new URL('./pagina-worker.js', import.meta.url), { type: 'module' }), esperando = [];
+    pintor.onmessage = ({ data }) => esperando.shift()(data); // ele responde na ordem dos pedidos
+    const pede = (faz, dados) => new Promise(pronto => { esperando.push(pronto); pintor.postMessage({ faz, dados }); });
+
+    // uma folha por vez: esticando a janela, só a última medida espera na fila
     async function pinta() {
-        const W = el.clientWidth, H = el.clientHeight, minha = ++vez;
+        const W = el.clientWidth, H = el.clientHeight;
         if (!W || !H) return;
-        const escala = Math.min(devicePixelRatio, 2, Math.sqrt(16e6 / (W * H))), cores = coresDe(el), nova = JSON.stringify([escala, cores]);
-        if (feita === `${W} ${H} ${nova}`) return; // só voltou a aparecer: a página já está pronta
-        const plano = compor(W, H);
-        await Promise.all(plano.pecas.filter(q => q.nome in LEGENDAS).map(q => carrega(`arcano/${q.nome}.webp`)));
-        if (minha !== vez) return; // o tamanho mudou de novo enquanto a gravura chegava
-        plano.pecas = plano.pecas.filter(q => !(q.nome in LEGENDAS) || imagens.has(`arcano/${q.nome}.webp`));
-        if (nova !== chave) { acervo = criarAcervo(imagens, cores, escala); chave = nova; }
-        tela.width = W * escala;
-        tela.height = H * escala;
-        tela.style.width = W + 'px';
-        tela.style.height = H + 'px';
-        ctx.scale(escala, escala);
-        folha = { letras: desenhaFolha(ctx, W, H, plano, acervo, cores, criarGrao(ctx)), cores, escala };
-        feita = `${W} ${H} ${nova}`;
-        luz = null;
-        lume.classList.remove('aceso');
-        if (!tela.isConnected) el.append(tela, lume);
+        if (pintando) { denovo = true; return; }
+        const escala = Math.min(devicePixelRatio, 2, Math.sqrt(16e6 / (W * H))), cores = coresDe(el), nova = JSON.stringify([W, H, escala, cores]);
+        if (feita === nova) return; // só voltou a aparecer: a página já está pronta
+        pintando = true;
+        const imagem = await pede('pinta', { W, H, escala, cores, emblema: await pontosDoBrasao(brasao, escala) });
+        pintando = false;
+        if (imagem) {
+            mostra(tela, imagem, W, H);
+            feita = nova;
+            lume.classList.remove('aceso');
+            if (!tela.isConnected) el.append(tela, lume);
+        }
+        if (denovo) { denovo = false; pinta(); }
     }
 
     // o círculo de luz anda e as letras dentro dele andam ao contrário: por mais que o mouse corra, nada é redesenhado
-    function ilumina(e) {
-        if (e.pointerType === 'touch' || !folha || !el.clientWidth) return;
-        if (!luz) lume.replaceChildren(luz = acendeLetras(tela, folha.letras, folha.cores, folha.escala));
+    async function ilumina(e) {
+        if (e.pointerType === 'touch' || !feita || !el.clientWidth) return;
         const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
         lume.style.transform = `translate(${x}px, ${y}px)`;
         luz.style.transform = `translate(${-x}px, ${-y}px)`;
+        if (acesa !== feita) {
+            if (pintando || acendendo) return;
+            acendendo = true;
+            const folha = feita, [W, H] = JSON.parse(folha), imagem = await pede('acende');
+            acendendo = false;
+            if (!imagem || folha !== feita) return;
+            mostra(luz, imagem, W, H);
+            acesa = folha;
+        }
         lume.classList.add('aceso');
     }
     const agenda = () => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(pinta); };
 
-    // o Safari roda o módulo antes de a folha das fontes chegar, e a página sairia escrita com uma fonte qualquer
+    // o Safari roda o módulo antes de as folhas de estilo chegarem, e a página sairia com as cores erradas
     if (document.readyState !== 'complete') await new Promise(pronto => addEventListener('load', pronto, { once: true }));
-    await new Promise(pronto => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTES, onload: pronto, onerror: pronto })));
-    await Promise.allSettled([...[MIUDA, AGUDA, GOTICA, TITULO, FRAKTUR, RUNA].map(f => document.fonts.load(`20px ${f}`, 'Maçã')), carrega('arcanista.svg'), carrega('arcano/ossos.webp')]);
+    brasao.src = new URL('arcanista.svg', IMAGENS);
+    await brasao.decode().catch(() => {});
     new ResizeObserver(agenda).observe(el);
     el.addEventListener('transitionend', e => e.target === el && agenda()); // o tema trocou uma das três cores
     addEventListener('pointermove', ilumina, { passive: true });

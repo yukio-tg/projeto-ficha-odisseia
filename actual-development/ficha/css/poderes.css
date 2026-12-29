@@ -88,6 +88,22 @@
     user-select: none;
 }
 
+/* Setas dos números (js/ui/setas-numero.js): uma para cima e a mesma, espelhada, para baixo */
+.total-pt input { appearance: textfield; -moz-appearance: textfield; }
+.total-pt input::-webkit-inner-spin-button, .total-pt input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.com-setas { position: relative; display: inline-block; }
+.com-setas button {
+    position: absolute; right: -3px; width: 16px; height: 50%; padding: 0; border: 0; background: none;
+    color: var(--seta, var(--gold2)); cursor: pointer; opacity: 0; transition: opacity 0.15s;
+}
+.com-setas .seta-mais { top: 0; }
+.com-setas .seta-menos { bottom: 0; scale: 1 -1; }
+.com-setas button::before { content: ''; position: absolute; left: 4px; bottom: 3px; width: 8px; height: 5px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.com-setas:is(:hover, :focus-within) button { opacity: 0.65; }
+.com-setas button:hover { opacity: 1; }
+.com-setas button:active::before { translate: 0 -1px; }
+.mode-readonly .com-setas button, .com-setas input:read-only ~ button { display: none; } /* no modo Regras, os totais são da conta */
+
 .total-pt.pt-over-limit ,.total-pt.la-over-limit,.total-inv.inv-over-limit{
     border-color: var(--blood1);
     background: linear-gradient(135deg, color-mix(in srgb, var(--blood0) 45%, #000) 0%, color-mix(in srgb, var(--blood0) 65%, #000) 100%);
@@ -531,10 +547,10 @@ body.arrastando-card .powers-coluna {
     -moz-appearance: textfield;
 }
 .card-power .reacao-stat-chip input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.card-power .other-costs-input { max-width: 190px; }
+.card-power [data-visor="custo"] { max-width: 190px; }
 .power-custo::after { content: ''; position: absolute; inset: -10px -8px; } /* toque maior, mesmo desenho */
-.power-custo .other-costs-input { position: relative; z-index: 1; }
-.card-power .other-costs-input::placeholder { color: inherit; opacity: 0.6; }
+.power-custo [data-visor="custo"] { position: relative; z-index: 1; }
+.card-power [data-visor="custo"]::placeholder { color: inherit; opacity: 0.6; }
 /* sem custo, o "+" só aparece com o cartão aberto; fechado, o fio passa pelo lugar dele e o nome não muda de linha ao abrir */
 .combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown) { visibility: hidden; }
 .combate-quadro .card-power:not(.combat-card--open) .power-custo:has(:placeholder-shown)::before { visibility: visible; right: -8px; width: calc(100% + 19px); }

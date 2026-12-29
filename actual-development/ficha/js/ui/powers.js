@@ -1,16 +1,16 @@
 // ui/powers.js
 'use strict';
 
-import { normalizar, escapeHtml, marcarTrecho } from '../core/utils.js';
+import { normalizar, escapeHtml, marcarTrecho, buscarPorNome } from '../core/utils.js';
 import { createDataLoader } from '../core/data-loader.js';
-import { completarCusto, recursoDoCusto } from '../core/custo-poder.js';
+import { comPmAMais, completarCusto, recursoDoCusto } from '../core/custo-poder.js';
 import { isHydrating } from '../core/state.js';
 import { getIncrementos, getEfeitoAtivo } from '../core/incrementos.js';
 import { chaveRepeticaoPoder, normalizarNomePoder, partesDoAspecto, PREFIXO_ASPECTO } from '../core/efeitos-passivos.js';
 import { offerUndo, bindEmptyHint, showCatalogWarning } from './escrita-ui.js';
 import { cartaoAberto, lembrarCartao, esquecerCartao } from '../core/card-state.js';
 import { setupAccordion, isAccordionOpen, notifyFichaChanged } from '../core/dom-helpers.js';
-import { criarBotaoExcluir, lixeiraAoLadoDaDescricao, ligarVistaDescricao } from './combat.js';
+import { criarVisor, criarBotaoExcluir, lixeiraAoLadoDaDescricao, ligarVistaDescricao } from './combat.js';
 import { ligarArrasteCards } from './arraste-cards.js';
 import { abrirPaleta, corVisivel, normalizarCor } from './cores-cartao.js';
 import { ICONE_PADRAO, iconeValido, svgIcone } from '../config/icones-poder.js';
@@ -180,10 +180,15 @@ function criarCardPower({ nome = '', ptCost = 0, otherCosts = '', descricao = ''
     ligarPt(card.querySelector('.power-pt'));
     const custo = card.querySelector('.other-costs-input');
     const corDoCusto = () => { custo.parentElement.dataset.recurso = recursoDoCusto(custo.value); };
-    custo.addEventListener('input', corDoCusto);
-    custo.addEventListener('change', () => { custo.value = completarCusto(custo.value); corDoCusto(); });
-    custo.addEventListener('keydown', e => { if (e.key === 'Enter') custo.blur(); });
+    const visor = criarVisor(custo, {
+        nome: 'custo', classe: 'other-costs-input',
+        aoEditar(texto) { custo.value = texto; corDoCusto(); },
+        aoSair() { custo.value = completarCusto(custo.value); corDoCusto(); pintarCustoDoPoder(card); },
+    });
+    visor.addEventListener('focus', () => { visor.value = custo.value; }); // edita-se o custo escrito, sem o Alquebrado
+    visor.addEventListener('keydown', e => { if (e.key === 'Enter') visor.blur(); });
     corDoCusto();
+    pintarCustoDoPoder(card);
     // o nome é textarea só para quebrar em duas linhas: Enter confirma e texto colado perde as quebras
     const campoNome = card.querySelector('.power-name-input');
     campoNome.addEventListener('input', () => { if (campoNome.value.includes('\n')) campoNome.value = campoNome.value.replace(/\s*\n\s*/g, ' '); });
@@ -350,17 +355,6 @@ function origemPorExtenso(poder) {
     return [ORIGENS[poder.origem], poder.ramo || poder.classe || poder.habito].filter(Boolean).join(' · ');
 }
 
-/** Primeiro os nomes que começam pela busca, depois os que têm uma palavra que começa por ela, depois o resto. */
-function buscarPoderes(qNorm) {
-    const posicao = nome => (nome.startsWith(qNorm) ? 0 : nome.includes(` ${qNorm}`) ? 1 : 2);
-    return poderesLoader.getData()
-        .map(poder => ({ poder, nome: normalizar(poder.nome) }))
-        .filter(({ nome }) => nome.includes(qNorm))
-        .sort((a, b) => posicao(a.nome) - posicao(b.nome) || a.nome.localeCompare(b.nome))
-        .slice(0, 40) // shortcut: uma letra só casa com quase todo o livro; os 40 primeiros bastam
-        .map(({ poder }) => poder);
-}
-
 function mostrarAutocomplete(query) {
     const dropdown = criarAutocomplete();
     
@@ -374,7 +368,7 @@ function mostrarAutocomplete(query) {
         return;
     }
     
-    const resultados = buscarPoderes(normalizar(query));
+    const resultados = buscarPorNome(poderesLoader.getData(), query);
     if (resultados.length === 0) {
         fecharAutocomplete();
         return;
@@ -632,6 +626,12 @@ function inverterMaoNoLeme(cards) {
     return mudou;
 }
 
+/** O custo de uso já com o PM a mais do Alquebrado. */
+function pintarCustoDoPoder(card) {
+    const visor = card.querySelector('[data-visor="custo"]'), { value } = card.querySelector('.other-costs-input');
+    if (visor !== document.activeElement) visor.value = getEfeitoAtivo('custo-pm:mais1') ? comPmAMais(value) : value;
+}
+
 /** Uma Mente, Dois Corpos: o Ataque Coordenado mostra a metade do custo. Um custo escrito pelo jogador não muda. */
 export function atualizarCustoCoordenado() {
     const [de, para] = getEfeitoAtivo('custo-metade:Ataque Coordenado') ? ['-8 PM', '-4 PM'] : ['-4 PM', '-8 PM'];
@@ -639,6 +639,7 @@ export function atualizarCustoCoordenado() {
         const custo = card.querySelector('.other-costs-input');
         if (custo.value === de) custo.value = para;
     });
+    getCards().forEach(pintarCustoDoPoder);
 }
 
 /** Nome do cartão que este poder traz para a ficha; vazio se não traz nenhum. */

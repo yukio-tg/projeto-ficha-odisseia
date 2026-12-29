@@ -1,0 +1,370 @@
+/* carta-magia.css — Cartões da aba Magias. Um esqueleto só (o "coringa"); o tipo e a Deusa mudam a forma, a letra,
+   o símbolo e um elemento especial. As cores vêm de theme.js (coresDaCarta), a forma de js/ui/magia-forma.js.
+   O que se mexe aqui só usa transform, rotate e opacity: a placa de vídeo anima sem refazer desenho nenhum. */
+
+.magic-card {
+    --letra: 'Cinzel', serif;
+    position: relative;
+    container-type: inline-size;
+    color: var(--tinta);
+    font: 17px/1.5 'IM Fell English', serif;
+}
+.magic-card :is(h3, h4, p, ol, fieldset) { margin: 0; padding: 0; }
+.magic-card label { cursor: pointer; }
+.magic-card :is(button, input, [tabindex="0"]:not([contenteditable])):focus-visible,
+.magic-card input:focus-visible + i { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+@media screen {
+    .magic-card { --ink0: var(--tinta); --ink1: var(--tinta); --gold1: var(--detalhe); isolation: isolate; }
+    /* sombra comum, um pouco menor que a folha: a de filtro seguia o contorno, mas pesava em toda rolagem */
+    .magic-card::before { content: ''; position: absolute; z-index: -1; inset: 8px; border-radius: 10px; box-shadow: 0 6px 14px 5px rgb(0 0 0 / .42); transition: opacity .2s; }
+    /* abrindo ou fechando (dobrar, em magia-forma.js): o cartão é a janela que corta a folha */
+    .magic-card.dobrando { overflow: clip; z-index: 2; }
+    .magic-card.dobrando::before { opacity: 0; }
+}
+
+/* ── Lista: fechados em duas colunas, o aberto ocupa a linha ── */
+.card-arcanismo, .card-feromancia, .card-teurgia,
+.grau2, .grau3, .grau4, .grauS {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 12px 19px;
+    align-items: start;
+}
+.magic-sheet h2, .magic-card:not([data-collapsed="true"]) { grid-column: 1 / -1; }
+
+/* ── Folha ── */
+.carta-corpo {
+    position: relative;
+    padding: 22px 28px 24px;
+    background: url(/image/arcano/pergaminho-leve.webp) center / 1100px auto, var(--face);
+    background-blend-mode: soft-light;
+}
+.carta-corpo > :not(canvas, .carta-sigilos) { position: relative; z-index: 1; }
+.carta-corpo > canvas { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .3s; }
+.sem-tinta .carta-corpo > canvas { opacity: 0; transition: none; } /* ainda sendo pintada em segundo plano */
+.carta-fio { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--detalhe); }
+.carta-fio .beira { stroke-width: 1.5; }
+.carta-fio .dentro { stroke-width: .8; }
+.carta-fio .ponto { fill: var(--detalhe); stroke: none; }
+
+/* ── Cabeçalho ── */
+.magic-card-header { display: flex; align-items: center; gap: 14px; }
+.carta-titulo { flex: 1; min-width: 0; }
+.magic-nome { font: 700 30px/1.1 var(--letra); color: inherit; text-wrap: balance; overflow-wrap: break-word; }
+.carta-sub { color: var(--suave); font-style: italic; line-height: 1.3; }
+.carta-la { color: var(--recurso-la); font-weight: 700; font-style: italic; white-space: nowrap; }
+/* fica acima da área que abre e fecha o cartão: o clique nele troca o ícone */
+.magic-card .carta-selo { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--detalhe); cursor: pointer; }
+.magic-card .carta-selo:empty { background: currentColor; -webkit-mask: var(--simbolo) center / 42px no-repeat; mask: var(--simbolo) center / 42px no-repeat; }
+.carta-selo .icone-poder { width: 40px; height: 40px; transition: scale .15s; }
+.carta-selo:hover .icone-poder { scale: 1.1; }
+
+/* o LA continua editável, escrito como parte da linha */
+.magic-card .carta-sub input {
+    position: relative; z-index: 2;
+    width: 1.3em; padding: 0; margin: 0 0 0 .25em; border: 0; border-bottom: 1px dashed transparent; border-radius: 0; background: none;
+    color: var(--recurso-la); font: italic 700 1em/1.2 'IM Fell English', serif; text-align: center;
+    appearance: textfield; -moz-appearance: textfield;
+}
+@supports (field-sizing: content) { .magic-card .carta-sub input { width: auto; field-sizing: content; } }
+.magic-card .carta-sub input:is(:hover, :focus) { border-bottom-color: currentColor; }
+.magic-card input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* o cabeçalho inteiro abre e fecha; a seta só indica */
+.btn-magic-minimize { flex: none; display: flex; margin: 0 -8px 0 -6px; padding: 0; border: 0; background: none; color: var(--tinta); cursor: pointer; }
+.btn-magic-minimize::after { content: ''; position: absolute; inset: -14px -18px; }
+.btn-magic-minimize .material-symbols-outlined { position: relative; font-size: 20px; text-shadow: 0 0 4px var(--face), 0 0 7px var(--face), 0 0 10px var(--face); }
+.magic-card .btn-magic-minimize:focus-visible { outline: 0; }
+.btn-magic-minimize:focus-visible::after { outline: 2px solid var(--tinta); outline-offset: -8px; border-radius: 6px; }
+
+.carta-custo { position: relative; flex: none; min-width: 74px; text-align: center; line-height: 1; }
+.magic-custo { position: relative; }
+.magic-custo b { display: block; font: 700 32px/1 'Cinzel', serif; }
+.magic-custo small { display: block; font: 700 13px/1.2 'Cinzel', serif; color: var(--suave); white-space: nowrap; }
+.magic-custo small.recurso { color: var(--recurso); }
+.magic-custo .custo-livre { white-space: normal; max-width: 110px; }
+.carta-anel { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; translate: -50% -50%; fill: none; stroke: var(--detalhe); }
+.magic-card:not([data-collapsed="true"]) .carta-custo:has(.carta-anel) { display: grid; place-content: center; width: 92px; height: 92px; margin: -6px 0; }
+
+/* ── Edição no lugar (js/ui/editar-no-lugar.js): um fio pontilhado diz que dá para escrever ali ── */
+.magic-card:not([data-collapsed="true"]) :is([data-edita], .apr-texto > span) { cursor: text; text-decoration: underline dotted transparent 1px; text-underline-offset: .22em; transition: text-decoration-color .15s; }
+.magic-card:not([data-collapsed="true"]) :is([data-edita], .apr-texto > span):not([contenteditable]):hover { text-decoration-color: var(--detalhe); }
+.magic-card :is([data-edita], .apr-texto > span, .editando .apr-custo):empty::before { content: attr(data-vazio); color: var(--suave); font-style: italic; font-weight: 400; opacity: .7; }
+.magic-card [contenteditable] { white-space: pre-wrap; outline: 0; border-radius: 3px; background: color-mix(in srgb, var(--detalhe) 11%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--detalhe) 11%, transparent), 0 5px 0 -3px var(--detalhe); caret-color: var(--detalhe); }
+.magic-card .magic-info [contenteditable]::first-letter { text-transform: none; }
+.magic-card:not([data-collapsed="true"]) :is(.magic-nome, .magic-custo) { position: relative; z-index: 2; }
+.magic-card:not([data-collapsed="true"]) .magic-nome { width: fit-content; min-width: 2em; max-width: 100%; hyphens: auto; hyphenate-limit-chars: 12; }
+.magic-card:not([data-collapsed="true"]) .magic-custo:not([contenteditable])::after { content: ''; position: absolute; inset: -18px -14px; } /* o anel todo é o alvo */
+.magic-custo[contenteditable] { min-width: 1.6em; font: 700 19px/1.3 'Cinzel', serif; }
+/* grau, Deusa e Fonte: a lista do sistema abre por cima do texto, que continua com a letra do cartão */
+.carta-escolha { position: relative; z-index: 2; border-bottom: 1px dotted transparent; }
+.carta-escolha:is(:hover, :focus-within) { border-bottom-color: currentColor; }
+.magic-card .carta-escolha select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.carta-escolha option { color: initial; }
+.magic-info-field.vazio { display: none; }
+.magic-info:is(.em-branco, .completa) .vazio { display: block; }
+.carta-mais, .apr-tirar { align-self: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--suave); font-size: 18px; cursor: pointer; }
+:is(.magic-info.completa .carta-mais, .carta-mais[hidden]) { display: none; }
+.carta-novo-apr { display: inline-flex; align-items: center; gap: 6px; height: 30px; margin: 10px 0 0 -3px; padding: 0 8px 0 0; border: 0; background: none; color: var(--suave); font: italic 16px/1 'IM Fell English', serif; cursor: pointer; }
+.carta-novo-apr .material-symbols-outlined { font-size: 18px; }
+:is(.carta-mais, .apr-tirar, .carta-novo-apr):hover { color: var(--tinta); }
+
+/* excluir e grimório: no pé do cartão aberto; no fechado, só com o mouse em cima */
+.carta-acoes { display: flex; gap: 2px; }
+.carta-acoes button:not([hidden]) { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--suave); cursor: pointer; transition: color .15s, background-color .15s; }
+.carta-acoes button:hover { color: var(--tinta); background: color-mix(in srgb, var(--detalhe) 22%, transparent); }
+.carta-acoes .combat-card__excluir { font-size: 0; }
+.carta-acoes .combat-card__excluir:hover { color: var(--ferida); }
+/* primeiro clique: o botão da ficha inteira, vermelho e pedindo o segundo (criarBotaoExcluir, em combat.js) */
+.magic-card .carta-acoes .combat-card__excluir.is-confirmando { display: inline-flex; width: auto; padding: 0 12px 0 8px; border-radius: 15px; background: var(--blood1); color: #fff; font-size: 11px; }
+.carta-acoes .btn-magic-grimorio[aria-pressed="true"] { color: var(--detalhe); }
+.carta-acoes .material-symbols-outlined { font-size: 18px; }
+.carta-corpo > .carta-acoes { position: absolute; z-index: 3; right: 24px; bottom: 18px; }
+
+/* ── Corpo ── */
+.magic-info { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 16px 0 14px; padding: 11px 0; border: solid var(--traco); border-width: 1px 0; }
+.magic-info-label { display: block; font-style: italic; font-size: 14.5px; line-height: 1.25; color: var(--suave); }
+.magic-info .magic-info-value { display: block; line-height: 1.3; }
+.magic-info .magic-info-value::first-letter { text-transform: uppercase; }
+.magic-desc { font-size: 18px; text-wrap: pretty; }
+.magic-desc .texto-formatado strong { color: inherit; }
+/* a letra do cartão (IM Fell) não tem negrito, e o falso do navegador quase não aparece: o contorno engrossa */
+.magic-card :is(.texto-formatado, .apr-desc) strong { -webkit-text-stroke: .45px currentColor; }
+.magic-card h4 { font: 700 17px/1.2 var(--letra); color: var(--detalhe); letter-spacing: 0; text-transform: none; }
+
+.magic-aprimoramentos { margin-top: 18px; }
+.magic-aprimoramentos:empty { display: none; }
+.aprimoramentos-list { display: grid; gap: 8px; margin-top: 8px !important; list-style: none; }
+.apr-item { display: grid; grid-template-columns: 109px 1fr auto; font-size: 16px; line-height: 1.38; }
+.apr-item label { display: grid; grid-template-columns: 15px 1fr; align-items: start; gap: 10px; padding-right: 10px; } /* bolinha e custo marcam; o texto edita */
+.apr-item:not(.editando) :is(.apr-tirar, .apr-req:empty) { display: none; }
+.editando .apr-texto > span { display: block; width: fit-content; margin-bottom: 9px; }
+.magic-card .apr-tirar { align-self: start; margin-top: -3px; }
+.apr-marca { width: 14px; height: 14px; margin-top: 4px; border: 1.3px solid var(--detalhe); border-radius: 50%; }
+:checked + .apr-marca { background: var(--detalhe); box-shadow: inset 0 0 0 2px var(--face); }
+.apr-custo { font-weight: 700; }
+/* pode ser pego mais de uma vez: losango no lugar da bolinha e a conta embaixo do custo */
+.apr-item:has(.apr-vezes) { grid-template-rows: auto 1fr; }
+.apr-item:has(.apr-vezes) .apr-texto { grid-row: 1 / 3; grid-column: 2; }
+.apr-item:has(.apr-vezes) .apr-marca { border-radius: 2px; rotate: 45deg; scale: .84; }
+.apr-vezes { grid-column: 1; display: flex; align-items: center; gap: 5px; align-self: start; margin: 4px 0 0 -3px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.apr-vezes span { min-width: 38px; text-align: center; }
+.apr-vezes button { position: relative; width: 22px; height: 22px; padding: 0; border: 1.2px solid var(--detalhe); border-radius: 50%; background: none; color: inherit; font: 16px/1 serif; cursor: pointer; }
+.apr-vezes button::after { content: ''; position: absolute; inset: -9px -5px; } /* alvo do dedo */
+.apr-vezes button[aria-disabled="true"] { opacity: .35; cursor: default; }
+.lampejo { border-radius: 3px; }
+.apr-custo .recurso, .carta-sub > .carta-la-campo { white-space: nowrap; }
+.apr-req { color: var(--suave); font-style: italic; }
+.carta-poderes:not(:empty) { margin-top: 14px; }
+.carta-poderes .apr-texto b { color: var(--detalhe); }
+.apr-custo[data-texto=""] { color: var(--suave); font-weight: 400; font-style: italic; }
+.apr-item .apr-pontos { display: inline; padding: 0; white-space: nowrap; }
+.magic-card .apr-pontos input { width: 2.2em; padding: 0; border: 0; border-bottom: 1.4px solid var(--linha); border-radius: 0; background: none; color: inherit; font: 700 1em/1.2 'IM Fell English', serif; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.magic-card :is(input[type="checkbox"], input[type="radio"]) { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+
+/* dados na cor do cartão ou, dentro de um recurso, na dele */
+.magic-card .dado-fonte.dado-fonte.dado-fonte { color: var(--detalhe); text-shadow: none; -webkit-text-stroke: 0; }
+.magic-card .recurso .dado-fonte.dado-fonte.dado-fonte { color: inherit; }
+
+/* ── Fechado ── */
+.magic-card[data-collapsed="true"] .carta-corpo { padding: 11px 18px; }
+.magic-card[data-collapsed="true"] .magic-nome { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.magic-card[data-collapsed="true"] .carta-sub { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.magic-card[data-collapsed="true"] .carta-custo { min-width: 44px; }
+.magic-card[data-collapsed="true"] .magic-custo b { font-size: 22px; }
+.magic-card[data-collapsed="true"] .magic-custo small { font-size: 11px; }
+.magic-card[data-collapsed="true"] .carta-selo { width: 34px; height: 34px; -webkit-mask-size: 32px; mask-size: 32px; }
+.magic-card[data-collapsed="true"] .carta-selo .icone-poder { width: 32px; height: 32px; }
+.magic-card[data-collapsed="true"] :is(.carta-aberta, .carta-anel, .carta-simbolo, .carta-sigilos, .carta-caos),
+.magic-card:not([data-collapsed="true"]) :is(.carta-resumo, .carta-dtc) { display: none; }
+.magic-card[data-collapsed="true"] .carta-acoes { right: 96px; top: 0; bottom: 0; align-items: center; padding: 0 4px; opacity: 0; transition: opacity .15s; }
+.magic-card[data-collapsed="true"]:hover .carta-acoes,
+.magic-card[data-collapsed="true"] .carta-acoes:focus-within { opacity: 1; }
+/* o nome comprido abre espaço para os botões, em vez de passar por baixo deles */
+.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)) .carta-titulo { padding-right: 52px; }
+.magic-card[data-collapsed="true"]:is(:hover, :has(.carta-acoes :focus-visible)):has(.btn-magic-grimorio:not([hidden])) .carta-titulo { padding-right: 84px; }
+@media (hover: none) { .magic-card[data-collapsed="true"] .carta-acoes { display: none; } .magic-card[data-collapsed="true"] .carta-titulo { padding-right: 0 !important; } }
+
+/* ═══ Arcanismo: a folha de estudo, traçada a compasso ═══ */
+.magic-card--arcanismo { --letra: 'Cinzel Decorative', serif; --simbolo: url(/image/arcanista.svg); }
+.magic-card--arcanismo .carta-corpo { overflow: clip; } /* o símbolo passa da beira */
+/* o anel é um segredo de cofre: cada PM a mais gira 45 graus e põe outro sinal debaixo da seta (girarAnel, em magias.js) */
+.magic-card--arcanismo .carta-anel { width: 104px; height: 104px; stroke-width: .9; opacity: .95; rotate: var(--volta, 0deg); transition: rotate 1.1s cubic-bezier(.3, 1.35, .45, 1); }
+.magic-card--arcanismo:not([data-collapsed="true"]) .carta-custo { width: 104px; height: 104px; }
+.magic-card--arcanismo:not([data-collapsed="true"]) .carta-custo::after { content: ''; position: absolute; left: 50%; top: -7px; width: 11px; height: 8px; translate: -50%; background: var(--detalhe); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* o símbolo atrás do custo, mais complexo a cada grau (magia-simbolo.js). Uma volta a cada 4 minutos, em passos curtos demais
+   para o olho separar e poucos o bastante para não pesar. O que cobre o cartão no grau especial fica parado: só o miolo gira */
+.carta-simbolo { position: absolute; z-index: -1; left: 50%; top: 50%; pointer-events: none; }
+.carta-simbolo svg { position: absolute; fill: none; stroke: var(--detalhe); opacity: .26; }
+.carta-simbolo .gira { translate: -50% -50%; will-change: transform; animation: roda-gira 240s steps(4800) infinite; }
+.carta-simbolo .volta { animation-direction: reverse; animation-duration: 480s; }
+.carta-simbolo .parado { opacity: .21; }
+@keyframes roda-gira { to { transform: rotate(1turn); } }
+.carta-simbolo text { font-family: KHScala; fill: var(--detalhe); stroke: none; }
+/* o esboço surge do canto quando o cartão abre; no grau especial, o símbolo já chega lá */
+.carta-sigilos { position: absolute; left: 0; bottom: 0; width: 340px; height: 300px; max-height: 100%; pointer-events: none; fill: none; stroke: var(--detalhe); }
+.carta-sigilos path { opacity: calc(.28 - var(--i) * .04); animation: sigilo-surge 1.4s calc(.25s + var(--i) * .3s) ease-out backwards; }
+.magic-card:is([data-grau="S"], [data-grau="s"]) .carta-sigilos { display: none; }
+@keyframes sigilo-surge { from { opacity: 0; } }
+.magic-card--arcanismo:not([data-collapsed="true"]) .magic-custo b { font-size: 27px; }
+.magic-card--arcanismo:not([data-collapsed="true"]) .magic-custo small { font-size: 11px; }
+
+/* ═══ Feromancia: o couro rasgado, com uma metade que não para quieta ═══ */
+.magic-card--feromancia { --letra: 'Grenze Gotisch', serif; --simbolo: url(/image/feromantico.svg); }
+.magic-card--feromancia .carta-corpo { padding: 28px 36px 30px; background: url(/image/arcano/pergaminho.webp) center / cover, var(--face); background-blend-mode: overlay; }
+.magic-card--feromancia[data-collapsed="true"] .carta-corpo { padding: 10px 20px; }
+.magic-card--feromancia .carta-fio { display: none; }
+.magic-card--feromancia .magic-nome { font-size: 40px; line-height: .95; }
+.magic-card--feromancia[data-collapsed="true"] .magic-nome { font-size: 23px; line-height: 1.1; }
+.magic-card--feromancia[data-collapsed="true"] .carta-selo { color: var(--tinta); }
+.magic-card--feromancia[data-collapsed="true"] .carta-acoes { right: 150px; }
+.magic-card--feromancia h4 { font-size: 23px; }
+/* O lado do fracasso treme com a DT (--caos, de 0 a 1, em magias.js): quanto mais alta, mais longe e mais rápido. As duas telas
+   têm anéis alternados e tempos diferentes, então o tremor não se repete. O texto fica parado, para dar para ler. */
+.carta-caos { --a: calc(var(--caos, 0) * 1deg); --e: calc(var(--caos, 0) * .02); --y: calc(var(--caos, 0) * 1.7px); will-change: transform; animation: caos calc(1.5s - var(--caos, 0) * .8s) steps(1) infinite; }
+.carta-caos + .carta-caos { animation-duration: calc(1.9s - var(--caos, 0) * 1.05s); animation-direction: reverse; }
+@keyframes caos {
+    0%  { transform: none; }
+    11% { transform: translateY(var(--y)) skewY(var(--a)) scaleX(calc(1 - var(--e))); }
+    19% { transform: skewY(calc(var(--a) * -.7)); }
+    30% { transform: translateY(calc(var(--y) * -.8)) skewY(calc(var(--a) * .3)) scaleX(calc(1 + var(--e))); }
+    41% { transform: translateY(calc(var(--y) * .5)) skewY(calc(var(--a) * -1)) scaleX(calc(1 - var(--e) * .6)); }
+    52% { transform: none; }
+    63% { transform: translateY(calc(var(--y) * -1)) skewY(calc(var(--a) * .8)) scaleX(calc(1 + var(--e) * .7)); }
+    71% { transform: skewY(calc(var(--a) * -.4)) scaleX(calc(1 - var(--e))); }
+    84% { transform: translateY(calc(var(--y) * .7)) skewY(calc(var(--a) * .5)); }
+    92% { transform: translateY(calc(var(--y) * -.4)) skewY(calc(var(--a) * -.8)) scaleX(calc(1 + var(--e))); }
+}
+.carta-dtc { flex: none; min-width: 40px; text-align: center; line-height: 1; }
+.carta-dtc b { display: block; font: 700 25px/.9 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; }
+.carta-dtc small { font: 700 11px/1.2 'Cinzel', serif; color: var(--suave); }
+
+.carta-fenda { display: grid; grid-template-columns: 1fr 122px 1fr; align-items: center; gap: 22px; min-height: 168px; margin: 10px 0 6px; }
+.carta-fenda section { padding: 14px; margin: 0 -14px; background: radial-gradient(farthest-side, color-mix(in srgb, color-mix(in srgb, var(--face) 95%, var(--tinta)) 66%, transparent) 45%, transparent); -webkit-text-stroke: 4px var(--face); paint-order: stroke; }
+.carta-sucesso { text-align: right; }
+.magic-card--feromancia .carta-sucesso h4 { color: var(--tinta); }
+.magic-card--feromancia .carta-fracasso h4 { color: var(--ferida); }
+.carta-miolo { justify-self: center; display: grid; place-content: center; width: 112px; height: 112px; text-align: center; border-radius: 50%; background: radial-gradient(circle, var(--corte) 55%, transparent 74%); }
+.carta-miolo b { font: 700 58px/.9 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; color: #fff6e4; }
+.carta-miolo small { line-height: 1; color: #e8d8ba; }
+
+.carta-quem { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 18px; }
+.magic-card .carta-quem fieldset { display: flex; align-items: end; border: 0; min-width: 0; background: none; }
+.magic-card .carta-quem legend { padding: 0 0 4px; font: italic 17px/1.5 'IM Fell English', serif; color: var(--suave); text-transform: none; letter-spacing: 0; }
+.carta-quem fieldset label { width: 60px; font-size: 13.5px; line-height: 1.2; text-align: center; color: var(--suave); }
+.carta-quem fieldset i { display: block; width: calc(7px + var(--g) * 1.3px); height: calc(7px + var(--g) * 1.3px); margin: 0 auto 4px; border: 1.4px solid var(--linha); border-radius: 50%; }
+.carta-quem :checked + i { background: var(--tinta); }
+.carta-quem label:has(:checked) { color: var(--tinta); }
+.carta-nivel { display: flex; align-items: center; gap: 8px; }
+.carta-nivel b { min-width: 22px; text-align: center; font: 700 26px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; }
+.carta-nivel button { width: 28px; height: 28px; padding: 0; border: 1.2px solid var(--linha); border-radius: 50%; background: none; color: inherit; font: 18px/1 serif; cursor: pointer; }
+/* anotou a Inertidão: tamanho e nível saem da conta e apagam */
+.carta-quem :is(fieldset, .carta-nivel) { transition: opacity .2s; }
+.carta-quem.anotada :is(fieldset, .carta-nivel) { opacity: .38; }
+.carta-base { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; }
+.carta-base > span { grid-column: 1 / -1; font-style: italic; color: var(--suave); }
+.carta-base small { font-size: 17px; white-space: nowrap; }
+.magic-card .carta-inertidao { width: 62px; height: 38px; padding: 0; border: 0; border-bottom: 1.6px solid var(--linha); border-radius: 0; background: none; color: var(--tinta); text-align: center; font: 700 26px/1 'Grenze Gotisch', serif; font-variant-numeric: lining-nums; appearance: textfield; -moz-appearance: textfield; }
+.carta-inertidao::placeholder { color: var(--suave); opacity: .55; }
+
+/* ═══ Teurgia: a folha de livro, com a gravura nascendo do custo ═══ */
+.magic-card--teurgia { --letra: 'Uncial Antiqua', serif; --simbolo: url(/image/teurgista.svg); }
+.magic-card--teurgia, .folha--teurgia {
+    /* gravura: arquivo, centro (x e y), largura e proporção. Ver image/magias/LICENCA.txt */
+    --arte: url(/image/magias/teurgia.webp); --gx: 67.7%; --gy: 12.5%; --gl: 900px; --gp: 960 / 779;
+}
+[data-deusa="agni"]     { --arte: url(/image/magias/agni.webp);     --gx: 50%;   --gy: 51%;   --gl: 620px; --gp: 1; }
+[data-deusa="thalasya"] { --arte: url(/image/magias/thalasya.webp); --gx: 77.9%; --gy: 10.5%; --gl: 760px; --gp: 960 / 1378; }
+[data-deusa="gaya"]     { --arte: url(/image/magias/gaya.webp);     --gx: 45.6%; --gy: 58.3%; --gl: 500px; --gp: 950 / 1133; }
+[data-deusa="zephyra"]  { --arte: url(/image/magias/zephyra.webp);  --gx: 86.3%; --gy: 15.2%; --gl: 720px; --gp: 960 / 798; }
+[data-deusa="nixya"]    { --arte: url(/image/magias/nixya.webp);    --gx: 50%;   --gy: 50%;   --gl: 560px; --gp: 1; }
+[data-deusa="aurorya"]  { --arte: url(/image/magias/aurorya.webp);  --gx: 50%;   --gy: 50%;   --gl: 700px; --gp: 1; }
+.magic-card--teurgia .carta-corpo { overflow: clip; padding: 30px 34px; background: radial-gradient(120% 100% at 60% 0, transparent 40%, var(--beirada) 120%), url(/image/arcano/pergaminho-leve.webp) center / 1100px auto, var(--face); background-blend-mode: normal, soft-light; }
+.magic-card--teurgia[data-collapsed="true"] .carta-corpo { padding: 13px 20px; }
+.magic-card--teurgia :is(h3, h4, .carta-teste b) { font-weight: 400; }
+.magic-card--teurgia .carta-fio .dentro { opacity: .75; }
+.magic-card--teurgia .carta-sub input { display: none; } /* aqui o LA é o próprio custo em Fé */
+.magic-card--teurgia .carta-anel { stroke-width: 2.6; stroke-linecap: round; }
+.carta-anel .apagada { opacity: .34; stroke-width: 1.4; }
+.carta-teste { margin-top: 12px !important; }
+.carta-teste b { font-family: var(--letra); color: var(--detalhe); }
+/* a cor é do cartão; o desenho é só máscara, que se apaga antes de chegar no texto */
+.carta-gravura {
+    position: absolute; z-index: -1; left: 50%; top: 50%;
+    width: calc(var(--gl) * var(--escala, 1)); aspect-ratio: var(--gp); translate: calc(-1 * var(--gx)) calc(-1 * var(--gy));
+    pointer-events: none; background: var(--gravura);
+    --some: radial-gradient(ellipse calc(470px * var(--escala, 1)) calc(330px * var(--escala, 1)) at var(--gx) var(--gy), #000 30%, rgb(0 0 0 / .62) 46%, rgb(0 0 0 / .2) 68%, rgb(0 0 0 / .1) 84%, transparent);
+    -webkit-mask: var(--arte) center / 100% 100% no-repeat, var(--some); -webkit-mask-composite: source-in;
+    mask: var(--arte) center / 100% 100% no-repeat, var(--some); mask-composite: intersect;
+}
+.magic-card--teurgia .carta-custo::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(circle, var(--face) 52%, transparent 71%); }
+.magic-card--teurgia[data-collapsed="true"] .carta-custo::before { inset: -14px -10px; }
+.magic-card--teurgia[data-collapsed="true"] .carta-gravura { --escala: .6; }
+.magic-card--teurgia .magic-desc { text-wrap: wrap; }
+.magic-card--teurgia .magic-desc-unica { display: flow-root; } /* texto curto não deixa a capitular invadir a linha de baixo */
+.magic-card--teurgia .magic-desc-unica > p:first-child::first-letter { float: left; padding: .06em .1em 0 0; font: 400 3.05em/.78 'Uncial Antiqua', serif; color: var(--detalhe); text-shadow: none; }
+/* contorno na cor do papel afasta a gravura das letras; sombra desfocada fazia o mesmo, mas travava a abertura e a rolagem */
+.magic-card--teurgia :is(.magic-nome, .carta-sub, .magic-info, .magic-desc, .carta-teste) { -webkit-text-stroke: 4px var(--face); paint-order: stroke; }
+
+/* ── Estreito ── */
+@container (max-width: 760px) {
+    .carta-base { display: flex; width: 100%; margin-top: 4px; }
+}
+@container (max-width: 560px) {
+    .magic-card-header { gap: 10px; }
+    .magic-card:not([data-collapsed="true"]) .magic-nome { font-size: 25px; }
+    .magic-card--feromancia:not([data-collapsed="true"]) .magic-nome { font-size: 34px; }
+    .magic-card:not([data-collapsed="true"]) .carta-gravura { --escala: .74; }
+    .apr-item { grid-template-columns: 92px 1fr auto; }
+    .apr-vezes { gap: 1px; }
+    .apr-vezes span { min-width: 34px; font-size: 15px; }
+    .carta-sigilos { width: 238px; height: 210px; }
+    .magic-card--arcanismo .carta-anel, .magic-card--arcanismo:not([data-collapsed="true"]) .carta-custo { width: 90px; height: 90px; }
+    .carta-fenda { grid-template-columns: 1fr; gap: 8px; }
+    .carta-miolo { grid-row: 1; }
+    .carta-sucesso { text-align: left; }
+    .carta-quem fieldset { width: 100%; }
+    .carta-quem fieldset label { flex: 1; width: auto; min-width: 0; font-size: 11px; }
+}
+/* celular: o nome ganha a linha inteira, senão a palavra comprida quebra no meio */
+@container (max-width: 480px) {
+    .magic-card:not([data-collapsed="true"]) .magic-card-header { display: grid; grid-template-columns: auto 1fr auto auto; }
+    .magic-card:not([data-collapsed="true"]) .carta-titulo { display: contents; }
+    .magic-card:not([data-collapsed="true"]) .magic-nome { grid-area: 1 / 1 / 2 / 4; }
+    .magic-card:not([data-collapsed="true"]) .btn-magic-minimize { grid-area: 1 / 4; }
+    .magic-card:not([data-collapsed="true"]) .carta-selo { grid-area: 2 / 1; }
+    .magic-card:not([data-collapsed="true"]) .carta-sub { grid-area: 2 / 2; }
+    .magic-card:not([data-collapsed="true"]) .carta-custo { grid-area: 2 / 3 / 3 / 5; }
+}
+@container (max-width: 440px) {
+    .magic-card:not([data-collapsed="true"]) .carta-corpo { padding-inline: 20px; }
+    .magic-card:not([data-collapsed="true"]) .carta-gravura { --escala: .6; }
+}
+@media (max-width: 760px) {
+    .card-arcanismo, .card-feromancia, .card-teurgia, .grau2, .grau3, .grau4, .grauS { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (hover: none) {
+    .apr-item label { padding-block: 5px; margin-block: -5px; } /* alvo do dedo */
+}
+@media (prefers-reduced-motion: reduce) {
+    .magic-card :is(.carta-simbolo .gira, .carta-caos, .carta-sigilos path) { animation: none; }
+    .magic-card .carta-anel { transition: none; }
+}
+/* quem só lê a ficha não vê o que serve para editar */
+.mode-readonly .magic-card :is(.carta-mais, .carta-novo-apr, .combat-card__excluir, .carta-escolha select, .vazio), .mode-readonly .magic-card :empty::before { display: none !important; }
+
+/* ── Impressão: papel branco, só o texto ── */
+@media print {
+    .magic-card { grid-column: 1 / -1 !important; --face: transparent; --tinta: var(--ink1); --suave: var(--ink2); --detalhe: var(--gold0); --traco: var(--p3); --linha: var(--ink2); --ferida: var(--blood1); --corte: transparent; border: 1px solid var(--p3); break-inside: avoid; }
+    .magic-card::before, .magic-card :empty::before, .magic-card .carta-custo::after { content: none !important; }
+    .magic-card :is(canvas, .carta-simbolo, .carta-sigilos, .carta-mais, .carta-novo-apr, .vazio, select, .carta-fio, .carta-gravura, .carta-anel, .carta-acoes, .btn-magic-minimize, .carta-quem, .carta-dtc, .carta-resumo) { display: none !important; }
+    .magic-card .carta-aberta { display: inline !important; }
+    .magic-card .carta-corpo { clip-path: none !important; background: none !important; }
+    .magic-card .carta-fenda section { background: none; }
+    .magic-card .carta-miolo { width: auto; height: auto; }
+    .magic-card .carta-miolo b { color: var(--ink0); font-size: 30px; }
+    .magic-card .carta-miolo small { color: var(--ink2); }
+}

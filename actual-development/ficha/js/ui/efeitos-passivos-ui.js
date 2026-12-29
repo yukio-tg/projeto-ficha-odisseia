@@ -4,7 +4,7 @@
 
 import {
     reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas, fontesDaCondicao, custaLaDaMagia,
-    oQueFalta, chaveRepeticaoPoder, raridadesDeSucata, partesDoAspecto, grauDoAspecto, aspectosQueValem,
+    oQueFalta, chaveRepeticaoPoder, raridadesDeSucata, renomearNaEscolha, renomearMagiaNoLog, partesDoAspecto, grauDoAspecto, aspectosQueValem,
 } from '../core/efeitos-passivos.js';
 import { getIncrementos, setIncrementos, getEfeitoAtivo, getGrauExtra, ehEfeitoEstrutural, partesCampo, rotuloCampo, TIPO_PCT, TIPO_DADO } from '../core/incrementos.js';
 import { isHydrating } from '../core/state.js';
@@ -18,7 +18,7 @@ import { getBaseDeslocamento } from '../core/item-effects.js';
 import { recalcularCampos, sincronizarDinheiro } from './incrementos-ui.js';
 import { atualizarAtaquesAuto, atualizarAtaquesAcerto, sincronizarCondicoesAuto, sincronizarAtaquesDeAspecto } from './combat.js';
 import { atualizarTotalPt, nomeDoPoderNoCartao, fonteDoPoderNoCartao, getPoderesCatalogo, sincronizarDependentes, atualizarCustoCoordenado, linhasDoCartao, ehAspectoDoPersonagem } from './powers.js';
-import { getMagiasArcanas, getMagiasDaFicha, sincronizarMagiaDoPoder } from './magias.js';
+import { getMagiasArcanas, getMagiasDaFicha, sincronizarMagiaDoPoder, setPoderesDaFicha } from './magias.js';
 import { temControle, pintarControle } from './controles-poder.js';
 import { lerReceitaOpus } from '../core/magias-poderes.js';
 import { calcularVitais } from '../core/calculation.js';
@@ -485,6 +485,7 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
         sincronizarMagiaDoPoder(opus && { id: opus.dataset.cardId, receita: lerReceitaOpus(opus.dataset.escolha) }, !restauracao);
         garantirSeletores(); // o hábito que acabou de entrar pode ter a própria escolha, e a magia nova entra nas opções
         atualizarCustosEmPt(!restauracao);
+        setPoderesDaFicha(cartoesDePoder().map(nomeDoPoderNoCartao));
         const maquinas = cartoesDePoder().filter(card => normalizar(nomeDoPoderNoCartao(card)) === 'pai da maquina').map(card => card.dataset.cardId);
         sincronizarTorretas(maquinas);
         const aspectos = aspectosDoPersonagem();
@@ -564,6 +565,14 @@ export function initEfeitosPassivosUi() {
     if (ataques) new MutationObserver(agendar).observe(ataques, { childList: true });
     // magia que entra, sai ou muda de nome refaz as opções dos poderes e a conta do Limite Técnico
     document.querySelectorAll('[data-magic-sheet]').forEach(folha => new MutationObserver(agendar).observe(folha, { childList: true, subtree: true }));
+    document.addEventListener('magia:renomeada', ({ detail: { antes, nome } }) => {
+        cartoesDePoder().forEach(card => {
+            if (card.dataset.escolha) card.dataset.escolha = renomearNaEscolha(card.dataset.escolhaTipo, card.dataset.escolha, antes, nome);
+        });
+        setIncrementos(renomearMagiaNoLog(getIncrementos(), antes, nome));
+        document.dispatchEvent(new CustomEvent('incrementos:mudou')); // o painel mostra o nome novo
+        agendar();
+    });
     poderes.addEventListener('change', (e) => {
         if (e.target?.classList?.contains('power-name-input')) {
             atualizarTotalPt();
