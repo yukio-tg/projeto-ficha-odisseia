@@ -250,6 +250,22 @@ export function corLegivel(rgb, papel, minimo = 4.5) {
 }
 
 /**
+ * Papel da aba Magias: a cor de Fundo no lugar do pergaminho. Os tons dos cartões vão do couro para a tinta,
+ * e as tintas e os acentos são clareados ou escurecidos até se lerem nos cartões.
+ * @param {number[]} couro  rgb do Fundo (--leath0).
+ * @param {Record<string, number[]>} acentos  variável → rgb de cada cor usada como texto na aba.
+ */
+export function coresDaMagia(couro, acentos) {
+    const { h, s } = rgbToHsl(couro), escuro = luminanciaRGB(couro) < 0.18;
+    const tintas = Object.entries(genInk(h, s, escuro))
+        .map(([v, cor]) => { const [mh, ms, ml] = cor.match(/[\d.]+/g).map(Number); return [v, hslToRgb({ h: mh, s: ms, l: ml })]; });
+    const rumo = hslToRgb({ h, s: s * 0.6, l: escuro ? 85 : 10 }), papel = k => couro.map((c, i) => c + (rumo[i] - c) * k);
+    const tons = { '--sheet-bg': couro, '--p0': papel(0.04), '--p1': papel(0.1), '--p2': papel(0.2), '--p3': papel(0.34), '--p4': papel(0.52) };
+    const legiveis = [...tintas, ...Object.entries(acentos)].map(([v, cor]) => [v, corLegivel(cor, tons['--p1'])]);
+    return Object.fromEntries([...Object.entries(tons), ...legiveis].map(([v, cor]) => [v, rgbToHex(cor)]));
+}
+
+/**
  * Converte uma cor livre (RGB) na entrada dos geradores (inverso de swatchColor).
  * O resultado é um tom DERIVADO pelas regras da ficha, não a cor exata escolhida.
  * Pergaminho: escuro ou claro conforme a luminância da cor (limite 0,18).

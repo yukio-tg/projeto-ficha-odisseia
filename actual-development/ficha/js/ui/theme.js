@@ -23,6 +23,7 @@ import {
     luminanciaRGB,
     rgbToHsl,
     corLegivel,
+    coresDaMagia,
 } from '../../../js/theme-palette.js';
 
 const STORAGE_KEY = 'odisseia-theme-v1';
@@ -133,6 +134,20 @@ function definirCoresLegiveis(root) {
         root.style.setProperty(`--recurso-${recurso}`, legivelNoPapel(hex));
         root.style.setProperty(`--brilho-${recurso}`, hex);
     }
+    pintarMagias(cor);
+}
+
+// A aba Magias usa o Fundo como papel: as mesmas variáveis, com outro valor só dentro dela, na aba lateral
+// que a abre e no editor de magia. Fora da tela não vale: a impressão é sempre em papel branco.
+const ACENTOS_MAGIA = ['--gold0', '--gold1', '--mana1', '--mana2', '--blood1', '--blood2', '--green0', '--tunic2'];
+function pintarMagias(cor) {
+    const acentos = Object.fromEntries(ACENTOS_MAGIA.map(v => [v, cor(v)]));
+    for (const [recurso, hex] of Object.entries(COR_RECURSO)) acentos[`--recurso-${recurso}`] = hexToRgb(hex);
+    acentos['--detalhe-legivel'] = acentos['--gold1'];
+    const vars = Object.entries(coresDaMagia(cor('--leath0'), acentos)).map(([v, hex]) => `${v}: ${hex};`).join(' ');
+    let estilo = document.getElementById('cores-magias');
+    if (!estilo) document.head.append(estilo = Object.assign(document.createElement('style'), { id: 'cores-magias' }));
+    estilo.textContent = `@media screen { #tab-magias, .tab-list li.active[data-tab="magias"], .magic-editor { ${vars} color: var(--ink1); } }`;
 }
 
 /** Uma cor livre ('#rrggbb') no tom mais próximo que se lê bem no papel do tema atual. */

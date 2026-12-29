@@ -1,0 +1,17 @@
+Gravuras e papéis do Wikimedia Commons (https://commons.wikimedia.org), todos em domínio público ou CC0. Recortados, limpos e convertidos em tinta sobre fundo transparente por gerar.py.
+Formato: imagem gerada <- nome curto na pasta de originais = arquivo no Commons.
+
+alado.webp <- costas.jpg = "Vesalius muscles back.jpg" (Vesalius, De humani corporis fabrica) e asa.jpg = "Albrecht Dürer - Der Flügel einer Blauracke (ca. 1500).jpg"
+veias.webp <- veias.jpg = "Circulation Vésale.jpg" (Vesalius; CC0)
+cerebro.webp <- cerebro.jpg = "1543, Andreas Vesalius' Fabrica, Base Of The Brain.jpg"
+torax.webp <- torax.jpg = "Vesal b.jpg" (Vesalius, 1538)
+esqueleto.webp <- esqueleto.jpg = "Squelette Vésale.jpg" (Vesalius; CC0)
+ossos.webp <- ossos.jpg = "Botten van de handen, RP-P-1922-423.jpg", com 1920 px de largura (Jan Wandelaar, 1725, para a Opera omnia de Vesalius; Rijksmuseum, CC0). O contorno da carne é nosso.
+mao.webp <- mao.jpg = "Chiromancy - De Occulta Philosophia.jpg" (Agrippa, 1533)
+atlas.webp <- atlas.jpg = "Fotothek df tg 0008244 Theosophie ^ Alchemie ^ Hermetik.jpg" (Deutsche Fotothek, 1613)
+solelua.webp <- solelua.jpg = "Fotothek df tg 0008247 Theosophie ^ Alchemie ^ Hermetik.jpg" (Deutsche Fotothek, 1613)
+rebis.webp <- rebis.jpg = "Fotothek df tg 0008248 Theosophie ^ Alchemie ^ Hermetik.jpg" (Deutsche Fotothek, 1613)
+azoth.webp <- azoth.jpg = "Fotothek df tg 0008255 Theosophie ^ Alchemie ^ Hermetik (cropped).jpg" (Deutsche Fotothek, 1613)
+vasos.webp <- vasos.jpg = "Fotothek df tg 0006526 Alchemie ^ Chemie ^ Gefäß.jpg" (Deutsche Fotothek, 1681)
+dragao.webp <- dragao.png = "Musaeum Hermeticum 1678 p 353 Dragon.png" (Matthaeus Merian)
+pergaminho.webp <- papel1.jpg, papel4.jpg, papel6.jpg e papel7.jpg = "Old paper1.jpg", "Old paper4.jpg", "Old paper6.jpg" e "Old paper7.jpg"

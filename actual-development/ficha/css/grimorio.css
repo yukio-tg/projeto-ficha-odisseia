@@ -762,6 +762,7 @@ body.grimorio-aberto {
 }
 
 body.grimorio-mock .grimorio-mock-nota {
+    position: relative; /* acima do papel (.sheet::before) */
     margin: 0;
     padding: 6px 16px;
     background: var(--p1);

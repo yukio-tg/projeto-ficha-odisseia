@@ -26,17 +26,30 @@ html[data-fundo="imagem"] body::before {
     mask: none;
 }
 
-/* Fundo do pergaminho: imagem na própria folha, sob o papel; --perg-int é quanto dela atravessa */
-html[data-pergaminho] .sheet {
-    background:
-        linear-gradient(color-mix(in srgb, var(--sheet-bg) calc((1 - var(--perg-int, 0.35)) * 100%), transparent) 0 0),
-        var(--perg-img) center / cover no-repeat fixed,
-        var(--sheet-bg);
-}
+/* Fundo do pergaminho: imagem na própria folha, sob o papel (css/layout.css); --foto-int é quanto dela atravessa */
+html[data-pergaminho] .sheet:not(:has(#tab-magias.active)) { --foto: var(--perg-img); --foto-int: var(--perg-int); }
 
 /* Repetir: a imagem no tamanho original, repetida até preencher */
 html[data-fundo="imagem"][data-fundo-repetir] body::before { background-size: auto; background-repeat: repeat; }
-html[data-pergaminho][data-perg-repetir] .sheet { background-size: auto, auto, auto; background-repeat: repeat; }
+html[data-pergaminho][data-perg-repetir] .sheet:not(:has(#tab-magias.active)),
+html[data-magia-img][data-magia-repetir] .sheet:has(#tab-magias.active) { --foto-tam: auto; --foto-rep: repeat; }
+
+/* Pergaminho da aba Magias: na cor de Fundo, com a página arcana (ou uma imagem por link) no lugar da folha lisa. */
+.sheet > .pagina-arcana { display: none; }
+@media screen {
+    .sheet:has(#tab-magias.active) { --papel: var(--leath0); }
+    .sheet:has(#tab-magias.active)::after { content: none; }
+    .sheet:has(#tab-magias.active) > .pagina-arcana {
+        display: block;
+        position: sticky;
+        top: 0;
+        flex: none;
+        height: 100vh;
+        margin-bottom: -100vh;
+    }
+    html[data-magia-img] .sheet:has(#tab-magias.active) { --foto: var(--magia-img); --foto-int: var(--magia-int); }
+    html[data-magia-img] .sheet > .pagina-arcana { display: none !important; }
+}
 
 /* Vidro: camada (.vidro-camada, posta por js/ui/fundos.js) atrás do conteúdo do cabeçalho e da
    barra lateral. A imagem fica presa à tela, então as duas mostram a mesma imagem contínua; o borrão

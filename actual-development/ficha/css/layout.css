@@ -229,17 +229,32 @@ a span:hover {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--sheet-bg);
+    --papel: var(--sheet-bg);
+    background: var(--papel);
     position: relative;
+    min-width: 0;
     overflow: hidden;
+    overflow: clip; /* com hidden o sticky do papel não prende */
 }
 
-/* Parchment ruled lines */
+/* Papel: relevo de pergaminho antigo na cor do tema, preso à tela enquanto a folha rola.
+   overlay marca qualquer papel, soft-light reforça só os escuros; o cinza dá ao preto puro algo para o relevo clarear.
+   --foto é a imagem escolhida em Fundos, por baixo do papel; --foto-int, quanto dela atravessa (css/fundos.css). */
 .sheet::before {
+    --relevo: url(/image/arcano/pergaminho.webp) center / max(130%, 180vh) auto; /* passa da folha: a borda queimada fica de fora */
+    --cor: color-mix(in srgb, var(--papel) 92%, gray);
     content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url("/image/page.png");
+    position: sticky;
+    top: 0;
+    flex: none;
+    height: 100vh;
+    margin-bottom: -100vh;
+    background:
+        var(--relevo), var(--relevo),
+        linear-gradient(color-mix(in srgb, var(--cor) calc((1 - var(--foto-int, 0)) * 100%), transparent) 0 0),
+        var(--foto, none) center / var(--foto-tam, cover) var(--foto-rep, no-repeat) fixed,
+        var(--cor);
+    background-blend-mode: overlay, soft-light, normal;
     pointer-events: none;
     z-index: 0;
 }
