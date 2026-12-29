@@ -241,7 +241,7 @@ a span:hover {
    overlay marca qualquer papel, soft-light reforça só os escuros; o cinza dá ao preto puro algo para o relevo clarear.
    --foto é a imagem escolhida em Fundos, por baixo do papel; --foto-int, quanto dela atravessa (css/fundos.css). */
 .sheet::before {
-    --relevo: url(/image/arcano/pergaminho.webp) center / max(130%, 180vh) auto; /* passa da folha: a borda queimada fica de fora */
+    --relevo: url(/image/arcano/pergaminho-leve.webp) center / max(130%, 180vh) auto; /* passa da folha: a borda queimada fica de fora */
     --cor: color-mix(in srgb, var(--papel) 92%, gray);
     content: '';
     position: sticky;

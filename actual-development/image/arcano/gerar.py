@@ -219,7 +219,17 @@ def pergaminho():
     print('pergaminho', (SAIDA / 'pergaminho.webp').stat().st_size // 1024, 'KB', 'média', m.mean().round(3), 'faixa', np.percentile(m, (1, 10, 50, 90, 99)).round(2))
 
 
-TUDO = (pergaminho, alado, veias, cerebro, mao, ossos, azoth, rebis, solelua, atlas, torax, vasos, dragao, esqueleto)
+FORCA_LEVE = .3  # 1 = igual ao pergaminho, 0 = papel liso
+
+
+def pergaminho_leve():
+    """O mesmo papel com menos diferença entre claro e escuro: fica atrás do texto em todas as páginas da ficha."""
+    m = np.asarray(Image.open(SAIDA / 'pergaminho.webp').convert('L'), float)
+    Image.fromarray((128 + (m - 128) * FORCA_LEVE).astype('uint8')).save(SAIDA / 'pergaminho-leve.webp', quality=50, method=6)
+    print('pergaminho_leve', (SAIDA / 'pergaminho-leve.webp').stat().st_size // 1024, 'KB')
+
+
+TUDO = (pergaminho, pergaminho_leve, alado, veias, cerebro, mao, ossos, azoth, rebis, solelua, atlas, torax, vasos, dragao, esqueleto)
 for f in TUDO:
     if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]:
         f()

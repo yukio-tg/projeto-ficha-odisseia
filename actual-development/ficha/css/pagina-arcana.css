@@ -17,8 +17,7 @@
     transition: background-color .2s, color .2s, outline-color .2s; /* o fim da transição é o aviso para repintar */
 }
 
-.pagina-arcana > canvas { display: block; opacity: var(--forca); animation: tinta-seca 1.4s ease-out; }
-@keyframes tinta-seca { from { opacity: 0; } }
+.pagina-arcana > canvas { display: block; opacity: var(--forca); }
 
 /* Círculo de luz que segue o mouse e só deixa ver as letras acesas */
 .lume {
@@ -40,6 +39,5 @@
 .lume canvas { position: absolute; top: var(--raio); left: var(--raio); will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
-    .pagina-arcana > canvas { animation: none; }
     .lume { transition: none; }
 }

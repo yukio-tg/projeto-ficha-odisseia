@@ -14,4 +14,4 @@ rebis.webp <- rebis.jpg = "Fotothek df tg 0008248 Theosophie ^ Alchemie ^ Hermet
 azoth.webp <- azoth.jpg = "Fotothek df tg 0008255 Theosophie ^ Alchemie ^ Hermetik (cropped).jpg" (Deutsche Fotothek, 1613)
 vasos.webp <- vasos.jpg = "Fotothek df tg 0006526 Alchemie ^ Chemie ^ Gefäß.jpg" (Deutsche Fotothek, 1681)
 dragao.webp <- dragao.png = "Musaeum Hermeticum 1678 p 353 Dragon.png" (Matthaeus Merian)
-pergaminho.webp <- papel1.jpg, papel4.jpg, papel6.jpg e papel7.jpg = "Old paper1.jpg", "Old paper4.jpg", "Old paper6.jpg" e "Old paper7.jpg"
+pergaminho.webp e pergaminho-leve.webp <- papel1.jpg, papel4.jpg, papel6.jpg e papel7.jpg = "Old paper1.jpg", "Old paper4.jpg", "Old paper6.jpg" e "Old paper7.jpg"
