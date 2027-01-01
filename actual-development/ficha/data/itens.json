@@ -32,7 +32,7 @@
       "alcance": "Corpo-a-corpo",
       "empunhadura": "Leve",
       "valor1": "Leve",
-      "valor2": "1d4+DES",
+      "valor2": "1d6+DES",
       "dano": "1d6+DES",
       "ameaca": 20,
       "multiplicador": 1.5,

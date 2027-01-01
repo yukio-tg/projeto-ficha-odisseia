@@ -149,8 +149,7 @@
     }
 
     .body-power,
-    .magic-card-body,
-    .item-card-body {
+    .magic-card-body {
         display: block !important;
         overflow: visible !important;
         height: auto !important;

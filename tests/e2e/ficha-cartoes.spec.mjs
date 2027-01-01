@@ -220,15 +220,15 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await expect(magias).toHaveCount(1);
     await expect(magias.first().locator('.magic-card-body')).toBeVisible();
 
-    // Item (nasce fechado): abrimos um, outro fica fechado
+    // Itens escritos à mão: cada um nasce com o papel aberto
     await irPara(page, 'inventario');
-    await page.locator('.item-searchbox input').fill('Corda');
-    await page.click('#btn-add-item');
-    await page.locator('.item-searchbox input').fill('Tocha');
-    await page.click('#btn-add-item');
-    const itens = page.locator('.item-card');
-    await expect(itens).toHaveCount(2);
-    await itens.nth(0).locator('.btn-item-minimize').click(); // abre o primeiro
+    for (const nome of ['Corda', 'Tocha']) {
+        await page.locator('.bolsa > .busca input').fill(nome);
+        await page.locator('.bolsa .achados .criar').click();
+        await expect(page.locator('.bolsa .papel h3')).toHaveText(nome);
+    }
+    const itens = page.locator('.bolsa .item .nome');
+    await expect(itens).toHaveText(['Corda', 'Tocha']);
 
     // O indicador "não salvo" acende por causa dos cadastros; salvamos e recarregamos.
     await salvar(page);
@@ -248,11 +248,7 @@ test.describe('Cartões lembram aberto/fechado', () => {
     await expect(page.locator('.magic-card .magic-card-body').first()).toBeVisible();
 
     await irPara(page, 'inventario');
-    const nomes = await itens.locator('.item-nome-input').evaluateAll((els) => els.map((e) => e.value));
-    const iCorda = nomes.indexOf('Corda');
-    const iTocha = nomes.indexOf('Tocha');
-    await expect(itens.nth(iCorda).locator('.item-card-body')).toBeVisible();
-    await expect(itens.nth(iTocha).locator('.item-card-body')).toBeHidden();
+    await expect(itens).toHaveText(['Corda', 'Tocha']);
 
     // Fechar também é lembrado, e não acende "não salvo".
     await irPara(page, 'combate');

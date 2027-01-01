@@ -197,23 +197,12 @@ export const EFEITOS_PODERES = {
     'Magnum Opus': [{ escolha: 'magnum-opus', dependente: true }],
     // custoPt: não gera linha; o custo em PT do cartão vira o LA da magia escolhida.
     'Conjuração Inerte': [{ escolha: 'magia-arcana', custoPt: true }],
-
-    // Itens: só valem equipados (botão "Equipado" no cartão do item).
-    'Mochilão': [{ campo: 'inv', valor: 5 }],
-    'Calçado de Marcha': [{ campo: 'desl', valor: 3 }],
-    'Escudo de Pulso': [{ campo: 'def', valor: 1 }],
-    'Utensílio': [{ escolha: 'pericia-item', prefixo: 'pericia', valor: 2 }],
-    'Vestimenta': [{ escolha: 'pericia-item', prefixo: 'pericia', valor: 2 }],
 };
 
 /** Prefixo com que um Aspecto Biológico do personagem (não da Besta) entra nas fontes de efeito. */
 export const PREFIXO_ASPECTO = 'Aspecto Biológico: ';
 
-/** Nomes de item com efeito fixo. O cartão mostra o botão "Equipado" só para eles. */
-export const ITENS_COM_EFEITO = ['Mochilão', 'Calçado de Marcha', 'Escudo de Pulso', 'Utensílio', 'Vestimenta'];
 const ONUS_COM_EFEITO = ['Burro', 'Macabro', 'Malformado', 'Impedido de Sentidos', 'Sem Membros'];
-export const LIMITE_EQUIPADO = { 'Vestimenta': 2 };
-const ESCUDOS_QUE_ANULAM_PULSO = ['Escudo Leve', 'Escudo Pesado'];
 
 export const PERICIAS = [
     ['Lutar', 'FOR'], ['Trabalho', 'FOR'], ['Esforço', 'CON'],
@@ -245,33 +234,7 @@ export function opcoesEscolha(tipo) {
     if (tipo === 'membros') return ['Sem braços', 'Sem pernas'];
     if (tipo === 'membro-extra') return MEMBROS_EXTRAS.flatMap(m => (m === 'Auxiliares extras' ? PERICIAS.map(([n]) => `${m}: ${n}`) : [m]));
     if (tipo === 'pericia-social') return ['Convencer', 'Mentir', 'Ameaçar'];
-    if (tipo === 'pericia-item') return PERICIAS.map(([n]) => n).filter(n => n !== 'Lutar' && n !== 'Atirar');
     return [];
-}
-
-export function ehItemComEfeito(nome) {
-    const n = normalizarNomePoder(nome);
-    return ITENS_COM_EFEITO.some(i => normalizarNomePoder(i) === n);
-}
-
-/**
- * Itens equipados que realmente contam.
- * - Vestimenta: no máximo 2 (as duas primeiras da lista).
- * - Escudo de Pulso: não vale com Escudo Leve ou Pesado no inventário.
- * `todosNomes` são os nomes de todos os itens do inventário.
- */
-export function itensQueContam(equipados, todosNomes = []) {
-    const nomesTodos = new Set(todosNomes.map(normalizarNomePoder));
-    const temEscudo = ESCUDOS_QUE_ANULAM_PULSO.some(e => nomesTodos.has(normalizarNomePoder(e)));
-    const contagem = new Map();
-    return (equipados || []).filter(it => {
-        const chave = normalizarNomePoder(it.nome);
-        if (chave === normalizarNomePoder('Escudo de Pulso') && temEscudo) return false;
-        const limite = LIMITE_EQUIPADO[Object.keys(LIMITE_EQUIPADO).find(k => normalizarNomePoder(k) === chave)];
-        const n = (contagem.get(chave) || 0) + 1;
-        contagem.set(chave, n);
-        return !limite || n <= limite;
-    });
 }
 
 /** Tipo de escolha que o poder pede, ou null. */
@@ -380,7 +343,7 @@ export function normalizarNomePoder(nome) {
 }
 
 const POR_NOME = new Map(Object.entries(EFEITOS_PODERES).map(([nome, efeitos]) => {
-    const fonte = ITENS_COM_EFEITO.includes(nome) ? 'item' : ONUS_COM_EFEITO.includes(nome) ? 'onus' : 'poder';
+    const fonte = ONUS_COM_EFEITO.includes(nome) ? 'onus' : 'poder';
     return [normalizarNomePoder(nome), { nome, efeitos, fonte }];
 }));
 // No personagem valem os mesmos números da Besta (a vida dela está em 'pm'). O que só existe na Besta (Aspectos de

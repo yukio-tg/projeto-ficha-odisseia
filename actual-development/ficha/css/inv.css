@@ -1,885 +1,353 @@
-﻿/* ================================================================
-   INV.CSS — Inventário · Odisseia Character Sheet
-   ================================================================ */
+/* inv.css — A aba Inventário: o catálogo (js/ui/bolsa.js). Tudo plano: cor chapada, traço fino, sem relevo nem brilho.
+   O couro do fundo é uma foto em cinza (couro.webp) sobre a cor de Fundo do tema. */
 
-/* ── item-searchbox input base ────────────────────────────────── */
-.item-searchbox input {
-    width: 100%;
-    font-family: 'IM Fell English', Georgia, serif;
-    font-size: 16px;
-    color: var(--ink0);
-    background: none;
-    border: none;
-    border-bottom: 1px solid transparent;
-    padding: 1px 2px;
-    transition: border-color 0.15s;
-}
+.sheet:has(#tab-inventario.active) { --papel: var(--b-forro); }
+.sheet:has(#tab-inventario.active)::before { --relevo: url(/image/gravuras/couro.webp) 0 0 / 560px auto; }
+.sheet:has(#tab-inventario.active)::after { content: none; }
+#tab-inventario { padding: 14px 14px 18px; }
 
-/* ── money-display ────────────────────────────────────────────── */
-.money-display {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 53px;
-    min-width: 80px;
-    background: linear-gradient(135deg, var(--leath1) 0%, var(--leath2) 100%);
-    border: 1px solid var(--gold0);
-    border-radius: 6px;
-    padding: 4px 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 color-mix(in srgb, var(--gold3) 8%, transparent);
-    position: relative;
-    overflow: hidden;
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    color: var(--gold3);
-    text-shadow: 0 0 10px color-mix(in srgb, var(--gold3) 40%, transparent);
-    white-space: nowrap;
-    cursor: default;
-    user-select: none;
-    flex-shrink: 0;
-    gap: 1px;
-}
+.bolsa { --beira: 30px; --fio: color-mix(in srgb, var(--b-ouro) 34%, transparent); --alerta: #ff9a82; position: relative; padding: 16px var(--beira) 30px; border: 1px solid var(--b-ouro); outline: 1px solid var(--fio); outline-offset: -7px; color: var(--b-luz); font: 17px/1.35 'IM Fell English', serif; }
+.bolsa :is(p, h2, h3, h4, ul) { margin: 0; padding: 0; border: 0; background: none; }
+.bolsa button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bolsa :is(button, input):focus-visible { outline: 1.5px solid var(--b-ouro); outline-offset: 3px; }
+.bolsa .ico { display: grid; place-items: center; }
+.bolsa .ico .icone-poder { width: 100%; height: 100%; }
+.losango { display: inline-block; flex: none; box-sizing: border-box; width: 9px; height: 9px; rotate: 45deg; background: var(--cor); }
 
-.money-display::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--gold1), var(--gold2), var(--gold1), transparent);
-}
+/* gravura do acervo: o corpo chapado e o risco por cima */
+.grav { position: relative; display: block; }
+.grav::before, .grav::after { content: ''; position: absolute; inset: 0; background: var(--corpo, var(--b-ouro)); -webkit-mask: var(--c) center / contain no-repeat; mask: var(--c) center / contain no-repeat; }
+.grav::after { background: var(--risco, color-mix(in srgb, var(--b-forro) 92%, #000)); -webkit-mask-image: var(--l); mask-image: var(--l); }
 
-.money-display::after {
-    content: 'FORTUNA';
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--gold0);
-    text-shadow: none;
-    font-weight: 400;
-    pointer-events: none;
-    line-height: 1;
-    order: -1;
-}
+/* os dados seguem a cor do texto em volta, sem a cor do grau */
+.bolsa .dado-fonte.dado-fonte.dado-fonte { color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
 
-.money-display-value {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-    white-space: nowrap;
-    line-height: 1;
-}
+/* ── Capa: uma faixa só. A pasta se enche conforme a carga ── */
+.capa { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto auto; align-items: center; gap: 0 24px; padding: 0 2px 10px; }
+.bolsa h2 { font: 700 20px/1.15 'Cinzel', serif; letter-spacing: 0; text-transform: none; text-align: left; color: var(--b-ouro); text-wrap: balance; overflow-wrap: anywhere; }
+.mala { position: relative; height: 84px; }
+.mala .grav { position: absolute; inset: 0; }
+.mala .grav:first-child { opacity: .3; }
+.mala .grav:last-child { clip-path: inset(calc((1 - var(--carga)) * 100%) 0 0); transition: clip-path .45s cubic-bezier(.2, .7, .3, 1); }
+.estourou .mala .grav:last-child { --corpo: var(--alerta); }
 
-.money-display-value > span#inventario-dinheiro {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1;
-}
+.carga-num { margin-top: 3px !important; font-size: 18px; line-height: 1; }
+.bolsa .carga-num input { box-sizing: content-box; width: 3.4ch; min-width: 1ch; max-width: 6ch; padding: 0; border: 0; border-bottom: 1px solid transparent; background: none; text-align: center; color: inherit; font: inherit; appearance: textfield; -moz-appearance: textfield; }
+/* o campo acompanha o número; sem suporte, fica a largura de três algarismos */
+@supports (field-sizing: content) { .bolsa .carga-num input { width: auto; field-sizing: content; } }
+.carga-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.bolsa .carga-num [data-field="inv-atual"] { font: 700 36px/1 'Cinzel', serif; font-variant-numeric: lining-nums; pointer-events: none; }
+.bolsa .carga-num [data-field="inv-total"]:is(:hover, :focus) { border-color: var(--b-ouro); outline: 0; }
+.bolsa.estourou .carga-num [data-field="inv-atual"] { color: var(--alerta); }
+/* um ponto por espaço: cheio, livre ou além do limite. Sempre dentro da margem da capa */
+.pontos { display: flex; flex-wrap: wrap; --d: 11px; gap: 6px clamp(3px, calc((100% - var(--n) * var(--d)) / var(--n)), 7px); min-width: 0; margin-top: 8px; }
+.pontos i { flex: none; box-sizing: border-box; width: var(--d); height: var(--d); border-radius: 50%; border: 1.4px solid color-mix(in srgb, var(--b-ouro) 70%, transparent); transition: opacity .15s; }
+.pontos .cheio { background: var(--b-ouro); border-color: var(--b-ouro); }
+.pontos.mostra .cheio:not(.dele) { opacity: .32; }
+.pontos .alem { border: 0; border-radius: 0; background: var(--alerta); clip-path: polygon(18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%, 0 18%); }
 
-.money-display-currency {
-    font-size: 11px;
-    color: var(--gold1);
-    opacity: 0.7;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-}
+/* o saco de moedas: o valor fica no círculo aberto no bojo */
+.saco { position: relative; display: block; width: 86px; aspect-ratio: 376 / 509; cursor: text; }
+.saco .grav { position: relative; width: 100%; height: 100%; }
+.bojo { position: absolute; left: 50.3%; top: 62.6%; translate: -50% -50%; box-sizing: border-box; display: grid; align-content: center; justify-items: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--b-forro); }
+.bojo:focus-within { outline: 1.5px solid var(--b-luz); outline-offset: 1px; }
+.bojo small { font: 700 12px/1 'Cinzel', serif; color: var(--b-ouro); }
+.bolsa .bojo input { width: 100% !important; box-sizing: border-box; padding: 0 3px; border: 0; background: none; text-align: center; font: 700 clamp(11.5px, calc(69px / max(var(--letras, 3), 2.9)), 23px)/1.15 'Cinzel', serif; font-variant-numeric: lining-nums; color: var(--b-luz); }
+.bolsa .bojo input:focus { outline: 0; }
+/* as moedas só existem acima da borda da boca: a camada corta o resto */
+.moedas { position: absolute; left: 31%; width: 46%; bottom: 96.4%; height: 44px; overflow: hidden; pointer-events: none; }
+.moeda { position: absolute; left: calc(50% - 6px); top: 0; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--b-ouro); background: var(--b-ouro); box-shadow: inset 0 0 0 1px var(--b-forro); }
+.bolsa .hier { display: grid; justify-items: center; gap: 5px; min-width: 76px; }
+.hier-icone, .hier-icone .icone-poder { display: block; width: 36px; height: 36px; color: var(--b-ouro); }
+.hier-nome { font: 700 17px/1.1 'Cinzel', serif; border-bottom: 1px solid transparent; }
+.hier:hover .hier-nome { border-color: var(--b-ouro); }
 
-/* ── hierarquia-display ──────────────────────────────────────── */
-.hierarquia-display {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 53px;
-    min-width: 80px;
-    background: linear-gradient(135deg, var(--leath1) 0%, var(--leath2) 100%);
-    border: 1px solid color-mix(in srgb, var(--leath4) 20%, transparent);
-    border-radius: 6px;
-    padding: 4px 14px;
-    position: relative;
-    font-family: 'Cinzel', serif;
-    cursor: default;
-    flex-shrink: 0;
-    gap: 1px;
-}
+/* ── Raridades: um losango por vaga da hierarquia ── */
+.contas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-block: 1px solid var(--fio); }
+.bolsa .contas button { display: grid; align-content: center; gap: 3px; min-width: 0; padding: 8px 8px 8px 12px; text-align: left; border-left: 1px solid var(--fio); }
+.bolsa .contas button:first-child { border-left: 0; padding-left: 2px; }
+.r-linha { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.r-nome { font: 700 14.5px/1.15 'Cinzel', serif; color: var(--cor); }
+.fichas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 4px; padding-right: 2px; }
+.fichas .losango { width: 9px; height: 9px; border: 1.3px solid var(--cor); }
+.fichas .vazio { background: none; opacity: .75; }
+.fichas .alem { background: none; border-color: var(--alerta); box-shadow: inset 0 0 0 2px var(--b-forro), inset 0 0 0 9px var(--alerta); }
+.r-num { font-size: 16px; line-height: 1.1; white-space: nowrap; } .r-num b { font: 700 18px/1 'Cinzel', serif; }
+.contas small { font: italic 13px/1.1 'IM Fell English', serif; opacity: .8; white-space: nowrap; }
+.contas .passou .r-num { color: var(--alerta); }
+.contas button:hover .r-nome, .contas [aria-pressed="true"] .r-nome { text-decoration: underline 1.5px; text-underline-offset: 5px; }
 
-.hierarquia-display::after {
-    content: 'HIERARQUIA';
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--gold0);
-    font-weight: 400;
-    pointer-events: none;
-    line-height: 1;
-    order: -1;
-    opacity: 0.7;
-}
+.busca { position: relative; display: flex; align-items: center; height: 36px; margin: 11px 0 14px; padding: 0 14px; border: 1px solid var(--fio); background: rgb(0 0 0 / .26); transition: border-color .15s; }
+.busca:focus-within { border-color: var(--b-ouro); }
+.lupa, .lupa .icone-poder { width: 18px; height: 18px; color: var(--b-ouro); }
+.busca input { flex: 1; min-width: 0; height: 100%; margin-left: 12px; padding: 0; border: 0; background: none; font: 17.5px 'IM Fell English', serif; color: var(--b-luz); }
+.busca input::placeholder { color: var(--b-luz); opacity: .66; font-style: italic; }
+.bolsa .busca input:focus { outline: 0; }
+.busca input::-webkit-search-cancel-button { appearance: none; }
+.aviso { margin: -4px 0 20px !important; padding: 9px 0 9px 14px !important; border-left: 2px solid var(--alerta) !important; }
+.aviso.vazia { padding-left: 0 !important; border: 0 !important; font-style: italic; font-size: 18px; }
 
-/* ── Painel de raridades ──────────────────────────────────────── */
-.raridade-counters-panel {
-    background: linear-gradient(135deg, var(--leath1) 0%, var(--leath2) 100%);
-    border: 1px solid var(--gold0);
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-top: 0;
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 color-mix(in srgb, var(--gold3) 6%, transparent);
-}
+/* ── Os quadros do catálogo ── */
+.corpo { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.coluna { display: grid; gap: 16px; min-width: 0; }
+.quadro { min-width: 0; border: 22px solid transparent; border-image: var(--moldura-quadro) 26 stretch; user-select: none; -webkit-user-select: none; }
+.quadro[hidden] { display: none; }
+.quadro > header { display: flex; justify-content: center; align-items: center; gap: 2px; margin: -4px 0 6px; padding-right: 24px; }
+.bolsa .quadro-alca { padding: 2px; font: 400 20px/1 'Material Symbols Outlined'; color: var(--b-ouro); cursor: grab; }
+.quadro > header:hover .quadro-alca, .bolsa .quadro-alca:focus-visible { opacity: 1; }
+.quadro.arrastando { z-index: 1000; pointer-events: none; background: var(--b-forro); }
+.bolsa .quadro-sombra { border-color: var(--b-ouro); border-radius: 0; background: rgb(0 0 0 / .2); }
+.livres h3 { margin: -4px auto 6px; }
+.quadro h3 { width: fit-content; min-width: 2em; text-align: center; font: 700 20px/1.2 'Cinzel', serif; letter-spacing: 0; text-transform: none; color: var(--b-ouro); }
+.quadro h3[data-vazio] { cursor: text; }
+.quadro h3:empty::before { content: attr(data-vazio); opacity: .5; font-weight: 400; }
+.quadro ul { list-style: none; min-height: 30px; }
+.quadro ul:empty { display: grid; place-items: center; min-height: 76px; border: 1px dashed var(--fio); }
+.quadro ul:empty::before { content: 'Arraste um item para cá'; font-style: italic; opacity: .7; }
+.item { position: relative; list-style: none; border-top: 1px dashed var(--fio); -webkit-touch-callout: none; }
+.item:first-child { border-color: transparent; }
+.bolsa .linha { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px 0; text-align: left; touch-action: pan-y; }
+.quad { position: relative; display: block; width: 74px; height: 74px; }
+.moldado { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.quad .grav { width: 56px; height: 56px; }
+.quad .ico { width: 44px; height: 44px; color: var(--b-ouro); }
+.mold { position: absolute; inset: 0; border: 22px solid transparent; border-image: var(--mold) 32 stretch; pointer-events: none; z-index: 3; }
+.moldado img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx) var(--fy); transform-origin: var(--fx) var(--fy); transform: scale(var(--z)); }
+.moldado.moldura-retrato { overflow: hidden; --esp: .5; }
+.moldado[data-moldura="raridade"] { border: 0; border-radius: 0; }
+/* o canto recortado da moldura recorta também a imagem */
+.recorte { position: absolute; inset: 0; overflow: hidden; }
+.moldado[data-moldura="raridade"] { --q: calc(var(--canto) * 9px); }
+.ilustra .moldado[data-moldura="raridade"], .do-item [data-moldura="raridade"] { --q: calc(var(--canto) * 18px); }
+[data-moldura="raridade"] > .recorte { --f: #0000 var(--q), #000 calc(var(--q) + .6px); inset: 4px; -webkit-mask: radial-gradient(circle at 0 0, var(--f)) 0 0 / 51% 51% no-repeat, radial-gradient(circle at 100% 0, var(--f)) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at 0 100%, var(--f)) 0 100% / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, var(--f)) 100% 100% / 51% 51% no-repeat; }
+.ilustra [data-moldura="raridade"] > .recorte { inset: 11px; }
+.etq { position: absolute; z-index: 4; top: -3px; right: -5px; min-width: 24px; padding: 2px 6px 1px; border-radius: 3px; background: #f3e6c4; color: #2a1604; text-align: center; font: 700 12.5px/1.35 'Cinzel', serif; }
+.dizeres { min-width: 0; }
+.nome { display: block; font: 400 20px/1.12 'IM Fell English', serif; text-wrap: balance; }
+.linha small { display: block; margin-top: 4px; font: italic 16px/1.15 'IM Fell English', serif; color: color-mix(in srgb, var(--b-luz) 82%, transparent); }
+.linha small .losango { margin: 0 8px 1px 2px; }
+.linha small span { color: var(--cor); }
+/* anulado: a raridade não conta, então é ela que aparece riscada */
+.riscada span { text-decoration: line-through 1.5px; }
+.riscada .losango { background: none; border: 1.4px solid var(--cor); }
+.lado { display: grid; justify-items: end; gap: 4px; text-align: right; }
+.valor { font: 700 18px/1.15 'Cinzel', serif; color: var(--b-ouro); white-space: nowrap; }
+.lado em { font: italic 15px/1.1 'IM Fell English', serif; color: color-mix(in srgb, var(--b-luz) 82%, transparent); }
+.lado .anulado { padding: 1px 6px 2px; border: 1.3px solid var(--alerta); color: var(--alerta); rotate: -4deg; }
+.linha:hover .nome { color: var(--b-ouro); }
+.apagado { opacity: .24; }
+.livres > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.bolsa .vago { width: 74px; height: 74px; border: 1.3px dashed color-mix(in srgb, var(--b-ouro) 60%, transparent); font: 400 26px/1 'Cinzel', serif; color: color-mix(in srgb, var(--b-ouro) 75%, transparent); transition: color .15s, background-color .15s; }
+.bolsa .vago:is(:hover, :focus-visible) { background: rgb(0 0 0 / .3); color: var(--b-ouro); border-color: var(--b-ouro); }
+.arrastando { cursor: grabbing; }
+.arrastando .quadro ul { outline: 1px dashed var(--fio); outline-offset: 5px; }
+.saiu > * { opacity: .16; }
+.voo { position: fixed !important; z-index: 60; left: 0; top: 0; pointer-events: none; padding: 0 12px; margin-left: -12px; border: 1px solid var(--b-ouro) !important; background: color-mix(in srgb, var(--b-forro) 92%, var(--b-ouro)); }
 
-.raridade-counters-panel::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--gold1), var(--gold2), var(--gold1), transparent);
-}
+/* ── O item aberto: uma folha de papel velho em cima do catálogo ── */
+.papel { --face: var(--b-papel); --tinta: var(--ink1); --suave: var(--ink2); --traco: color-mix(in srgb, var(--ink1) 26%, transparent);
+    position: absolute; z-index: 6; left: -10px; right: -10px; box-sizing: border-box; padding: 34px 38px 26px; color: var(--tinta); font-size: 18.5px; line-height: 1.46; outline: 0; }
+.papel::after { content: ''; display: block; clear: both; }
+/* borda gasta, manchas e o vinco da própria foto do papel */
+.folha { position: absolute; z-index: -1; inset: 0; isolation: isolate; /* só a página da esquerda: a foto é de um caderno aberto, com a dobra no meio */ background: url(/image/arcano/pergaminho.webp) 5.7% 0 / 212% 100%, var(--face); background-blend-mode: soft-light; clip-path: polygon(0.0% 1.0px, 1.4% 2.2px, 2.8% 2.8px, 4.2% 3.7px, 5.6% 5.5px, 6.9% 4.0px, 8.3% 2.0px, 9.7% 2.7px, 11.1% 2.3px, 12.5% 1.2px, 13.9% 1.9px, 15.3% 3.9px, 16.7% 4.2px, 18.1% 2.7px, 19.4% 3.7px, 20.8% 5.7px, 22.2% 3.7px, 23.6% 2.4px, 25.0% 2.4px, 26.4% 3.2px, 27.8% 2.0px, 29.2% 1.2px, 30.6% 2.8px, 31.9% 3.6px, 33.3% 2.6px, 34.7% 3.7px, 36.1% 5.5px, 37.5% 4.1px, 38.9% 6.0px, 40.3% 6.6px, 41.7% 3.5px, 43.1% 1.2px, 44.4% 1.0px, 45.8% 5.5px, 47.2% 3.3px, 48.6% 2.6px, 50.0% 4.1px, 51.4% 5.0px, 52.8% 4.6px, 54.2% 2.5px, 55.6% 3.4px, 56.9% 2.9px, 58.3% 1.5px, 59.7% 1.2px, 61.1% 2.4px, 62.5% 3.5px, 63.9% 2.6px, 65.3% 2.8px, 66.7% 5.2px, 68.1% 7.6px, 69.4% 3.7px, 70.8% 3.1px, 72.2% 3.8px, 73.6% 2.2px, 75.0% 1.0px, 76.4% 1.8px, 77.8% 3.7px, 79.2% 2.9px, 80.6% 3.1px, 81.9% 4.4px, 83.3% 4.5px, 84.7% 3.2px, 86.1% 3.9px, 87.5% 4.4px, 88.9% 2.6px, 90.3% 1.1px, 91.7% 2.0px, 93.1% 3.0px, 94.4% 3.0px, 95.8% 2.7px, 97.2% 3.1px, 98.6% 2.4px, calc(100% - 1.0px) 0.0%, calc(100% - 2.2px) 2.2%, calc(100% - 2.7px) 4.3%, calc(100% - 4.0px) 6.5%, calc(100% - 4.8px) 8.7%, calc(100% - 3.8px) 10.9%, calc(100% - 1.9px) 13.0%, calc(100% - 2.8px) 15.2%, calc(100% - 2.3px) 17.4%, calc(100% - 1.2px) 19.6%, calc(100% - 1.6px) 21.7%, calc(100% - 3.7px) 23.9%, calc(100% - 3.9px) 26.1%, calc(100% - 3.5px) 28.3%, calc(100% - 3.9px) 30.4%, calc(100% - 5.5px) 32.6%, calc(100% - 4.4px) 34.8%, calc(100% - 2.4px) 37.0%, calc(100% - 2.4px) 39.1%, calc(100% - 3.5px) 41.3%, calc(100% - 1.8px) 43.5%, calc(100% - 1.6px) 45.7%, calc(100% - 3.5px) 47.8%, calc(100% - 4.0px) 50.0%, calc(100% - 3.3px) 52.2%, calc(100% - 4.0px) 54.3%, calc(100% - 4.7px) 56.5%, calc(100% - 4.2px) 58.7%, calc(100% - 2.3px) 60.9%, calc(100% - 6.2px) 63.0%, calc(100% - 3.2px) 65.2%, calc(100% - 1.2px) 67.4%, calc(100% - 1.0px) 69.6%, calc(100% - 5.7px) 71.7%, calc(100% - 3.6px) 73.9%, calc(100% - 3.1px) 76.1%, calc(100% - 3.3px) 78.3%, calc(100% - 4.6px) 80.4%, calc(100% - 4.3px) 82.6%, calc(100% - 2.5px) 84.8%, calc(100% - 6.1px) 87.0%, calc(100% - 3.5px) 89.1%, calc(100% - 2.0px) 91.3%, calc(100% - 1.2px) 93.5%, calc(100% - 2.3px) 95.7%, calc(100% - 1.9px) 97.8%, 100.0% calc(100% - 1.0px), 98.6% calc(100% - 2.1px), 97.2% calc(100% - 2.9px), 95.8% calc(100% - 4.3px), 94.4% calc(100% - 8.7px), 93.1% calc(100% - 3.1px), 91.7% calc(100% - 2.2px), 90.3% calc(100% - 2.8px), 88.9% calc(100% - 2.7px), 87.5% calc(100% - 1.2px), 86.1% calc(100% - 2.1px), 84.7% calc(100% - 4.1px), 83.3% calc(100% - 4.1px), 81.9% calc(100% - 3.8px), 80.6% calc(100% - 3.9px), 79.2% calc(100% - 5.7px), 77.8% calc(100% - 3.7px), 76.4% calc(100% - 1.9px), 75.0% calc(100% - 2.7px), 73.6% calc(100% - 3.3px), 72.2% calc(100% - 1.0px), 70.8% calc(100% - 1.1px), 69.4% calc(100% - 3.5px), 68.1% calc(100% - 3.6px), 66.7% calc(100% - 3.7px), 65.3% calc(100% - 4.0px), 63.9% calc(100% - 5.3px), 62.5% calc(100% - 4.5px), 61.1% calc(100% - 2.9px), 59.7% calc(100% - 2.9px), 58.3% calc(100% - 3.0px), 56.9% calc(100% - 1.7px), 55.6% calc(100% - 1.5px), 54.2% calc(100% - 2.3px), 52.8% calc(100% - 3.6px), 51.4% calc(100% - 3.4px), 50.0% calc(100% - 3.1px), 48.6% calc(100% - 5.1px), 47.2% calc(100% - 4.8px), 45.8% calc(100% - 2.9px), 44.4% calc(100% - 2.9px), 43.1% calc(100% - 3.8px), 41.7% calc(100% - 1.7px), 40.3% calc(100% - 1.0px), 38.9% calc(100% - 2.8px), 37.5% calc(100% - 3.2px), 36.1% calc(100% - 3.2px), 34.7% calc(100% - 3.3px), 33.3% calc(100% - 5.0px), 31.9% calc(100% - 4.4px), 30.6% calc(100% - 3.5px), 29.2% calc(100% - 2.9px), 27.8% calc(100% - 4.0px), 26.4% calc(100% - 1.7px), 25.0% calc(100% - 1.6px), 23.6% calc(100% - 5.7px), 22.2% calc(100% - 3.7px), 20.8% calc(100% - 2.8px), 19.4% calc(100% - 3.2px), 18.1% calc(100% - 4.6px), 16.7% calc(100% - 4.5px), 15.3% calc(100% - 3.3px), 13.9% calc(100% - 6.7px), 12.5% calc(100% - 3.5px), 11.1% calc(100% - 5.3px), 9.7% calc(100% - 1.2px), 8.3% calc(100% - 2.5px), 6.9% calc(100% - 3.0px), 5.6% calc(100% - 2.6px), 4.2% calc(100% - 3.1px), 2.8% calc(100% - 3.0px), 1.4% calc(100% - 2.2px), 1.0px 100.0%, 2.1px 97.8%, 2.4px 95.7%, 3.9px 93.5%, 5.0px 91.3%, 3.2px 89.1%, 2.3px 87.0%, 2.9px 84.8%, 2.4px 82.6%, 1.0px 80.4%, 1.7px 78.3%, 4.0px 76.1%, 3.8px 73.9%, 2.7px 71.7%, 3.6px 69.6%, 5.6px 67.4%, 3.6px 65.2%, 2.9px 63.0%, 3.1px 60.9%, 3.1px 58.7%, 1.3px 56.5%, 1.5px 54.3%, 3.1px 52.2%, 4.2px 50.0%, 3.5px 47.8%, 4.2px 45.7%, 5.3px 43.5%, 4.5px 41.3%, 5.4px 39.1%, 5.8px 37.0%, 3.6px 34.8%, 5.2px 32.6%, 1.2px 30.4%, 3.0px 28.3%, 3.6px 26.1%, 2.6px 23.9%, 3.5px 21.7%, 5.6px 19.6%, 4.3px 17.4%, 2.5px 15.2%, 2.7px 13.0%, 2.9px 10.9%, 1.8px 8.7%, 1.3px 6.5%, 2.0px 4.3%, 1.7px 2.2%); }
+.folha::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, #7a4d1c 9%, transparent) 45%, color-mix(in srgb, #7a4d1c 44%, transparent) 100%); mix-blend-mode: multiply; }
 
-.raridade-counter {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(0,0,0,0.28);
-    border: 1px solid color-mix(in srgb, var(--leath4) 20%, transparent);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-family: 'Cinzel', serif;
-    color: var(--gold1);
-    letter-spacing: 0.05em;
-    transition: background 0.15s, border-color 0.15s;
-}
+.bolsa .ilustra { float: left; position: relative; transform-origin: 0 0; aspect-ratio: var(--ar, 1); margin: 0 26px 8px 0; }
+.ilustra .grav { --corpo: color-mix(in srgb, var(--detalhe) 20%, transparent); --risco: var(--ink0); width: 80%; height: 80%; }
+.ilustra .ico { width: 62%; height: 62%; color: var(--detalhe); }
+.ilustra .mold { border-width: 44px; }
+.ilustra .moldado.moldura-retrato { --esp: 1; }
+.ilustra:hover::after { content: attr(title); position: absolute; z-index: 5; inset: auto 14px 14px; padding: 5px 8px; background: var(--face); color: var(--tinta); font: italic 15.5px/1.2 'IM Fell English', serif; }
+.bolsa .papel .fechar { float: right; position: relative; width: 30px; height: 30px; margin: -10px -14px 0 12px; font: 400 27px/1 'IM Fell English', serif; color: var(--suave); }
+.bolsa .papel .fechar:hover { color: var(--tinta); }
 
-.raridade-cor {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
-    box-shadow: 0 0 4px rgba(0,0,0,0.5);
-}
+.papel h3 { overflow-wrap: break-word; font: 700 33px/1.08 'Cinzel', serif; color: var(--tinta); letter-spacing: 0; text-transform: none; text-wrap: balance; }
+.papel .sub { margin-top: 5px; font-style: italic; font-size: 20px; color: var(--suave); }
+/* os dados são texto corrido, rótulo e valor na mesma linha: dão a volta na imagem e na etiqueta como o resto */
+.dados { margin: 10px 0 4px; line-height: 1.75; }
+.dados > div { display: inline; margin-right: 18px; } .dados > .curto { white-space: nowrap; }
+.dados > div > span:first-child { margin-right: 4px; font-style: italic; font-size: 17px; color: var(--suave); }
+.dados > div > b { font: 400 21px/1.3 'IM Fell English', serif; }
+.conto { text-wrap: pretty; } .conto p + p { margin-top: 8px; }
+.melhorias p { margin-top: 9px; }
+.notas p { margin-top: 9px; font-style: italic; font-size: 17px; color: var(--suave); } .notas b { font-weight: 400; color: var(--tinta); }
+.bolsa .somar { color: var(--detalhe); font-style: italic; text-decoration: underline; text-underline-offset: 3px; }
+.bolsa .mel-ico { width: 25px; height: 25px; margin: -4px 9px -4px 0; vertical-align: -5px; color: var(--detalhe); }
+.mel-ico .icone-poder { width: 100%; height: 100%; }
+.melhorias b { font: 700 17px/1.4 'Cinzel', serif; color: var(--detalhe); }
+.bolsa .melhorias [data-tira] { float: right; width: 24px; margin: 3px 0 0 6px; color: var(--suave); opacity: 0; font-size: 19px; line-height: 1; }
+.melhorias p:is(:hover, :focus-within) [data-tira] { opacity: 1; }
+.papel :is([data-edita], [data-campo], [data-mel], [data-rotulo]) { cursor: text; text-decoration: underline dotted transparent 1px; text-underline-offset: .22em; transition: text-decoration-color .15s; }
+/* em edição, como nos cartões de Magias */
+.bolsa .papel [contenteditable] { outline: 0; border-radius: 3px; background: color-mix(in srgb, var(--detalhe) 11%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--detalhe) 11%, transparent), 0 5px 0 -3px var(--detalhe); caret-color: var(--detalhe); }
+.papel :is([data-edita], [data-campo], [data-mel], [data-rotulo]):not([contenteditable]):hover { text-decoration-color: var(--detalhe); }
+.papel :is([data-edita], [data-mel], [data-campo], [data-rotulo]):empty::before { content: attr(data-vazio); color: var(--suave); font-style: italic; font-weight: 400; opacity: .7; }
 
-.raridade-counter.excedido {
-    background: color-mix(in srgb, var(--blood2) 18%, transparent);
-    border-color: var(--blood1);
-    color: var(--blood2);
-    font-weight: 700;
-}
+.papel footer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; padding-top: 10px; border-top: 1px solid var(--traco); font-size: 18px; }
+.marca { position: relative; display: flex; align-items: center; gap: 11px; min-height: 32px; cursor: pointer; }
+.marca[hidden] { display: none; }
+.marca input { position: absolute; width: 1px !important; height: 1px; opacity: 0; pointer-events: none; }
+.marca .losango { width: 12px; height: 12px; background: none; border: 1.4px solid var(--detalhe); }
+.marca input:checked + .losango { background: var(--detalhe); }
+.marca input:focus-visible + .losango { outline: 1.5px solid var(--detalhe); outline-offset: 3px; }
+.bolsa :is(.mais-campo, .mais-melhoria) { min-height: 28px; color: var(--suave); font: italic 16.5px/1.2 'IM Fell English', serif; opacity: .8; }
+.mais { margin: 6px 0 10px; } .bolsa .mais-campo { margin-right: 24px; }
+.bolsa :is(.mais-campo, .mais-melhoria):hover { color: var(--tinta); opacity: 1; }
+.papel .carta-acoes { margin-left: auto; }
+.papel .combat-card__acoes { margin: 0; padding: 0; border: 0; }
+.recado:empty { display: none; }
+.recado { flex-basis: 100%; font-size: 16.5px; font-style: italic; color: var(--detalhe); }
 
-/* aviso global — linha própria, centralizado */
-.raridade-aviso-global {
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    background: color-mix(in srgb, var(--blood2) 22%, transparent);
-    border: 1px solid var(--blood1);
-    padding: 4px 12px;
-    border-radius: 20px;
-    color: var(--blood2);
-    font-size: 11px;
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    animation: aviso-pulse 1.8s ease-in-out infinite;
-}
+/* etiqueta pendurada na borda, e o carimbo do estado por cima dela */
+/* coluna apertada: o nome fica com a largura toda e a etiqueta pendura embaixo dele */
+.papel.aperta .pendura { margin: 4px -14px 6px 10px; } .papel.aperta h3 { font-size: 29px; }
+/* o carimbo passa da etiqueta: o texto desvia dele também */
+/* a etiqueta embaixo da imagem, à direita: o texto passa ao lado das duas */
+.bolsa .papel.desce .pendura { clear: left; margin: 10px 0 6px 12px; } .bolsa .papel.desce .pendura:has(.carimbo:not(:empty)) { margin-left: 40px; }
+.bolsa .papel .pendura:has(.carimbo:not(:empty)) { margin-bottom: 34px; margin-left: 40px; }
+.pendura { float: right; position: relative; margin: -14px 2px 8px 18px; }
+.bolsa .etiqueta { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; width: 112px; height: 100px; padding-top: 22px; rotate: 3deg; transform-origin: 50% 24%; color: var(--detalhe); transition: rotate .2s; }
+.etiqueta svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; }
+.etiqueta .chapa { fill: color-mix(in srgb, var(--detalhe) 14%, var(--face)); stroke: var(--detalhe); stroke-width: 1.5; }
+.etiqueta .dentro { fill: none; stroke: none; }
+.etiqueta circle { fill: var(--face); stroke: var(--detalhe); stroke-width: 1.3; }
+.etiqueta .cordao { fill: none; stroke: var(--detalhe); stroke-width: 1.3; }
+.etiqueta b { font: 700 16px/1.2 'Cinzel', serif; }
+.etiqueta span { font-size: 17px; line-height: 1.15; color: var(--tinta); }
+.etiqueta .duvida { font-size: 24px; line-height: 1; } .etiqueta .duvida + span { font-size: 13.5px; }
+.etiqueta:hover { rotate: -2deg; }
+.carimbo { position: absolute; z-index: 2; left: -30px; top: 91px; padding: 4px 11px 3px; border: 2.5px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px; rotate: -11deg; font: 700 20px/1 'Cinzel', serif; pointer-events: none; }
+.carimbo:empty { display: none; }
+.carimbo.anulado { color: color-mix(in oklab, #a3200f 82%, var(--ink1)); background: color-mix(in srgb, var(--face) 72%, transparent); }
+.carimbo.comprado { color: color-mix(in oklab, #1f5a3c 80%, var(--ink1)); background: color-mix(in srgb, var(--face) 72%, transparent); }
+.theme-dark-paper .carimbo.anulado { color: #ff9a82; } .theme-dark-paper .carimbo.comprado { color: #9fd6a8; }
 
-@keyframes aviso-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.55; }
-}
+/* um a um no meio do texto: quebram de linha como palavras */
+.bolsa .usos button { margin-right: 7px; vertical-align: -1px; }
+.bolsa .usos button { position: relative; width: 14px; height: 14px; border: 1.4px solid var(--detalhe); border-radius: 50%; }
+.usos .on { background: var(--detalhe) !important; }
+.bolsa .usos button::after { content: ''; position: absolute; inset: -9px -4px; }
+.qtd { display: inline-flex; align-items: baseline; gap: 10px; }
+.bolsa .qtd button { position: relative; font-size: 20px; line-height: 1; color: var(--detalhe); }
+.bolsa .qtd button::after { content: ''; position: absolute; inset: -9px -10px; }
 
-/* ── Lista de itens ───────────────────────────────────────────── */
-.items-container {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+/* ── A Fonte veste a Deusa que segue: as cores e a gravura são as dela (js/theme-palette.js, css/carta-magia.css) ── */
+.papel .carta-gravura { display: none; }
+.papel--teurgia .carta-gravura { display: block; }
+.papel--teurgia .folha { background-color: var(--face); }
+.papel--teurgia .folha > .carta-gravura { --escala: .8; left: auto; right: 0; top: 60%; opacity: .5; translate: calc(100% - var(--gx) - 40px) calc(-1 * var(--gy)); }
+.papel--teurgia h3 { font: 400 32px/1.12 'Uncial Antiqua', serif; }
+/* a Fonte é um caderno: lombada, capa forrada com a textura da Deusa, rótulo com o símbolo e fita marcando a página */
+.caderno { --lombada: 13%; --margem: 18px; position: relative; display: block; justify-self: center; height: 100%; aspect-ratio: 4 / 5; }
+.caderno .capa { position: absolute; z-index: 1; inset: 0; overflow: hidden; border-radius: 3px 9px 9px 3px; background: var(--face, var(--b-forro)); }
+.caderno .capa::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--lombada); background: color-mix(in srgb, var(--detalhe, var(--b-ouro)) 34%, var(--face, var(--b-forro))); border-right: 1.5px solid var(--detalhe, var(--b-ouro)); }
+.caderno .capa::after { content: ''; position: absolute; inset: var(--margem) var(--margem) var(--margem) calc(var(--lombada) + var(--margem)); background: var(--detalhe, var(--b-ouro)); opacity: .72; -webkit-mask: var(--capa) center / cover; mask: var(--capa) center / cover; }
+.caderno .ico { position: absolute; z-index: 2; left: calc(50% + var(--lombada) / 2); top: 50%; translate: -50% -50%; box-sizing: border-box; display: grid; place-items: center; width: 44%; height: auto; aspect-ratio: 1; border: 1.5px solid var(--detalhe, var(--b-ouro)); border-radius: 50%; background: var(--face, var(--b-forro)); color: var(--detalhe, var(--b-ouro)); }
+.caderno .icone-poder { width: 66%; height: 66%; }
+.caderno .mold { inset: 0 0 0 var(--lombada); }
+.caderno .fita { position: absolute; right: 16%; bottom: -5%; width: 6%; height: 12%; background: var(--cor-fita); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+[data-capa] { --capa: url(/image/gravuras/caderno-fonte.webp); }
+[data-capa="agni"] { --capa: url(/image/gravuras/caderno-agni.webp); }
+[data-capa="thalasya"] { --capa: url(/image/gravuras/caderno-thalasya.webp); }
+[data-capa="gaya"] { --capa: url(/image/gravuras/caderno-gaya.webp); }
+[data-capa="zephyra"] { --capa: url(/image/gravuras/caderno-zephyra.webp); }
+[data-capa="nixya"] { --capa: url(/image/gravuras/caderno-nixya.webp); }
+[data-capa="aurorya"] { --capa: url(/image/gravuras/caderno-aurorya.webp); }
+.papel--teurgia .mold { border-image-source: var(--mold); }
+.quad .caderno { --margem: 8px; } .quad .caderno .ico { width: 50%; } .quad .caderno .capa { border-radius: 2px 5px 5px 2px; }
+.bolsa .escolhe-deusa { display: inline-flex; align-items: center; gap: 6px; font-size: 21px; line-height: 1; vertical-align: -3px; border-bottom: 1px solid var(--traco); }
+.bolsa .escolhe-deusa:hover { border-color: var(--detalhe); } .escolhe-deusa .icone-poder { width: 22px; height: 22px; color: var(--detalhe); }
+.b-deusas .ico { width: 22px; height: 22px; }
 
-/* ── Card ─────────────────────────────────────────────────────── */
-.item-card {
-    --item-rarity-color: var(--leath4);
-    border: 1px solid color-mix(in srgb, var(--p3) 30%, transparent);
-    border-left: 3px solid var(--item-rarity-color);
-    border-radius: 5px;
-    background: linear-gradient(158deg, var(--p1) 0%, var(--p0) 100%);
-    transition: box-shadow 0.15s, transform 0.12s;
-}
+/* ── Listas que descem ── */
+.balao { position: fixed; inset: auto; margin: 0; padding: 6px; border: 1px solid color-mix(in srgb, var(--ink1) 45%, transparent); border-radius: 4px; background: var(--p0); color: var(--ink1); }
+.bolsa .b-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 150px; height: 36px; padding: 0 16px 0 14px; text-align: left; font-size: 17.5px; }
+.b-lista button:is(:hover, :focus-visible, [aria-pressed="true"]), .b-hier button:is(:hover, :focus-visible, [aria-pressed="true"]), .achados button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink1) 10%, transparent); }
+.b-lista [aria-pressed="true"] { font-style: italic; }
+.hier-topo, .bolsa .b-hier button { display: grid; grid-template-columns: 38px 128px repeat(5, 30px); align-items: center; justify-items: center; }
+.hier-topo { padding: 8px 10px 6px; font: 700 14px 'Cinzel', serif; color: var(--ink2); }
+.hier-topo span { grid-column: 1 / 3; justify-self: start; }
+.bolsa .b-hier button { width: 100%; height: 40px; padding: 0 10px; }
+.b-hier .ico { width: 26px; height: 26px; justify-self: start; } .b-hier b { justify-self: start; font: 700 16px 'Cinzel', serif; }
+.b-hier .n { font-size: 17px; } .b-hier .zero { opacity: .35; }
+.achados { position: absolute; z-index: 9; inset: calc(100% + 1px) 0 auto; padding: 6px; border: 1px solid color-mix(in srgb, var(--ink1) 45%, transparent); border-radius: 0 0 4px 4px; background: var(--p0); color: var(--ink1); }
+.bolsa .achados button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 6px 12px 6px 8px; text-align: left; }
+.achados .ico { width: 28px; height: 28px; }
+.achados b { display: block; font: 700 16px/1.2 'Cinzel', serif; }
+.achados small { font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.achados em { display: flex; align-items: center; gap: 9px; font-style: normal; font-size: 16px; }
+.achados .criar { border-top: 1px solid color-mix(in srgb, var(--ink1) 22%, transparent); margin-top: 4px; }
 
-.item-card:hover {
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    transform: translateY(-1px);
-}
+/* gravuras para escolher, e a busca aberta num espaço livre */
+.b-desenho { width: min(420px, calc(100vw - 16px)); box-sizing: border-box; padding: 16px; font: 17px/1.3 'IM Fell English', serif; }
+.b-desenho form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; }
+.b-desenho label { flex: 1 1 200px; font-style: italic; color: var(--ink2); }
+.b-desenho input { display: block; width: 100%; height: 34px; padding: 0; border: 0; border-bottom: 1px solid var(--ink2); background: none; font: 18px 'IM Fell English', serif; color: var(--ink1); }
+.bolsa .b-desenho input:focus { outline: 0; border-width: 2px; }
+.bolsa .b-desenho form button { height: 34px; padding: 0 14px; border: 1px solid var(--ink1); font: 700 14px 'Cinzel', serif; }
+.b-desenho form p { flex-basis: 100%; font-style: italic; } .b-desenho form p:empty { display: none; }
+.acervo { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; max-height: 260px; margin: 14px 0 10px; overflow-y: auto; overscroll-behavior: contain; }
+.bolsa .acervo button { display: grid; place-items: center; height: 58px; }
+.bolsa .acervo button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: color-mix(in srgb, var(--ink1) 12%, transparent); outline: 0; }
+:is(.acervo, .achados) .grav { --corpo: color-mix(in srgb, var(--ink1) 14%, transparent); --risco: var(--ink1); width: 46px; height: 46px; }
+.bolsa .so-icone { font-style: italic; color: var(--ink2); border-bottom: 1px solid transparent; } .bolsa .so-icone:hover { border-color: currentColor; }
+.b-por { width: min(430px, calc(100vw - 16px)); box-sizing: border-box; padding: 0; }
+.b-por .busca { margin: 0; height: 44px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink1) 40%, transparent); background: none; }
+.b-por .busca input { color: var(--ink1); } .b-por .busca input::placeholder { color: var(--ink1); } .b-por .lupa, .b-por .lupa .icone-poder { color: var(--ink1); }
+.b-por { overflow: visible; } .b-por .achados { inset: calc(100% + 1px) -1px auto; }
 
-/* ── Cabeçalho — linha única compacta ────────────────────────── */
-.item-card-header {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    background: rgba(0,0,0,0.04);
-    border-bottom: 1px solid color-mix(in srgb, var(--p3) 12%, transparent);
-    min-height: 30px;
-    flex-wrap: nowrap;
-}
+/* sugestões de melhoria: a lista da Classe (css/suggest.css), com ícone e efeito */
+.sg-melhoria { width: 340px; max-height: 330px; }
+.sg-melhoria .ico { flex: none; width: 26px; height: 26px; color: var(--gold1); } .sg-melhoria .icone-poder { width: 100%; height: 100%; }
+.sg-melhoria b { display: block; font: 700 14.5px/1.2 'Cinzel', serif; } .sg-melhoria small { font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.sg-grupo { padding: 7px 10px 3px; font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.sg-item ~ .sg-grupo { margin-top: 4px; border-top: 1px solid color-mix(in srgb, var(--gold1) 40%, transparent); }
+.sg-melhoria .sg-item { padding-block: 5px; }
+/* fica à vista enquanto as opções rolam */
+.sg-melhoria .sg-livre { position: sticky; bottom: -4px; margin: 3px -4px -4px; padding: 7px 14px 9px; background: var(--p0); font: italic 14.5px/1.35 'IM Fell English', serif; letter-spacing: 0; color: var(--ink2); }
 
-/* peso no header */
-.item-peso-header {
-    display: flex;
-    align-items: baseline;
-    gap: 3px;
-    flex-shrink: 0;
-    border: 1px solid color-mix(in srgb, var(--leath4) 12%, transparent);
-    border-radius: 3px;
-    padding: 1px 5px;
-}
-.item-peso-label {
-    font-family: 'Cinzel', serif;
-    font-size: 7.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--gold0);
-    opacity: 0.8;
-}
-.btn-item-increment,
-.btn-item-decrement {
-    background: none;
-    border: 1px solid color-mix(in srgb, var(--leath4) 15%, transparent);
-    border-radius: 2px;
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--ink3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    padding: 0;
-    transition: background 0.12s, color 0.12s, border-color 0.12s;
-    flex-shrink: 0;
-    opacity: 0.55;
-}
-.btn-item-increment:hover,
-.btn-item-decrement:hover {
-    background: var(--p2);
-    border-color: var(--gold0);
-    color: var(--ink1);
-    opacity: 1;
-}
+/* a janela da imagem é a do retrato (css/retrato.css); aqui só entra a moldura da raridade */
+.do-item .mold { display: none; border-width: 40px; }
+.do-item [data-moldura="raridade"] { border: 0; border-radius: 0; }
+.do-item [data-moldura="raridade"] > .mold { display: block; }
+.do-item:not(.editando) .recorte { display: contents; }
+.do-item .rv-quadro[data-moldura="raridade"] { background: none !important; }
+.do-item .rv-quadro[data-moldura="raridade"] > .recorte { inset: 11px; }
+.do-item .rv-amostra .mold { border-width: 16px; }
+.do-item .rv-campo-raio:has(:disabled) { opacity: .4; }
+.do-item .rv-troca .rv-dica { flex-basis: 100%; text-align: center; color: #ffb59f; }
 
-/* minimizar */
-.btn-item-minimize {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    color: var(--ink3);
-    opacity: 0.45;
-    transition: opacity 0.15s, color 0.15s;
-    flex-shrink: 0;
+/* ── Telas menores ── */
+@media (max-width: 900px) {
+    .bolsa { --beira: 20px; }
+    .capa { grid-template-columns: 70px minmax(0, 1fr) auto auto; gap: 0 16px; } .mala { height: 68px; }
+    .pontos { --d: 8px; column-gap: clamp(2px, calc((100% - var(--n) * var(--d)) / var(--n)), 7px); }
+    .contas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bolsa .contas button:nth-child(4) { border-left: 0; padding-left: 2px; } .bolsa .contas button:nth-child(n+4) { border-top: 1px solid var(--fio); }
+    .corpo, .coluna { gap: 12px; }
+    .quadro { border-width: 16px; }
+    .bolsa .linha { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; } .quad { width: 58px; height: 58px; } .quad .grav { width: 44px; height: 44px; } .nome { font-size: 18.5px; } .valor { font-size: 16px; }
+    .papel { padding: 28px 28px 22px; }
 }
-.btn-item-minimize:hover { opacity: 1; color: var(--gold1); }
-.btn-item-minimize .material-symbols-outlined { font-size: 15px; }
+@media (max-width: 640px) {
+    #tab-inventario { padding: 8px 0 12px; }
+    .bolsa { --beira: 14px; padding-top: 16px; border-inline: 0; outline: 0; }
+    .capa { grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px 12px; } .mala { display: none; }
+    .carga { display: contents; } .capa h2 { grid-area: 1 / 1 / 2 / 3; align-self: end; font-size: 19px; } .carga-num { grid-area: 2 / 1; align-self: start; font-size: 17px; } .bolsa .carga-num [data-field="inv-atual"] { font-size: 32px; }
+    .pontos { grid-area: 3 / 1 / 4 / -1; margin-top: 0; }
+    .bolsa .saco { grid-area: 1 / 3 / 3 / 4; width: 84px; } .bolsa .hier { grid-area: 2 / 2; align-self: start; min-width: 0; gap: 3px; } .hier-icone, .hier-icone .icone-poder { width: 28px; height: 28px; } .hier-nome { font-size: 15px; }
+    .bolsa .contas button { padding: 7px 6px 7px 8px; } .r-nome { font-size: 14px; } .r-num { font-size: 15px; } .r-num b { font-size: 17px; } .fichas { gap: 4px; } .fichas .losango { width: 8px; height: 8px; } .contas small { font-size: 13px; }
+    .corpo { grid-template-columns: minmax(0, 1fr); }
+    .bolsa .linha { grid-template-columns: 66px minmax(0, 1fr) auto; } .quad { width: 66px; height: 66px; } .quad .grav { width: 50px; height: 50px; }
+    .papel { left: -8px; right: -8px; padding: 28px 22px 20px; font-size: 18px; }
+    .bolsa .ilustra { margin: 0 14px 14px 0; } .ilustra .mold { border-width: 34px; }
+    .bolsa .papel .fechar { position: absolute; right: 12px; top: 8px; margin: 0; } .pendura { margin: 14px -4px 8px 0; }
+    .papel h3, .papel.aperta h3 { font-size: 24px; } .papel .sub { font-size: 18px; }
+    .dados > div { margin-right: 14px; } .dados > div > b { font-size: 19px; } .dados > div > span:first-child { margin-right: 2px; font-size: 16px; }
+    .papel footer { gap: 2px 20px; }
+    .hier-topo, .bolsa .b-hier button { grid-template-columns: 34px 114px repeat(5, 28px); }
+}
+@media (hover: none) { .bolsa .melhorias [data-tira] { opacity: 1; } .ilustra:hover::after { content: none; } }
+@media (prefers-reduced-motion: reduce) { .bolsa * { transition: none !important; } }
 
-/* quantidade */
-.item-quantidade-container {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    background: var(--p1);
-    border: 1px solid color-mix(in srgb, var(--leath4) 15%, transparent);
-    border-radius: 3px;
-    padding: 1px 4px;
-    flex-shrink: 0;
-}
-
-.item-quantidade {
-    width: 22px;
-    text-align: center;
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    font-weight: 700;
-    background: none;
-    border: none;
-    color: var(--ink0);
-    padding: 0;
-}
-.item-quantidade:focus { outline: none; }
-.item-quantidade::-webkit-inner-spin-button,
-.item-quantidade::-webkit-outer-spin-button { -webkit-appearance: none; }
-.item-quantidade { -moz-appearance: textfield; appearance: textfield; }
-
-
-/* peso */
-.item-peso-container {
-    display: flex;
-    align-items: center;
-    gap: 1px;
-    background: var(--p1);
-    border: 1px solid color-mix(in srgb, var(--leath4) 15%, transparent);
-    border-radius: 3px;
-    padding: 1px 3px;
-    flex-shrink: 0;
-}
-
-.item-peso-icon {
-    font-size: 14px;
-    color: var(--ink3);
-    opacity: 0.5;
-    font-variation-settings: 'FILL' 0, 'wght' 300;
-    line-height: 1;
-    pointer-events: none;
-}
-
-.item-peso-unit {
-    width: 26px;
-    text-align: center;
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    font-weight: 700;
-    background: none;
-    border: none;
-    color: var(--ink0);
-    padding: 0;
-}
-.item-peso-unit:focus { outline: none; }
-.item-peso-unit::-webkit-inner-spin-button,
-.item-peso-unit::-webkit-outer-spin-button { -webkit-appearance: none; }
-.item-peso-unit { -moz-appearance: textfield; appearance: textfield; }
-
-/* ── Raridade + Estado group ──────────────────────────────────── */
-.item-raridade-estado-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    flex-shrink: 0;
-}
-
-.item-raridade-select {
-    background: var(--p0);
-    border: 1px solid var(--p3);
-    border-radius: 3px;
-    font-size: 10px;
-    font-family: 'Cinzel', serif;
-    padding: 2px 3px;
-    color: var(--ink1);
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: border-color 0.12s;
-    max-width: 76px;
-}
-.item-raridade-select:focus { outline: none; border-color: var(--gold1); }
-
-/* nome */
-.item-nome-input {
-    flex: 1;
-    min-width: 0;
-    font-weight: 700;
-    font-family: 'Cinzel', serif;
-    font-size: 11.5px;
-    letter-spacing: 0.03em;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid transparent;
-    color: var(--ink0);
-    transition: border-bottom-color 0.15s;
-    padding: 1px 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.item-nome-input:focus {
-    border-bottom-color: var(--gold1);
-    outline: none;
-    white-space: normal;
-}
-.item-nome-input::placeholder {
-    font-style: italic;
-    font-weight: 400;
-    opacity: 0.4;
-    color: var(--ink3);
-    letter-spacing: 0;
-}
-
-/* botão remover */
-.btn-item-remove {
-    background: none;
-    border: none;
-    color: var(--blood1);
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    opacity: 0.35;
-    transition: opacity 0.15s, color 0.15s;
-    flex-shrink: 0;
-}
-.btn-item-remove:hover { opacity: 1; color: var(--blood2); }
-.btn-item-remove .material-symbols-outlined { font-size: 15px; }
-
-/* ── Corpo — 3 colunas: glyph | desc | cat+values ───────────── */
-.item-card-body {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    padding: 6px 8px 8px;
-}
-
-.item-body-left {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 44px;
-    position: relative;
-}
-
-/* ── Raridade Glyph (black letter + estado overlay) ──────────── */
-.item-raridade-glyph {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    border: 2px solid var(--item-rarity-color);
-    background: radial-gradient(circle, color-mix(in srgb, var(--p0) 50%, transparent) 0%, color-mix(in srgb, var(--gold3) 5%, transparent) 100%);
-    cursor: pointer;
-    overflow: hidden;
-    transition: border-color 0.15s, box-shadow 0.15s;
-    isolation: isolate;
-    transform: translateZ(0);
-    will-change: opacity;
-    flex-shrink: 0;
-}
-.item-raridade-glyph:hover {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--item-rarity-color) 40%, transparent);
-}
-
-.glyph-letter {
-    font-family: 'UnifrakturCook', cursive;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--item-rarity-color);
-    line-height: 1;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.15);
-    pointer-events: none;
-    z-index: 1;
-}
-
-.glyph-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* COMPRADO: $ symbol overlay */
-.item-raridade-glyph[data-estado="comprado"] .glyph-overlay::after {
-    content: '$';
-    font-family: 'Cinzel', serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--gold1);
-    opacity: 0.85;
-    position: absolute;
-    bottom: 1px;
-    right: 1px;
-    text-shadow: 0 0 4px color-mix(in srgb, var(--gold1) 50%, transparent);
-}
-
-/* ANULAR: diagonal strike overlay */
-.item-raridade-glyph[data-estado="anular"] .glyph-overlay::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 2px;
-    background: var(--blood1);
-    transform: rotate(-45deg);
-    opacity: 0.8;
-    box-shadow: 0 0 3px color-mix(in srgb, var(--blood2) 40%, transparent);
-}
-.item-raridade-glyph[data-estado="anular"] {
-    opacity: 0.6;
-}
-
-/* Hover zones — clipped by glyph's border-radius + overflow:hidden */
-.glyph-hover-zone {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    pointer-events: none;
-    transition: background 0.15s;
-    z-index: 2;
-}
-.glyph-hover-zone--top { top: 0; }
-.glyph-hover-zone--bottom { bottom: 0; }
-
-/* Selects hidden over glyph — sem inset: 0 para evitar conflito de coordenadas */
-.item-raridade-glyph select {
-    position: absolute;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: 50%;
-    opacity: 0;
-    cursor: pointer;
-    font-size: 11px;
-    z-index: 3;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    box-shadow: none;
-}
-.item-raridade-glyph .item-raridade-select { top: 0; }
-.item-raridade-glyph .item-estado-select { top: 50%; }
-
-/* Highlight correct half when hovering/focusing the invisible select */
-.item-raridade-select:hover ~ .glyph-hover-zone--top,
-.item-raridade-select:focus ~ .glyph-hover-zone--top {
-    background: linear-gradient(to top, transparent, color-mix(in srgb, var(--gold1) 50%, transparent));
-}
-.item-estado-select:hover ~ .glyph-hover-zone--bottom,
-.item-estado-select:focus ~ .glyph-hover-zone--bottom {
-    background: linear-gradient(transparent, color-mix(in srgb, var(--gold1) 50%, transparent));
-}
-
-/* Hover hint labels — appear to the right on hover */
-.item-raridade-glyph .item-raridade-select::after,
-.item-raridade-glyph .item-estado-select::after { display: none; }
-
-.item-body-left {
-    width: auto;
-    flex-direction: column;
-    gap: 2px;
-    margin-right: 4px;
-}
-.item-body-left::before,
-.item-body-left::after {
-    position: static;
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink1);
-    opacity: 1;
-    pointer-events: none;
-    white-space: nowrap;
-    writing-mode: horizontal-tb;
-    line-height: 1;
-}
-.item-body-left::before {
-    content: 'Raridade';
-}
-.item-body-left::after {
-    content: 'Estado';
-}
-
-/* ── Textarea (center) ───────────────────────────────────────── */
-.item-desc-textarea,
-.reacao-desc-vista:has(+ .item-desc-textarea) {
-    flex: 1;
-    min-width: 0;
-    min-height: 50px;
-    max-height: 120px;
-    font-family: 'IM Fell English', serif;
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--ink1);
-    background: color-mix(in srgb, var(--p0) 30%, transparent);
-    border: 1px solid var(--p2);
-    border-radius: 3px;
-    padding: 5px 7px;
-    resize: vertical;
-    transition: border-color 0.15s, background 0.15s;
-}
-.reacao-desc-vista:has(+ .item-desc-textarea) { max-height: none; }
-.item-desc-textarea:focus {
-    outline: none;
-    border-color: var(--gold1);
-    background: color-mix(in srgb, var(--p0) 60%, transparent);
-}
-.item-desc-textarea::placeholder { font-style: italic; color: var(--ink3); opacity: 0.4; }
-
-/* ── Right column (cat + values) ─────────────────────────────── */
-.item-body-right {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex-shrink: 0;
-    min-width: 70px;
-    max-width: 110px;
-    width: 20%;
-    align-items: stretch;
-}
-
-.item-cat-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 24px;
-    border: 1px solid var(--p3);
-    border-radius: 3px;
-    background: var(--p1);
-    padding: 0 6px;
-    transition: border-color 0.12s, background 0.12s;
-    cursor: pointer;
-}
-.item-cat-wrapper:hover { border-color: var(--gold1); background: var(--p2); }
-
-.item-cat-wrapper .item-cat-icon {
-    font-size: 14px;
-    color: var(--ink1);
-    pointer-events: none;
-    line-height: 1;
-}
-
-.item-cat-label {
-    font-family: 'Cinzel', serif;
-    font-size: 8px;
-    font-weight: 600;
-    color: var(--ink2);
-    pointer-events: none;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-}
-
-.item-cat-wrapper .item-categoria-select {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-    font-size: 12px;
-}
-
-/* Value inputs */
-.item-valor-field {
-    display: flex;
-    align-items: center;
-}
-.item-valor-input {
-    width: 100%;
-    min-width: 0;
-    font-family: 'Cinzel', serif;
-    font-size: 10px;
-    text-align: center;
-    background: var(--p0);
-    border: 1px solid var(--p3);
-    border-radius: 3px;
-    padding: 3px 4px;
-    color: var(--ink1);
-    transition: border-color 0.12s;
-    box-sizing: border-box;
-}
-.item-valor-input:focus { outline: none; border-color: var(--gold1); color: var(--gold1); }
-.item-valor-input::placeholder {
-    font-style: italic;
-    color: var(--ink3);
-    opacity: 0.4;
-    font-size: 9px;
-}
-
-/* ── Editable money/hierarquia in container-big-infos ─────────── */
-.inv-dinheiro-input {
-    width: 56px;
-    text-align: center;
-    font-family: 'Cinzel', serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--gold3);
-    background: none;
-    border: none;
-    border-bottom: 1px solid transparent;
-    text-shadow: 0 0 10px color-mix(in srgb, var(--gold3) 40%, transparent);
-    transition: border-color 0.15s;
-    padding: 0;
-}
-.inv-dinheiro-input:focus {
-    outline: none;
-    border-bottom-color: var(--gold1);
-}
-.inv-dinheiro-input::-webkit-inner-spin-button,
-.inv-dinheiro-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.inv-dinheiro-input { -moz-appearance: textfield; appearance: textfield; }
-
-.inv-hierarquia-select {
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gold3);
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-align: center;
-    padding: 0 2px;
-}
-.inv-hierarquia-select:focus { outline: none; }
-.inv-hierarquia-select option {
-    background: var(--p0);
-    color: var(--ink0);
-    font-family: 'Cinzel', serif;
-    padding: 4px 8px;
-}
-.inv-hierarquia-select option:hover,
-.inv-hierarquia-select option:checked {
-    background: var(--p2);
-    color: var(--ink0);
-}
-
-/* ── Qtd tag label ────────────────────────────────────────────── */
-.item-qty-tag {
-    font-family: 'Cinzel', serif;
-    font-size: 7.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink3);
-    opacity: 0.65;
-    padding: 0 1px;
-    pointer-events: none;
-    flex-shrink: 0;
-}
-
-/* ── Autocomplete ─────────────────────────────────────────────── */
-.autocomplete-itens-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--p0);
-    border: 1px solid var(--p3);
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 200;
-    display: none;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-}
-
-.autocomplete-item-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 7px 12px;
-    cursor: pointer;
-    border-bottom: 1px solid var(--p2);
-    font-family: 'IM Fell English', serif;
-    font-size: 13px;
-    color: var(--ink0);
-    transition: background 0.1s;
-}
-.autocomplete-item-item:last-child { border-bottom: none; }
-.autocomplete-item-item:hover { background: var(--p1); }
-
-.autocomplete-raridade-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    box-shadow: 0 0 3px rgba(0,0,0,0.35);
-}
-
-/* ── overrides style.css ──────────────────────────────────────── */
-.total-inv.inv-over-limit {
-    border-color: var(--blood1);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--blood0) 45%, #000) 0%, color-mix(in srgb, var(--blood0) 65%, #000) 100%);
-}
-.total-inv.inv-over-limit input { color: var(--blood2); }
-
-/* ── Responsive ───────────────────────────────────────────────── */
-
-/* Wide screens: let container-big-infos breathe */
-@media (min-width: 900px) {
-    .container-big-infos {
-        gap: 20px;
-    }
-    .money-display, .hierarquia-display {
-        min-width: 100px;
-        padding: 6px 20px;
-    }
-}
-
-/* Medium screens */
-@media (max-width: 768px) {
-    .container-big-infos {
-        gap: 10px;
-    }
-    .item-body-right {
-        min-width: 60px;
-        max-width: 90px;
-        width: 22%;
-    }
-}
-
-/* Small screens */
-@media (max-width: 600px) {
-    .container-big-infos {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-    .money-display, .hierarquia-display {
-        min-height: 40px;
-        min-width: auto;
-        padding: 4px 10px;
-        flex-direction: row;
-        gap: 6px;
-    }
-    .money-display::after, .hierarquia-display::after {
-        order: 0;
-    }
-    .item-card-body {
-        flex-direction: column;
-        gap: 6px;
-    }
-    .item-body-left {
-        width: auto;
-        justify-content: flex-start;
-    }
-    .item-body-right {
-        width: 100%;
-        max-width: none;
-        min-width: auto;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-    .item-body-right .item-cat-wrapper { flex: 1; }
-    .item-body-right .item-valor-field { flex: 1; min-width: 60px; }
-    .item-card-header { gap: 4px; padding: 4px 5px; flex-wrap: wrap; }
-    .item-nome-input { min-width: 80px; }
-    .raridade-counters-panel { gap: 6px; padding: 8px 10px; }
-}
-
-/* Item que um poder mudou (Aplicação Correta) ou trouxe (Pai da Máquina) */
-.item-poder {
-    flex: none; padding: 1px 6px; border: 1px solid currentColor; border-radius: 999px;
-    font-size: 10px; line-height: 1.5; white-space: nowrap; opacity: .85;
-}
-.item-card[data-depende-de] .btn-item-remove { visibility: hidden; }
+/* no papel impresso vale o catálogo inteiro, sem a folha aberta por cima */
+@media print { .bolsa .papel { display: none; } }

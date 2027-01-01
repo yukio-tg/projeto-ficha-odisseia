@@ -349,10 +349,15 @@ body.mode-readonly .page-wrap {
 body.mode-readonly .page-wrap .btn-summarize,
 body.mode-readonly .page-wrap .btn-magic-minimize,
 body.mode-readonly .page-wrap .besta-collapse-toggle,
-body.mode-readonly .page-wrap .play-open-editor {
+body.mode-readonly .page-wrap .play-open-editor,
+body.mode-readonly .page-wrap .bolsa :is(.linha, .papel, .fechar) {
     pointer-events: auto;
     cursor: pointer;
 }
+
+/* O papel do item cobre as linhas; dentro dele só o Fechar funciona */
+body.mode-readonly .page-wrap .papel > :not(.fechar) { pointer-events: none; }
+body.mode-readonly .page-wrap .quadro-alca { visibility: hidden; }
 
 /* Visual sutil para indicar modo leitura nos inputs */
 body.mode-readonly .page-wrap input,

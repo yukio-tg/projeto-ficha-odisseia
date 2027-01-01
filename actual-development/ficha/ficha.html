@@ -999,79 +999,26 @@
 
                 <!-- INVENTÁRIO -->
                 <div class="page" id="tab-inventario">
-                    <div class="sh">Inventário</div>
-                    <div class="container-big-infos">
-                        <div class="item-container-searcher">
-                            <span class="material-symbols-outlined">search</span>
-                            <span class="item-searchbox"><input type="text" placeholder="Buscar itens..."></span>
-                            <span class="item-category"></span>
-                            <button id="btn-add-item" class="btn-add-item" type="button"><span
-                                    class="material-symbols-outlined" style="font-size:15px;"
-                                    aria-hidden="true">add</span></button>
-                        </div>
-
-                        <div class="total-inv">
-                            <h1>Inventário</h1>
-                            <div>
-                                <input type="number" data-field="inv-atual" value="0" min="0">
-                                <span class="separator">/</span>
-                                <input type="number" data-field="inv-total" value="0" min="0">
+                    <!-- Preenchido por js/ui/bolsa.js; os itens são de js/ui/inventory.js -->
+                    <section class="bolsa">
+                        <header class="capa">
+                            <div class="mala" aria-hidden="true"></div>
+                            <div class="carga">
+                                <h2>Inventário</h2>
+                                <p class="carga-num total-inv"><input type="number" data-field="inv-atual" value="0" min="0" readonly aria-label="Espaços usados"> de <input type="number" data-field="inv-total" value="0" min="0" aria-label="Total de espaços"> espaços</p>
+                                <div class="pontos" role="meter" aria-label="Espaços usados"></div>
                             </div>
+                            <button type="button" class="hier" aria-haspopup="true" title="Trocar a hierarquia"><span class="hier-icone"></span><span class="hier-nome"></span></button>
+                            <label class="saco" title="Digite o valor, ou +50 e −20 para somar e gastar"><span class="moedas" aria-hidden="true"></span><span class="grav"></span><span class="bojo"><small>A$</small><input inputmode="text" autocomplete="off" aria-label="Dinheiro em A$"></span></label>
+                        </header>
+                        <div class="contas" role="group" aria-label="Itens por raridade"></div>
+                        <div class="busca"></div>
+                        <p class="aviso" role="status" hidden></p>
+                        <div class="corpo">
+                            <div class="coluna"></div>
+                            <div class="coluna"><section class="quadro livres"><h3>Espaços livres</h3><div></div></section></div>
                         </div>
-
-                        <div class="money-display">
-                            <div class="money-display-value">
-                                <input type="number" class="inv-dinheiro-input" data-mirror="dinheiro" value="0">
-                                <span class="money-display-currency">A$</span>
-                            </div>
-                        </div>
-
-                        <div class="hierarquia-display">
-                            <select class="inv-hierarquia-select" data-mirror="hierarquia">
-                                <option value="pobre">Pobre</option>
-                                <option value="trabalhador">Trabalhador</option>
-                                <option value="vendedor">Vendedor</option>
-                                <option value="burgues">Burguês</option>
-                                <option value="barao">Barão</option>
-                                <option value="duque">Duque</option>
-                                <option value="herdeiro">Herdeiro</option>
-                                <option value="imperador">Imperador</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="raridade-counters-panel" id="raridade-panel">
-                        <span class="raridade-counter" id="contador-banal">
-                            <span class="raridade-cor" style="background-color:#9e9e9e;"></span> Banal: <span
-                                id="contador-banal-atual">0</span>/∞
-                        </span>
-                        <span class="raridade-counter" id="contador-comum">
-                            <span class="raridade-cor" style="background-color:#8b5a2b;"></span> Comum: <span
-                                id="contador-comum-atual">0</span>/<span id="contador-comum-max">0</span>
-                        </span>
-                        <span class="raridade-counter" id="contador-incomum">
-                            <span class="raridade-cor" style="background-color:#2e7d32;"></span> Incomum: <span
-                                id="contador-incomum-atual">0</span>/<span id="contador-incomum-max">0</span>
-                        </span>
-                        <span class="raridade-counter" id="contador-raro">
-                            <span class="raridade-cor" style="background-color:#1565c0;"></span> Raro: <span
-                                id="contador-raro-atual">0</span>/<span id="contador-raro-max">0</span>
-                        </span>
-                        <span class="raridade-counter" id="contador-epico">
-                            <span class="raridade-cor" style="background-color:#6a1b9a;"></span> Épico: <span
-                                id="contador-epico-atual">0</span>/<span id="contador-epico-max">0</span>
-                        </span>
-                        <span class="raridade-counter" id="contador-lendario">
-                            <span class="raridade-cor" style="background-color:#f9a825;"></span> Lendário: <span
-                                id="contador-lendario-atual">0</span>/<span id="contador-lendario-max">0</span>
-                        </span>
-                        <span class="raridade-aviso-global" id="raridade-aviso-global" style="display:none;">
-                            ⚠ Limite de raridade excedido!
-                        </span>
-                    </div>
-
-                    <div class="items-container">
-                    </div>
+                    </section>
                 </div>
 
                 <!-- BESTA -->

@@ -23,6 +23,8 @@ import { formatarDescricao, enfeitarLinha, comFormatoDoLivro } from '../core/des
 import { iconeValido, svgIcone } from '../config/icones-poder.js';
 import { abrirPaleta } from './cores-cartao.js';
 import { escolherFonte } from './livro-fontes.js';
+import { getItens } from './inventory.js';
+import { categoriaDe } from '../core/itens.js';
 import { anel, dobrar, pintarCartas, tremor } from './magia-forma.js';
 import { simbolo, ESBOCO } from './magia-simbolo.js';
 
@@ -1002,10 +1004,7 @@ function anexarFonteBadge(card, fonteId) {
 
 // ========== Fonte Selection for Teurgia ==========
 export function getFontesNoInventario() {
-    const ids = new Set();
-    for (const card of document.querySelectorAll('.item-card[data-card-id]')) {
-        if (card.querySelector('.item-categoria-select')?.value === 'fonte') ids.add(card.dataset.cardId);
-    }
+    const ids = new Set(getItens().filter(i => categoriaDe(i) === 'fonte').map(i => i.id));
     return getFontes().filter(fonte => ids.has(fonte.id));
 }
 

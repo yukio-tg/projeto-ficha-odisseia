@@ -155,7 +155,7 @@ function pintarMagias(cor) {
     const cartas = ['arcanismo', 'feromancia', 'teurgia', ...Object.keys(CORES_DEUSA)].map(qual => {
         const deusa = qual in CORES_DEUSA ? qual : '', tipo = deusa ? 'teurgia' : qual;
         const cores = Object.entries(coresDaCarta(tipo, deusa, tema, COR_RECURSO)).map(([v, hex]) => `${v}: ${hex};`).join(' ');
-        return `:is(.magic-card--${tipo}, .achado--${tipo}, .folha--${tipo})${deusa && `[data-deusa="${deusa}"]`} { ${cores} }`; // .achado: o resultado da busca; .folha: o livro das Fontes
+        return `:is(.magic-card--${tipo}, .achado--${tipo}, .folha--${tipo}, .papel--${tipo}, .quad--${tipo})${deusa && `[data-deusa="${deusa}"]`} { ${cores} }`; // .achado: o resultado da busca; .folha: o livro das Fontes; .papel e .quad: a Fonte no Inventário
     }).join('\n');
     estilo.textContent = `@media screen { #tab-magias, .tab-list li.active[data-tab="magias"], .magic-editor { ${vars} color: var(--ink1); }\n${cartas} }`;
 }

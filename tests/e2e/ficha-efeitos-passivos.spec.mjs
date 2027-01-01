@@ -102,6 +102,13 @@ const irPara = async (page, aba) => {
 const defesa = async (page) => parseInt(await page.locator('[data-field="defesa"]').inputValue(), 10);
 const invTotal = async (page) => parseInt(await page.locator('[data-field="inv-total"]').inputValue(), 10);
 
+/** Põe na bolsa um item do livro. */
+async function porItem(page, nome) {
+  await irPara(page, 'inventario');
+  await page.locator('.bolsa > .busca input').fill(nome);
+  await page.locator(`.bolsa .achados [data-n="${nome}"]`).click();
+}
+
 test('perícia, atributo, grau e item equipado mexem na ficha', async ({ page }) => {
   await abrirFicha(page, 'Passivas Perícia');
   await definir(page, 'classe-nome', 'Coração');
@@ -129,18 +136,22 @@ test('perícia, atributo, grau e item equipado mexem na ficha', async ({ page })
   await irPara(page, 'pericias');
   await expect(page.locator('#pericias-cards tr[data-idx="0"] .pericia-auto')).toContainText('grau +1');
 
-  // Mochilão equipado: inventário +5
-  await irPara(page, 'inventario');
-  await page.locator('.item-searchbox input').fill('Mochilão');
-  await page.click('#btn-add-item');
-  const item = page.locator('.items-container .item-card').last();
-  await item.locator('.btn-item-minimize').click().catch(() => {});
-  const cb = item.locator('.item-equipado');
-  await expect(cb).toBeAttached();
-  await cb.check({ force: true });
+  // Mochilão na bolsa: inventário +5, sem marcar nada
+  await porItem(page, 'Mochilão');
   await expect.poll(() => invTotal(page)).toBe(inv0 + 5);
-  await cb.uncheck({ force: true });
+  await page.locator('.bolsa .item .linha').click();
+  await page.locator('.papel .combat-card__excluir').click();
+  await page.locator('.papel .combat-card__excluir').click();
   await expect.poll(() => invTotal(page)).toBe(inv0);
+  // Vestimenta só soma vestida
+  await porItem(page, 'Vestimenta');
+  await page.locator('.bolsa .item .linha').click();
+  await page.locator('.papel [data-campo="0"]').click();
+  await page.locator('.sg-melhoria .sg-item', { hasText: 'Cuidar' }).click();
+  const temLinha = () => page.evaluate(async () => (await import('/ficha/js/core/incrementos.js')).getIncrementos().some(l => l.campo === 'pericia:Cuidar' && l.valor === 2));
+  expect(await temLinha()).toBe(false);
+  await page.locator('.papel [data-m="veste"]').click();
+  await expect.poll(temLinha).toBe(true);
 });
 
 test('escolhas e itens equipados voltam iguais depois de salvar e recarregar, sem somar em dobro', async ({ page }) => {
@@ -155,11 +166,7 @@ test('escolhas e itens equipados voltam iguais depois de salvar e recarregar, se
   await cartao.locator('.power-escolha').selectOption('DES');
   await expect.poll(() => defesa(page)).toBe(def0 + 1);
 
-  await irPara(page, 'inventario');
-  await page.locator('.item-searchbox input').fill('Mochilão');
-  await page.click('#btn-add-item');
-  await page.locator('.items-container .item-card .btn-item-minimize').click();
-  await page.locator('.items-container .item-card .item-equipado').check();
+  await porItem(page, 'Mochilão');
   await expect.poll(() => invTotal(page)).toBe(inv0 + 5);
 
   await page.evaluate(() => document.getElementById('manual-save').click());
@@ -173,7 +180,7 @@ test('escolhas e itens equipados voltam iguais depois de salvar e recarregar, se
   await page.locator('.sidebar [data-tab="habilidades"]').click();
   await expect(page.locator('.power-escolha')).toHaveValue('DES');
   await irPara(page, 'inventario');
-  await expect(page.locator('.items-container .item-equipado')).toBeChecked();
+  await expect(page.locator('.bolsa .item .nome')).toHaveText('Mochilão');
 });
 
 test('painel de incrementos: só aparece no modo Livre, com as linhas do poder, e o texto fica claro no papel escuro', async ({ page }) => {

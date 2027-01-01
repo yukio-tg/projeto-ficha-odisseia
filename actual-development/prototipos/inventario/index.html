@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo: Inventário</title>
+<style>html, body { margin: 0; height: 100%; background: #140a04; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+</head>
+<body>
+<iframe src="/ficha/ficha.html?mock=1" title="Ficha com o protótipo do Inventário"></iframe>
+<script>
+// A ficha local de verdade, com o protótipo no lugar da aba Inventário. Nada é salvo.
+document.querySelector('iframe').addEventListener('load', async e => {
+    const d = e.target.contentDocument, espera = ms => new Promise(r => setTimeout(r, ms));
+    while (!d.body.classList.contains('grimorio-mock')) await espera(150);
+    d.querySelector('.tab-list [data-tab="inventario"]')?.click();
+    const s = d.createElement('script');
+    s.type = 'module';
+    s.textContent = `import { iniciar } from '/prototipos/inventario/bolsa/bolsa.js'; window.bolsa = await iniciar();`;
+    d.body.append(s);
+});
+</script>
+</body>
+</html>

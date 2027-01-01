@@ -1,0 +1,67 @@
+Gravuras em domínio público, no Wikimedia Commons. As marcadas com (PSF) são do arquivo Pearson Scott Foresman:
+https://commons.wikimedia.org/wiki/Category:Pearson_Scott_Foresman_publisher
+Cada uma virou duas máscaras: -c (corpo) e -l (risco). A cor vem do tema. Algumas foram recortadas ou giradas.
+
+adaga <- Dagger (PSF).png
+alabarda <- Halberd (PSF).png
+antidoto <- Pestle (PSF).png
+armadura <- Cuirass (PSF).png
+arqueiro <- Bowman (PSF).png
+balao <- Flask (PSF).png
+balestra <- Armborst 2, Nordisk familjebok.png (Nordisk familjebok, 1904, domínio público)
+balista <- Armborst 3, Nordisk familjebok.png (Nordisk familjebok, 1904, domínio público)
+bisturi <- Scalpel (PSF).png
+bolsa <- Purse (PSF).png
+bota <- Top Boot (PSF).png
+braseiro <- Incense Burner (PSF).png
+broquel <- Targe (PSF).png
+cantil <- Flask 2 (PSF).png
+capa <- Inverness Cape (PSF).png
+cetro <- Mace (PSF).png
+chave <- Monkey Wrench (PSF).png
+chicote <- Quirt - Whip (PSF).png
+chifre <- Horn flask (PSF).png
+clava <- Ball Head War Club.png
+concha <- Turreted Shell (PSF).png
+corda <- Grappling hook (PSF).png
+cristal <- Crystal 1 (PSF).png
+cronos <- Hourglass (PSF).png
+escudete <- Shield 1 (PSF).png
+escudo <- Shield 2 (PSF).png
+espingarda <- Shotgun (PSF).png
+estrepe <- Caltrope (PSF).jpg
+faca <- Bowie Knife (PSF).jpg
+flecha <- Quiver 3 (PSF).png
+florete <- Rapier (PSF).png
+foice <- Scythe (PSF).png
+foicinha <- Sickle (PSF).png
+galheta <- Cruet (PSF).png
+garrafao <- Demijohn (PSF).png
+gibao <- Doublet 1 (PSF).png
+jarra <- Flagon (PSF).png
+lampiao <- Lantern (PSF).png
+lanca <- Spear (PSF).png
+machadinha <- Hatchet 2 (PSF).png
+machado <- Battle-axe blade (PSF).png
+malha <- Mail (PSF).png
+manopla <- Gauntlet (PSF).png
+manto <- Mantle (PSF).png
+marreta <- Sledge Hammer (PSF).png
+medusa <- Gorgoneion (PSF).png
+mochilao <- Knapsack (PSF).png
+montante <- Claymore (PSF)-2.jpg
+municao <- Cartridge (PSF).jpg
+pesada <- Armor (PSF).png
+pocao <- Decanter (PSF).png
+rebolo <- Grindstone - Male (PSF).png
+revolver <- Revolver (PSF).png
+rifle <- Rifle (PSF).png
+sabre <- Sword (PSF).png
+tempo <- Pocketwatch (PSF).png
+veneno <- Horn flask (PSF).png
+saco <- New Orleans City of Old Romance and New Opportunity Crop p 23 Moneybags.jpg (Southern Railway System, cerca de 1921, domínio público; só o saco do meio, sem o cifrão)
+
+couro.webp: feito a partir da textura "fabric_leather_02", Poly Haven, CC0
+  https://polyhaven.com/a/fabric_leather_02
+
+caderno-*.webp: capas da Fonte. Pedaço de cada gravura de image/magias (domínio público, ver a LICENCA.txt de lá) espelhado nos quatro cantos; caderno-fonte vem de teurgia.webp.

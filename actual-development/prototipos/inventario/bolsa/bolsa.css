@@ -1,0 +1,307 @@
+/* Protótipo da aba Inventário: o catálogo. Tudo plano: cor chapada, traço fino, sem relevo nem brilho.
+   O couro do fundo é uma foto em cinza (couro.webp) sobre a cor de Fundo do tema. */
+
+.sheet:has(.page.active > .bolsa) { --papel: var(--b-forro); }
+.sheet:has(.page.active > .bolsa)::before { --relevo: url(/prototipos/inventario/bolsa/couro.webp) 0 0 / 560px auto; }
+.sheet:has(.page.active > .bolsa)::after { content: none; }
+#tab-inventario:has(> .bolsa) { padding: 14px 14px 18px; }
+
+.bolsa { --lado: 30px; --fio: color-mix(in srgb, var(--b-ouro) 34%, transparent); --alerta: #ff9a82; position: relative; padding: 16px var(--lado) 30px; border: 1px solid var(--b-ouro); outline: 1px solid var(--fio); outline-offset: -7px; color: var(--b-luz); font: 17px/1.35 'IM Fell English', serif; }
+.bolsa :is(p, h2, h3, h4, ul) { margin: 0; padding: 0; border: 0; background: none; }
+.bolsa button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bolsa :is(button, input):focus-visible { outline: 1.5px solid var(--b-ouro); outline-offset: 3px; }
+.bolsa .ico { display: grid; place-items: center; }
+.bolsa .ico .icone-poder { width: 100%; height: 100%; }
+.losango { display: inline-block; flex: none; box-sizing: border-box; width: 9px; height: 9px; rotate: 45deg; background: var(--cor); }
+
+/* gravura do acervo: o corpo chapado e o risco por cima */
+.grav { position: relative; display: block; }
+.grav::before, .grav::after { content: ''; position: absolute; inset: 0; background: var(--corpo, var(--b-ouro)); -webkit-mask: var(--c) center / contain no-repeat; mask: var(--c) center / contain no-repeat; }
+.grav::after { background: var(--risco, color-mix(in srgb, var(--b-forro) 92%, #000)); -webkit-mask-image: var(--l); mask-image: var(--l); }
+
+/* os dados seguem a cor do texto em volta, sem a cor do grau */
+.bolsa .dado-fonte.dado-fonte.dado-fonte { color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
+
+/* ── Capa: uma faixa só. A pasta se enche conforme a carga ── */
+.capa { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto auto; align-items: center; gap: 0 24px; padding: 0 2px 10px; }
+.bolsa h2 { font: 700 20px/1.15 'Cinzel', serif; letter-spacing: 0; text-transform: none; text-align: left; color: var(--b-ouro); text-wrap: balance; overflow-wrap: anywhere; }
+.mala { position: relative; height: 84px; }
+.mala .grav { position: absolute; inset: 0; }
+.mala .grav:first-child { opacity: .3; }
+.mala .grav:last-child { clip-path: inset(calc((1 - var(--carga)) * 100%) 0 0); transition: clip-path .45s cubic-bezier(.2, .7, .3, 1); }
+.estourou .mala .grav:last-child { --corpo: var(--alerta); }
+
+.carga-num { margin-top: 3px !important; font-size: 18px; line-height: 1; }
+.carga-num b { font: 700 36px/1 'Cinzel', serif; margin-right: 2px; font-variant-numeric: lining-nums; }
+.estourou .carga-num b { color: var(--alerta); }
+/* um ponto por espaço: cheio, livre ou além do limite. Sempre dentro da margem da capa */
+.pontos { display: flex; flex-wrap: wrap; --d: 11px; gap: 6px clamp(3px, calc((100% - var(--n) * var(--d)) / var(--n)), 7px); min-width: 0; margin-top: 8px; }
+.pontos i { flex: none; box-sizing: border-box; width: var(--d); height: var(--d); border-radius: 50%; border: 1.4px solid color-mix(in srgb, var(--b-ouro) 70%, transparent); transition: opacity .15s; }
+.pontos .cheio { background: var(--b-ouro); border-color: var(--b-ouro); }
+.pontos.mostra .cheio:not(.dele) { opacity: .32; }
+.pontos .alem { border: 0; border-radius: 0; background: var(--alerta); clip-path: polygon(18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%, 0 18%); }
+
+/* o saco de moedas: o valor fica no círculo aberto no bojo */
+.saco { position: relative; display: block; width: 86px; aspect-ratio: 376 / 509; cursor: text; }
+.saco .grav { position: relative; width: 100%; height: 100%; }
+.bojo { position: absolute; left: 50.3%; top: 62.6%; translate: -50% -50%; box-sizing: border-box; display: grid; align-content: center; justify-items: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--b-forro); }
+.bojo:focus-within { outline: 1.5px solid var(--b-luz); outline-offset: 1px; }
+.bojo small { font: 700 12px/1 'Cinzel', serif; color: var(--b-ouro); }
+.bolsa .bojo input { width: 100% !important; box-sizing: border-box; padding: 0 3px; border: 0; background: none; text-align: center; font: 700 clamp(11.5px, calc(69px / max(var(--letras, 3), 2.9)), 23px)/1.15 'Cinzel', serif; font-variant-numeric: lining-nums; color: var(--b-luz); }
+.bolsa .bojo input:focus { outline: 0; }
+.moeda { position: absolute; left: calc(50% - 6px); top: 2px; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--b-ouro); background: var(--b-ouro); box-shadow: inset 0 0 0 1px var(--b-forro); }
+.bolsa .hier { display: grid; justify-items: center; gap: 5px; min-width: 76px; }
+.hier-icone, .hier-icone .icone-poder { display: block; width: 36px; height: 36px; color: var(--b-ouro); }
+.hier-nome { font: 700 17px/1.1 'Cinzel', serif; border-bottom: 1px solid transparent; }
+.hier:hover .hier-nome { border-color: var(--b-ouro); }
+
+/* ── Raridades: um losango por vaga da hierarquia ── */
+.contas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-block: 1px solid var(--fio); }
+.bolsa .contas button { display: grid; align-content: center; gap: 3px; min-width: 0; padding: 8px 8px 8px 12px; text-align: left; border-left: 1px solid var(--fio); }
+.bolsa .contas button:first-child { border-left: 0; padding-left: 2px; }
+.r-linha { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.r-nome { font: 700 14.5px/1.15 'Cinzel', serif; color: var(--cor); }
+.fichas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; padding-right: 2px; }
+.fichas .losango { width: 9px; height: 9px; border: 1.3px solid var(--cor); }
+.fichas .vazio { background: none; opacity: .75; }
+.fichas .alem { background: none; border-color: var(--alerta); box-shadow: inset 0 0 0 2px var(--b-forro), inset 0 0 0 9px var(--alerta); }
+.r-num { font-size: 16px; line-height: 1.1; white-space: nowrap; } .r-num b { font: 700 18px/1 'Cinzel', serif; }
+.contas small { font: italic 13px/1.1 'IM Fell English', serif; opacity: .8; white-space: nowrap; }
+.contas .passou .r-num { color: var(--alerta); }
+.contas button:hover .r-nome, .contas [aria-pressed="true"] .r-nome { text-decoration: underline 1.5px; text-underline-offset: 5px; }
+
+.busca { position: relative; display: flex; align-items: center; height: 36px; margin: 11px 0 14px; padding: 0 14px; border: 1px solid var(--fio); background: rgb(0 0 0 / .26); transition: border-color .15s; }
+.busca:focus-within { border-color: var(--b-ouro); }
+.lupa, .lupa .icone-poder { width: 18px; height: 18px; color: var(--b-ouro); }
+.busca input { flex: 1; min-width: 0; height: 100%; margin-left: 12px; padding: 0; border: 0; background: none; font: 17.5px 'IM Fell English', serif; color: var(--b-luz); }
+.busca input::placeholder { color: var(--b-luz); opacity: .66; font-style: italic; }
+.bolsa .busca input:focus { outline: 0; }
+.busca input::-webkit-search-cancel-button { appearance: none; }
+.aviso { margin: -4px 0 20px !important; padding: 9px 0 9px 14px !important; border-left: 2px solid var(--alerta) !important; }
+.aviso.vazia { padding-left: 0 !important; border: 0 !important; font-style: italic; font-size: 18px; }
+
+/* ── Os quadros do catálogo ── */
+.corpo { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.coluna { display: grid; gap: 16px; min-width: 0; }
+.quadro { min-width: 0; border: 22px solid transparent; border-image: var(--moldura-quadro) 26 stretch; user-select: none; -webkit-user-select: none; }
+.quadro[hidden] { display: none; }
+.quadro h3 { width: fit-content; min-width: 2em; margin: -4px auto 6px; text-align: center; font: 700 20px/1.2 'Cinzel', serif; letter-spacing: 0; text-transform: none; color: var(--b-ouro); }
+.quadro h3[data-quadro] { cursor: text; }
+.quadro h3:empty::before { content: attr(data-vazio); opacity: .5; font-weight: 400; }
+.quadro ul { list-style: none; min-height: 30px; }
+.quadro ul:empty { display: grid; place-items: center; min-height: 76px; border: 1px dashed var(--fio); }
+.quadro ul:empty::before { content: 'Arraste um item para cá'; font-style: italic; opacity: .7; }
+.item { position: relative; list-style: none; border-top: 1px dashed var(--fio); -webkit-touch-callout: none; }
+.item:first-child { border-color: transparent; }
+.bolsa .linha { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px 0; text-align: left; touch-action: pan-y; }
+.quad { position: relative; display: block; width: 74px; height: 74px; }
+.moldado { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.quad .grav { width: 56px; height: 56px; }
+.quad .ico { width: 44px; height: 44px; color: var(--b-ouro); }
+.mold { position: absolute; inset: 0; border: 22px solid transparent; border-image: var(--mold) 32 stretch; pointer-events: none; z-index: 3; }
+.moldado img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx) var(--fy); transform-origin: var(--fx) var(--fy); transform: scale(var(--z)); }
+.moldado.moldura-retrato { overflow: hidden; --esp: .5; }
+.moldado[data-moldura="raridade"] { border: 0; border-radius: 0; }
+/* o canto recortado da moldura recorta também a imagem */
+.recorte { position: absolute; inset: 0; overflow: hidden; }
+.moldado[data-moldura="raridade"] { --q: calc(var(--canto) * 9px); }
+.ilustra .moldado[data-moldura="raridade"], .do-item [data-moldura="raridade"] { --q: calc(var(--canto) * 18px); }
+[data-moldura="raridade"] > .recorte { --f: #0000 var(--q), #000 calc(var(--q) + .6px); inset: 4px; -webkit-mask: radial-gradient(circle at 0 0, var(--f)) 0 0 / 51% 51% no-repeat, radial-gradient(circle at 100% 0, var(--f)) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at 0 100%, var(--f)) 0 100% / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, var(--f)) 100% 100% / 51% 51% no-repeat; }
+.ilustra [data-moldura="raridade"] > .recorte { inset: 11px; }
+.etq { position: absolute; z-index: 4; top: -3px; right: -5px; min-width: 24px; padding: 2px 6px 1px; border-radius: 3px; background: #f3e6c4; color: #2a1604; text-align: center; font: 700 12.5px/1.35 'Cinzel', serif; }
+.dizeres { min-width: 0; }
+.nome { display: block; font: 400 20px/1.12 'IM Fell English', serif; text-wrap: balance; }
+.linha small { display: block; margin-top: 4px; font: italic 16px/1.15 'IM Fell English', serif; color: color-mix(in srgb, var(--b-luz) 82%, transparent); }
+.linha small .losango { margin: 0 8px 1px 2px; }
+.linha small span { color: var(--cor); }
+/* anulado: a raridade não conta, então é ela que aparece riscada */
+.riscada span { text-decoration: line-through 1.5px; }
+.riscada .losango { background: none; border: 1.4px solid var(--cor); }
+.lado { display: grid; justify-items: end; gap: 4px; text-align: right; }
+.valor { font: 700 18px/1.15 'Cinzel', serif; color: var(--b-ouro); white-space: nowrap; }
+.lado em { font: italic 15px/1.1 'IM Fell English', serif; color: color-mix(in srgb, var(--b-luz) 82%, transparent); }
+.lado .anulado { padding: 1px 6px 2px; border: 1.3px solid var(--alerta); color: var(--alerta); rotate: -4deg; }
+.linha:hover .nome { color: var(--b-ouro); }
+.apagado { opacity: .24; }
+.livres > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.bolsa .vago { width: 74px; height: 74px; border: 1.3px dashed color-mix(in srgb, var(--b-ouro) 60%, transparent); font: 400 26px/1 'Cinzel', serif; color: color-mix(in srgb, var(--b-ouro) 75%, transparent); transition: color .15s, background-color .15s; }
+.bolsa .vago:is(:hover, :focus-visible) { background: rgb(0 0 0 / .3); color: var(--b-ouro); border-color: var(--b-ouro); }
+.arrastando { cursor: grabbing; }
+.arrastando .quadro ul { outline: 1px dashed var(--fio); outline-offset: 5px; }
+.saiu > * { opacity: .16; }
+.voo { position: fixed !important; z-index: 60; left: 0; top: 0; pointer-events: none; padding: 0 12px; margin-left: -12px; border: 1px solid var(--b-ouro) !important; background: color-mix(in srgb, var(--b-forro) 92%, var(--b-ouro)); }
+
+/* ── O item aberto: uma folha de papel velho em cima do catálogo ── */
+.papel { --face: var(--b-papel); --tinta: var(--ink1); --suave: var(--ink2); --traco: color-mix(in srgb, var(--ink1) 26%, transparent);
+    position: absolute; z-index: 6; left: -10px; right: -10px; box-sizing: border-box; padding: 34px 38px 26px; color: var(--tinta); font-size: 18.5px; line-height: 1.46; outline: 0; }
+.papel::after { content: ''; display: block; clear: both; }
+/* borda gasta, manchas e o vinco da própria foto do papel */
+.folha { position: absolute; z-index: -1; inset: 0; isolation: isolate; /* só a página da esquerda: a foto é de um caderno aberto, com a dobra no meio */ background: url(/image/arcano/pergaminho.webp) 5.7% 0 / 212% 100%, var(--face); background-blend-mode: soft-light; clip-path: polygon(0.0% 1.0px, 1.4% 2.2px, 2.8% 2.8px, 4.2% 3.7px, 5.6% 5.5px, 6.9% 4.0px, 8.3% 2.0px, 9.7% 2.7px, 11.1% 2.3px, 12.5% 1.2px, 13.9% 1.9px, 15.3% 3.9px, 16.7% 4.2px, 18.1% 2.7px, 19.4% 3.7px, 20.8% 5.7px, 22.2% 3.7px, 23.6% 2.4px, 25.0% 2.4px, 26.4% 3.2px, 27.8% 2.0px, 29.2% 1.2px, 30.6% 2.8px, 31.9% 3.6px, 33.3% 2.6px, 34.7% 3.7px, 36.1% 5.5px, 37.5% 4.1px, 38.9% 6.0px, 40.3% 6.6px, 41.7% 3.5px, 43.1% 1.2px, 44.4% 1.0px, 45.8% 5.5px, 47.2% 3.3px, 48.6% 2.6px, 50.0% 4.1px, 51.4% 5.0px, 52.8% 4.6px, 54.2% 2.5px, 55.6% 3.4px, 56.9% 2.9px, 58.3% 1.5px, 59.7% 1.2px, 61.1% 2.4px, 62.5% 3.5px, 63.9% 2.6px, 65.3% 2.8px, 66.7% 5.2px, 68.1% 7.6px, 69.4% 3.7px, 70.8% 3.1px, 72.2% 3.8px, 73.6% 2.2px, 75.0% 1.0px, 76.4% 1.8px, 77.8% 3.7px, 79.2% 2.9px, 80.6% 3.1px, 81.9% 4.4px, 83.3% 4.5px, 84.7% 3.2px, 86.1% 3.9px, 87.5% 4.4px, 88.9% 2.6px, 90.3% 1.1px, 91.7% 2.0px, 93.1% 3.0px, 94.4% 3.0px, 95.8% 2.7px, 97.2% 3.1px, 98.6% 2.4px, calc(100% - 1.0px) 0.0%, calc(100% - 2.2px) 2.2%, calc(100% - 2.7px) 4.3%, calc(100% - 4.0px) 6.5%, calc(100% - 4.8px) 8.7%, calc(100% - 3.8px) 10.9%, calc(100% - 1.9px) 13.0%, calc(100% - 2.8px) 15.2%, calc(100% - 2.3px) 17.4%, calc(100% - 1.2px) 19.6%, calc(100% - 1.6px) 21.7%, calc(100% - 3.7px) 23.9%, calc(100% - 3.9px) 26.1%, calc(100% - 3.5px) 28.3%, calc(100% - 3.9px) 30.4%, calc(100% - 5.5px) 32.6%, calc(100% - 4.4px) 34.8%, calc(100% - 2.4px) 37.0%, calc(100% - 2.4px) 39.1%, calc(100% - 3.5px) 41.3%, calc(100% - 1.8px) 43.5%, calc(100% - 1.6px) 45.7%, calc(100% - 3.5px) 47.8%, calc(100% - 4.0px) 50.0%, calc(100% - 3.3px) 52.2%, calc(100% - 4.0px) 54.3%, calc(100% - 4.7px) 56.5%, calc(100% - 4.2px) 58.7%, calc(100% - 2.3px) 60.9%, calc(100% - 6.2px) 63.0%, calc(100% - 3.2px) 65.2%, calc(100% - 1.2px) 67.4%, calc(100% - 1.0px) 69.6%, calc(100% - 5.7px) 71.7%, calc(100% - 3.6px) 73.9%, calc(100% - 3.1px) 76.1%, calc(100% - 3.3px) 78.3%, calc(100% - 4.6px) 80.4%, calc(100% - 4.3px) 82.6%, calc(100% - 2.5px) 84.8%, calc(100% - 6.1px) 87.0%, calc(100% - 3.5px) 89.1%, calc(100% - 2.0px) 91.3%, calc(100% - 1.2px) 93.5%, calc(100% - 2.3px) 95.7%, calc(100% - 1.9px) 97.8%, 100.0% calc(100% - 1.0px), 98.6% calc(100% - 2.1px), 97.2% calc(100% - 2.9px), 95.8% calc(100% - 4.3px), 94.4% calc(100% - 8.7px), 93.1% calc(100% - 3.1px), 91.7% calc(100% - 2.2px), 90.3% calc(100% - 2.8px), 88.9% calc(100% - 2.7px), 87.5% calc(100% - 1.2px), 86.1% calc(100% - 2.1px), 84.7% calc(100% - 4.1px), 83.3% calc(100% - 4.1px), 81.9% calc(100% - 3.8px), 80.6% calc(100% - 3.9px), 79.2% calc(100% - 5.7px), 77.8% calc(100% - 3.7px), 76.4% calc(100% - 1.9px), 75.0% calc(100% - 2.7px), 73.6% calc(100% - 3.3px), 72.2% calc(100% - 1.0px), 70.8% calc(100% - 1.1px), 69.4% calc(100% - 3.5px), 68.1% calc(100% - 3.6px), 66.7% calc(100% - 3.7px), 65.3% calc(100% - 4.0px), 63.9% calc(100% - 5.3px), 62.5% calc(100% - 4.5px), 61.1% calc(100% - 2.9px), 59.7% calc(100% - 2.9px), 58.3% calc(100% - 3.0px), 56.9% calc(100% - 1.7px), 55.6% calc(100% - 1.5px), 54.2% calc(100% - 2.3px), 52.8% calc(100% - 3.6px), 51.4% calc(100% - 3.4px), 50.0% calc(100% - 3.1px), 48.6% calc(100% - 5.1px), 47.2% calc(100% - 4.8px), 45.8% calc(100% - 2.9px), 44.4% calc(100% - 2.9px), 43.1% calc(100% - 3.8px), 41.7% calc(100% - 1.7px), 40.3% calc(100% - 1.0px), 38.9% calc(100% - 2.8px), 37.5% calc(100% - 3.2px), 36.1% calc(100% - 3.2px), 34.7% calc(100% - 3.3px), 33.3% calc(100% - 5.0px), 31.9% calc(100% - 4.4px), 30.6% calc(100% - 3.5px), 29.2% calc(100% - 2.9px), 27.8% calc(100% - 4.0px), 26.4% calc(100% - 1.7px), 25.0% calc(100% - 1.6px), 23.6% calc(100% - 5.7px), 22.2% calc(100% - 3.7px), 20.8% calc(100% - 2.8px), 19.4% calc(100% - 3.2px), 18.1% calc(100% - 4.6px), 16.7% calc(100% - 4.5px), 15.3% calc(100% - 3.3px), 13.9% calc(100% - 6.7px), 12.5% calc(100% - 3.5px), 11.1% calc(100% - 5.3px), 9.7% calc(100% - 1.2px), 8.3% calc(100% - 2.5px), 6.9% calc(100% - 3.0px), 5.6% calc(100% - 2.6px), 4.2% calc(100% - 3.1px), 2.8% calc(100% - 3.0px), 1.4% calc(100% - 2.2px), 1.0px 100.0%, 2.1px 97.8%, 2.4px 95.7%, 3.9px 93.5%, 5.0px 91.3%, 3.2px 89.1%, 2.3px 87.0%, 2.9px 84.8%, 2.4px 82.6%, 1.0px 80.4%, 1.7px 78.3%, 4.0px 76.1%, 3.8px 73.9%, 2.7px 71.7%, 3.6px 69.6%, 5.6px 67.4%, 3.6px 65.2%, 2.9px 63.0%, 3.1px 60.9%, 3.1px 58.7%, 1.3px 56.5%, 1.5px 54.3%, 3.1px 52.2%, 4.2px 50.0%, 3.5px 47.8%, 4.2px 45.7%, 5.3px 43.5%, 4.5px 41.3%, 5.4px 39.1%, 5.8px 37.0%, 3.6px 34.8%, 5.2px 32.6%, 1.2px 30.4%, 3.0px 28.3%, 3.6px 26.1%, 2.6px 23.9%, 3.5px 21.7%, 5.6px 19.6%, 4.3px 17.4%, 2.5px 15.2%, 2.7px 13.0%, 2.9px 10.9%, 1.8px 8.7%, 1.3px 6.5%, 2.0px 4.3%, 1.7px 2.2%); }
+.folha::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, #7a4d1c 9%, transparent) 45%, color-mix(in srgb, #7a4d1c 44%, transparent) 100%); mix-blend-mode: multiply; }
+
+.bolsa .ilustra { float: left; position: relative; transform-origin: 0 0; aspect-ratio: var(--ar, 1); margin: 0 26px 8px 0; }
+.ilustra .grav { --corpo: color-mix(in srgb, var(--detalhe) 20%, transparent); --risco: var(--ink0); width: 80%; height: 80%; }
+.ilustra .ico { width: 62%; height: 62%; color: var(--detalhe); }
+.ilustra .mold { border-width: 44px; }
+.ilustra .moldado.moldura-retrato { --esp: 1; }
+.ilustra:hover::after { content: attr(title); position: absolute; z-index: 5; inset: auto 14px 14px; padding: 5px 8px; background: var(--face); color: var(--tinta); font: italic 15.5px/1.2 'IM Fell English', serif; }
+.bolsa .papel .fechar { float: right; position: relative; width: 30px; height: 30px; margin: -10px -14px 0 12px; font: 400 27px/1 'IM Fell English', serif; color: var(--suave); }
+.bolsa .papel .fechar:hover { color: var(--tinta); }
+
+.papel h3 { overflow-wrap: break-word; font: 700 33px/1.08 'Cinzel', serif; color: var(--tinta); letter-spacing: 0; text-transform: none; text-wrap: balance; }
+.papel .sub { margin-top: 5px; font-style: italic; font-size: 20px; color: var(--suave); }
+/* os dados são texto corrido, rótulo e valor na mesma linha: dão a volta na imagem e na etiqueta como o resto */
+.dados { margin: 10px 0 4px; line-height: 1.75; }
+.dados > div { display: inline; margin-right: 18px; } .dados > .curto { white-space: nowrap; }
+.dados > div > span:first-child { margin-right: 4px; font-style: italic; font-size: 17px; color: var(--suave); }
+.dados > div > b { font: 400 21px/1.3 'IM Fell English', serif; }
+.conto { text-wrap: pretty; } .conto p + p { margin-top: 8px; }
+.melhorias p { margin-top: 9px; }
+.bolsa .mel-ico { width: 25px; height: 25px; margin: -4px 9px -4px 0; vertical-align: -5px; color: var(--detalhe); }
+.mel-ico .icone-poder { width: 100%; height: 100%; }
+.melhorias b { font: 700 17px/1.4 'Cinzel', serif; color: var(--detalhe); }
+.bolsa .melhorias [data-tira] { float: right; width: 24px; margin: 3px 0 0 6px; color: var(--suave); opacity: 0; font-size: 19px; line-height: 1; }
+.melhorias p:is(:hover, :focus-within) [data-tira] { opacity: 1; }
+.papel :is([data-edita], [data-campo], [data-mel], [data-rotulo]) { cursor: text; text-decoration: underline dotted transparent 1px; text-underline-offset: .22em; transition: text-decoration-color .15s; }
+/* em edição, como nos cartões de Magias */
+.bolsa .papel [contenteditable] { outline: 0; border-radius: 3px; background: color-mix(in srgb, var(--detalhe) 11%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--detalhe) 11%, transparent), 0 5px 0 -3px var(--detalhe); caret-color: var(--detalhe); }
+.papel :is([data-edita], [data-campo], [data-mel], [data-rotulo]):not([contenteditable]):hover { text-decoration-color: var(--detalhe); }
+.papel :is([data-edita], [data-mel], [data-campo], [data-rotulo]):empty::before { content: attr(data-vazio); color: var(--suave); font-style: italic; font-weight: 400; opacity: .7; }
+
+.papel footer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; padding-top: 10px; border-top: 1px solid var(--traco); font-size: 18px; }
+.marca { position: relative; display: flex; align-items: center; gap: 11px; min-height: 32px; cursor: pointer; }
+.marca[hidden] { display: none; }
+.marca input { position: absolute; width: 1px !important; height: 1px; opacity: 0; pointer-events: none; }
+.marca .losango { width: 12px; height: 12px; background: none; border: 1.4px solid var(--detalhe); }
+.marca input:checked + .losango { background: var(--detalhe); }
+.marca input:focus-visible + .losango { outline: 1.5px solid var(--detalhe); outline-offset: 3px; }
+.bolsa :is(.mais-campo, .mais-melhoria) { min-height: 28px; color: var(--suave); font: italic 16.5px/1.2 'IM Fell English', serif; opacity: .8; }
+.mais { margin: 6px 0 10px; } .bolsa .mais-campo { margin-right: 24px; }
+.bolsa :is(.mais-campo, .mais-melhoria):hover { color: var(--tinta); opacity: 1; }
+.papel .carta-acoes { margin-left: auto; }
+.papel .combat-card__acoes { margin: 0; padding: 0; border: 0; }
+.recado:empty { display: none; }
+.recado { flex-basis: 100%; font-size: 16.5px; font-style: italic; color: var(--detalhe); }
+
+/* etiqueta pendurada na borda, e o carimbo do estado por cima dela */
+/* coluna apertada: o nome fica com a largura toda e a etiqueta pendura embaixo dele */
+.papel.aperta .pendura { margin: 4px -14px 6px 10px; } .papel.aperta h3 { font-size: 29px; }
+/* o carimbo passa da etiqueta: o texto desvia dele também */
+/* a etiqueta embaixo da imagem, à direita: o texto passa ao lado das duas */
+.bolsa .papel.desce .pendura { clear: left; margin: 10px 0 6px 12px; } .bolsa .papel.desce .pendura:has(.carimbo:not(:empty)) { margin-left: 40px; }
+.bolsa .papel .pendura:has(.carimbo:not(:empty)) { margin-bottom: 34px; margin-left: 40px; }
+.pendura { float: right; position: relative; margin: -14px 2px 8px 18px; }
+.bolsa .etiqueta { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; width: 112px; height: 100px; padding-top: 22px; rotate: 3deg; transform-origin: 50% 24%; color: var(--detalhe); transition: rotate .2s; }
+.etiqueta svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; }
+.etiqueta .chapa { fill: color-mix(in srgb, var(--detalhe) 14%, var(--face)); stroke: var(--detalhe); stroke-width: 1.5; }
+.etiqueta .dentro { fill: none; stroke: none; }
+.etiqueta circle { fill: var(--face); stroke: var(--detalhe); stroke-width: 1.3; }
+.etiqueta .cordao { fill: none; stroke: var(--detalhe); stroke-width: 1.3; }
+.etiqueta b { font: 700 16px/1.2 'Cinzel', serif; }
+.etiqueta span { font-size: 17px; line-height: 1.15; color: var(--tinta); }
+.etiqueta .duvida { font-size: 24px; line-height: 1; } .etiqueta .duvida + span { font-size: 13.5px; }
+.etiqueta:hover { rotate: -2deg; }
+.carimbo { position: absolute; z-index: 2; left: -30px; top: 91px; padding: 4px 11px 3px; border: 2.5px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px; rotate: -11deg; font: 700 20px/1 'Cinzel', serif; pointer-events: none; }
+.carimbo:empty { display: none; }
+.carimbo.anulado { color: color-mix(in oklab, #a3200f 82%, var(--ink1)); background: color-mix(in srgb, var(--face) 72%, transparent); }
+.carimbo.comprado { color: color-mix(in oklab, #1f5a3c 80%, var(--ink1)); background: color-mix(in srgb, var(--face) 72%, transparent); }
+.theme-dark-paper .carimbo.anulado { color: #ff9a82; } .theme-dark-paper .carimbo.comprado { color: #9fd6a8; }
+
+/* um a um no meio do texto: quebram de linha como palavras */
+.bolsa .usos button { margin-right: 7px; vertical-align: -1px; }
+.bolsa .usos button { position: relative; width: 14px; height: 14px; border: 1.4px solid var(--detalhe); border-radius: 50%; }
+.usos .on { background: var(--detalhe) !important; }
+.bolsa .usos button::after { content: ''; position: absolute; inset: -9px -4px; }
+.qtd { display: inline-flex; align-items: baseline; gap: 10px; }
+.bolsa .qtd button { position: relative; font-size: 20px; line-height: 1; color: var(--detalhe); }
+.bolsa .qtd button::after { content: ''; position: absolute; inset: -9px -10px; }
+
+/* ── Listas que descem ── */
+.balao { position: fixed; inset: auto; margin: 0; padding: 6px; border: 1px solid color-mix(in srgb, var(--ink1) 45%, transparent); border-radius: 4px; background: var(--p0); color: var(--ink1); }
+.bolsa .b-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 150px; height: 36px; padding: 0 16px 0 14px; text-align: left; font-size: 17.5px; }
+.b-lista button:is(:hover, :focus-visible, [aria-pressed="true"]), .b-hier button:is(:hover, :focus-visible, [aria-pressed="true"]), .achados button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink1) 10%, transparent); }
+.b-lista [aria-pressed="true"] { font-style: italic; }
+.hier-topo, .bolsa .b-hier button { display: grid; grid-template-columns: 38px 128px repeat(5, 30px); align-items: center; justify-items: center; }
+.hier-topo { padding: 8px 10px 6px; font: 700 14px 'Cinzel', serif; color: var(--ink2); }
+.hier-topo span { grid-column: 1 / 3; justify-self: start; }
+.bolsa .b-hier button { width: 100%; height: 40px; padding: 0 10px; }
+.b-hier .ico { width: 26px; height: 26px; justify-self: start; } .b-hier b { justify-self: start; font: 700 16px 'Cinzel', serif; }
+.b-hier .n { font-size: 17px; } .b-hier .zero { opacity: .35; }
+.achados { position: absolute; z-index: 9; inset: calc(100% + 1px) 0 auto; padding: 6px; border: 1px solid color-mix(in srgb, var(--ink1) 45%, transparent); border-radius: 0 0 4px 4px; background: var(--p0); color: var(--ink1); }
+.bolsa .achados button { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 6px 12px 6px 8px; text-align: left; }
+.achados .ico { width: 28px; height: 28px; }
+.achados b { display: block; font: 700 16px/1.2 'Cinzel', serif; }
+.achados small { font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.achados em { display: flex; align-items: center; gap: 9px; font-style: normal; font-size: 16px; }
+.achados .criar { border-top: 1px solid color-mix(in srgb, var(--ink1) 22%, transparent); margin-top: 4px; }
+
+/* gravuras para escolher, e a busca aberta num espaço livre */
+.b-desenho { width: min(420px, calc(100vw - 16px)); box-sizing: border-box; padding: 16px; font: 17px/1.3 'IM Fell English', serif; }
+.b-desenho form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; }
+.b-desenho label { flex: 1 1 200px; font-style: italic; color: var(--ink2); }
+.b-desenho input { display: block; width: 100%; height: 34px; padding: 0; border: 0; border-bottom: 1px solid var(--ink2); background: none; font: 18px 'IM Fell English', serif; color: var(--ink1); }
+.bolsa .b-desenho input:focus { outline: 0; border-width: 2px; }
+.bolsa .b-desenho form button { height: 34px; padding: 0 14px; border: 1px solid var(--ink1); font: 700 14px 'Cinzel', serif; }
+.b-desenho form p { flex-basis: 100%; font-style: italic; } .b-desenho form p:empty { display: none; }
+.acervo { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; max-height: 260px; margin: 14px 0 10px; overflow-y: auto; overscroll-behavior: contain; }
+.bolsa .acervo button { display: grid; place-items: center; height: 58px; }
+.bolsa .acervo button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: color-mix(in srgb, var(--ink1) 12%, transparent); outline: 0; }
+:is(.acervo, .achados) .grav { --corpo: color-mix(in srgb, var(--ink1) 14%, transparent); --risco: var(--ink1); width: 46px; height: 46px; }
+.bolsa .so-icone { font-style: italic; color: var(--ink2); border-bottom: 1px solid transparent; } .bolsa .so-icone:hover { border-color: currentColor; }
+.b-por { width: min(430px, calc(100vw - 16px)); box-sizing: border-box; padding: 0; }
+.b-por .busca { margin: 0; height: 44px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink1) 40%, transparent); background: none; }
+.b-por .busca input { color: var(--ink1); } .b-por .busca input::placeholder { color: var(--ink1); } .b-por .lupa, .b-por .lupa .icone-poder { color: var(--ink1); }
+.b-por { overflow: visible; } .b-por .achados { inset: calc(100% + 1px) -1px auto; }
+
+/* sugestões de melhoria: a lista da Classe (css/suggest.css), com ícone e efeito */
+.sg-melhoria { width: 340px; max-height: 330px; }
+.sg-melhoria .ico { flex: none; width: 26px; height: 26px; color: var(--gold1); } .sg-melhoria .icone-poder { width: 100%; height: 100%; }
+.sg-melhoria b { display: block; font: 700 14.5px/1.2 'Cinzel', serif; } .sg-melhoria small { font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.sg-grupo { padding: 7px 10px 3px; font: italic 15px/1.2 'IM Fell English', serif; color: var(--ink2); }
+.sg-item ~ .sg-grupo { margin-top: 4px; border-top: 1px solid color-mix(in srgb, var(--gold1) 40%, transparent); }
+.sg-melhoria .sg-item { padding-block: 5px; }
+/* fica à vista enquanto as opções rolam */
+.sg-melhoria .sg-livre { position: sticky; bottom: -4px; margin: 3px -4px -4px; padding: 7px 14px 9px; background: var(--p0); font: italic 14.5px/1.35 'IM Fell English', serif; letter-spacing: 0; color: var(--ink2); }
+
+/* a janela da imagem é a do retrato (css/retrato.css); aqui só entra a moldura da raridade */
+.do-item .mold { display: none; border-width: 40px; }
+.do-item [data-moldura="raridade"] { border: 0; border-radius: 0; }
+.do-item [data-moldura="raridade"] > .mold { display: block; }
+.do-item:not(.editando) .recorte { display: contents; }
+.do-item .rv-quadro[data-moldura="raridade"] { background: none !important; }
+.do-item .rv-quadro[data-moldura="raridade"] > .recorte { inset: 11px; }
+.do-item .rv-amostra .mold { border-width: 16px; }
+.do-item .rv-campo-raio:has(:disabled) { opacity: .4; }
+.do-item .rv-troca .rv-dica { flex-basis: 100%; text-align: center; color: #ffb59f; }
+
+/* ── Telas menores ── */
+@media (max-width: 900px) {
+    .bolsa { --lado: 20px; }
+    .capa { grid-template-columns: 70px minmax(0, 1fr) auto auto; gap: 0 16px; } .mala { height: 68px; }
+    .pontos { --d: 8px; column-gap: clamp(2px, calc((100% - var(--n) * var(--d)) / var(--n)), 7px); }
+    .contas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bolsa .contas button:nth-child(4) { border-left: 0; padding-left: 2px; } .bolsa .contas button:nth-child(n+4) { border-top: 1px solid var(--fio); }
+    .corpo, .coluna { gap: 12px; }
+    .quadro { border-width: 16px; }
+    .bolsa .linha { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; } .quad { width: 58px; height: 58px; } .quad .grav { width: 44px; height: 44px; } .nome { font-size: 18.5px; } .valor { font-size: 16px; }
+    .papel { padding: 28px 28px 22px; }
+}
+@media (max-width: 640px) {
+    #tab-inventario:has(> .bolsa) { padding: 8px 0 12px; }
+    .bolsa { --lado: 14px; padding-top: 16px; border-inline: 0; outline: 0; }
+    .capa { grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px 12px; } .mala { display: none; }
+    .carga { display: contents; } .capa h2 { grid-area: 1 / 1 / 2 / 3; align-self: end; font-size: 19px; } .carga-num { grid-area: 2 / 1; align-self: start; font-size: 17px; } .carga-num b { font-size: 32px; }
+    .pontos { grid-area: 3 / 1 / 4 / -1; margin-top: 0; }
+    .bolsa .saco { grid-area: 1 / 3 / 3 / 4; width: 84px; } .bolsa .hier { grid-area: 2 / 2; align-self: start; min-width: 0; gap: 3px; } .hier-icone, .hier-icone .icone-poder { width: 28px; height: 28px; } .hier-nome { font-size: 15px; }
+    .bolsa .contas button { padding: 7px 6px 7px 8px; } .r-nome { font-size: 14px; } .r-num { font-size: 15px; } .r-num b { font-size: 17px; } .fichas { gap: 4px; } .fichas .losango { width: 8px; height: 8px; } .contas small { font-size: 13px; }
+    .corpo { grid-template-columns: minmax(0, 1fr); }
+    .bolsa .linha { grid-template-columns: 66px minmax(0, 1fr) auto; } .quad { width: 66px; height: 66px; } .quad .grav { width: 50px; height: 50px; }
+    .papel { left: -8px; right: -8px; padding: 28px 22px 20px; font-size: 18px; }
+    .bolsa .ilustra { margin: 0 14px 14px 0; } .ilustra .mold { border-width: 34px; }
+    .bolsa .papel .fechar { position: absolute; right: 12px; top: 8px; margin: 0; } .pendura { margin: 14px -4px 8px 0; }
+    .papel h3, .papel.aperta h3 { font-size: 24px; } .papel .sub { font-size: 18px; }
+    .dados > div { margin-right: 14px; } .dados > div > b { font-size: 19px; } .dados > div > span:first-child { margin-right: 2px; font-size: 16px; }
+    .papel footer { gap: 2px 20px; }
+    .hier-topo, .bolsa .b-hier button { grid-template-columns: 34px 114px repeat(5, 28px); }
+}
+@media (hover: none) { .bolsa .melhorias [data-tira] { opacity: 1; } .ilustra:hover::after { content: none; } }
+@media (prefers-reduced-motion: reduce) { .bolsa * { transition: none !important; } }

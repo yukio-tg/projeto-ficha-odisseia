@@ -1,0 +1,9 @@
+Materiais usados no protótipo da bolsa
+
+couro.webp: feito a partir da textura "fabric_leather_02", Poly Haven, CC0
+  https://polyhaven.com/a/fabric_leather_02
+
+icones/*.svg: Game Icons, https://game-icons.net, CC BY 3.0
+  Lorc, Delapouite, Willdabeast, Skoll, DarkZaitzev, Carl Olsen, Lucas e Starseeker
+
+gravuras/*.webp: ver gravuras/LICENCA.txt

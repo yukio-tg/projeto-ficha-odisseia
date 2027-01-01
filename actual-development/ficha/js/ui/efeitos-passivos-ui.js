@@ -3,7 +3,7 @@
 // A conferência é idempotente (ids fixos), então carregar uma ficha salva não soma em dobro.
 
 import {
-    reconciliar, escolhaDoPoder, opcoesEscolha, ehItemComEfeito, itensQueContam, ehLinhaDePoder, linhasDesejadas, fontesDaCondicao, custaLaDaMagia,
+    reconciliarLinhas, escolhaDoPoder, opcoesEscolha, ehLinhaDePoder, linhasDesejadas, fontesDaCondicao, custaLaDaMagia,
     oQueFalta, chaveRepeticaoPoder, raridadesDeSucata, renomearNaEscolha, renomearMagiaNoLog, partesDoAspecto, grauDoAspecto, aspectosQueValem,
 } from '../core/efeitos-passivos.js';
 import { getIncrementos, setIncrementos, getEfeitoAtivo, getGrauExtra, ehEfeitoEstrutural, partesCampo, rotuloCampo, TIPO_PCT, TIPO_DADO } from '../core/incrementos.js';
@@ -22,7 +22,8 @@ import { getMagiasArcanas, getMagiasDaFicha, sincronizarMagiaDoPoder, setPoderes
 import { temControle, pintarControle } from './controles-poder.js';
 import { lerReceitaOpus } from '../core/magias-poderes.js';
 import { calcularVitais } from '../core/calculation.js';
-import { cartoesParaSucata, cartoesDeArma, atualizarItensDeCura, sincronizarTorretas } from './inventory.js';
+import { itensParaSucata, armasComRaridade, atualizarItensDeCura, sincronizarTorretas, getItens } from './inventory.js';
+import { efeitosDosItens, temArmadura } from '../core/itens.js';
 import { temBestaVinculada } from './besta.js';
 import { habitosAcessiveis } from '../core/grimorio-acesso.js';
 
@@ -244,7 +245,7 @@ function fonteDoOnus(card) {
 }
 
 function lerFontes() {
-    const semArmadura = !cartoesDeItens().some(c => /\barmadura\b/.test(normalizar(c.querySelector('.item-nome-input')?.value || '')));
+    const semArmadura = !temArmadura(getItens());
     const atributos = Object.fromEntries(['SAB', 'INT', 'CON', 'DES'].map(attr => [attr, getAtributoComBonus(attr)]));
     const doQuadro = cartoesDeCondicao().flatMap(fontesDoCartaoDeCondicao);
     // pelo nome no cartão: Machucado não tem efeito próprio, então não está em doQuadro
@@ -268,100 +269,14 @@ function lerFontes() {
     const onus = cartoesDeBonus()
         .filter(card => card.querySelector('.bonus-tipo-select')?.value === 'onus')
         .map(fonteDoOnus);
-    return [...poderes, ...onus, ...lerItensEquipados(), ...doQuadro.filter(c => !getEfeitoAtivo(`imune:${c.nome}`))];
-}
-
-function cartoesDeItens() {
-    return Array.from(document.querySelectorAll('.items-container .item-card'));
-}
-
-function lerItensEquipados() {
-    const cartoes = cartoesDeItens();
-    const equipados = cartoes
-        .filter(c => c.dataset.equipado === '1' && ehItemComEfeito(c.querySelector('.item-nome-input')?.value))
-        .map(c => ({
-            id: `item_${c.dataset.cardId}`,
-            nome: c.querySelector('.item-nome-input')?.value || '',
-            escolha: c.dataset.escolha || '',
-            tipoFonte: 'item',
-        }));
-    const todosNomes = cartoes.map(c => c.querySelector('.item-nome-input')?.value || '');
-    return itensQueContam(equipados, todosNomes);
-}
-
-/** Item com efeito fixo ganha o botão "Equipado" (e o seletor de perícia, se o efeito pedir). */
-function garantirControlesItens() {
-    cartoesDeItens().forEach(card => {
-        const nome = card.querySelector('.item-nome-input')?.value || '';
-        const atual = card.querySelector('.item-equipado-wrap');
-        if (!ehItemComEfeito(nome)) {
-            atual?.remove();
-            delete card.dataset.equipado;
-            delete card.dataset.escolha;
-            delete card.dataset.escolhaTipo;
-            return;
-        }
-        const tipo = escolhaDoPoder(nome, 'item');
-        if (atual && (card.dataset.escolhaTipo || '') === (tipo || '')) {
-            const cb = atual.querySelector('.item-equipado');
-            if (cb) cb.checked = card.dataset.equipado === '1';
-            return;
-        }
-        atual?.remove();
-        if (card.dataset.escolhaTipo && card.dataset.escolhaTipo !== tipo) delete card.dataset.escolha;
-        card.dataset.escolhaTipo = tipo || '';
-
-        const wrap = document.createElement('div');
-        wrap.className = 'item-equipado-wrap';
-        wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;font-size:12px;';
-        const lab = document.createElement('label');
-        lab.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.className = 'item-equipado';
-        cb.checked = card.dataset.equipado === '1';
-        cb.disabled = document.body.classList.contains('mode-readonly');
-        cb.addEventListener('change', () => {
-            if (cb.checked) card.dataset.equipado = '1'; else delete card.dataset.equipado;
-            document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
-            sincronizarEfeitosPoderes();
-        });
-        lab.append(cb, document.createTextNode('Equipado'));
-        wrap.appendChild(lab);
-
-        if (tipo) {
-            const sel = document.createElement('select');
-            sel.className = 'item-escolha';
-            sel.setAttribute('aria-label', 'Perícia que este item afeta');
-            sel.disabled = cb.disabled;
-            const vazio = document.createElement('option');
-            vazio.value = '';
-            vazio.textContent = '— perícia —';
-            sel.appendChild(vazio);
-            opcoesEscolha(tipo).forEach(o => {
-                const op = document.createElement('option');
-                op.value = o;
-                op.textContent = o;
-                sel.appendChild(op);
-            });
-            sel.value = card.dataset.escolha || '';
-            sel.addEventListener('change', () => {
-                card.dataset.escolha = sel.value;
-                document.dispatchEvent(new Event('ficha:changed', { bubbles: true }));
-                sincronizarEfeitosPoderes();
-            });
-            wrap.appendChild(sel);
-        }
-        card.querySelector('.item-body-right')?.prepend(wrap);
-    });
+    return [...poderes, ...onus, ...doQuadro.filter(c => !getEfeitoAtivo(`imune:${c.nome}`))];
 }
 
 /** Magias ou itens que estão na ficha agora; null para as escolhas de lista fixa. */
 function opcoesDaFicha(tipo) {
     if (tipo === 'magia-arcana') return [...new Set(getMagiasArcanas().map(m => m.nome))];
     if (tipo === 'item-sucata' || tipo === 'arma') {
-        const cartoes = tipo === 'arma' ? cartoesDeArma() : cartoesParaSucata();
-        return [...new Set(cartoes.map(c => c.querySelector('.item-nome-input').value.trim()))];
+        return [...new Set((tipo === 'arma' ? armasComRaridade() : itensParaSucata()).map(i => i.nome.trim()))];
     }
     if (tipo === 'ataque') return [...new Set([...document.querySelectorAll('#ataques-container [data-ataque-id]:not([data-maquina]) .combat-card__name-input')].map(i => i.value.trim()).filter(Boolean))];
     return null;
@@ -495,11 +410,11 @@ function sincronizarEfeitosPoderes({ restauracao = false, linhasDesfeitas = [] }
             ...maquinas.map(id => ({ id, nome: 'Torreta' })),
         ], grauDoAspecto(aspectos, 'Venenoso'));
         garantirSeletoresOnus();
-        garantirControlesItens();
         const atual = getIncrementos();
         const idsAtuais = new Set(atual.map(linha => linha.id));
         const restauradas = linhasDesfeitas.filter(linha => !idsAtuais.has(linha.id));
-        const { log, campos } = reconciliar([...restauradas, ...atual], lerFontes(), getNivel());
+        const anterior = [...restauradas, ...atual];
+        const { log, campos } = reconciliarLinhas(anterior, [...linhasDesejadas(lerFontes(), getNivel(), anterior), ...efeitosDosItens(getItens())]);
         if (campos.length || restauradas.length) {
             setIncrementos(log);
         }
@@ -558,8 +473,7 @@ export function initEfeitosPassivosUi() {
 
     // os cartões moram nas colunas, não direto no container
     poderes.querySelectorAll('.powers-coluna').forEach(coluna => new MutationObserver(agendar).observe(coluna, { childList: true }));
-    const itens = document.querySelector('.items-container');
-    if (itens) new MutationObserver(agendar).observe(itens, { childList: true });
+    document.addEventListener('itens:mudou', agendar);
     // ataque que entra ou sai refaz as opções do Cruel I
     const ataques = document.getElementById('ataques-container');
     if (ataques) new MutationObserver(agendar).observe(ataques, { childList: true });
@@ -594,13 +508,10 @@ export function initEfeitosPassivosUi() {
     }
     document.addEventListener('input', (e) => {
         if (e.target?.matches?.('#secao-radar .level-input, #secao-radar .attr-input, .magic-la-input, [data-field="alinhamento-nome"], [data-field="classe-nome"], [data-field="heranca-nome"]')) agendar();
-        if (e.target?.matches?.('.items-container .item-nome-input, #ataques-container .combat-card__name-input')) {
+        if (e.target?.matches?.('#ataques-container .combat-card__name-input')) {
             clearTimeout(timerItem);
             timerItem = setTimeout(agendar, 400);
         }
-    });
-    document.addEventListener('change', (e) => {
-        if (e.target?.matches?.('.item-raridade-select, .item-estado-select, .item-categoria-select, .item-desc-textarea')) agendar();
     });
     // o dado da Torreta é o do grau de Engenhosidade
     document.addEventListener('click', (e) => {

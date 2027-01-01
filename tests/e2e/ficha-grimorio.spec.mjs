@@ -158,11 +158,11 @@ test('colocar poder, magia e item: aparece na ficha e a lista segue com a aba ab
   await expect(page.locator('.magic-card .magic-nome', { hasText: nomeMagia }).first()).toBeAttached({ timeout: 5000 });
   await expect(painel(page).getByText('Na ficha').first()).toBeVisible();
 
-  // Item: aparece no inventário e o contador de Inv. sobe
+  // Item: aparece no inventário
   await aba(page, 'Itens').click();
-  const antes = await page.locator('.item-card').count();
   await painel(page).getByRole('button', { name: /^Colocar .* na ficha$/ }).first().click();
-  await expect(page.locator('.item-card')).toHaveCount(antes + 1);
+  await page.locator('.sidebar [data-tab="inventario"]').click();
+  await expect(page.locator('.bolsa .item')).toHaveCount(1);
 });
 
 test('Sugestões mostram os maiores custos e raridades disponíveis primeiro', async ({ page }) => {
@@ -486,8 +486,10 @@ test('itens: mostra quantos iguais já estão na ficha (x1, x2...)', async ({ pa
   await expect(linha().locator('.grimorio__qtd')).toHaveText('x2');
 
   // Mudar a quantidade no inventário atualiza o número do Grimório
-  await page.locator('.item-card .item-quantidade').first().evaluate((e) => {
-    e.value = '5'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+  await page.evaluate(async () => {
+    const inv = await import('/ficha/js/ui/inventory.js');
+    inv.getItens()[0].qtd = 5;
+    inv.itensMudaram();
   });
   await expect(linha().locator('.grimorio__qtd')).toHaveText(/x(5|6)/);
 });

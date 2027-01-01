@@ -253,62 +253,6 @@ test('o poder +5 com ajuste manual -10 em perícia acumula (-5)', () => {
     reset();
 });
 
-// ── Itens equipados ─────────────────────────────────────────────────────────
-import { itensQueContam, ehItemComEfeito } from './efeitos-passivos.js';
-
-test('Mochilão e Calçado de Marcha equipados dão inventário e deslocamento', () => {
-    reset();
-    const fontes = itensQueContam([
-        { id: 'item_1', nome: 'Mochilão', escolha: '' },
-        { id: 'item_2', nome: 'Calçado de Marcha', escolha: '' },
-    ], ['Mochilão', 'Calçado de Marcha']);
-    setIncrementos(reconciliar([], fontes).log);
-    assert.equal(incrementar('inv', 10), 15);
-    assert.equal(incrementar('desl', 6), 9);
-    reset();
-});
-
-test('Utensílio e Vestimenta: +2 na perícia escolhida; sem escolha não faz nada', () => {
-    reset();
-    assert.equal(reconciliar([], [{ id: 'item_1', nome: 'Utensílio', escolha: '' }]).log.length, 0);
-    // Luta e Atirar não são opções
-    assert.equal(reconciliar([], [{ id: 'item_1', nome: 'Utensílio', escolha: 'Lutar' }]).log.length, 0);
-    setIncrementos(reconciliar([], [{ id: 'item_1', nome: 'Utensílio', escolha: 'Cuidar' }]).log);
-    assert.equal(getBonusPericia('Cuidar', 'INT'), 2);
-    reset();
-});
-
-test('Vestimenta: no máximo 2 contam', () => {
-    const v = (i) => ({ id: `item_${i}`, nome: 'Vestimenta', escolha: 'Cuidar' });
-    const contam = itensQueContam([v(1), v(2), v(3)], ['Vestimenta', 'Vestimenta', 'Vestimenta']);
-    assert.equal(contam.length, 2);
-    reset();
-    setIncrementos(reconciliar([], contam).log);
-    assert.equal(getBonusPericia('Cuidar', 'INT'), 4);
-    reset();
-});
-
-test('Escudo de Pulso não vale com Escudo Leve ou Pesado no inventário', () => {
-    const pulso = [{ id: 'item_1', nome: 'Escudo de Pulso', escolha: '' }];
-    assert.equal(itensQueContam(pulso, ['Escudo de Pulso']).length, 1);
-    assert.equal(itensQueContam(pulso, ['Escudo de Pulso', 'Escudo Leve']).length, 0);
-    assert.equal(itensQueContam(pulso, ['Escudo de Pulso', 'Escudo Pesado']).length, 0);
-    assert.equal(ehItemComEfeito('mochilao'), true);
-    assert.equal(ehItemComEfeito('Espada Longa'), false);
-});
-
-test('desequipar tira o bônus e deixa as outras linhas', () => {
-    reset();
-    let log = reconciliar([], [{ id: 'item_1', nome: 'Mochilão' }, { id: 'p', nome: 'Patrulha' }]).log;
-    setIncrementos(log);
-    assert.equal(incrementar('inv', 10), 15);
-    const r = reconciliar(getIncrementos(), [{ id: 'p', nome: 'Patrulha' }]);
-    setIncrementos(r.log);
-    assert.equal(incrementar('inv', 10), 10);
-    assert.equal(incrementar('def', 12), 15);
-    reset();
-});
-
 // ── Ataque, RD por tipo, avisos, desligar linha ─────────────────────────────
 import {
     getBonusAtaque, getRdPorTipo, getVantagem, vantagemEm, aplicarEdicao,
@@ -483,15 +427,14 @@ test('passivas do catálogo incluem os efeitos fixos e a segunda parte de efeito
 
 test('cada fonte só ativa efeitos da sua própria família', () => {
     const cartoes = [
-        { id: 'p', nome: 'Mochilão', tipoFonte: 'poder' },
+        { id: 'p', nome: 'Macabro', tipoFonte: 'poder' },
         { id: 'o', nome: 'Mira Boa', tipoFonte: 'onus' },
         { id: 'a', nome: 'Burro', tipoFonte: 'poder' },
-        { id: 't', nome: 'Calejado', tipoFonte: 'item' },
-        { id: 'i', nome: 'Mochilão', tipoFonte: 'item' },
+        { id: 't', nome: 'Calejado', tipoFonte: 'onus' },
         { id: 'g', nome: 'Mira Boa', tipoFonte: 'poder' },
         { id: 'f', nome: 'Burro', tipoFonte: 'onus' },
     ];
-    assert.deepEqual(linhasDesejadas(cartoes).map(l => l.campo), ['inv', 'dano:distancia', 'skill']);
+    assert.deepEqual(linhasDesejadas(cartoes).map(l => l.campo), ['dano:distancia', 'skill']);
 });
 
 test('Acrescento só conta uma vez por perícia, Treinamento é repetível e outros poderes são únicos', () => {

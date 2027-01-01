@@ -15,7 +15,7 @@ import {
 } from '../core/grimorio-acesso.js';
 import { getPoderesCatalogo, adicionarPoderCatalogo, aspectoDoLivro } from './powers.js';
 import { getMagiasCatalogo, adicionarMagiaCatalogo, saldoLimiteArcano, getFontesNoInventario } from './magias.js';
-import { getItensCatalogo, adicionarItemCatalogo, cartoesQueContamRaridade, raridadeQueConta } from './inventory.js';
+import { getItensCatalogo, adicionarItemCatalogo, itensQueContamRaridade, raridadeQueConta, getItens } from './inventory.js';
 import { listarBestasConsulta, adicionarAspectoNaBesta } from './besta.js';
 import { ASPECTOS_BIO, ASPECTOS_TREINO } from '../config/aspectos-besta.js';
 
@@ -101,10 +101,7 @@ function perfilAtual() {
     const bestas = listarBestasConsulta();
     if (!bestaId || !bestas.some(b => b.id === bestaId)) bestaId = bestas[0]?.id || '';
     const cotasUsadas = { banal: 0, comum: 0, incomum: 0, raro: 0, epico: 0, lendario: 0 };
-    cartoesQueContamRaridade().forEach(card => {
-        const chave = normalizar(raridadeQueConta(card) || '');
-        if (chave in cotasUsadas) cotasUsadas[chave] += 1;
-    });
+    itensQueContamRaridade().forEach(i => { if (raridadeQueConta(i) in cotasUsadas) cotasUsadas[raridadeQueConta(i)] += 1; });
     const selHierarquia = document.querySelector('[data-field="hierarquia"]');
     const la = saldoLimiteArcano();
     const base = {
@@ -302,11 +299,9 @@ function comparar(a, b) {
 function quantosNaFicha(nome) {
     const alvo = normalizar(nome);
     let total = 0;
-    document.querySelectorAll('.item-card').forEach(card => {
-        const escrito = normalizar(card.querySelector('.item-nome-input')?.value || '')
-            .replace(/\s*(\([^)]*\)|x?\s*\d+)\s*$/, '').trim();
-        if (escrito !== alvo) return;
-        total += Math.max(1, parseInt(card.querySelector('.item-quantidade')?.value, 10) || 1);
+    getItens().forEach(i => {
+        const escrito = normalizar(i.nome).replace(/\s*(\([^)]*\)|x?\s*\d+)\s*$/, '').trim();
+        if (escrito === alvo) total += i.qtd ?? 1;
     });
     return total;
 }

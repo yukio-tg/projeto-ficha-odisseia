@@ -98,7 +98,7 @@ export function onWeaponAdded(cardId, itemData) {
     if (attrSelect) attrSelect.value = attr;
 
     // Dano: a sigla (+FOR, +DES) fica escrita; o ataque a troca pelo valor atual do atributo
-    const dano = itemData.valor2 || itemData.dano || '';
+    const dano = itemData.dano || '';
     const danoInput = card.querySelector('.ataque-dano');
     if (danoInput && dano) danoInput.value = formatarRolagem(dano);
 
@@ -132,6 +132,29 @@ export function onWeaponAdded(cardId, itemData) {
 
     activeWeapons.set(cardId, { ataqueId, nome });
     saveItemEffectsState();
+}
+
+/** A arma mudou no Inventário: o ataque acompanha, menos no que o jogador já reescreveu na aba Combate. */
+export function atualizarAtaqueDaArma(cardId, antes, agora) {
+    const entry = activeWeapons.get(cardId);
+    const card = entry && document.querySelector(`.combat-card--ataque[data-ataque-id="${entry.ataqueId}"]`);
+    if (!card) return;
+    const campo = nome => card.querySelector(`[data-field="ataque-${nome}-${entry.ataqueId}"]`);
+    let mudou = false;
+    const passar = (chave, el, pronto = v => v) => {
+        if (!el || antes[chave] === agora[chave] || el.value !== pronto(antes[chave])) return;
+        if (chave === 'alcance') definirAlcance(el, agora.alcance); else el.value = pronto(agora[chave]);
+        el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+        mudou = true;
+    };
+    passar('nome', card.querySelector('.combat-card__name-input'));
+    passar('dano', card.querySelector('.ataque-dano'), formatarRolagem);
+    passar('ameaca', campo('ameaca'));
+    passar('multiplicador', campo('multi'));
+    passar('tipoDano', campo('tipo'));
+    passar('alcance', campo('alcance'));
+    entry.nome = agora.nome;
+    if (mudou) card._atualizarSummary?.();
 }
 
 export function onWeaponRemoved(cardId) {
@@ -201,24 +224,12 @@ export function storeBaseDeslocamento() {
     }
 }
 
-export function onProtectionAdded(cardId, itemData) {
-    // Guard: skip if already tracked
-    if (activeProtections.has(cardId)) return;
-
-    const defesa = parseInt(itemData.defesa || itemData.def || 0, 10);
-    const rd = parseInt(itemData.rd || 0, 10);
-    const deslocPct = parseFloat(itemData.deslocamento || itemData.desloc || 0);
-
-    activeProtections.set(cardId, { defesa, rd, deslocPct });
+/** Defesa, RD e deslocamento que o item soma agora ({ defesa, rd, deslocPct }), ou null quando não soma. */
+export function definirProtecao(cardId, valores) {
+    const antes = activeProtections.get(cardId);
+    if (valores ? antes && ['defesa', 'rd', 'deslocPct'].every(k => antes[k] === valores[k]) : !antes) return;
+    if (valores) activeProtections.set(cardId, valores); else activeProtections.delete(cardId);
     recalcProtectionBonuses();
-    saveItemEffectsState();
-}
-
-export function onProtectionRemoved(cardId) {
-    if (!activeProtections.has(cardId)) return;
-    activeProtections.delete(cardId);
-    recalcProtectionBonuses();
-    saveItemEffectsState();
 }
 
 export function reaplicarBonusProtecao() {
@@ -396,6 +407,7 @@ export function setFonteDeusa(fonteId, deusa) {
     const fonte = activeFontes.get(fonteId);
     if (!fonte) return;
     fonte.deusa = deusa;
+    renderFonteUI();
     saveItemEffectsState();
 }
 
@@ -418,6 +430,7 @@ export function validateSpellForFonte(fonteId, spellGrau, spellDeusa) {
 }
 
 function renderFonteUI() {
+    document.dispatchEvent(new CustomEvent('fonte:mudou')); // a Fonte no Inventário mostra a Deusa e a Fé guardada
     const teurgiaSheet = document.querySelector('[data-magic-sheet="teurgia"]');
     if (!teurgiaSheet) return;
 
@@ -543,25 +556,21 @@ export function updateFonteVisibility() {
 export function onItemCategoryChanged(cardId, oldCategory, newCategory, itemData) {
     // Remove old effects
     if (oldCategory === 'arma') onWeaponRemoved(cardId);
-    if (oldCategory === 'proteção') onProtectionRemoved(cardId);
     if (oldCategory === 'fonte') onFonteRemoved(cardId);
 
     // Apply new effects
     if (newCategory === 'arma') onWeaponAdded(cardId, itemData);
-    if (newCategory === 'proteção') onProtectionAdded(cardId, itemData);
     if (newCategory === 'fonte') onFonteAdded(cardId, itemData);
 }
 
 /** Promessa só na Fonte com magias, que pergunta ao jogador o que fazer com elas. */
 export function onItemRemoved(cardId, category, itemData) {
     if (category === 'arma') onWeaponRemoved(cardId);
-    if (category === 'proteção') onProtectionRemoved(cardId);
     if (category === 'fonte') return onFonteRemoved(cardId);
 }
 
 export function onItemAdded(cardId, category, itemData) {
     if (category === 'arma') onWeaponAdded(cardId, itemData);
-    if (category === 'proteção') onProtectionAdded(cardId, itemData);
     if (category === 'fonte') onFonteAdded(cardId, itemData);
 }
 

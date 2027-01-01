@@ -128,8 +128,7 @@ input:focus {
     outline: none;
 }
 
-input[data-field="dinheiro"],
-input.inv-dinheiro-input {
+input[data-field="dinheiro"] {
     margin-left: 5px;
     max-width: 110px;
 }
@@ -1098,8 +1097,7 @@ input:focus {
     white-space: nowrap;
 }
 
-input[data-field="dinheiro"],
-input.inv-dinheiro-input {
+input[data-field="dinheiro"] {
     max-width: 90px;
     width: 90px;
     font-size: 1.5em;

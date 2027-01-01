@@ -188,7 +188,7 @@ test('cartão manual de habilidade chamado Mochilão não equivale a equipar um 
  await open(page);
  const before=await value(page,'inv-total');
  await power(page,'Mochilão');
- await expect(page.locator('.items-container .item-card')).toHaveCount(0);
+ await expect(page.locator('.bolsa .item')).toHaveCount(0);
  await expect(field(page,'inv-total')).toHaveValue(String(before),{timeout:1300});
 });
 
@@ -847,38 +847,46 @@ test('Poder de conjurar entra no cartão da magia, muda os números enquanto mar
 test('Aplicação Correta muda o dado do item de cura, uma vez só, e volta ao normal',async({page})=>{
  await open(page);
  await tab(page,'inventario');
- await page.locator('.item-searchbox input').fill('Poção de Cura');
- await page.locator('#btn-add-item').click();
- const pocao=page.locator('.item-card').last();
- const texto=()=>pocao.locator('.item-desc-textarea').inputValue();
+ await page.locator('.bolsa > .busca input').fill('Poção de Cura');
+ await page.locator('.bolsa .achados [data-n="Poção de Cura"]').click();
+ await page.locator('.bolsa .item .linha').click();
+ const papel=page.locator('.bolsa .papel');
+ const texto=()=>papel.locator('.conto').textContent();
  await expect.poll(texto).toContain('2d8+3');
  await power(page,'Aplicação Correta');
+ await tab(page,'inventario');
  await expect.poll(texto).toContain('3d8+3');
- await expect(pocao.locator('.item-poder')).toHaveText('Aplicação Correta');
+ await expect(papel.locator('.notas')).toContainText('Aplicação Correta');
  await save(page);
  await page.reload();
- await expect(pocao.locator('.item-poder')).toHaveCount(1);
+ await tab(page,'inventario');
+ await page.locator('.bolsa .item .linha').click();
+ await expect(papel.locator('.notas')).toContainText('Aplicação Correta');
  await expect.poll(texto).toContain('3d8+3');
  await abrirCartao(page,'Aplicação Correta');
  await excluir(page,'Aplicação Correta');
+ await tab(page,'inventario');
  await expect.poll(texto).toContain('2d8+3');
- await expect(pocao.locator('.item-poder')).toHaveCount(0);
+ await expect(papel.locator('.notas')).toBeEmpty();
 });
 
 test('Pai da Máquina traz a Torreta no inventário e no combate, e leva as duas ao sair',async({page})=>{
  await open(page);
  await power(page,'Pai da Máquina');
- const torretas=page.locator('.item-card[data-depende-de]');
+ await tab(page,'inventario');
+ const torretas=page.locator('.bolsa .item');
  const ataque=page.locator('[data-ataque-id^="aspecto-"]');
  await expect(torretas).toHaveCount(1);
- await expect(torretas.locator('.item-nome-input')).toHaveValue('Torreta');
+ await expect(torretas.locator('.nome')).toHaveText('Torreta');
  await expect(ataque.locator('.combat-card__name-input')).toHaveValue('Torreta');
  await save(page);
  await page.reload();
+ await tab(page,'inventario');
  await expect(torretas).toHaveCount(1);
  await expect(ataque).toHaveCount(1);
  await abrirCartao(page,'Pai da Máquina');
  await excluir(page,'Pai da Máquina');
+ await tab(page,'inventario');
  await expect(torretas).toHaveCount(0);
  await expect(ataque).toHaveCount(0);
 });

@@ -429,6 +429,17 @@ export const GRUPOS_ICONES = {
         lasso: 'Laço',
         'ancient-columns': 'Colunas antigas',
     },
+    'Itens do livro': {
+        'bowie-knife': 'Faca', 'sharp-halberd': 'Alabarda', 'leather-armor': 'Armadura Leve', 'round-shield': 'Escudo Leve', 'chain-mail': 'Armadura Média',
+        grapple: 'Gancho com Corda', gladius: 'Espada Curta', stiletto: 'Florete', 'wood-club': 'Clava', hatchet: 'Machadinha',
+        'spear-hook': 'Lança', warhammer: 'Marreta', gauntlet: 'Manoplas', 'two-handed-sword': 'Montante', katana: 'Katana',
+        kusarigama: 'Kusarigama', scythe: 'Foice', 'pocket-bow': 'Arco Curto', crossbow: 'Balestra Leve', revolver: 'Revólver',
+        'sawed-off-shotgun': 'Espingarda', 'winchester-rifle': 'Rifle', shuriken: 'Shuriken', 'broken-bottle': 'Arma Improvisada', 'drink-me': 'Antídoto',
+        'unlit-bomb': 'Bomba', bracer: 'Escudo de Pulso', 'old-lantern': 'Lamparina', knapsack: 'Mochilão', toolbox: 'Utensílio',
+        shirt: 'Vestimenta', 'wing-cloak': 'Capa Anti-queda', 'spiral-shell': 'Concha Chorosa', 'powder-bag': 'Pó de Sumiço', 'potion-of-madness': 'Poção de Sonhada',
+        'square-bottle': 'Poção de Veia-Pedra', 'round-bottom-flask': 'Poção de Mana', bindle: 'Trouxa (Pobre)', 'claw-hammer': 'Martelo (Trabalhador)', 'top-hat': 'Cartola (Burguês)',
+        crown: 'Coroa (Duque)', 'jewel-crown': 'Coroa com joias (Herdeiro)', 'imperial-crown': 'Coroa imperial (Imperador)',
+    },
 };
 
 /** Ícones da própria ficha → arquivo em /image. */
@@ -508,6 +519,8 @@ export const OFICIAIS = {
     municao: 'campos/municao',
     feather: 'campos/notas',
 };
+
+for (const id of Object.keys(GRUPOS_ICONES['Itens do livro'])) OFICIAIS[id] = `itens/${id}`;
 
 const NOMES = Object.assign({}, ...Object.values(GRUPOS_ICONES));
 

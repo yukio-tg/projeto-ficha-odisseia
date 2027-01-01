@@ -20,6 +20,7 @@ import { initPowers, getPoderesCatalogo, setPowersState } from './ui/powers.js';
 import { initMagias } from './ui/magias.js';
 import { initSetasNumero } from './ui/setas-numero.js';
 import { initInventory } from './ui/inventory.js';
+import { initBolsa } from './ui/bolsa.js';
 import { initItemEffects, reaplicarBonusProtecao } from './core/item-effects.js';
 import { initBesta } from './ui/besta.js';
 import { initAnotacoes } from './ui/anotacoes.js';
@@ -410,6 +411,7 @@ async function initAllModules() {
     initItemEffects();
     initSetasNumero();
     await Promise.all([initPowers(), initMagias(), initInventory(), initBesta()]);
+    initBolsa(); // depois do catálogo de itens
     initGrimorio();
     initAnotacoes();
     initClassCrest();

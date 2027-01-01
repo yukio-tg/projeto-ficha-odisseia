@@ -15,7 +15,7 @@ import { migrarHabilidades } from './migracao-habilidades.js'; // MIGRAÇÃO HAB
 import { getCoresCriadas, setCoresCriadas } from '../ui/cores-cartao.js';
 import { getMagiasState, setMagiasState } from '../ui/magias.js';
 import { getCombatState, setCombatState, restaurarCasosEspeciais } from '../ui/combat.js';
-import { getInventarioState, setInventarioState, syncMirroredFields } from '../ui/inventory.js';
+import { getInventarioState, setInventarioState, getQuadros, syncMirroredFields } from '../ui/inventory.js';
 import { getItemEffectsState, setItemEffectsState } from './item-effects.js';
 import { getAnotacoesState, setAnotacoesState, adoptLegacyNotes } from '../ui/anotacoes.js';
 import { getBestasState, setBestasState } from '../ui/besta.js';
@@ -77,7 +77,7 @@ function deserializeFields(fields) {
             }
         });
     });
-    // O espelho (inventário) não tem data-field; a fonte (Geral) acaba de ser preenchida.
+    // A bolsa mostra dinheiro, hierarquia e carga, que acabam de ser preenchidos sem evento.
     syncMirroredFields();
 }
 
@@ -186,6 +186,7 @@ export function serializeSheet() {
         magias: getMagiasState(),
         combate: getCombatState(),
         inventario: getInventarioState(),
+        inventarioQuadros: getQuadros(),
         itemEffects: getItemEffectsState(),
         anotacoes: getAnotacoesState(),
         bestas: getBestasState(),
@@ -260,7 +261,7 @@ export function deserializeSheet(data) {
         deserializeRadar(data.radar);
         setOrdemCardsPericias(data.periciasOrdem);
         if (data.pericias) setSkillsState(data.pericias);
-        if (data.inventario) setInventarioState(data.inventario);
+        if (data.inventario) setInventarioState(data.inventario, { itemEffects: data.itemEffects, quadros: data.inventarioQuadros });
         // Bases antes dos efeitos. Com base restaurada, recalcProtectionBonuses
         // sai cedo na hidratação e não soma o bônus de novo.
         deserializeProtectionBases(data.protectionBases);

@@ -1,11 +1,11 @@
 ﻿/* ── PT over limit ───────────────────────────────────────────── */
 
-.total-pt.pt-over-limit input,.total-inv.inv-over-limit input {
+.total-pt.pt-over-limit input {
     color: var(--blood2);
     font-weight: bold;
 }
 
-.total-pt.pt-over-limit ,.total-inv.inv-over-limit{
+.total-pt.pt-over-limit{
     background-color: color-mix(in srgb, var(--blood2) 8%, var(--p0));
     border-radius: 4px;
 }
@@ -23,7 +23,7 @@
 
 /* ── Total PT ────────────────────────────────────────────────── */
 
-.total-pt ,.total-inv {
+.total-pt {
     display: flex;
     align-items: center;
     flex-direction: column;
@@ -39,7 +39,7 @@
     overflow: hidden;
 }
 
-.total-pt h1 ,.total-inv h1{
+.total-pt h1{
     font-family: 'Cinzel', serif;
     font-size: 9px;
     letter-spacing: 0.18em;
@@ -48,7 +48,7 @@
     margin: 0;
 }
 
-.total-pt::before,.total-inv::before {
+.total-pt::before {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
@@ -56,7 +56,7 @@
     background: linear-gradient(90deg, transparent, var(--gold1), var(--gold2), var(--gold1), transparent);
 }
 
-.total-pt input,.total-inv input {
+.total-pt input {
     width: 60px;
     text-align: center;
     font-family: 'Cinzel', serif;
@@ -69,17 +69,17 @@
     text-shadow: 0 0 10px color-mix(in srgb, var(--gold3) 40%, transparent);
 }
 
-.total-pt input:focus, .total-inv input:focus {
+.total-pt input:focus {
     outline: none;
     color: var(--gold2);
 }
 
-.total-pt input[data-field="pt-total"], .total-pt input[data-field="la-total"], .total-inv input[data-field="inv-total"], .total-inv input[data-field="inv-atual"] {
+.total-pt input[data-field="pt-total"], .total-pt input[data-field="la-total"] {
     color: var(--gold1);
     opacity: 0.7;
 }
 
-.total-pt .separator, .total-inv .separator {
+.total-pt .separator {
     font-family: 'Cinzel', serif;
     font-size: 18px;
     color: var(--gold0);
@@ -104,16 +104,16 @@
 .com-setas button:active::before { translate: 0 -1px; }
 .mode-readonly .com-setas button, .com-setas input:read-only ~ button { display: none; } /* no modo Regras, os totais são da conta */
 
-.total-pt.pt-over-limit ,.total-pt.la-over-limit,.total-inv.inv-over-limit{
+.total-pt.pt-over-limit ,.total-pt.la-over-limit{
     border-color: var(--blood1);
     background: linear-gradient(135deg, color-mix(in srgb, var(--blood0) 45%, #000) 0%, color-mix(in srgb, var(--blood0) 65%, #000) 100%);
 }
 
-.total-pt.pt-over-limit::before ,.total-pt.la-over-limit::before,.total-inv.inv-over-limit::before {
+.total-pt.pt-over-limit::before ,.total-pt.la-over-limit::before {
     background: linear-gradient(90deg, transparent, var(--blood1), var(--blood2), var(--blood1), transparent);
 }
 
-.total-pt.pt-over-limit input[data-field="pt-atual"], .total-pt.la-over-limit input[data-field="la-atual"], .total-inv.inv-over-limit input[data-field="inv-atual"] {
+.total-pt.pt-over-limit input[data-field="pt-atual"], .total-pt.la-over-limit input[data-field="la-atual"] {
     color: var(--blood2);
     text-shadow: 0 0 10px color-mix(in srgb, var(--blood2) 50%, transparent);
 }
@@ -121,7 +121,7 @@
 
 /* ── Search bar ──────────────────────────────────────────────── */
 
-.power-container-searcher,.magic-container-searcher,.item-container-searcher{
+.power-container-searcher,.magic-container-searcher{
     display: flex;
     align-items: center;
     gap: 10px;
@@ -139,13 +139,13 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.power-container-searcher:focus-within ,.magic-container-searcher:focus-within,.item-container-searcher:focus-within {
+.power-container-searcher:focus-within ,.magic-container-searcher:focus-within{
     border-color: var(--gold1);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold1) 15%, transparent), 0 1px 4px rgba(0,0,0,0.15);
 }
 
 /* ícone de lupa */
-.power-container-searcher > .material-symbols-outlined,.magic-container-searcher > .material-symbols-outlined,.item-container-searcher > .material-symbols-outlined{
+.power-container-searcher > .material-symbols-outlined,.magic-container-searcher > .material-symbols-outlined{
     font-size: 18px;
     color: var(--ink3);
     opacity: 0.45;
@@ -153,7 +153,7 @@
     user-select: none;
 }
 
-.power-searchbox,.magic-searchbox,.item-searchbox{
+.power-searchbox,.magic-searchbox{
     flex: 1;
 }
 
@@ -169,19 +169,19 @@
     transition: border-color 0.15s;
 }
 
-.power-searchbox input:focus,.magic-searchbox input:focus,.item-searchbox input:focus{
+.power-searchbox input:focus,.magic-searchbox input:focus{
     outline: none;
     border-bottom-color: var(--gold1);
 }
 
-.power-searchbox input::placeholder,.magic-searchbox input::placeholder,.item-searchbox input::placeholder{
+.power-searchbox input::placeholder,.magic-searchbox input::placeholder{
     color: var(--ink3);
     font-style: italic;
     opacity: 0.6;
 }
 
 /* Botão Adicionar */
-.btn-add-power,.btn-add-magic,.btn-add-item{
+.btn-add-power,.btn-add-magic{
     background: linear-gradient(135deg, var(--leath2) 0%, var(--leath3) 100%);
     border: 1px solid var(--gold0);
     border-radius: 8px;
@@ -196,14 +196,14 @@
     height: 36px;
 }
 
-.btn-add-power:hover,.btn-add-magic:hover,.btn-add-item:hover{
+.btn-add-power:hover,.btn-add-magic:hover{
     background: linear-gradient(135deg, var(--leath3) 0%, var(--leath4) 100%);
     border-color: var(--gold2);
     color: var(--gold3);
     box-shadow: 0 0 8px color-mix(in srgb, var(--gold1) 25%, transparent);
 }
 
-.btn-add-power:active,.btn-add-magic:active,.btn-add-item:active{
+.btn-add-power:active,.btn-add-magic:active{
     transform: translateY(1px);
 }
 
